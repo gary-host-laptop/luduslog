@@ -76,6 +76,75 @@
     window.addEventListener("pageshow", function () { quickRateBusy = false; });
   }
 
+  // Shelf menus submit the chosen option directly. Keep one menu open at a
+  // time, close on an outside click or Escape, and guard against double saves.
+  document.querySelectorAll("[data-shelf-menu]").forEach(function (menu) {
+    var form = menu.closest("form");
+    if (!form) return;
+    var summary = menu.querySelector("summary");
+    var options = Array.prototype.slice.call(menu.querySelectorAll(".shelf-option"));
+    var busy = false;
+    function focusOption(index) {
+      if (!options.length) return;
+      if (index < 0) index = options.length - 1;
+      if (index >= options.length) index = 0;
+      options[index].focus();
+    }
+    function selectedIndex() {
+      for (var i = 0; i < options.length; i++) {
+        if (options[i].classList.contains("on")) return i;
+      }
+      return 0;
+    }
+    form.addEventListener("submit", function (evt) {
+      if (busy) {
+        evt.preventDefault();
+        return;
+      }
+      busy = true;
+    });
+    menu.addEventListener("toggle", function () {
+      if (!menu.open) return;
+      document.querySelectorAll("[data-shelf-menu][open]").forEach(function (other) {
+        if (other !== menu) other.open = false;
+      });
+    });
+    summary.addEventListener("keydown", function (evt) {
+      if (evt.key !== "ArrowDown" && evt.key !== "ArrowUp") return;
+      evt.preventDefault();
+      menu.open = true;
+      focusOption(selectedIndex());
+    });
+    menu.addEventListener("keydown", function (evt) {
+      if (evt.key !== "ArrowDown" && evt.key !== "ArrowUp" && evt.key !== "Home" && evt.key !== "End") return;
+      var current = options.indexOf(document.activeElement);
+      if (current < 0) return;
+      evt.preventDefault();
+      if (evt.key === "Home") focusOption(0);
+      else if (evt.key === "End") focusOption(options.length - 1);
+      else focusOption(current + (evt.key === "ArrowDown" ? 1 : -1));
+    });
+    menu.addEventListener("focusout", function () {
+      window.setTimeout(function () {
+        if (!menu.contains(document.activeElement)) menu.open = false;
+      }, 0);
+    });
+    window.addEventListener("pageshow", function () { busy = false; });
+  });
+  document.addEventListener("click", function (evt) {
+    document.querySelectorAll("[data-shelf-menu][open]").forEach(function (menu) {
+      if (!menu.contains(evt.target)) menu.open = false;
+    });
+  });
+  document.addEventListener("keydown", function (evt) {
+    if (evt.key !== "Escape") return;
+    var open = document.querySelector("[data-shelf-menu][open]");
+    if (!open) return;
+    open.open = false;
+    var summary = open.querySelector("summary");
+    if (summary) summary.focus();
+  });
+
   // Theme toggle: dark ↔ light. "Match system" stays in Settings.
   var key = "luduslog-theme";
   function storedTheme() {

@@ -433,7 +433,7 @@ func TestPlayedCountLogFormAndLikeFragment(t *testing.T) {
 	if status != 200 {
 		t.Fatalf("game = %d", status)
 	}
-	for _, want := range []string{`class="played-pill"`, `href="/games/counter/log"`, `ph-light ph-check-circle`, `hx-post="/games/counter/like"`, `class="heart`, `ph-light ph-bell`, `ph-light ph-play`, `ph-light ph-stack`, `ph-light ph-heart`} {
+	for _, want := range []string{`class="played-count"`, `href="/games/counter/log"`, `ph-light ph-check-circle`, `hx-post="/games/counter/like"`, `class="heart`, `ph-light ph-bell`, `class="shelf-menu`, `ph-light ph-play`, `ph-light ph-stack`, `ph-light ph-heart`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("game page missing %q", want)
 		}

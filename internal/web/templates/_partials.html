@@ -1,3 +1,24 @@
+{{define "shelf_menu"}}
+<details class="shelf-menu {{if .Current}}shelf-{{.Current}}{{else}}shelf-none{{end}}" data-shelf-menu>
+  <summary class="shelf-trigger">
+    <i class="ph-light ph-x shelf-icon shelf-icon-none" aria-hidden="true"></i>
+    <i class="ph-light ph-play shelf-icon shelf-icon-playing" aria-hidden="true"></i>
+    <i class="ph-light ph-check-circle shelf-icon shelf-icon-played" aria-hidden="true"></i>
+    <i class="ph-light ph-stack shelf-icon shelf-icon-backlog" aria-hidden="true"></i>
+    <i class="ph-light ph-heart shelf-icon shelf-icon-wishlist" aria-hidden="true"></i>
+    <span class="shelf-trigger-label">{{if not .Current}}Not on a shelf{{else if eq .Current "playing"}}Playing{{else if eq .Current "played"}}Played{{else if eq .Current "backlog"}}Backlog{{else if eq .Current "wishlist"}}Wishlist{{end}}</span>
+    <i class="ph-light ph-caret-down shelf-caret" aria-hidden="true"></i>
+  </summary>
+  <ul class="shelf-menu-list">
+    <li><button class="shelf-option{{if not .Current}} on{{end}}" type="submit" name="{{.Name}}" value=""{{if not .Current}} aria-current="true"{{end}}><i class="ph-light ph-x shelf-option-icon" aria-hidden="true"></i><span>Not on a shelf</span>{{if not .Current}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
+    <li><button class="shelf-option{{if eq .Current "playing"}} on{{end}}" type="submit" name="{{.Name}}" value="playing"{{if eq .Current "playing"}} aria-current="true"{{end}}><i class="ph-light ph-play shelf-option-icon" aria-hidden="true"></i><span>Playing</span>{{if eq .Current "playing"}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
+    <li><button class="shelf-option{{if eq .Current "played"}} on{{end}}" type="submit" name="{{.Name}}" value="played"{{if eq .Current "played"}} aria-current="true"{{end}}><i class="ph-light ph-check-circle shelf-option-icon" aria-hidden="true"></i><span>Played</span>{{if eq .Current "played"}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
+    <li><button class="shelf-option{{if eq .Current "backlog"}} on{{end}}" type="submit" name="{{.Name}}" value="backlog"{{if eq .Current "backlog"}} aria-current="true"{{end}}><i class="ph-light ph-stack shelf-option-icon" aria-hidden="true"></i><span>Backlog</span>{{if eq .Current "backlog"}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
+    <li><button class="shelf-option{{if eq .Current "wishlist"}} on{{end}}" type="submit" name="{{.Name}}" value="wishlist"{{if eq .Current "wishlist"}} aria-current="true"{{end}}><i class="ph-light ph-heart shelf-option-icon" aria-hidden="true"></i><span>Wishlist</span>{{if eq .Current "wishlist"}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
+  </ul>
+</details>
+{{end}}
+
 {{define "game_card"}}
 <a class="game-card" href="/games/{{.Slug}}">
   <div class="cover-wrap"><img class="game-cover" loading="lazy" src="{{cover .}}" alt="Cover of {{.Title}}"></div>

@@ -148,11 +148,9 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		`class="game-cover-panel"`,
 		`class="game-cover-pane"`,
 		`class="game-library-card"`,
-		`name="shelf" value="playing"`,
-		`name="shelf" value="played"`,
-		`name="shelf" value="backlog"`,
-		`name="shelf" value="wishlist"`,
-		`title="Remove from shelf"`,
+		`class="shelf-menu shelf-played"`, `data-shelf-menu`, `name="shelf"`,
+		`Not on a shelf`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
+		`value="played" aria-current="true"`, `shelf-option-icon`,
 		`href="/games/cover-panel/log"`,
 		`href="/logs/` + strconv.FormatInt(userLog.ID, 10) + `/sessions"`,
 		`action="/games/cover-panel/rate"`,
@@ -242,13 +240,19 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		t.Fatal("status bar closing tag missing")
 	}
 	statusHTML := body[statusStart : statusStart+statusEnd]
-	for _, want := range []string{`class="played-pill"`, `value="playing"`, `value="backlog"`, `value="wishlist"`} {
+	for _, want := range []string{`class="shelf-menu shelf-played"`, `name="shelf"`, `Not on a shelf`, `value="playing"`, `value="backlog"`, `value="wishlist"`} {
 		if !strings.Contains(statusHTML, want) {
 			t.Fatalf("status bar missing %q", want)
 		}
 	}
-	if played := strings.Index(body, `class="played-pill"`); played < statusStart {
-		t.Fatal("played pill is outside the status bar")
+	if strings.Contains(statusHTML, "<select") || strings.Contains(statusHTML, `title="Remove from shelf"`) || strings.Count(statusHTML, `shelf-option-icon`) != 5 {
+		t.Fatal("status bar should show the five-item shelf menu and no native select or shelf tiles")
+	}
+	if played := strings.Index(body, `class="played-count"`); played < 0 || played > statusStart {
+		t.Fatal("played counter should sit in the top row, not in the shelf status bar")
+	}
+	if strings.Contains(body, `<a class="played-count"`) {
+		t.Fatal("played counter should not be a link")
 	}
 
 	code, guestBody := getBody(t, http.DefaultClient, ts.URL+"/games/cover-panel")

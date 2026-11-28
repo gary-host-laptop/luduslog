@@ -18,7 +18,10 @@
     </div>
     {{if .LoggedIn}}
     <div class="game-library-card">
-      <div class="library-card-top">{{template "game_like" dict "Slug" .Game.Slug "Liked" .Status.Liked "Likes" .Game.Likes "CSRF" .CSRF}}</div>
+      <div class="library-card-top">
+        <span class="played-count" aria-label="Played {{.Status.Played}} times" title="Played {{.Status.Played}} times"><i class="ph-light ph-check-circle icon" aria-hidden="true"></i><span>Played</span><strong>{{.Status.Played}}</strong></span>
+        {{template "game_like" dict "Slug" .Game.Slug "Liked" .Status.Liked "Likes" .Game.Likes "CSRF" .CSRF}}
+      </div>
       <div class="game-user-rating">
         <form class="quick-rate-form" method="post" action="/games/{{.Game.Slug}}/rate">
           <input type="hidden" name="_csrf" value="{{.CSRF}}">
@@ -60,12 +63,10 @@
         </form>
       </details>
       <div class="status-bar">
-        <a class="played-pill" href="/games/{{.Game.Slug}}/log" title="Edit your log to change the played count" aria-label="Played {{.Status.Played}} times. Edit your log to change the count."><i class="ph-light ph-check-circle icon" aria-hidden="true"></i><span>Played</span><strong>{{.Status.Played}}</strong></a>
-        <form method="post" action="/games/{{.Game.Slug}}/status"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="shelf" value="playing"><button class="{{if eq .Status.Shelf "playing"}}on{{end}}" type="submit"><i class="ph-light ph-play icon" aria-hidden="true"></i>Playing</button></form>
-        <form method="post" action="/games/{{.Game.Slug}}/status"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="shelf" value="played"><button class="{{if eq .Status.Shelf "played"}}on{{end}}" type="submit"><i class="ph-light ph-check-circle icon" aria-hidden="true"></i>Played</button></form>
-        <form method="post" action="/games/{{.Game.Slug}}/status"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="shelf" value="backlog"><button class="{{if eq .Status.Shelf "backlog"}}on{{end}}" type="submit"><i class="ph-light ph-stack icon" aria-hidden="true"></i>Backlog</button></form>
-        <form method="post" action="/games/{{.Game.Slug}}/status"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="shelf" value="wishlist"><button class="{{if eq .Status.Shelf "wishlist"}}on{{end}}" type="submit"><i class="ph-light ph-heart icon" aria-hidden="true"></i>Wishlist</button></form>
-        {{if .Status.Shelf}}<form method="post" action="/games/{{.Game.Slug}}/status"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="shelf" value=""><button type="submit" title="Remove from shelf"><i class="ph-light ph-trash icon" aria-hidden="true"></i>Remove</button></form>{{end}}
+        <form method="post" action="/games/{{.Game.Slug}}/status">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          {{template "shelf_menu" dict "Name" "shelf" "Current" .Status.Shelf}}
+        </form>
       </div>
       <div class="game-library-actions">
         <button class="btn btn-sm btn-block game-action-open" type="button" data-dialog-open="game-list-dialog"><i class="ph-light ph-list-plus icon" aria-hidden="true"></i>Add to a list</button>
