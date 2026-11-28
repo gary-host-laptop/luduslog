@@ -754,8 +754,8 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 	if err := st.AddFavoriteGame(ctx, alice.ID, game.ID); err != nil {
 		t.Fatal(err)
 	}
-	review, _ := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Name: "Featured thoughts", Rating: 9, Review: "Featured body text shown as a compact excerpt.", Playtime: 24.5, Status: "played"})
-	bobReview, _ := st.CreateLog(ctx, store.LogInput{UserID: bob.ID, GameID: game.ID, Name: "Bob thoughts", Rating: 7, Review: "Bob body", Status: "played"})
+	review, _ := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Name: "Featured run", ReviewTitle: "Featured thoughts", Rating: 9, Review: "Featured body text shown as a compact excerpt.", Playtime: 24.5, Status: "played"})
+	bobReview, _ := st.CreateLog(ctx, store.LogInput{UserID: bob.ID, GameID: game.ID, Name: "Bob run", ReviewTitle: "Bob thoughts", Rating: 7, Review: "Bob body", Status: "played"})
 	list, _ := st.CreateList(ctx, store.ListInput{UserID: alice.ID, Title: "Widget List", Privacy: "public"})
 	st.AddListEntry(ctx, list.ID, game.ID, "")
 	private, _ := st.CreateList(ctx, store.ListInput{UserID: alice.ID, Title: "Private Widget List", Description: "Games saved for a rainy weekend.", Privacy: "private"})
@@ -819,7 +819,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 
 	// Adult highlighted reviews stay hidden until the viewer opts in.
 	adultGame, _ := st.SaveGame(ctx, &models.Game{IGDBID: -722, Slug: "widget-adult", Title: "Widget Adult", Adult: true, ReleaseStatus: "released"})
-	adultReview, _ := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: adultGame.ID, Name: "Adult thoughts", Review: "Adult body", Status: "played"})
+	adultReview, _ := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: adultGame.ID, Name: "Adult run", ReviewTitle: "Adult thoughts", Review: "Adult body", Status: "played"})
 	if got := postStatus(t, plain, ts.URL+"/settings/overview-widgets", url.Values{
 		"_csrf": {sess.CSRF}, "overview_widget_1": {"review"}, "featured_review_id": {itoa(adultReview.ID)},
 	}); got != http.StatusSeeOther {

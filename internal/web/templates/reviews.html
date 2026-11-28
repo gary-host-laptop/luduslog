@@ -27,7 +27,7 @@
       {{stars .Rating 5}} <span>{{timeago .CreatedAt}}</span>
       {{if and .Game .Name}}<span class="muted">· <a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a></span>{{end}}
     </div>
-    <h2 class="mt1" style="font-size:1.2rem"><a href="{{reviewPath .}}">{{if .Name}}{{.Name}}{{else}}{{.Game.Title}}{{end}}</a></h2>
+    <h2 class="mt1" style="font-size:1.2rem"><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Game.Title}}{{end}}</a></h2>
     {{template "review_preview" .}}
     {{template "review_actions" .}}
     </div>

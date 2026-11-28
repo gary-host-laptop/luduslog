@@ -365,11 +365,11 @@
   {{if .Reviews}}
     {{range .Reviews}}<div class="review-card mb1">
       <div class="log-head">{{if .User}}<a href="/users/{{.User.Username}}">{{.User.Username}}</a>{{end}} {{stars .Rating 5}} {{timeago .CreatedAt}}</div>
-      <h3 class="mt1"><a href="{{reviewPath .}}">{{if .Name}}{{.Name}}{{else}}{{.Game.Title}}{{end}}</a></h3>
+      <h3 class="mt1"><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Game.Title}}{{end}}</a></h3>
       {{template "review_preview" .}}
       {{template "review_actions" .}}
     </div>{{end}}
-  {{else}}<div class="empty">No reviews yet. {{if .LoggedIn}}<a href="/games/{{.Game.Slug}}/log?review=1">Write the first one</a>.{{end}}</div>{{end}}
+  {{else}}<div class="empty">No reviews yet. {{if .LoggedIn}}<a href="/games/{{.Game.Slug}}/log?tab=review">Write the first one</a>.{{end}}</div>{{end}}
 </section>
 
 {{if .Lists}}

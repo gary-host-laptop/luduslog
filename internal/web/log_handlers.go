@@ -16,18 +16,19 @@ import (
 // Backloggd log list has.
 const maxLogsPerGame = 100
 
-var logTabs = map[string]bool{"play": true, "journal": true, "library": true, "review": true}
+var logTabs = map[string]bool{"logs": true, "journal": true, "review": true, "library": true}
 
-// Old editor links used log/time/details for what is now the Play tab.
+// Old editor links used game/play/log/time/details for what is now the Logs
+// tab. An unknown tab falls back to Logs too.
 func logTab(raw string) string {
 	switch raw {
-	case "log", "time", "details":
-		return "play"
+	case "game", "play", "log", "time", "details":
+		return "logs"
 	}
 	if logTabs[raw] {
 		return raw
 	}
-	return "play"
+	return "logs"
 }
 
 func (s *Server) setStatus(w http.ResponseWriter, r *http.Request) {
@@ -72,6 +73,10 @@ func (s *Server) setStatus(w http.ResponseWriter, r *http.Request) {
 		label = "Started playing"
 	}
 	s.deliverStatusActivity(r, u, g, label)
+	if back := safeReturnTo(r.FormValue("return_to")); back != "" {
+		s.redirect(w, r, back)
+		return
+	}
 	s.redirect(w, r, "/games/"+g.Slug)
 }
 
@@ -294,7 +299,9 @@ func (s *Server) logEditorData(r *http.Request, u *models.User, g *models.Game, 
 	data.PlayedOnPlatforms = s.st.Platforms(ctx)
 	data.Played = s.logFormPlayed(ctx, u.ID, g.ID, selected)
 	data.GameStatus, _ = s.st.StatusFor(ctx, u.ID, g.ID)
-	data.Rating = s.st.RatingForUser(ctx, u.ID, g.ID)
+	if selected != nil {
+		data.Rating = selected.Rating
+	}
 	return data
 }
 
@@ -306,7 +313,11 @@ func (s *Server) logForm(w http.ResponseWriter, r *http.Request) {
 	}
 	u := currentUser(r)
 	q := r.URL.Query()
-	newLog := q.Get("new") == "1" || q.Get("review") == "1"
+	newLog := q.Get("new") == "1"
+	tab := q.Get("tab")
+	if q.Get("review") == "1" {
+		tab = "review"
+	}
 	var selected *models.Log
 	if !newLog {
 		if raw := q.Get("log"); raw != "" {
@@ -317,7 +328,7 @@ func (s *Server) logForm(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	data := s.logEditorData(r, u, g, selected, q.Get("tab"))
+	data := s.logEditorData(r, u, g, selected, tab)
 	if newLog {
 		data.Log = &models.Log{UserID: u.ID, GameID: g.ID, Status: data.DefaultStatus}
 		data.IsNew = true
@@ -352,26 +363,28 @@ func (s *Server) logEditForm(w http.ResponseWriter, r *http.Request) {
 
 func logInputFrom(r *http.Request, u *models.User, gameID int64) store.LogInput {
 	in := store.LogInput{
-		UserID:       u.ID,
-		GameID:       gameID,
-		Name:         strings.TrimSpace(r.FormValue("name")),
-		Rating:       atof(r.FormValue("rating")),
-		Review:       strings.TrimSpace(r.FormValue("review")),
-		Spoiler:      r.FormValue("spoiler") == "1",
-		Status:       r.FormValue("status"),
-		Replay:       r.FormValue("replay") == "1",
-		Mastered:     r.FormValue("mastered") == "1",
-		Difficulty:   r.FormValue("difficulty"),
-		Ownership:    r.FormValue("ownership"),
-		Storefront:   r.FormValue("storefront"),
-		StartedAt:    r.FormValue("started_at"),
-		FinishedAt:   r.FormValue("finished_at"),
-		Playtime:     formDuration(r, "playtime"),
-		TimeToFinish: formDuration(r, "time_to_finish"),
-		TimeToMaster: formDuration(r, "time_to_master"),
-		SyncSessions: r.FormValue("sync_sessions") == "1",
-		Language:     r.FormValue("language"),
-		Draft:        r.FormValue("draft") == "1",
+		UserID:        u.ID,
+		GameID:        gameID,
+		Name:          strings.TrimSpace(r.FormValue("name")),
+		ReviewTitle:   strings.TrimSpace(r.FormValue("review_title")),
+		Rating:        atof(r.FormValue("rating")),
+		PrimaryRating: r.FormValue("primary_rating") == "1",
+		Review:        strings.TrimSpace(r.FormValue("review")),
+		Spoiler:       r.FormValue("spoiler") == "1",
+		Status:        r.FormValue("status"),
+		Replay:        r.FormValue("replay") == "1",
+		Mastered:      r.FormValue("mastered") == "1",
+		Difficulty:    r.FormValue("difficulty"),
+		Ownership:     r.FormValue("ownership"),
+		Storefront:    r.FormValue("storefront"),
+		StartedAt:     r.FormValue("started_at"),
+		FinishedAt:    r.FormValue("finished_at"),
+		Playtime:      formDuration(r, "playtime"),
+		TimeToFinish:  formDuration(r, "time_to_finish"),
+		TimeToMaster:  formDuration(r, "time_to_master"),
+		SyncSessions:  r.FormValue("sync_sessions") == "1",
+		Language:      r.FormValue("language"),
+		Draft:         r.FormValue("draft") == "1",
 	}
 	in.Status = store.NormalizePlayedStatus(in.Status)
 	if v := r.FormValue("platform_id"); v != "" {
@@ -393,46 +406,6 @@ func logInputFrom(r *http.Request, u *models.User, gameID int64) store.LogInput 
 		in.Rating = 0
 	}
 	return in
-}
-
-// applyGameRatingForm saves the one game-level rating from the Play tab. An
-// absent field leaves the central rating alone; an explicit zero clears it.
-// Drafts never change the public rating.
-func (s *Server) applyGameRatingForm(r *http.Request, userID, gameID int64, draft bool) error {
-	_ = r.ParseForm()
-	values, ok := r.Form["rating"]
-	if !ok || len(values) == 0 || draft {
-		return nil
-	}
-	rating := atof(strings.TrimSpace(values[0]))
-	if rating < 0 {
-		rating = 0
-	}
-	if rating > 10 {
-		rating = 10
-	}
-	if rating == 0 {
-		return s.st.ClearRating(r.Context(), userID, gameID)
-	}
-	return s.st.SetRating(r.Context(), userID, gameID, rating)
-}
-
-// applyGameShelfForm saves the single game-level shelf from the Play tab.
-// Older clients without the marker leave the shelf untouched. The return value
-// tells the caller whether an explicit shelf was supplied.
-func (s *Server) applyGameShelfForm(r *http.Request, userID, gameID int64) bool {
-	if r.FormValue("game_shelf_form") != "1" {
-		return false
-	}
-	shelf := ""
-	if r.FormValue("game_shelf_remove") != "1" {
-		shelf = strings.ToLower(strings.TrimSpace(r.FormValue("game_shelf")))
-	}
-	if !store.ValidShelf(shelf) {
-		shelf = ""
-	}
-	_ = s.st.SetShelf(r.Context(), userID, gameID, shelf)
-	return true
 }
 
 // syncLogLibrary keeps the ownership library in step with a saved log: an
@@ -469,29 +442,10 @@ func (s *Server) logSubmit(w http.ResponseWriter, r *http.Request) {
 		s.redirect(w, r, "/games/"+g.Slug+"/log")
 		return
 	}
-	if err := s.applyGameRatingForm(r, u.ID, g.ID, in.Draft); err != nil {
-		s.serverError(w, r, err)
-		return
-	}
 	l, err := s.st.CreateLog(r.Context(), in)
 	if err != nil {
 		s.serverError(w, r, err)
 		return
-	}
-	shelfSet := s.applyGameShelfForm(r, u.ID, g.ID)
-	played, hasPlayed := playedCountFrom(r)
-	if !in.Draft {
-		if !shelfSet && playedLogStatus(in.Status) && !hasPlayed {
-			// Older clients sent a combined play status without a shelf. A log
-			// still means the game was played, but it never picks a shelf.
-			s.st.EnsurePlayed(r.Context(), u.ID, g.ID)
-		}
-		if hasPlayed {
-			if err := s.st.SetPlayedCount(r.Context(), u.ID, g.ID, played); err != nil {
-				s.serverError(w, r, err)
-				return
-			}
-		}
 	}
 	if !in.Draft {
 		s.syncLogLibrary(r.Context(), u.ID, g.ID, in)
@@ -502,11 +456,11 @@ func (s *Server) logSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 	s.flash(w, r, "success", "Your log for "+g.Title+" was saved.")
 	s.deliverLogActivity(r, u, l)
-	if in.Review != "" && !in.Draft {
-		s.redirect(w, r, "/users/"+u.Username+"/reviews/"+itoa(l.ID))
+	if back := safeReturnTo(r.FormValue("return_to")); back != "" {
+		s.redirect(w, r, back)
 		return
 	}
-	s.redirect(w, r, "/users/"+u.Username+"/logs/"+g.Slug)
+	s.redirect(w, r, "/games/"+g.Slug+"/log?log="+itoa(l.ID)+"&tab=logs")
 }
 
 func (s *Server) logEdit(w http.ResponseWriter, r *http.Request) {
@@ -532,27 +486,30 @@ func (s *Server) logEdit(w http.ResponseWriter, r *http.Request) {
 	if !formDurationPresent(r, "time_to_master") {
 		in.TimeToMaster = l.TimeToMaster
 	}
-	if err := s.applyGameRatingForm(r, u.ID, l.GameID, in.Draft); err != nil {
-		s.serverError(w, r, err)
-		return
+	if _, ok := r.Form["rating"]; !ok {
+		in.Rating = l.Rating
+	}
+	if _, ok := r.Form["primary_rating"]; !ok {
+		in.PrimaryRating = l.PrimaryRating
+	}
+	// Review fields live in their own tab. A Logs submit that omits them must
+	// leave the review exactly as it was.
+	if _, ok := r.Form["review_title"]; !ok {
+		in.ReviewTitle = l.ReviewTitle
+	}
+	if _, ok := r.Form["review"]; !ok {
+		in.Review = l.Review
+	}
+	if _, ok := r.Form["spoiler"]; !ok {
+		in.Spoiler = l.Spoiler
+	}
+	if _, ok := r.Form["draft"]; !ok {
+		in.Draft = l.Draft
 	}
 	updated, err := s.st.UpdateLog(r.Context(), id, in)
 	if err != nil {
 		s.serverError(w, r, err)
 		return
-	}
-	shelfSet := s.applyGameShelfForm(r, u.ID, l.GameID)
-	played, hasPlayed := playedCountFrom(r)
-	if !in.Draft {
-		if !shelfSet && playedLogStatus(in.Status) && !hasPlayed {
-			s.st.EnsurePlayed(r.Context(), u.ID, l.GameID)
-		}
-		if hasPlayed {
-			if err := s.st.SetPlayedCount(r.Context(), u.ID, l.GameID, played); err != nil {
-				s.serverError(w, r, err)
-				return
-			}
-		}
 	}
 	if !in.Draft {
 		s.syncLogLibrary(r.Context(), u.ID, l.GameID, in)
@@ -563,16 +520,85 @@ func (s *Server) logEdit(w http.ResponseWriter, r *http.Request) {
 		s.redirect(w, r, to)
 		return
 	}
-	if in.Review != "" && !in.Draft {
-		s.redirect(w, r, "/users/"+u.Username+"/reviews/"+itoa(id))
-		return
-	}
 	g, _ := s.st.GameByID(r.Context(), l.GameID)
 	slug := ""
 	if g != nil {
 		slug = g.Slug
 	}
-	s.redirect(w, r, "/users/"+u.Username+"/logs/"+slug)
+	s.redirect(w, r, "/games/"+slug+"/log?log="+itoa(id)+"&tab=logs")
+}
+
+// gameSave changes only the game-level Times played counter from the editor's
+// game strip. Ratings, shelves and logs are saved by their own actions.
+func (s *Server) gameSave(w http.ResponseWriter, r *http.Request) {
+	g, err := s.st.GameBySlug(r.Context(), r.PathValue("slug"))
+	if err != nil {
+		s.notFound(w, r)
+		return
+	}
+	u := currentUser(r)
+	if played, ok := playedCountFrom(r); ok {
+		if err := s.st.SetPlayedCount(r.Context(), u.ID, g.ID, played); err != nil {
+			s.serverError(w, r, err)
+			return
+		}
+	}
+	s.flash(w, r, "success", "Game saved.")
+	if back := safeReturnTo(r.FormValue("return_to")); back != "" {
+		s.redirect(w, r, back)
+		return
+	}
+	s.redirect(w, r, "/games/"+g.Slug+"/log?tab=logs")
+}
+
+// logReviewSave writes the Review tab's fields to one log. It never touches the
+// playthrough's dates, status, platform or playtime.
+func (s *Server) logReviewSave(w http.ResponseWriter, r *http.Request) {
+	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	u := currentUser(r)
+	l, err := s.st.LogByID(r.Context(), id)
+	if err != nil || l.UserID != u.ID {
+		s.notFound(w, r)
+		return
+	}
+	back := safeReturnTo(r.FormValue("return_to"))
+	if back == "" {
+		slug := ""
+		if l.Game != nil {
+			slug = l.Game.Slug
+		}
+		back = "/games/" + slug + "/log?log=" + itoa(id) + "&tab=review"
+	}
+	if r.FormValue("clear") == "1" {
+		if err := s.st.ClearLogReview(r.Context(), id, u.ID); err != nil {
+			s.serverError(w, r, err)
+			return
+		}
+		s.flash(w, r, "success", "Review cleared.")
+		s.redirect(w, r, back)
+		return
+	}
+	review, err := s.st.SetLogReview(r.Context(), id, u.ID, store.ReviewInput{
+		Title:   strings.TrimSpace(r.FormValue("review_title")),
+		Body:    strings.TrimSpace(r.FormValue("review")),
+		Spoiler: r.FormValue("spoiler") == "1",
+		Draft:   r.FormValue("draft") == "1",
+	})
+	if err != nil && err != store.ErrNotFound {
+		s.serverError(w, r, err)
+		return
+	}
+	if review != nil && !review.Draft {
+		s.st.EnsurePosts(r.Context(), []int64{u.ID})
+		s.notifyMentions(r, u, "log", review.ID, review.Review, reviewPath(review))
+		s.deliverLogActivity(r, u, review)
+	}
+	if review == nil {
+		s.flash(w, r, "success", "Review cleared.")
+	} else {
+		s.flash(w, r, "success", "Review saved.")
+	}
+	s.redirect(w, r, back)
 }
 
 func (s *Server) logDelete(w http.ResponseWriter, r *http.Request) {

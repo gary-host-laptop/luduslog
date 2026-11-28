@@ -105,7 +105,7 @@
         <div class="overview-review-head">
           {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" src="{{cover .Game}}" alt=""></a>{{end}}
           <div class="overview-review-copy">
-            <h3 class="mt0"><a href="{{reviewPath .}}">{{if .Name}}{{.Name}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
+            <h3 class="mt0"><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
             <div class="overview-review-main">
               {{if .Review}}<div class="overview-review-excerpt">{{if .Spoiler}}Contains spoilers{{else}}{{truncate (plain .Review) 500}}{{end}}</div>{{end}}
               <div class="overview-review-stat">{{if $playtime}}<strong>{{hours $playtime}}</strong><span>played</span>{{else}}<span>No playtime</span>{{end}}</div>

@@ -88,15 +88,10 @@ func templateFuncs(s *Server) template.FuncMap {
 			}
 			return *p
 		},
-		"json":     toJSON,
-		"listPath": listPath,
-		"userPath": func(u *models.User) string { return "/users/" + u.Username },
-		"reviewPath": func(l *models.Log) string {
-			if l.User == nil {
-				return "/reviews/" + strconv.FormatInt(l.ID, 10)
-			}
-			return "/users/" + l.User.Username + "/reviews/" + strconv.FormatInt(l.ID, 10)
-		},
+		"json":              toJSON,
+		"listPath":          listPath,
+		"userPath":          func(u *models.User) string { return "/users/" + u.Username },
+		"reviewPath":        reviewPath,
 		"privacyLabel":      privacyLabel,
 		"notePrivacyLabel":  notePrivacyLabel,
 		"playedStatusLabel": playedStatusLabel,

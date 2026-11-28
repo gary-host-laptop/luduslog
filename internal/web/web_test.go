@@ -465,8 +465,15 @@ func TestPlayedCountLogFormAndLikeFragment(t *testing.T) {
 		t.Fatalf("completed log = %d", code)
 	}
 	stStatus, _ := st.StatusFor(ctx, alice.ID, game.ID)
+	if stStatus.Played != 0 || !stStatus.Wishlist {
+		t.Fatalf("saving a log changed the play count or lost wishlist: %+v", stStatus)
+	}
+	if code := post("/games/counter/game", url.Values{"_csrf": {sess.CSRF}, "played": {"4"}}); code != http.StatusSeeOther {
+		t.Fatalf("save game count = %d", code)
+	}
+	stStatus, _ = st.StatusFor(ctx, alice.ID, game.ID)
 	if stStatus.Played != 4 || !stStatus.Wishlist {
-		t.Fatalf("completed log did not save played count or lost wishlist: %+v", stStatus)
+		t.Fatalf("game save did not set the play count or lost wishlist: %+v", stStatus)
 	}
 	updated, _ := st.GameByID(ctx, game.ID)
 	if updated.Plays != 1 {
@@ -485,13 +492,20 @@ func TestPlayedCountLogFormAndLikeFragment(t *testing.T) {
 		t.Fatalf("edit log form = %d, play count missing: %s", code, form)
 	}
 	if code := post("/logs/"+itoa(created.ID)+"/edit", url.Values{"_csrf": {sess.CSRF}, "status": {"completed"}, "played": {"5"}, "review": {""}}); code != http.StatusSeeOther {
+		t.Fatalf("edit log = %d", code)
+	}
+	stStatus, _ = st.StatusFor(ctx, alice.ID, game.ID)
+	if stStatus.Played != 4 {
+		t.Fatalf("editing a log changed the play count to %d, want 4", stStatus.Played)
+	}
+	if code := post("/games/counter/game", url.Values{"_csrf": {sess.CSRF}, "played": {"5"}}); code != http.StatusSeeOther {
 		t.Fatalf("edit played count = %d", code)
 	}
 	stStatus, _ = st.StatusFor(ctx, alice.ID, game.ID)
 	if stStatus.Played != 5 {
 		t.Fatalf("edited played count = %d, want 5", stStatus.Played)
 	}
-	if code := post("/logs/"+itoa(created.ID)+"/edit", url.Values{"_csrf": {sess.CSRF}, "status": {"backlog"}, "played": {"0"}, "review": {""}}); code != http.StatusSeeOther {
+	if code := post("/games/counter/game", url.Values{"_csrf": {sess.CSRF}, "played": {"0"}}); code != http.StatusSeeOther {
 		t.Fatalf("clear played count = %d", code)
 	}
 	stStatus, _ = st.StatusFor(ctx, alice.ID, game.ID)
@@ -533,8 +547,8 @@ func TestPlayedCountLogFormAndLikeFragment(t *testing.T) {
 		t.Fatalf("completed log = %d", code)
 	}
 	stStatus, _ = st.StatusFor(ctx, alice.ID, game.ID)
-	if stStatus.Played < 1 || !stStatus.Wishlist {
-		t.Fatalf("completed log did not ensure played or lost wishlist: %+v", stStatus)
+	if stStatus.Played != 0 || !stStatus.Wishlist {
+		t.Fatalf("completed log changed the play count or lost wishlist: %+v", stStatus)
 	}
 
 	idle, _ := st.SaveGame(ctx, &models.Game{IGDBID: -6, Slug: "idle", Title: "Idle", ReleaseStatus: "released"})
@@ -555,7 +569,7 @@ func TestReviewPreviewsAndSearchTabs(t *testing.T) {
 	game, _ := st.SaveGame(ctx, &models.Game{IGDBID: -1, Slug: "celeste", Title: "Celeste", ReleaseStatus: "released"})
 	tail := "TAIL_MARKER_NOT_IN_PREVIEW"
 	longReview := strings.Repeat("word ", 120) + tail
-	review, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Name: "The climb", Review: longReview, Spoiler: true, Status: "played"})
+	review, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Name: "The climb", ReviewTitle: "The climb", Review: longReview, Spoiler: true, Status: "played"})
 	if err != nil {
 		t.Fatal(err)
 	}

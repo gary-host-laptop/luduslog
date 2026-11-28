@@ -67,7 +67,7 @@
             <label for="featured_review_id">Highlighted review</label>
             <select id="featured_review_id" name="featured_review_id">
               <option value="">No review</option>
-              {{range .FeaturedReviews}}<option value="{{.ID}}" {{if and $.User.FeaturedReviewID (eq (derefInt $.User.FeaturedReviewID) .ID)}}selected{{end}}>{{if .Name}}{{.Name}}{{else}}{{.Game.Title}}{{end}}{{if and .Name .Game}} — {{.Game.Title}}{{end}}</option>{{end}}
+              {{range .FeaturedReviews}}<option value="{{.ID}}" {{if and $.User.FeaturedReviewID (eq (derefInt $.User.FeaturedReviewID) .ID)}}selected{{end}}>{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Game.Title}}{{end}}{{if and .ReviewTitle .Game}} — {{.Game.Title}}{{end}}</option>{{end}}
             </select>
           </div>
           <div>

@@ -9,7 +9,7 @@ import (
 	"luduslog/internal/models"
 )
 
-const logCols = `l.id,l.user_id,l.game_id,l.name,l.rating,l.review,l.spoiler,l.status,l.replay,l.mastered,
+const logCols = `l.id,l.user_id,l.game_id,l.name,l.review_title,l.rating,l.review,l.spoiler,l.status,l.replay,l.mastered,
 l.difficulty,l.platform_id,l.played_on_id,l.ownership,l.storefront,l.edition_game_id,COALESCE(l.started_at,''),
 COALESCE(l.finished_at,''),l.time_to_finish,l.time_to_master,l.playtime,l.sync_sessions,l.primary_rating,
 l.language,l.draft,l.auto_created,l.created_at,l.updated_at`
@@ -19,7 +19,7 @@ func scanLog(row scanner) (*models.Log, error) {
 	var spoiler, replay, mastered, sync, primary, draft, autoCreated int
 	var platform, playedOn, edition sql.NullInt64
 	var created, updated string
-	err := row.Scan(&l.ID, &l.UserID, &l.GameID, &l.Name, &l.Rating, &l.Review, &spoiler, &l.Status, &replay,
+	err := row.Scan(&l.ID, &l.UserID, &l.GameID, &l.Name, &l.ReviewTitle, &l.Rating, &l.Review, &spoiler, &l.Status, &replay,
 		&mastered, &l.Difficulty, &platform, &playedOn, &l.Ownership, &l.Storefront, &edition, &l.StartedAt,
 		&l.FinishedAt, &l.TimeToFinish, &l.TimeToMaster, &l.Playtime, &sync, &primary, &l.Language, &draft,
 		&autoCreated, &created, &updated)
@@ -48,9 +48,6 @@ func scanLog(row scanner) (*models.Log, error) {
 }
 
 func (s *Store) hydrateLog(ctx context.Context, l *models.Log) {
-	// Ratings belong to the game, not the playthrough. Every hydrated log shows
-	// the same value; logs.rating remains in the database for old exports.
-	l.Rating = s.RatingForUser(ctx, l.UserID, l.GameID)
 	if g, err := s.GameByID(ctx, l.GameID); err == nil {
 		l.Game = g
 	}
@@ -101,7 +98,9 @@ type LogInput struct {
 	UserID        int64
 	GameID        int64
 	Name          string
+	ReviewTitle   string
 	Rating        float64
+	PrimaryRating bool
 	Review        string
 	Spoiler       bool
 	Status        string
@@ -165,61 +164,147 @@ func ValidShelf(v string) bool {
 	return false
 }
 
-// ratingForLogSave writes a new rating to the central table and returns the
-// value to mirror into logs.rating. Existing logs pick up the central rating
-// when they are saved, so exports always carry the current game-level value.
-func (s *Store) ratingForLogSave(ctx context.Context, in LogInput) (float64, error) {
+// syncGameRatingFromLogs mirrors the rating of the user's chosen playthrough
+// into game_ratings. A pinned published log wins; otherwise the newest
+// published rated log does. With no published rated log the existing game
+// rating is left untouched.
+func (s *Store) syncGameRatingFromLogs(ctx context.Context, userID, gameID int64) error {
+	var rating float64
+	err := s.DB.QueryRowContext(ctx, `SELECT l.rating FROM logs l
+		WHERE l.user_id=? AND l.game_id=? AND l.deleted_at IS NULL AND l.draft=0 AND l.rating>0
+		ORDER BY l.primary_rating DESC, l.created_at DESC, l.id DESC LIMIT 1`, userID, gameID).Scan(&rating)
+	if err == sql.ErrNoRows {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return s.SetRating(ctx, userID, gameID, rating)
+}
+
+// pinLogRating makes one log the source of the game rating and clears the pin
+// on every other log the user has for that game.
+func (s *Store) pinLogRating(ctx context.Context, logID, userID, gameID int64) error {
+	_, err := s.DB.ExecContext(ctx, `UPDATE logs SET primary_rating=0
+		WHERE user_id=? AND game_id=? AND id<>?`, userID, gameID, logID)
+	return err
+}
+
+// logRatingInput clamps the per-playthrough rating and ignores a pin without
+// a rating to pin.
+func logRatingInput(in LogInput) (float64, bool) {
 	rating := clampRating(in.Rating)
-	if !in.Draft && rating > 0 {
-		if err := s.SetRating(ctx, in.UserID, in.GameID, rating); err != nil {
-			return 0, err
-		}
-	}
-	if central := s.RatingForUser(ctx, in.UserID, in.GameID); central > 0 {
-		return central, nil
-	}
-	return rating, nil
+	return rating, rating > 0 && in.PrimaryRating
 }
 
 func (s *Store) CreateLog(ctx context.Context, in LogInput) (*models.Log, error) {
 	now := Now()
-	rating, err := s.ratingForLogSave(ctx, in)
-	if err != nil {
-		return nil, err
-	}
-	res, err := s.DB.ExecContext(ctx, `INSERT INTO logs(user_id,game_id,name,rating,review,spoiler,status,replay,mastered,
+	rating, primary := logRatingInput(in)
+	res, err := s.DB.ExecContext(ctx, `INSERT INTO logs(user_id,game_id,name,review_title,rating,review,spoiler,status,replay,mastered,
 		difficulty,platform_id,played_on_id,ownership,storefront,edition_game_id,started_at,finished_at,time_to_finish,
 		time_to_master,playtime,sync_sessions,primary_rating,language,draft,auto_created,created_at,updated_at)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-		in.UserID, in.GameID, in.Name, rating, in.Review, b2i(in.Spoiler), NormalizePlayedStatus(in.statusOr()), b2i(in.Replay),
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		in.UserID, in.GameID, in.Name, in.ReviewTitle, rating, in.Review, b2i(in.Spoiler), NormalizePlayedStatus(in.statusOr()), b2i(in.Replay),
 		b2i(in.Mastered), in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Storefront, in.EditionGameID,
 		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToMaster, in.Playtime,
-		b2i(in.SyncSessions), 0, in.Language, b2i(in.Draft), b2i(in.AutoCreated), now, now)
+		b2i(in.SyncSessions), b2i(primary), in.Language, b2i(in.Draft), b2i(in.AutoCreated), now, now)
 	if err != nil {
 		return nil, err
 	}
 	id, _ := res.LastInsertId()
+	if primary {
+		if err := s.pinLogRating(ctx, id, in.UserID, in.GameID); err != nil {
+			return nil, err
+		}
+	}
+	if err := s.syncGameRatingFromLogs(ctx, in.UserID, in.GameID); err != nil {
+		return nil, err
+	}
 	s.RefreshGameStats(ctx, in.GameID)
 	return s.LogByID(ctx, id)
 }
 
 func (s *Store) UpdateLog(ctx context.Context, id int64, in LogInput) (*models.Log, error) {
-	rating, err := s.ratingForLogSave(ctx, in)
+	rating, primary := logRatingInput(in)
+	_, err := s.DB.ExecContext(ctx, `UPDATE logs SET name=?,review_title=?,rating=?,review=?,spoiler=?,status=?,replay=?,mastered=?,
+		difficulty=?,platform_id=?,played_on_id=?,ownership=?,storefront=?,edition_game_id=?,started_at=?,finished_at=?,
+		time_to_finish=?,time_to_master=?,playtime=?,sync_sessions=?,primary_rating=?,language=?,draft=?,updated_at=? WHERE id=? AND user_id=?`,
+		in.Name, in.ReviewTitle, rating, in.Review, b2i(in.Spoiler), NormalizePlayedStatus(in.statusOr()), b2i(in.Replay), b2i(in.Mastered),
+		in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Storefront, in.EditionGameID,
+		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToMaster, in.Playtime,
+		b2i(in.SyncSessions), b2i(primary), in.Language, b2i(in.Draft), Now(), id, in.UserID)
 	if err != nil {
 		return nil, err
 	}
-	_, err = s.DB.ExecContext(ctx, `UPDATE logs SET name=?,rating=?,review=?,spoiler=?,status=?,replay=?,mastered=?,
-		difficulty=?,platform_id=?,played_on_id=?,ownership=?,storefront=?,edition_game_id=?,started_at=?,finished_at=?,
-		time_to_finish=?,time_to_master=?,playtime=?,sync_sessions=?,language=?,draft=?,updated_at=? WHERE id=? AND user_id=?`,
-		in.Name, rating, in.Review, b2i(in.Spoiler), NormalizePlayedStatus(in.statusOr()), b2i(in.Replay), b2i(in.Mastered),
-		in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Storefront, in.EditionGameID,
-		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToMaster, in.Playtime,
-		b2i(in.SyncSessions), in.Language, b2i(in.Draft), Now(), id, in.UserID)
-	if err != nil {
+	if primary {
+		if err := s.pinLogRating(ctx, id, in.UserID, in.GameID); err != nil {
+			return nil, err
+		}
+	}
+	if err := s.syncGameRatingFromLogs(ctx, in.UserID, in.GameID); err != nil {
 		return nil, err
 	}
 	s.RefreshGameStats(ctx, in.GameID)
 	return s.LogByID(ctx, id)
+}
+
+// ReviewInput is the per-playthrough review written by the editor's Review
+// tab. It never changes the log's playthrough fields.
+type ReviewInput struct {
+	Title   string
+	Body    string
+	Spoiler bool
+	Draft   bool
+}
+
+// SetLogReview writes only the review columns of one log.
+func (s *Store) SetLogReview(ctx context.Context, logID, userID int64, in ReviewInput) (*models.Log, error) {
+	in.Title = strings.TrimSpace(in.Title)
+	in.Body = strings.TrimSpace(in.Body)
+	if in.Title == "" && in.Body == "" {
+		if err := s.ClearLogReview(ctx, logID, userID); err != nil {
+			return nil, err
+		}
+		return nil, ErrNotFound
+	}
+	res, err := s.DB.ExecContext(ctx, `UPDATE logs SET review_title=?,review=?,spoiler=?,draft=?,updated_at=?
+		WHERE id=? AND user_id=? AND deleted_at IS NULL`,
+		in.Title, in.Body, b2i(in.Spoiler), b2i(in.Draft), Now(), logID, userID)
+	if err != nil {
+		return nil, err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return nil, ErrNotFound
+	}
+	l, err := s.LogByID(ctx, logID)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.syncGameRatingFromLogs(ctx, userID, l.GameID); err != nil {
+		return nil, err
+	}
+	if err := s.RefreshGameStats(ctx, l.GameID); err != nil {
+		return nil, err
+	}
+	return l, nil
+}
+
+// ClearLogReview empties the review columns of one log and leaves the
+// playthrough itself in place.
+func (s *Store) ClearLogReview(ctx context.Context, logID, userID int64) error {
+	var gameID int64
+	if err := s.DB.QueryRowContext(ctx, `SELECT game_id FROM logs WHERE id=? AND user_id=? AND deleted_at IS NULL`, logID, userID).Scan(&gameID); err != nil {
+		return ErrNotFound
+	}
+	if _, err := s.DB.ExecContext(ctx, `UPDATE logs SET review_title='',review='',spoiler=0,draft=0,updated_at=?
+		WHERE id=? AND user_id=?`, Now(), logID, userID); err != nil {
+		return err
+	}
+	s.DB.ExecContext(ctx, `UPDATE posts SET deleted_at=? WHERE subject_type='log' AND subject_id=? AND deleted_at IS NULL`, Now(), logID)
+	if err := s.syncGameRatingFromLogs(ctx, userID, gameID); err != nil {
+		return err
+	}
+	return s.RefreshGameStats(ctx, gameID)
 }
 
 // RateGame records a 0-10 rating on the game itself. It never creates a log,
@@ -245,11 +330,23 @@ func (s *Store) DeleteLog(ctx context.Context, id, userID int64) error {
 	if err := s.DB.QueryRowContext(ctx, `SELECT game_id FROM logs WHERE id=? AND user_id=?`, id, userID).Scan(&gameID); err != nil {
 		return ErrNotFound
 	}
-	if _, err := s.DB.ExecContext(ctx, `UPDATE logs SET deleted_at=? WHERE id=?`, Now(), id); err != nil {
+	now := Now()
+	if _, err := s.DB.ExecContext(ctx, `UPDATE logs SET deleted_at=? WHERE id=?`, now, id); err != nil {
 		return err
 	}
 	s.DB.ExecContext(ctx, `DELETE FROM activities WHERE log_id=?`, id)
+	s.hideLogInteractions(ctx, id, now)
+	if err := s.syncGameRatingFromLogs(ctx, userID, gameID); err != nil {
+		return err
+	}
 	return s.RefreshGameStats(ctx, gameID)
+}
+
+// hideLogInteractions retires the posts and comments that pointed at a deleted
+// log so its review no longer appears anywhere.
+func (s *Store) hideLogInteractions(ctx context.Context, logID int64, now string) {
+	s.DB.ExecContext(ctx, `UPDATE posts SET deleted_at=? WHERE subject_type='log' AND subject_id=? AND deleted_at IS NULL`, now, logID)
+	s.DB.ExecContext(ctx, `UPDATE comments SET deleted_at=? WHERE subject_type='log' AND subject_id=? AND deleted_at IS NULL`, now, logID)
 }
 
 // ModDeleteLog removes any user's log after a moderator review.
@@ -258,10 +355,17 @@ func (s *Store) ModDeleteLog(ctx context.Context, id int64) error {
 	if err := s.DB.QueryRowContext(ctx, `SELECT game_id FROM logs WHERE id=? AND deleted_at IS NULL`, id).Scan(&gameID); err != nil {
 		return ErrNotFound
 	}
-	if _, err := s.DB.ExecContext(ctx, `UPDATE logs SET deleted_at=? WHERE id=?`, Now(), id); err != nil {
+	now := Now()
+	if _, err := s.DB.ExecContext(ctx, `UPDATE logs SET deleted_at=? WHERE id=?`, now, id); err != nil {
 		return err
 	}
 	s.DB.ExecContext(ctx, `DELETE FROM activities WHERE log_id=?`, id)
+	s.hideLogInteractions(ctx, id, now)
+	var userID int64
+	s.DB.QueryRowContext(ctx, `SELECT user_id FROM logs WHERE id=?`, id).Scan(&userID)
+	if err := s.syncGameRatingFromLogs(ctx, userID, gameID); err != nil {
+		return err
+	}
 	return s.RefreshGameStats(ctx, gameID)
 }
 
@@ -271,6 +375,9 @@ func (s *Store) RestoreLog(ctx context.Context, id, userID int64) error {
 		return ErrNotFound
 	}
 	s.DB.ExecContext(ctx, `UPDATE logs SET deleted_at=NULL WHERE id=?`, id)
+	if err := s.syncGameRatingFromLogs(ctx, userID, gameID); err != nil {
+		return err
+	}
 	return s.RefreshGameStats(ctx, gameID)
 }
 
@@ -517,11 +624,11 @@ func (s *Store) SearchReviews(ctx context.Context, q string, limit, offset int, 
 	match := ftsQuery(q)
 	title := "%" + escapeLike(q) + "%"
 	if match != "" {
-		conds = append(conds, `(l.id IN (SELECT rowid FROM logs_fts WHERE logs_fts MATCH ?) OR g.title LIKE ? ESCAPE '\')`)
-		args = append(args, match, title)
+		conds = append(conds, `(l.id IN (SELECT rowid FROM logs_fts WHERE logs_fts MATCH ?) OR l.review_title LIKE ? ESCAPE '\' OR g.title LIKE ? ESCAPE '\')`)
+		args = append(args, match, title, title)
 	} else {
-		conds = append(conds, `g.title LIKE ? ESCAPE '\'`)
-		args = append(args, title)
+		conds = append(conds, `(l.review_title LIKE ? ESCAPE '\' OR g.title LIKE ? ESCAPE '\')`)
+		args = append(args, title, title)
 	}
 	if !includeAdult {
 		conds = append(conds, "g.adult=0")
@@ -1479,6 +1586,15 @@ func (s *Store) DeleteGameData(ctx context.Context, userID, gameID int64) error 
 		return err
 	}
 	defer tx.Rollback()
+	now := Now()
+	for _, stmt := range []string{
+		`UPDATE posts SET deleted_at=? WHERE subject_type='log' AND subject_id IN (SELECT id FROM logs WHERE user_id=? AND game_id=?)`,
+		`UPDATE comments SET deleted_at=? WHERE subject_type='log' AND subject_id IN (SELECT id FROM logs WHERE user_id=? AND game_id=?)`,
+	} {
+		if _, err := tx.ExecContext(ctx, stmt, now, userID, gameID); err != nil {
+			return err
+		}
+	}
 	for _, stmt := range []string{
 		`DELETE FROM play_sessions WHERE log_id IN (SELECT id FROM logs WHERE user_id=? AND game_id=?)`,
 		`DELETE FROM logs WHERE user_id=? AND game_id=?`,

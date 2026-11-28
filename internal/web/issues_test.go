@@ -412,18 +412,13 @@ func TestReviewTitlesWeb(t *testing.T) {
 	noRedirect := noRedirectClient(client)
 
 	code, form := getBody(t, client, ts.URL+"/games/review-title-game/log")
-	if code != http.StatusOK {
-		t.Fatalf("log form = %d", code)
-	}
-	for _, want := range []string{`name="name"`, `maxlength="200"`, "highlighted review widget"} {
-		if !strings.Contains(form, want) {
-			t.Errorf("log form missing %q", want)
-		}
+	if code != http.StatusOK || !strings.Contains(form, `data-log-tab="review"`) || !strings.Contains(form, "Save the log first") {
+		t.Fatalf("log form = %d, review tab state missing", code)
 	}
 
 	if got := postStatus(t, noRedirect, ts.URL+"/games/review-title-game/log", url.Values{
-		"_csrf": {sess.CSRF}, "name": {"  The First Climb  "}, "review": {"A full review body"},
-		"status": {"completed"}, "playtime": {"2.5"},
+		"_csrf": {sess.CSRF}, "name": {"First run"}, "review_title": {"  The First Climb  "},
+		"review": {"A full review body"}, "status": {"completed"}, "playtime": {"2.5"},
 	}); got != http.StatusSeeOther {
 		t.Fatalf("create titled review = %d", got)
 	}
@@ -431,8 +426,17 @@ func TestReviewTitlesWeb(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if log.Name != "The First Climb" {
-		t.Fatalf("saved title = %q", log.Name)
+	if log.Name != "First run" || log.ReviewTitle != "The First Climb" {
+		t.Fatalf("log title = %q, review title = %q", log.Name, log.ReviewTitle)
+	}
+	code, form = getBody(t, client, ts.URL+"/logs/"+itoa(log.ID)+"/edit?tab=review")
+	if code != http.StatusOK {
+		t.Fatalf("review tab = %d", code)
+	}
+	for _, want := range []string{`name="review_title"`, `maxlength="200"`, "highlighted review widget"} {
+		if !strings.Contains(form, want) {
+			t.Errorf("review tab missing %q", want)
+		}
 	}
 	reviewPath := "/users/titlealice/reviews/" + itoa(log.ID)
 	for _, path := range []string{
@@ -451,26 +455,44 @@ func TestReviewTitlesWeb(t *testing.T) {
 		}
 	}
 
-	// Editing through older forms that omit the title must preserve it.
+	// Editing the log title leaves the review title alone.
 	if got := postStatus(t, noRedirect, ts.URL+"/logs/"+itoa(log.ID)+"/edit", url.Values{
-		"_csrf": {sess.CSRF}, "status": {"completed"}, "review": {"A full review body"},
+		"_csrf": {sess.CSRF}, "status": {"completed"}, "name": {"Second run"}, "rating": {"8"},
 	}); got != http.StatusSeeOther {
-		t.Fatalf("edit without title field = %d", got)
+		t.Fatalf("edit log title = %d", got)
 	}
 	edited, _ := st.LogByID(ctx, log.ID)
-	if edited.Name != "The First Climb" {
-		t.Fatalf("editing cleared the title: %q", edited.Name)
+	if edited.Name != "Second run" || edited.ReviewTitle != "The First Climb" {
+		t.Fatalf("log edit changed review title: name %q, review %q", edited.Name, edited.ReviewTitle)
+	}
+	if edited.Review != "A full review body" {
+		t.Fatalf("log edit cleared the review body: %q", edited.Review)
 	}
 
-	// The field can be cleared, and the review page falls back to the game name.
-	if got := postStatus(t, noRedirect, ts.URL+"/logs/"+itoa(log.ID)+"/edit", url.Values{
-		"_csrf": {sess.CSRF}, "name": {"   "}, "status": {"completed"}, "review": {"A full review body"},
+	// Saving a review leaves the playthrough fields alone.
+	if got := postStatus(t, noRedirect, ts.URL+"/logs/"+itoa(log.ID)+"/review", url.Values{
+		"_csrf": {sess.CSRF}, "review_title": {"  A Better Title  "}, "review": {"A full review body"},
 	}); got != http.StatusSeeOther {
-		t.Fatalf("clear title = %d", got)
+		t.Fatalf("save review = %d", got)
+	}
+	saved, _ := st.LogByID(ctx, log.ID)
+	if saved.ReviewTitle != "A Better Title" || saved.Name != "Second run" || saved.Status != "completed" {
+		t.Fatalf("review save changed log fields: %+v", saved)
+	}
+
+	// The review title can be cleared, and the review page falls back to the
+	// game name without touching the log title.
+	if got := postStatus(t, noRedirect, ts.URL+"/logs/"+itoa(log.ID)+"/review", url.Values{
+		"_csrf": {sess.CSRF}, "review_title": {"   "}, "review": {"A full review body"},
+	}); got != http.StatusSeeOther {
+		t.Fatalf("clear review title = %d", got)
 	}
 	cleared, _ := st.LogByID(ctx, log.ID)
-	if cleared.Name != "" {
-		t.Fatalf("cleared title = %q", cleared.Name)
+	if cleared.ReviewTitle != "" {
+		t.Fatalf("cleared review title = %q", cleared.ReviewTitle)
+	}
+	if cleared.Name != "Second run" {
+		t.Fatalf("clearing the review title changed the log title to %q", cleared.Name)
 	}
 	_, reviewBody := getBody(t, client, ts.URL+reviewPath)
 	if !strings.Contains(reviewBody, "Review of Review Title Game") {

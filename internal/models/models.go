@@ -170,6 +170,7 @@ type Log struct {
 	Game          *Game
 	User          *User
 	Name          string
+	ReviewTitle   string  // independent of the log name
 	Rating        float64 // 0 means unrated; stored in half stars
 	Review        string
 	ReviewHTML    string

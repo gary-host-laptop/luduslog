@@ -110,7 +110,7 @@ func TestCentralRatingMigrationBackfill(t *testing.T) {
 	}
 }
 
-func TestCentralRatingIsIndependentFromLogs(t *testing.T) {
+func TestManualGameRatingIsIndependentFromLogs(t *testing.T) {
 	ctx := context.Background()
 	st := testStore(t)
 	user, _ := st.CreateUser(ctx, "ratinguser", "ratinguser@example.test", "hash", false)
@@ -131,8 +131,8 @@ func TestCentralRatingIsIndependentFromLogs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if log.Rating != 7 {
-		t.Fatalf("saved log mirrored rating %v, want 7", log.Rating)
+	if log.Rating != 0 {
+		t.Fatalf("saving a log copied the manual game rating %v, want 0", log.Rating)
 	}
 	if err := st.DeleteLog(ctx, log.ID, user.ID); err != nil {
 		t.Fatal(err)

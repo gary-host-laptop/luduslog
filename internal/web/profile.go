@@ -634,8 +634,12 @@ func (s *Server) reviewPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	comments, _ := s.st.CommentsFor(r.Context(), "log", id)
+	title := l.ReviewTitle
+	if title == "" {
+		title = "Review of " + l.Game.Title
+	}
 	data := reviewData{
-		Page:        s.page(r, l.Name),
+		Page:        s.page(r, title),
 		Log:         l,
 		Comments:    comments,
 		Likes:       s.st.CountLogLikes(r.Context(), id),
@@ -657,6 +661,18 @@ func (s *Server) reviewPage(w http.ResponseWriter, r *http.Request) {
 func reviewsByUser(st *store.Store, r *http.Request, userID int64, n int) []*models.Log {
 	logs, _, _ := st.UserLogs(r.Context(), userID, true, n, 0)
 	return logs
+}
+
+// reviewPath is the canonical permalink for a log's review. Reviews belong to
+// a playthrough, so the log id is the review id.
+func reviewPath(l *models.Log) string {
+	if l == nil {
+		return "/reviews"
+	}
+	if l.User != nil {
+		return "/users/" + l.User.Username + "/reviews/" + itoa(l.ID)
+	}
+	return "/reviews/" + itoa(l.ID)
 }
 
 func (s *Server) reviewByID(w http.ResponseWriter, r *http.Request) {

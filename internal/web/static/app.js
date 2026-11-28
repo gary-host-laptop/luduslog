@@ -388,8 +388,9 @@
     });
   }
 
-  // Log editor tabs. Panels stay in the document so a single form submission
-  // keeps every field; without JavaScript all panels remain visible.
+  // Log editor tabs. Each panel owns its own form, so switching tabs switches
+  // which form the sticky header save button submits. Without JavaScript all
+  // panels and their save buttons remain visible.
   document.querySelectorAll("[data-log-tabs]").forEach(function (root) {
     var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-log-tab]"));
     var panels = Array.prototype.slice.call(root.querySelectorAll("[data-log-panel]"));
@@ -405,13 +406,16 @@
       panels.forEach(function (panel) {
         panel.hidden = panel.getAttribute("data-log-panel") !== key;
       });
+      root.querySelectorAll("[data-log-save]").forEach(function (btn) {
+        btn.hidden = btn.getAttribute("data-log-save") !== key;
+      });
       if (history.replaceState) {
         var url = new URL(window.location.href);
         url.searchParams.set("tab", key);
-        history.replaceState(null, "", url.toString().replace(/\?tab=play$/, ""));
+        history.replaceState(null, "", url.toString().replace(/[?&]tab=logs$/, ""));
       }
     }
-    var initial = "play";
+    var initial = "logs";
     tabs.forEach(function (tab) {
       if (tab.getAttribute("aria-selected") === "true") initial = tab.getAttribute("data-log-tab");
     });

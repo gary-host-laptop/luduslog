@@ -1018,7 +1018,7 @@ func refreshGameStats(ctx context.Context, q execQueryer, id int64) error {
 	_, err := q.ExecContext(ctx, `UPDATE games SET
 		avg_rating=COALESCE((SELECT AVG(gr.rating) FROM game_ratings gr WHERE gr.game_id=games.id AND gr.rating>0),0),
 		rating_count=(SELECT COUNT(*) FROM game_ratings gr WHERE gr.game_id=games.id AND gr.rating>0),
-		reviews=(SELECT COUNT(*) FROM logs l WHERE l.game_id=games.id AND l.review<>'' AND l.deleted_at IS NULL),
+		reviews=(SELECT COUNT(*) FROM logs l WHERE l.game_id=games.id AND l.review<>'' AND l.draft=0 AND l.deleted_at IS NULL),
 		plays=(SELECT COUNT(*) FROM statuses st WHERE st.game_id=games.id AND st.played>0),
 		playing=(SELECT COUNT(*) FROM statuses st WHERE st.game_id=games.id AND st.shelf='playing'),
 		backlogs=(SELECT COUNT(*) FROM statuses st WHERE st.game_id=games.id AND st.shelf='backlog'),
@@ -1028,7 +1028,7 @@ func refreshGameStats(ctx context.Context, q execQueryer, id int64) error {
 		lists_count=(SELECT COUNT(DISTINCT le.list_id) FROM list_entries le JOIN lists li ON li.id=le.list_id WHERE le.game_id=games.id AND li.privacy IN ('public','unlisted','personal') AND li.deleted_at IS NULL),
 		popularity=(SELECT COUNT(*) FROM statuses st WHERE st.game_id=games.id AND (COALESCE(st.shelf,'')<>'' OR st.played>0))
 			+ 2*(SELECT COUNT(*) FROM game_likes gl WHERE gl.game_id=games.id)
-			+ 3*(SELECT COUNT(*) FROM logs l WHERE l.game_id=games.id AND l.review<>'' AND l.deleted_at IS NULL)
+			+ 3*(SELECT COUNT(*) FROM logs l WHERE l.game_id=games.id AND l.review<>'' AND l.draft=0 AND l.deleted_at IS NULL)
 		WHERE id=?`, id)
 	if err != nil {
 		return err

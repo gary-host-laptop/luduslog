@@ -92,7 +92,7 @@
       {{if .Spoiler}}<span class="pill">Spoilers</span>{{end}}
       <span class="pill">{{.Status}}</span>
     </div>
-    {{if .Name}}<div class="log-title">{{if .Review}}<a href="{{reviewPath .}}">{{.Name}}</a>{{else if and .User .Game}}<a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}</div>{{end}}
+    {{if or .Name .Review}}<div class="log-title">{{$title := .Name}}{{if .Review}}{{$title = .ReviewTitle}}{{if not $title}}{{$title = .Game.Title}}{{end}}{{end}}{{if .Review}}<a href="{{reviewPath .}}">{{$title}}</a>{{else if and .User .Game}}<a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">{{$title}}</a>{{else}}{{$title}}{{end}}</div>{{end}}
     {{if .Game}}<div class="muted"><a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{if .PlatformName}} · {{.PlatformName}}{{end}}{{if .Playtime}} · {{hours .Playtime}}{{end}}</div>{{end}}
     {{template "review_preview" .}}
     {{if .Review}}{{template "review_actions" .}}{{else if and .User .Game}}<div class="log-actions"><a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">View log →</a></div>{{end}}
@@ -127,7 +127,7 @@
     <div class="timeline-card timeline-review">
       {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
       <div class="timeline-card-body">
-        <h3><a href="{{reviewPath .}}">{{if .Name}}{{.Name}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
+        <h3><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
         <div class="log-head">{{if .Rating}}{{stars .Rating 5}}{{end}}{{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}}{{if .Spoiler}}<span class="pill">Spoilers</span>{{end}}</div>
         {{template "review_preview" .}}
         {{template "review_actions" .}}

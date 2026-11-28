@@ -20,7 +20,7 @@ func TestIssue73EditorPage(t *testing.T) {
 	platform := mustSaveGamePlatform(t, st, "PC")
 	mustSaveGamePlatform(t, st, "Nintendo 3DS")
 	game := mustSaveGame(t, st, &models.Game{IGDBID: -7302, Slug: "editor-game", Title: "Editor Game", Category: "main_game", ReleaseStatus: "released", Platforms: []models.Platform{{Name: "PC"}}})
-	first, _ := st.CreateLog(ctx, store.LogInput{UserID: user.ID, GameID: game.ID, Name: "First run", Status: "completed", Rating: 8, Review: "A full review", PlatformID: &platform})
+	first, _ := st.CreateLog(ctx, store.LogInput{UserID: user.ID, GameID: game.ID, Name: "First run", ReviewTitle: "A full review", Status: "completed", Rating: 8, Review: "Body", PlatformID: &platform})
 	second, _ := st.CreateLog(ctx, store.LogInput{UserID: user.ID, GameID: game.ID, Name: "Second run", Status: "replayed", Rating: 6, Mastered: true})
 	client, sess := authedClient(t, ts, st, user)
 
@@ -30,43 +30,54 @@ func TestIssue73EditorPage(t *testing.T) {
 	}
 	for _, want := range []string{
 		`class="log-editor-head"`, `data-log-tabs`,
-		`data-log-tab="play"`, `data-log-panel="play"`, `data-log-tab="journal"`, `data-log-panel="journal"`,
-		`data-log-tab="library"`, `data-log-panel="library"`, `data-log-tab="review"`, `data-log-panel="review"`,
-		`name="rating"`, `name="status"`,
+		`data-log-tab="logs"`, `data-log-panel="logs"`, `data-log-tab="journal"`, `data-log-panel="journal"`,
+		`data-log-tab="review"`, `data-log-panel="review"`, `data-log-tab="library"`, `data-log-panel="library"`,
+		`name="rating"`, `name="primary_rating"`, `name="status"`,
+		`name="review_title"`, `name="review"`, `name="spoiler"`, `name="draft"`,
 		`name="platform_id"`, `name="played_on_id"`, `name="edition_game_id"`, `name="language"`,
 		`name="playtime_hours"`, `name="playtime_minutes"`,
 		`name="time_to_finish_hours"`, `name="time_to_finish_minutes"`,
 		`name="time_to_master_hours"`, `name="time_to_master_minutes"`, `name="sync_sessions"`,
-		`name="difficulty"`, `name="replay"`, `name="mastered"`, `name="draft"`,
-		`name="game_shelf_form"`, `name="game_shelf" value="playing"`, `name="game_shelf" value="played"`,
-		`name="game_shelf" value="backlog"`, `name="game_shelf" value="wishlist"`,
+		`name="difficulty"`, `name="replay"`, `name="mastered"`,
+		`class="game-strip"`, `action="/games/editor-game/status"`, `action="/games/editor-game/game"`,
+		`name="shelf"`, `name="played"`,
 		`name="cover_url"`, `action="/logs/` + itoa(first.ID) + `/delete-all"`,
 		"Journal", "Add a session", "Custom cover", "Delete all data", ">Nintendo 3DS</option>",
 		`action="/logs/` + itoa(first.ID) + `/edit"`,
-		`href="/logs/` + itoa(first.ID) + `/edit?tab=play" aria-current="page"`,
-		`href="/logs/` + itoa(second.ID) + `/edit?tab=play"`,
+		`action="/logs/` + itoa(first.ID) + `/review"`,
+		`href="/logs/` + itoa(first.ID) + `/edit?tab=logs" aria-current="page"`,
+		`href="/logs/` + itoa(second.ID) + `/edit?tab=logs"`,
 		`class="log-chip log-chip-add"`, "Add log",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("editor missing %q", want)
 		}
 	}
-	for _, unwanted := range []string{"No logs yet", `name="log"`, `class="log-bar`, `<option value="playing"`, `<option value="backlog"`, `<option value="wishlist"`, `name="primary_rating"`, "primary rating"} {
+	for _, unwanted := range []string{"No logs yet", `data-log-tab="play"`, `data-log-panel="play"`, `name="game_shelf"`, `<option value="playing"`, `<option value="backlog"`, `<option value="wishlist"`, "Game tab"} {
 		if strings.Contains(body, unwanted) {
-			t.Errorf("editor still renders old log bar/status: %q", unwanted)
+			t.Errorf("editor still renders old layout: %q", unwanted)
 		}
 	}
+	if strings.Index(body, `class="log-chipbar"`) > strings.Index(body, `class="log-tabs"`) {
+		t.Error("log chips are not above the tabs")
+	}
+	if strings.Index(body, `class="game-strip"`) > strings.Index(body, `class="log-tabs"`) {
+		t.Error("the game strip is not outside the tabs")
+	}
 	if strings.Index(body, `name="rating"`) > strings.Index(body, `data-log-panel="journal"`) {
-		t.Error("rating is not in the Play panel")
+		t.Error("rating is not in the Logs panel")
 	}
-	if !strings.Contains(body, `value="6" checked`) {
-		t.Error("editor is not showing the central game rating")
+	if strings.Index(body, `name="review_title"`) < strings.Index(body, `data-log-panel="review"`) {
+		t.Error("review fields are not in the Review panel")
 	}
-	if strings.Index(body, `href="/logs/`+itoa(first.ID)+`/edit?tab=play"`) > strings.Index(body, `href="/logs/`+itoa(second.ID)+`/edit?tab=play"`) {
+	if !strings.Contains(body, `value="8" checked`) {
+		t.Error("editor is not showing this playthrough's rating")
+	}
+	if strings.Contains(body, `value="6" checked`) {
+		t.Error("editor is showing another playthrough's rating")
+	}
+	if strings.Index(body, `href="/logs/`+itoa(first.ID)+`/edit?tab=logs"`) > strings.Index(body, `href="/logs/`+itoa(second.ID)+`/edit?tab=logs"`) {
 		t.Error("log chips are not oldest first")
-	}
-	if strings.Contains(body, `style="max-width:720px"`) {
-		t.Error("editor still renders as a max-width card")
 	}
 
 	// Log-bar rename changes only the title.
@@ -88,7 +99,7 @@ func TestIssue73EditorPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := postStatus(t, noRedirectClient(client), ts.URL+"/games/editor-game/log", url.Values{
-		"_csrf": {sess.CSRF}, "name": {"Default status run"}, "review": {""},
+		"_csrf": {sess.CSRF}, "name": {"Default status run"},
 	}); got != http.StatusSeeOther {
 		t.Fatalf("create with default status = %d", got)
 	}
@@ -167,84 +178,108 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("log editor = %d", code)
 	}
-	playStart := strings.Index(body, `data-log-panel="play"`)
-	playEnd := strings.Index(body, `data-log-panel="journal"`)
+	logsStart := strings.Index(body, `data-log-panel="logs"`)
+	logsEnd := strings.Index(body, `data-log-panel="journal"`)
 	libraryStart := strings.Index(body, `data-log-panel="library"`)
 	libraryEnd := strings.Index(body, `data-log-panel="review"`)
-	if playStart < 0 || playEnd < playStart || libraryStart < 0 || libraryEnd < libraryStart {
+	if logsStart < 0 || logsEnd < logsStart || libraryStart < 0 || libraryEnd < libraryStart {
 		t.Fatal("editor panels were not rendered in the expected order")
 	}
-	play, library := body[playStart:playEnd], body[libraryStart:libraryEnd]
+	logs, library := body[logsStart:logsEnd], body[libraryStart:libraryEnd]
 	for _, panel := range []struct {
 		name string
 		html string
-	}{{"play", play}, {"library", library}} {
+	}{{"logs", logs}, {"library", library}} {
 		for _, want := range []string{`class="log-sheet"`, `class="log-band"`, `class="log-fields"`, `class="log-band-actions"`} {
 			if !strings.Contains(panel.html, want) {
 				t.Errorf("%s panel missing %q", panel.name, want)
 			}
 		}
-		for _, unwanted := range []string{`class="log-panel-grid"`, `class="log-section"`} {
-			if strings.Contains(panel.html, unwanted) {
-				t.Errorf("%s panel still uses old card layout %q", panel.name, unwanted)
-			}
+	}
+	for _, want := range []string{`class="log-rating-row"`, `class="log-toggle-row"`, `class="log-duration-pair"`, `name="primary_rating"`} {
+		if !strings.Contains(logs, want) {
+			t.Errorf("logs panel missing %q", want)
 		}
 	}
-	for _, want := range []string{`class="log-rating-row"`, `class="log-toggle-row"`, `class="log-duration-pair"`} {
-		if !strings.Contains(play, want) {
-			t.Errorf("play panel missing %q", want)
-		}
+	if strings.Contains(logs, `class="log-band-row"`) {
+		t.Error("the Logs panel still pairs game-level bands with playthrough bands")
+	}
+	rating := strings.Index(logs, `>Rating</h2>`)
+	playthrough := strings.Index(logs, `>This playthrough</h2>`)
+	time := strings.Index(logs, `>Time</h2>`)
+	details := strings.Index(logs, `>Play details</h2>`)
+	if rating < 0 || playthrough <= rating || time <= playthrough || details <= time {
+		t.Error("Logs sections are not ordered Rating, This playthrough, Time, Play details")
 	}
 	for _, want := range []string{`class="log-field log-field-wide"`, `class="log-band log-danger"`} {
 		if !strings.Contains(library, want) {
 			t.Errorf("library panel missing %q", want)
 		}
 	}
+	strip := body[strings.Index(body, `class="game-strip"`):logsStart]
+	if !strings.Contains(strip, `action="/games/`+game.Slug+`/status"`) || !strings.Contains(strip, `action="/games/`+game.Slug+`/game"`) {
+		t.Error("the game strip does not post to the status and game-save routes separately")
+	}
+	if !strings.Contains(strip, `name="shelf"`) || !strings.Contains(strip, `name="played"`) || !strings.Contains(strip, "Save game") {
+		t.Error("the game strip is missing the shelf menu, Times played, or Save game")
+	}
+}
 
-	var rows []string
-	for rest := play; ; {
-		row := divBlockContaining(rest, `class="log-band-row"`)
-		if row == "" {
-			break
-		}
-		rows = append(rows, row)
-		rest = rest[strings.Index(rest, row)+len(row):]
+func TestIssue73GameStripSavesShelfAndPlayed(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	user, _ := st.CreateUser(ctx, "gamestatususer", "gamestatususer@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{IGDBID: -7307, Slug: "gamestatus-game", Title: "Game Status Game", Category: "main_game", ReleaseStatus: "released"})
+	log, err := st.CreateLog(ctx, store.LogInput{UserID: user.ID, GameID: game.ID, Status: "played"})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if len(rows) != 2 {
-		t.Fatalf("play band rows = %d, want 2", len(rows))
+	client, sess := authedClient(t, ts, st, user)
+	plain := noRedirectClient(client)
+	back := "/games/" + game.Slug + "/log?log=" + itoa(log.ID) + "&tab=logs"
+
+	// The shelf menu saves on selection without touching the play counter.
+	if got := postStatus(t, plain, ts.URL+"/games/"+game.Slug+"/status", url.Values{
+		"_csrf": {sess.CSRF}, "shelf": {"playing"}, "return_to": {back},
+	}); got != http.StatusSeeOther {
+		t.Fatalf("save shelf = %d", got)
 	}
-	for _, want := range []string{`>Rating</h2>`, `>This game</h2>`} {
-		if !strings.Contains(rows[0], want) {
-			t.Errorf("first play row missing %q", want)
-		}
+	status, _ := st.StatusFor(ctx, user.ID, game.ID)
+	if status.Shelf != "playing" || status.Played != 1 || status.Backlog || status.Wishlist {
+		t.Fatalf("shelf not saved: %+v", status)
 	}
-	for _, want := range []string{`>This playthrough</h2>`, `>Time</h2>`} {
-		if !strings.Contains(rows[1], want) {
-			t.Errorf("second play row missing %q", want)
-		}
+
+	// Save game changes only Times played.
+	if got := postStatus(t, plain, ts.URL+"/games/"+game.Slug+"/game", url.Values{
+		"_csrf": {sess.CSRF}, "played": {"3"}, "return_to": {back},
+	}); got != http.StatusSeeOther {
+		t.Fatalf("save game = %d", got)
 	}
-	if !strings.Contains(play, `>Play details</h2>`) || strings.Contains(rows[1], `>Play details</h2>`) {
-		t.Error("Play details should be a full-width row outside the paired bands")
+	status, _ = st.StatusFor(ctx, user.ID, game.ID)
+	if status.Played != 3 || status.Shelf != "playing" {
+		t.Fatalf("game save did not keep the shelf or set the count: %+v", status)
 	}
-	if !strings.Contains(rows[0], `name="played"`) || !strings.Contains(rows[0], `name="game_shelf"`) {
-		t.Error("the game shelf and times played should be in the This game row")
+
+	// Saving the playthrough does not change the game-level shelf or count.
+	if got := postStatus(t, plain, ts.URL+"/logs/"+itoa(log.ID)+"/edit", url.Values{
+		"_csrf": {sess.CSRF}, "name": {"First run"}, "status": {"completed"}, "rating": {"8"},
+	}); got != http.StatusSeeOther {
+		t.Fatalf("save log = %d", got)
 	}
-	if !strings.Contains(rows[1], `name="status"`) || strings.Contains(rows[0], `name="status"`) {
-		t.Error("played status belongs under This playthrough, not This game")
+	status, _ = st.StatusFor(ctx, user.ID, game.ID)
+	if status.Played != 3 || status.Shelf != "playing" {
+		t.Fatalf("saving a log changed game-level data: %+v", status)
 	}
-	if !strings.Contains(rows[1], `Separate from your game shelf.`) {
-		t.Error("played status is missing its shelf hint")
+
+	// Not on a shelf clears the shelf and keeps the count.
+	if got := postStatus(t, plain, ts.URL+"/games/"+game.Slug+"/status", url.Values{
+		"_csrf": {sess.CSRF}, "shelf": {""}, "return_to": {back},
+	}); got != http.StatusSeeOther {
+		t.Fatalf("clear shelf = %d", got)
 	}
-	started := strings.Index(rows[1], `id="started_at"`)
-	finished := strings.Index(rows[1], `id="finished_at"`)
-	playtime := strings.Index(rows[1], `id="playtime-hours"`)
-	if started < 0 || finished <= started || playtime <= finished {
-		t.Error("Time should start with Started on and Finished on before the duration fields")
-	}
-	for _, want := range []string{`name="playtime_minutes"`, `name="time_to_finish_hours"`, `name="time_to_finish_minutes"`, `name="time_to_master_hours"`, `name="time_to_master_minutes"`} {
-		if !strings.Contains(rows[1], want) {
-			t.Errorf("time row missing %q", want)
-		}
+	status, _ = st.StatusFor(ctx, user.ID, game.ID)
+	if status.Shelf != "" || status.Played != 3 {
+		t.Fatalf("shelf was not cleared without changing the play count: %+v", status)
 	}
 }
 
@@ -276,7 +311,7 @@ func TestIssue73MinutePrecisionDurations(t *testing.T) {
 		t.Fatalf("durations = %v / %v / %v, want 1.5 / 12.25 / 30.75", log.Playtime, log.TimeToFinish, log.TimeToMaster)
 	}
 
-	_, body := getBody(t, client, ts.URL+"/logs/"+itoa(log.ID)+"/edit?tab=play")
+	_, body := getBody(t, client, ts.URL+"/logs/"+itoa(log.ID)+"/edit?tab=logs")
 	for _, want := range []string{
 		`name="playtime_hours" value="1"`, `name="playtime_minutes" value="30"`,
 		`name="time_to_finish_hours" value="12"`, `name="time_to_finish_minutes" value="15"`,
@@ -324,40 +359,6 @@ func TestIssue73LogChipsEmptyAndAddStates(t *testing.T) {
 	}
 	if strings.Contains(body, "Save this log before adding another") {
 		t.Error("saved-log editor still disables Add log")
-	}
-}
-
-func TestIssue73GameStatusFromPlayTab(t *testing.T) {
-	ts, st := testServer(t)
-	ctx := context.Background()
-	user, _ := st.CreateUser(ctx, "gamestatususer", "gamestatususer@example.test", "hash", false)
-	game := mustSaveGame(t, st, &models.Game{IGDBID: -7307, Slug: "gamestatus-game", Title: "Game Status Game", Category: "main_game", ReleaseStatus: "released"})
-	log, err := st.CreateLog(ctx, store.LogInput{UserID: user.ID, GameID: game.ID, Status: "played"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	client, sess := authedClient(t, ts, st, user)
-	target := ts.URL + "/logs/" + itoa(log.ID) + "/edit"
-	values := url.Values{
-		"_csrf":           {sess.CSRF},
-		"game_shelf_form": {"1"},
-		"game_shelf":      {"playing"},
-	}
-	if got := postStatus(t, noRedirectClient(client), target, values); got != http.StatusSeeOther {
-		t.Fatalf("save with game shelf = %d", got)
-	}
-	status, _ := st.StatusFor(ctx, user.ID, game.ID)
-	if status.Shelf != "playing" || status.Played < 1 || status.Backlog || status.Wishlist {
-		t.Fatalf("game shelf not saved: %+v", status)
-	}
-	values.Del("game_shelf")
-	values.Set("game_shelf_remove", "1")
-	if got := postStatus(t, noRedirectClient(client), target, values); got != http.StatusSeeOther {
-		t.Fatalf("clear game shelf = %d", got)
-	}
-	status, _ = st.StatusFor(ctx, user.ID, game.ID)
-	if status.Shelf != "" || status.Played != 1 {
-		t.Fatalf("game shelf was not cleared without changing the play count: %+v", status)
 	}
 }
 

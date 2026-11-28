@@ -229,7 +229,7 @@ func TestRateGameDoesNotCreateLogs(t *testing.T) {
 	if len(logs) != 1 {
 		t.Fatalf("logs after re-rating = %d, want 1", len(logs))
 	}
-	if logs[0].Review != "A precise climb" || logs[0].Status != "shelved" || !logs[0].Replay || logs[0].Rating != 4 {
+	if logs[0].Review != "A precise climb" || logs[0].Status != "shelved" || !logs[0].Replay || logs[0].Rating != 7 {
 		t.Fatalf("rating update overwrote the log: %+v", logs[0])
 	}
 
