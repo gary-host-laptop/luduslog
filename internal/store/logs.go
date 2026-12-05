@@ -390,6 +390,50 @@ func (s *Store) PurgeLog(ctx context.Context, id, userID int64) error {
 	return err
 }
 
+// ComposerLog is a lightweight playthrough record for the feed composer.
+type ComposerLog struct {
+	ID        int64
+	GameID    int64
+	Name      string
+	Status    string
+	UpdatedAt time.Time
+}
+
+// ComposerTarget is a game the composer can post about, with its playthroughs.
+type ComposerTarget struct {
+	Game  *models.Game
+	Shelf string
+	Logs  []ComposerLog
+}
+
+// EnsureLogForGame returns the newest non-draft log for a user+game, creating
+// a minimal auto-created log when none exists. It ensures games never have no
+// log, as required by the Playing shelf and composer flows.
+func (s *Store) EnsureLogForGame(ctx context.Context, userID, gameID int64) (*models.Log, error) {
+	l, err := s.latestNonDraftLogFor(ctx, userID, gameID)
+	if err == nil {
+		return l, nil
+	}
+	if err != ErrNotFound {
+		return nil, err
+	}
+	return s.CreateLog(ctx, LogInput{UserID: userID, GameID: gameID, Status: "playing", AutoCreated: true})
+}
+
+func (s *Store) latestNonDraftLogFor(ctx context.Context, userID, gameID int64) (*models.Log, error) {
+	l, err := scanLog(s.DB.QueryRowContext(ctx, `SELECT `+logCols+` FROM logs l
+		WHERE l.user_id=? AND l.game_id=? AND l.deleted_at IS NULL AND l.draft=0
+		ORDER BY l.created_at DESC, l.id DESC LIMIT 1`, userID, gameID))
+	if err == sql.ErrNoRows {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	s.hydrateLog(ctx, l)
+	return l, nil
+}
+
 // SessionLogFor returns the log that should contain a game-page session. If
 // the user has never logged the game it creates a minimal container log with
 // auto_created set so the log itself does not appear as a duplicate card.
@@ -404,6 +448,105 @@ func (s *Store) SessionLogFor(ctx context.Context, userID, gameID int64) (*model
 	// Shelf state is separate from a log's played status, so an auto-created
 	// session log always uses the neutral played outcome.
 	return s.CreateLog(ctx, LogInput{UserID: userID, GameID: gameID, Status: "played", AutoCreated: true})
+}
+
+// ComposerTargets returns the games currently on the user's Playing shelf,
+// newest first, with each game's non-draft playthroughs. Recently logged games
+// that are not on the Playing shelf stay out of this list; the composer search
+// is the way to post about them.
+func (s *Store) ComposerTargets(ctx context.Context, userID int64, playingLimit int) ([]ComposerTarget, error) {
+	if playingLimit <= 0 {
+		playingLimit = 50
+	}
+	var targets []ComposerTarget
+	seen := map[int64]bool{}
+
+	playing, err := s.DB.QueryContext(ctx, `SELECT `+gameCols+`
+		FROM statuses st JOIN games g ON g.id=st.game_id
+		WHERE st.user_id=? AND st.shelf='playing'
+		ORDER BY COALESCE(st.shelf_at,st.updated_at) DESC, g.id DESC LIMIT ?`, userID, playingLimit)
+	if err != nil {
+		return nil, err
+	}
+	for playing.Next() {
+		game, err := scanGame(playing)
+		if err != nil {
+			playing.Close()
+			return nil, err
+		}
+		if game == nil || seen[game.ID] {
+			continue
+		}
+		seen[game.ID] = true
+		targets = append(targets, ComposerTarget{Game: game, Shelf: "playing"})
+	}
+	if err := playing.Err(); err != nil {
+		playing.Close()
+		return nil, err
+	}
+	playing.Close()
+
+	ids := make([]int64, 0, len(targets))
+	for _, t := range targets {
+		if t.Game != nil {
+			ids = append(ids, t.Game.ID)
+		}
+	}
+	logs, err := s.ComposerLogsForGames(ctx, userID, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range targets {
+		if targets[i].Game != nil {
+			targets[i].Logs = logs[targets[i].Game.ID]
+			if len(targets[i].Logs) == 0 && targets[i].Shelf == "playing" {
+				if l, err := s.EnsureLogForGame(ctx, userID, targets[i].Game.ID); err == nil && l != nil {
+					targets[i].Logs = []ComposerLog{{ID: l.ID, GameID: l.GameID, Name: l.Name, Status: l.Status, UpdatedAt: l.CreatedAt}}
+					logs[targets[i].Game.ID] = targets[i].Logs
+				}
+			}
+		}
+	}
+	return targets, nil
+}
+
+// ComposerLogsForGames loads non-draft playthroughs for a set of games in one
+// query. Results are keyed by game ID and ordered by creation time, newest first.
+func (s *Store) ComposerLogsForGames(ctx context.Context, userID int64, gameIDs []int64) (map[int64][]ComposerLog, error) {
+	out := map[int64][]ComposerLog{}
+	seen := map[int64]bool{}
+	ids := make([]any, 0, len(gameIDs))
+	placeholders := make([]string, 0, len(gameIDs))
+	for _, id := range gameIDs {
+		if id <= 0 || seen[id] {
+			continue
+		}
+		seen[id] = true
+		ids = append(ids, id)
+		placeholders = append(placeholders, "?")
+	}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	args := append([]any{userID}, ids...)
+	rows, err := s.DB.QueryContext(ctx, `SELECT id,game_id,COALESCE(name,''),status,created_at
+		FROM logs
+		WHERE user_id=? AND deleted_at IS NULL AND draft=0 AND game_id IN (`+strings.Join(placeholders, ",")+`)
+		ORDER BY created_at DESC, id DESC`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var l ComposerLog
+		var created string
+		if err := rows.Scan(&l.ID, &l.GameID, &l.Name, &l.Status, &created); err != nil {
+			return nil, err
+		}
+		l.UpdatedAt = parseTime(created)
+		out[l.GameID] = append(out[l.GameID], l)
+	}
+	return out, rows.Err()
 }
 
 func (s *Store) LatestLogFor(ctx context.Context, userID, gameID int64) (*models.Log, error) {
@@ -814,6 +957,11 @@ func (s *Store) SetShelf(ctx context.Context, userID, gameID int64, shelf string
 			return err
 		}
 	}
+	if shelf == "playing" {
+		if _, err := s.EnsureLogForGame(ctx, userID, gameID); err != nil {
+			return err
+		}
+	}
 	if err := s.cleanupEmptyStatus(ctx, userID, gameID); err != nil {
 		return err
 	}
@@ -958,6 +1106,11 @@ func (s *Store) SetStatuses(ctx context.Context, userID, gameID int64, played, p
 		userID, gameID, playedCount, playedAt, shelf, shelfAt, now)
 	if err != nil {
 		return err
+	}
+	if shelf == "playing" {
+		if _, err := s.EnsureLogForGame(ctx, userID, gameID); err != nil {
+			return err
+		}
 	}
 	if err := s.cleanupEmptyStatus(ctx, userID, gameID); err != nil {
 		return err

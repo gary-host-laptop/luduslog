@@ -1,11 +1,14 @@
 {{define "content"}}
-<section class="section" style="margin-top:0">
+<section class="section feed-page" style="margin-top:0">
   <div class="section-head">
     <div>
       <h2>Feed</h2>
       <span class="muted">Activity from you and the people you follow</span>
     </div>
   </div>
-  {{template "timeline_stream" .Stream}}
+  <div class="feed-layout">
+    {{template "feed_composer" .Composer}}
+    <div class="feed-stream" aria-label="Activity stream">{{template "timeline_stream" .Stream}}</div>
+  </div>
 </section>
 {{end}}

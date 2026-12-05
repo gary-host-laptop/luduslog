@@ -10,6 +10,7 @@ func (s *Server) routes() {
 	// Discovery
 	m.HandleFunc("GET /{$}", s.home)
 	m.HandleFunc("GET /feed", s.requireUser(s.feedPage))
+	m.HandleFunc("GET /feed/composer/targets", s.requireUser(s.feedComposerTargets))
 	m.HandleFunc("GET /games", s.gamesIndex)
 	m.HandleFunc("GET /games/new", s.catalogEditor(s.newGameForm))
 	m.HandleFunc("POST /games/new", s.catalogEditor(s.newGameSubmit))

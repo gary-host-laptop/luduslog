@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"testing"
 
@@ -39,6 +40,14 @@ func TestIssue74CanonicalPostInteractions(t *testing.T) {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}
+	}
+	for _, want := range []string{`class="linklike post-reply"`, `<i class="ph-light ph-arrow-left icon"`} {
+		if !strings.Contains(feed, want) {
+			t.Errorf("feed reply action missing %q", want)
+		}
+	}
+	if reply, like := strings.Index(feed, `href="`+postPath+`#comments"`), strings.Index(feed, `action="`+postPath+`/like"`); reply < 0 || like < 0 || reply > like {
+		t.Errorf("reply action should precede like: reply=%d like=%d", reply, like)
 	}
 
 	if got := postStatus(t, noRedirectClient(client), ts.URL+postPath+"/like", url.Values{"_csrf": {sess.CSRF}, "return_to": {postPath}}); got != http.StatusSeeOther {
@@ -88,6 +97,446 @@ func TestIssue74CanonicalPostInteractions(t *testing.T) {
 	final, _ := st.PostByID(ctx, post.ID, reader.ID)
 	if final.Liked || final.Boosted || final.Likes != 0 || final.Boosts != 0 {
 		t.Fatalf("toggles did not undo: %+v", final)
+	}
+}
+
+func TestBoostPreviewShowsRatingContext(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	author, _ := st.CreateUser(ctx, "ratingauthor", "ratingauthor@example.test", "hash", false)
+	reader, _ := st.CreateUser(ctx, "ratingreader", "ratingreader@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{IGDBID: -7402, Slug: "celeste", Title: "Celeste", Category: "main_game", ReleaseStatus: "released"})
+	if err := st.AddActivity(ctx, author.ID, "rated", &game.ID, nil, nil, "8", "public"); err != nil {
+		t.Fatal(err)
+	}
+	var activityID int64
+	if err := st.DB.QueryRowContext(ctx, `SELECT id FROM activities WHERE user_id=? AND type='rated' AND game_id=? ORDER BY id DESC LIMIT 1`, author.ID, game.ID).Scan(&activityID); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.EnsurePosts(ctx, []int64{author.ID}); err != nil {
+		t.Fatal(err)
+	}
+	post, err := st.PostForSubject(ctx, "activity", activityID, reader.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Follow(ctx, reader.ID, author.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.TogglePostBoost(ctx, post.ID, reader.ID); err != nil {
+		t.Fatal(err)
+	}
+	client, _ := authedClient(t, ts, st, reader)
+
+	code, feed := getBody(t, client, ts.URL+"/feed")
+	if code != http.StatusOK {
+		t.Fatalf("feed status = %d", code)
+	}
+	for _, want := range []string{
+		"boosted a post",
+		`class="timeline-item timeline-boost`,
+		`class="timeline-copy"`,
+		`rated <a href="/games/celeste">Celeste</a>`,
+		`aria-label="8.0 out of 10"`,
+		`class="timeline-card timeline-activity"`,
+	} {
+		if !strings.Contains(feed, want) {
+			t.Errorf("boost preview missing %q", want)
+		}
+	}
+	for _, unwanted := range []string{`class="timeline-card timeline-boost"`, `class="log-head post-preview-meta"`, "View post →"} {
+		if strings.Contains(feed, unwanted) {
+			t.Errorf("boost preview still contains %q", unwanted)
+		}
+	}
+	if got := strings.Count(feed, `rated <a href="/games/celeste">Celeste</a>`); got != 2 {
+		t.Errorf("rating action should appear in the normal and boosted rows, got %d", got)
+	}
+}
+
+func TestBoostedReviewShowsPreviewNotWholeReview(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	author, _ := st.CreateUser(ctx, "boostreviewauthor", "boostreviewauthor@example.test", "hash", false)
+	reader, _ := st.CreateUser(ctx, "boostreviewreader", "boostreviewreader@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{IGDBID: -7403, Slug: "boosted-review-game", Title: "Boosted Review Game", Category: "main_game", ReleaseStatus: "released"})
+	tail := "UNTRUNCATED_REVIEW_TAIL_SHOULD_NOT_APPEAR"
+	review := "The opening scene sets the tone. " + strings.Repeat("More detail about the game. ", 40) + tail
+	log, err := st.CreateLog(ctx, store.LogInput{
+		UserID: author.ID, GameID: game.ID, Name: "A long review", ReviewTitle: "A long review",
+		Review: review, Status: "completed", Rating: 8,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Follow(ctx, reader.ID, author.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.EnsurePosts(ctx, []int64{author.ID}); err != nil {
+		t.Fatal(err)
+	}
+	post, err := st.PostForSubject(ctx, "log", log.ID, reader.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.TogglePostBoost(ctx, post.ID, reader.ID); err != nil {
+		t.Fatal(err)
+	}
+	client, _ := authedClient(t, ts, st, reader)
+
+	code, feed := getBody(t, client, ts.URL+"/feed")
+	if code != http.StatusOK {
+		t.Fatalf("feed status = %d", code)
+	}
+	for _, want := range []string{
+		`class="timeline-item timeline-boost`,
+		`class="timeline-card timeline-review"`,
+		`class="prose review-preview"`,
+		"The opening scene sets the tone.",
+	} {
+		if !strings.Contains(feed, want) {
+			t.Errorf("boosted review preview missing %q", want)
+		}
+	}
+	if strings.Contains(feed, tail) {
+		t.Error("boosted review rendered the whole review instead of a preview")
+	}
+}
+
+func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
+	cases := []struct {
+		name      string
+		postKind  string
+		action    string
+		cardClass string
+		content   string
+		unwanted  string
+		filter    string
+		setup     func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game)
+	}{
+		{
+			name:      "review",
+			postKind:  "review",
+			action:    `reviewed <a href="/games/mirror-game">Mirror Game</a>`,
+			cardClass: `class="timeline-card timeline-review"`,
+			content:   "A mirrored review",
+			filter:    "reviews",
+			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
+				if _, err := st.CreateLog(ctx, store.LogInput{
+					UserID: author.ID, GameID: game.ID, Name: "A mirrored review", ReviewTitle: "A mirrored review",
+					Review: "Review body for the mirrored feed test.", Status: "completed", Rating: 8,
+				}); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
+			name:      "log",
+			postKind:  "log",
+			action:    `completed <a href="/games/mirror-game">Mirror Game</a>`,
+			cardClass: `class="timeline-card timeline-review timeline-log"`,
+			content:   "Mirror Game",
+			filter:    "logs",
+			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
+				if _, err := st.CreateLog(ctx, store.LogInput{UserID: author.ID, GameID: game.ID, Name: "Mirror log", Status: "completed"}); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
+			name:      "session",
+			postKind:  "session",
+			action:    "played a session",
+			cardClass: `class="timeline-card timeline-session"`,
+			content:   "A session note for the mirror test",
+			filter:    "sessions",
+			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
+				log, err := st.CreateLog(ctx, store.LogInput{UserID: author.ID, GameID: game.ID, Name: "Session log", Status: "playing"})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := st.CreateSession(ctx, store.SessionInput{
+					LogID: log.ID, Note: "A session note for the mirror test", NotePrivacy: "everyone", Playtime: 2,
+				}); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
+			name:      "shelf",
+			postKind:  "shelf",
+			action:    `started playing <a href="/games/mirror-game">Mirror Game</a>`,
+			cardClass: `class="timeline-card timeline-activity"`,
+			content:   "A summary used by every mirrored activity.",
+			unwanted:  "playing:1",
+			filter:    "shelves",
+			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
+				if err := st.AddActivity(ctx, author.ID, "status", &game.ID, nil, nil, "playing:1", "public"); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
+			name:      "like",
+			postKind:  "like",
+			action:    `liked <a href="/games/mirror-game">Mirror Game</a>`,
+			cardClass: `class="timeline-card timeline-activity"`,
+			content:   "A summary used by every mirrored activity.",
+			filter:    "social",
+			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
+				if err := st.AddActivity(ctx, author.ID, "liked", &game.ID, nil, nil, "", "public"); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
+			name:      "rating",
+			postKind:  "rating",
+			action:    `rated <a href="/games/mirror-game">Mirror Game</a>`,
+			cardClass: `class="timeline-card timeline-activity"`,
+			content:   "A summary used by every mirrored activity.",
+			filter:    "social",
+			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
+				if err := st.AddActivity(ctx, author.ID, "rated", &game.ID, nil, nil, "8", "public"); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
+			name:      "list",
+			postKind:  "list",
+			action:    `added <a href="/games/mirror-game">Mirror Game</a> to <a href="/users/mirrorauthor/lists/mirror-list">Mirror List</a>`,
+			cardClass: `class="timeline-card timeline-activity"`,
+			content:   "A summary used by every mirrored activity.",
+			filter:    "lists",
+			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
+				list, err := st.CreateList(ctx, store.ListInput{UserID: author.ID, Title: "Mirror List"})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := st.AddActivity(ctx, author.ID, "list_add", &game.ID, nil, &list.ID, "", "public"); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ts, st := testServer(t)
+			ctx := context.Background()
+			author, _ := st.CreateUser(ctx, "mirrorauthor", "mirrorauthor@example.test", "hash", false)
+			reader, _ := st.CreateUser(ctx, "mirrorreader", "mirrorreader@example.test", "hash", false)
+			game := mustSaveGame(t, st, &models.Game{
+				IGDBID: -7410, Slug: "mirror-game", Title: "Mirror Game",
+				Summary: "A summary used by every mirrored activity.", Category: "main_game", ReleaseStatus: "released",
+			})
+			tc.setup(t, ctx, st, author, game)
+			if err := st.Follow(ctx, reader.ID, author.ID); err != nil {
+				t.Fatal(err)
+			}
+			if err := st.EnsurePosts(ctx, []int64{author.ID}); err != nil {
+				t.Fatal(err)
+			}
+			var postID int64
+			if err := st.DB.QueryRowContext(ctx, `SELECT id FROM posts WHERE user_id=? AND kind=? ORDER BY id DESC LIMIT 1`, author.ID, tc.postKind).Scan(&postID); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := st.TogglePostBoost(ctx, postID, reader.ID); err != nil {
+				t.Fatal(err)
+			}
+			client, _ := authedClient(t, ts, st, reader)
+
+			code, feed := getBody(t, client, ts.URL+"/feed")
+			if code != http.StatusOK {
+				t.Fatalf("feed status = %d", code)
+			}
+			for _, want := range []string{
+				"boosted a post",
+				`class="timeline-item timeline-boost`,
+				`class="timeline-boost-card"`,
+				"timeline-byline-compact",
+			} {
+				if !strings.Contains(feed, want) {
+					t.Errorf("boost wrapper missing %q", want)
+				}
+			}
+			cardStart := strings.Index(feed, `class="timeline-boost-card"`)
+			if cardStart < 0 {
+				t.Fatal("boost card wrapper not found")
+			}
+			actionsStart := strings.Index(feed[cardStart:], `class="post-actions"`)
+			if actionsStart < 0 {
+				t.Fatal("boost interactions not found after the card wrapper")
+			}
+			card := feed[cardStart : cardStart+actionsStart]
+			if strings.Contains(card, "@"+author.Username) {
+				t.Error("boosted card shows the author handle; compact byline should omit it")
+			}
+			if !strings.Contains(card, "timeline-byline-compact") {
+				t.Error("boosted card should use the compact byline")
+			}
+			if got := strings.Count(feed, tc.action); got != 2 {
+				t.Errorf("action %q appears %d times, want normal and boosted rows", tc.action, got)
+			}
+			if got := strings.Count(feed, tc.cardClass); got < 2 {
+				t.Errorf("card class %q appears %d times, want normal and boosted rows", tc.cardClass, got)
+			}
+			if got := strings.Count(feed, tc.content); got < 2 {
+				t.Errorf("content %q appears %d times, want normal and boosted rows", tc.content, got)
+			}
+			if strings.Contains(feed, "post-preview") {
+				t.Error("feed still renders the old post preview markup")
+			}
+			if tc.unwanted != "" && strings.Contains(feed, tc.unwanted) {
+				t.Errorf("feed renders raw activity target %q as prose", tc.unwanted)
+			}
+
+			code, filtered := getBody(t, client, ts.URL+"/feed?kind="+tc.filter)
+			if code != http.StatusOK {
+				t.Fatalf("filtered feed status = %d", code)
+			}
+			if !strings.Contains(filtered, "boosted a post") || !strings.Contains(filtered, `class="timeline-boost-card"`) {
+				t.Errorf("boosted %s missing from the %s filter", tc.postKind, tc.filter)
+			}
+			if got := strings.Count(filtered, tc.action); got != 2 {
+				t.Errorf("%s filter: action %q appears %d times, want normal and boosted rows", tc.filter, tc.action, got)
+			}
+			mismatch := "sessions"
+			if tc.filter == "sessions" {
+				mismatch = "reviews"
+			}
+			_, other := getBody(t, client, ts.URL+"/feed?kind="+mismatch)
+			if strings.Contains(other, "boosted a post") {
+				t.Errorf("boosted %s leaked into the %s filter", tc.postKind, mismatch)
+			}
+		})
+	}
+}
+
+func TestActivityFeedShowsGameCovers(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	alice, _ := st.CreateUser(ctx, "coveralice", "coveralice@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{IGDBID: -7403, Slug: "cover-game", Title: "Cover Game", Summary: "A cover-game description for the activity feed.", Category: "main_game", ReleaseStatus: "released"})
+	list, err := st.CreateList(ctx, store.ListInput{UserID: alice.ID, Title: "Cover list"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, activity := range []struct {
+		kind       string
+		listID     *int64
+		targetName string
+	}{
+		{kind: "status", targetName: "playing:1"},
+		{kind: "liked"},
+		{kind: "rated", targetName: "8"},
+		{kind: "list_add", listID: &list.ID},
+	} {
+		if err := st.AddActivity(ctx, alice.ID, activity.kind, &game.ID, nil, activity.listID, activity.targetName, "public"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	client, _ := authedClient(t, ts, st, alice)
+
+	code, feed := getBody(t, client, ts.URL+"/feed")
+	if code != http.StatusOK {
+		t.Fatalf("feed status = %d", code)
+	}
+	for _, want := range []string{"started playing", "liked", "rated", "added"} {
+		if !strings.Contains(feed, want) {
+			t.Errorf("feed missing %q", want)
+		}
+	}
+	if got := strings.Count(feed, `class="game-cover"`); got < 4 {
+		t.Errorf("activity covers = %d, want at least 4", got)
+	}
+	for _, want := range []string{`/games/cover-game`, "Cover Game", "Cover list", `class="timeline-activity-summary"`, "A cover-game description for the activity feed."} {
+		if !strings.Contains(feed, want) {
+			t.Errorf("feed missing %q", want)
+		}
+	}
+	if got := strings.Count(feed, "A cover-game description for the activity feed."); got < 4 {
+		t.Errorf("activity descriptions = %d, want at least 4", got)
+	}
+}
+
+func TestFeedComposerPlayingTargetsHideShelfPill(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	user, _ := st.CreateUser(ctx, "composeruser", "composeruser@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{IGDBID: -7404, Slug: "composer-game", Title: "Composer Game", Category: "main_game", ReleaseStatus: "released"})
+	if err := st.SetShelf(ctx, user.ID, game.ID, "playing"); err != nil {
+		t.Fatal(err)
+	}
+	oldGame := mustSaveGame(t, st, &models.Game{IGDBID: -7405, Slug: "old-composer-game", Title: "Old Composer Game", Category: "main_game", ReleaseStatus: "released"})
+	if err := st.SetShelf(ctx, user.ID, oldGame.ID, "played"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: user.ID, GameID: oldGame.ID, Name: "Old run", Status: "completed"}); err != nil {
+		t.Fatal(err)
+	}
+	client, _ := authedClient(t, ts, st, user)
+
+	code, feed := getBody(t, client, ts.URL+"/feed")
+	if code != http.StatusOK {
+		t.Fatalf("feed status = %d", code)
+	}
+	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `<span class="composer-field-label">Title</span>`, `<span class="composer-field-label">Time</span>`, `<span class="composer-time-unit" aria-hidden="true">hours</span>`, `<span class="composer-time-unit" aria-hidden="true">minutes</span>`} {
+		if !strings.Contains(feed, want) {
+			t.Errorf("feed missing %q", want)
+		}
+	}
+	if strings.Contains(feed, `<span class="pill">Playing</span>`) {
+		t.Error("composer target still renders a redundant Playing pill")
+	}
+	if strings.Contains(feed, `data-game-slug="old-composer-game"`) {
+		t.Error("composer target list includes a recently logged game that is not on the Playing shelf")
+	}
+	reviewTitle := strings.Index(feed, `name="review_title"`)
+	hours := strings.Index(feed, `name="playtime_hours"`)
+	spoiler := strings.Index(feed, `name="spoiler"`)
+	note := strings.Index(feed, `name="note"`)
+	if reviewTitle < 0 || hours < 0 || spoiler < 0 || note < 0 || reviewTitle > hours || hours > spoiler || spoiler > note {
+		t.Errorf("composer field order: review title=%d hours=%d spoiler=%d body=%d", reviewTitle, hours, spoiler, note)
+	}
+}
+
+func TestShelfRemovalDoesNotCreateFeedPost(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	user, _ := st.CreateUser(ctx, "shelfremove", "shelfremove@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{IGDBID: -7406, Slug: "shelf-remove-game", Title: "Shelf Remove Game", Category: "main_game", ReleaseStatus: "released"})
+	client, sess := authedClient(t, ts, st, user)
+	redirectless := noRedirectClient(client)
+
+	if code := postStatus(t, redirectless, ts.URL+"/games/"+game.Slug+"/status", url.Values{
+		"_csrf":     {sess.CSRF},
+		"shelf":     {"playing"},
+		"return_to": {"/feed"},
+	}); code != http.StatusSeeOther {
+		t.Fatalf("add to shelf status = %d", code)
+	}
+	if code := postStatus(t, redirectless, ts.URL+"/games/"+game.Slug+"/status", url.Values{
+		"_csrf":     {sess.CSRF},
+		"shelf":     {""},
+		"return_to": {"/feed"},
+	}); code != http.StatusSeeOther {
+		t.Fatalf("remove from shelf status = %d", code)
+	}
+
+	var activities, posts int
+	if err := st.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM activities
+		WHERE user_id=? AND type='status' AND game_id=? AND target_name='shelf:0'`, user.ID, game.ID).Scan(&activities); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM posts p
+		JOIN activities a ON a.id=p.subject_id AND p.subject_type='activity'
+		WHERE a.user_id=? AND a.type='status' AND a.game_id=? AND a.target_name='shelf:0'`, user.ID, game.ID).Scan(&posts); err != nil {
+		t.Fatal(err)
+	}
+	if activities != 0 || posts != 0 {
+		t.Fatalf("shelf removal created activities=%d posts=%d, want 0", activities, posts)
 	}
 }
 
@@ -172,5 +621,65 @@ func TestIssue76PostReportAndAdminPreview(t *testing.T) {
 	}
 	if !forwarded {
 		t.Errorf("forwarded report not marked: %+v", reports)
+	}
+}
+
+func TestTimelineReviewNamesGameAndUsesDescriptionStyle(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	user, _ := st.CreateUser(ctx, "reviewcarduser", "reviewcarduser@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{
+		IGDBID: -7407, Slug: "review-activity-game", Title: "Review Activity Game",
+		Summary: "A summary for the review activity game.", Category: "main_game", ReleaseStatus: "released",
+	})
+	if _, err := st.CreateLog(ctx, store.LogInput{
+		UserID: user.ID, GameID: game.ID, Name: "A considered review",
+		ReviewTitle: "A considered review", Review: "The review body should preview like a game description.",
+		Status: "completed", Rating: 9,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	client, _ := authedClient(t, ts, st, user)
+
+	code, feed := getBody(t, client, ts.URL+"/feed")
+	if code != http.StatusOK {
+		t.Fatalf("feed status = %d", code)
+	}
+	action := `reviewed <a href="/games/review-activity-game">Review Activity Game</a>`
+	if !strings.Contains(feed, action) {
+		t.Errorf("feed missing review action %q", action)
+	}
+	if strings.Contains(feed, "wrote a review") {
+		t.Error("feed still uses the generic review action")
+	}
+	if got := strings.Count(feed, "Review Activity Game"); got != 1 {
+		t.Errorf("game title appears %d times in the feed, want 1", got)
+	}
+	if !strings.Contains(feed, `class="prose review-preview"`) {
+		t.Error("review preview missing")
+	}
+	if !strings.Contains(feed, `class="timeline-review-title"`) {
+		t.Error("review title row missing")
+	}
+	if !strings.Contains(feed, `<span class="timeline-review-rating"><span class="stars"`) {
+		t.Error("review rating is not in the title row")
+	}
+
+	css, err := os.ReadFile("static/style.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		".timeline-review-title {",
+		"justify-content: space-between;",
+		".timeline-review-rating {",
+		".timeline-review .review-preview {",
+		"font-size: .82rem;",
+		"line-height: 1.4;",
+		"-webkit-line-clamp: 4;",
+	} {
+		if !strings.Contains(string(css), want) {
+			t.Errorf("review preview CSS missing %q", want)
+		}
 	}
 }

@@ -76,14 +76,17 @@ func (s *Server) attachPostInteractions(r *http.Request, item *models.TimelineIt
 
 type feedData struct {
 	Page
-	Stream timelineStream
+	Composer feedComposerData
+	Stream   timelineStream
 }
 
 func (s *Server) feedPage(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
 	owners := append([]int64{u.ID}, s.st.FollowingIDs(r.Context(), u.ID)...)
+	targets := s.composerTargets(r.Context(), u)
 	s.render(w, r, "feed", feedData{
-		Page:   s.page(r, "Feed"),
-		Stream: s.timelineStream(r, u.ID, owners, "/feed", false, 30),
+		Page:     s.page(r, "Feed"),
+		Composer: s.composerData(r, u, targets),
+		Stream:   s.timelineStream(r, u.ID, owners, "/feed", false, 30),
 	})
 }
