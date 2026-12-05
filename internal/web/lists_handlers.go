@@ -29,16 +29,19 @@ type listData struct {
 
 type listsData struct {
 	Page
-	Lists     []*models.List
-	Total     int
-	Tab       string
-	Sort      string
-	Dir       string
-	PageNum   int
-	Pages     int
-	Base      string
-	BaseQuery string
-	LoggedIn  bool
+	Lists       []*models.List
+	Total       int
+	Tab         string
+	Sort        string
+	Dir         string
+	PageNum     int
+	Pages       int
+	Base        string
+	BaseQuery   string
+	LoggedIn    bool
+	SortOptions []sortLink
+	SortDirHref string
+	SortDirAsc  bool
 }
 
 func listTab(raw string) string {
@@ -101,6 +104,9 @@ func (s *Server) listsDiscover(w http.ResponseWriter, r *http.Request) {
 		BaseQuery: base.Encode(),
 		LoggedIn:  u != nil,
 	}
+	data.SortOptions = listSortOptions("/lists", tab, sortKey, dir)
+	data.SortDirHref = reviewSortDirHref("/lists", tab, sortKey, dir)
+	data.SortDirAsc = dir == "asc"
 	s.render(w, r, "lists_discover", data)
 }
 

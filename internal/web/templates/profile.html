@@ -229,9 +229,10 @@
           <h2><a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a></h2>
           <div class="muted">{{if .Platform}}{{.Platform}}{{end}}{{if .Ownership}}{{if .Platform}} · {{end}}{{.Ownership}}{{end}}{{if .Tags}}{{range .Tags}} <span class="pill">#{{.}}</span>{{end}}{{end}}</div>
           <div class="pill-row">
-            {{if .Shelf}}<span class="pill">{{shelfLabel .Shelf}}</span>{{end}}
+            {{$shelfLabel := ""}}{{if .Shelf}}{{$shelfLabel = shelfLabel .Shelf}}{{end}}
+            {{if $shelfLabel}}<span class="pill">{{$shelfLabel}}</span>{{end}}
             {{if gt .Played 1}}<span class="pill">Played {{.Played}}×</span>{{end}}
-            <span class="pill">{{playedStatusLabel .PlayedStatus}}</span>
+            {{if .PlayedStatus}}{{$playedLabel := playedStatusLabel .PlayedStatus}}{{if ne $playedLabel $shelfLabel}}<span class="pill">{{$playedLabel}}</span>{{end}}{{end}}
             {{if .Mastered}}<span class="pill">Mastered</span>{{end}}
             {{if .HasReview}}<span class="pill">Review</span>{{end}}
             {{if .Drafts}}<span class="draft-badge">{{.Drafts}} draft</span>{{end}}

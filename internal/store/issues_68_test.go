@@ -19,7 +19,7 @@ func TestTimelineMergesSourcesAndPaginates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bare, err := st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Status: "playing"})
+	bare, err := st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Status: "completed"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +133,7 @@ func TestTimelineVisibilityAndMasterSwitch(t *testing.T) {
 	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
 	bob, _ := st.CreateUser(ctx, "bob", "bob@example.test", "hash", false)
 	game, _ := st.SaveGame(ctx, &models.Game{IGDBID: -6802, Slug: "visibility-game", Title: "Visibility Game", ReleaseStatus: "released"})
-	if _, err := st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Status: "played"}); err != nil {
+	if _, err := st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Status: "completed"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Review: "Visible review", Status: "played"}); err != nil {
@@ -251,5 +251,55 @@ func TestSessionAutoLogAndEventHygiene(t *testing.T) {
 	st.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM activities WHERE user_id=? AND type='follow' AND target_user=?`, alice.ID, bob.ID).Scan(&follows)
 	if follows != 1 {
 		t.Fatalf("follow events = %d, want 1", follows)
+	}
+}
+
+func TestTimelineSkipsBareLogsAndKeepsOutcomes(t *testing.T) {
+	ctx := context.Background()
+	st := testStore(t)
+	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
+	game, _ := st.SaveGame(ctx, &models.Game{IGDBID: -6805, Slug: "outcome-game", Title: "Outcome Game", ReleaseStatus: "released"})
+
+	bare, err := st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Status: "playing"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	completed, err := st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Status: "completed"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rated, err := st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Status: "played", Rating: 7})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	items, _, err := st.Timeline(ctx, alice.ID, []int64{alice.ID}, "all", "", 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[int64]bool{}
+	for _, item := range items {
+		if item.Kind == "log" && item.Log != nil {
+			seen[item.Log.ID] = true
+		}
+	}
+	if seen[bare.ID] {
+		t.Error("bare played log without details reached the timeline")
+	}
+	if !seen[completed.ID] {
+		t.Error("completed log was hidden from the timeline")
+	}
+	if !seen[rated.ID] {
+		t.Error("played log with a rating was hidden from the timeline")
+	}
+
+	logs, _, err := st.Timeline(ctx, alice.ID, []int64{alice.ID}, "logs", "", 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range logs {
+		if item.Kind == "log" && item.Log != nil && item.Log.ID == bare.ID {
+			t.Error("bare played log reached the logs filter")
+		}
 	}
 }

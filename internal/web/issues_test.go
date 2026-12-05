@@ -307,7 +307,7 @@ func TestRelatedGroupsExcludeSelfAndDuplicates(t *testing.T) {
 	}
 }
 
-func TestGamePageMetadataAndFranchiseFilter(t *testing.T) {
+func TestGamePageMetadataAndSeries(t *testing.T) {
 	ts, st := testServer(t)
 	mustSaveGame(t, st, &models.Game{
 		IGDBID: -911, Slug: "franchise-one", Title: "Franchise One", Franchise: "Saga",
@@ -335,12 +335,9 @@ func TestGamePageMetadataAndFranchiseFilter(t *testing.T) {
 		t.Error("series See all page does not list the franchise games")
 	}
 
-	_, filtered := getBody(t, http.DefaultClient, ts.URL+"/games?franchise=Saga")
-	if strings.Count(filtered, `class="game-card"`) != 2 || !strings.Contains(filtered, "Franchise One") {
-		t.Error("franchise query did not filter the games index")
-	}
-	if !strings.Contains(filtered, `name="franchise"`) || !strings.Contains(filtered, "Franchise: Saga") {
-		t.Error("franchise facet or active filter chip missing")
+	_, index := getBody(t, http.DefaultClient, ts.URL+"/games")
+	if strings.Contains(index, `name="franchise"`) || strings.Contains(index, "Franchise: Saga") {
+		t.Error("franchise filter is still rendered on the games index")
 	}
 }
 
@@ -357,7 +354,7 @@ func TestLogFormNewFieldsAndTimePreservation(t *testing.T) {
 	if code != 200 {
 		t.Fatalf("log form = %d", code)
 	}
-	for _, want := range []string{`name="language"`, `name="played_on_id"`, `name="edition_game_id"`, `value="completed"`, `name="time_to_finish_hours"`, `name="time_to_finish_minutes"`, `name="time_to_master_hours"`, `name="time_to_master_minutes"`, "Deluxe"} {
+	for _, want := range []string{`name="language"`, `name="played_on_id"`, `name="edition_game_id"`, `value="completed"`, `name="time_to_finish_hours"`, `name="time_to_finish_minutes"`, `name="time_to_extras_hours"`, `name="time_to_extras_minutes"`, `name="time_to_master_hours"`, `name="time_to_master_minutes"`, "Deluxe"} {
 		if !strings.Contains(form, want) {
 			t.Errorf("log form missing %q", want)
 		}
@@ -955,7 +952,7 @@ func TestGamePageActionDialogs(t *testing.T) {
 		`name="list_id" value="` + itoa(list.ID) + `"`,
 		"Shelf",
 		"Public · 0 games",
-		`href="/lists/new"`,
+		`href="/lists/new?game=dialog-game"`,
 		`action="/library"`,
 	} {
 		if !strings.Contains(page, want) {

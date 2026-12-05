@@ -367,18 +367,20 @@ func (s *Store) DeleteCommentByAPID(ctx context.Context, apID string) error {
 }
 
 // BoostItems returns local boosts by the supplied users, newest first.
-func (s *Store) BoostItems(ctx context.Context, userIDs []int64, limit int) ([]models.TimelineItem, error) {
+func (s *Store) BoostItems(ctx context.Context, userIDs []int64, kinds []string, limit int) ([]models.TimelineItem, error) {
 	userIDs = uniqueIDs(userIDs)
-	if len(userIDs) == 0 {
+	if len(userIDs) == 0 || len(kinds) == 0 {
 		return nil, nil
 	}
 	if limit <= 0 {
 		limit = 30
 	}
+	args := append(int64Args(userIDs), stringArgs(kinds)...)
+	args = append(args, limit)
 	rows, err := s.DB.QueryContext(ctx, `SELECT pb.post_id,pb.user_id,pb.created_at
 		FROM post_boosts pb JOIN posts p ON p.id=pb.post_id AND p.deleted_at IS NULL
-		WHERE pb.user_id IN (`+placeholders(len(userIDs))+`)
-		ORDER BY pb.created_at DESC LIMIT ?`, append(int64Args(userIDs), limit)...)
+		WHERE pb.user_id IN (`+placeholders(len(userIDs))+`) AND p.kind IN (`+placeholders(len(kinds))+`)
+		ORDER BY pb.created_at DESC LIMIT ?`, args...)
 	if err != nil {
 		return nil, err
 	}

@@ -128,7 +128,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
 	game, _ := st.SaveGame(ctx, &models.Game{IGDBID: -402, Slug: "cover-panel", Title: "Cover Panel", Summary: "Summary below the hero.", ReleaseStatus: "released",
 		CoverURL: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cover-panel.jpg"})
-	userLog, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Rating: 8, Review: "Solid", Status: "played"})
+	_, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Rating: 8, Review: "Solid", Status: "played"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		`Not on a shelf`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
 		`value="played" aria-current="true"`, `shelf-option-icon`,
 		`href="/games/cover-panel/log"`,
-		`href="/logs/` + strconv.FormatInt(userLog.ID, 10) + `/sessions"`,
+		`>Logs</a>`,
 		`action="/games/cover-panel/rate"`,
 		`value="8" checked`,
 		`8.0 out of 10`,
@@ -180,9 +180,10 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	likeStart := strings.Index(body, `class="game-like"`)
 	ratingStart := strings.Index(body, `class="game-user-rating"`)
 	logStart := strings.Index(body, `class="game-log-actions"`)
+	libActionsStart := strings.Index(body, `class="game-library-actions"`)
 	heroStatusStart := strings.Index(body, `class="status-bar"`)
-	if libStart < 0 || likeStart < libStart || ratingStart < likeStart || logStart < ratingStart || heroStatusStart < logStart {
-		t.Fatal("library card should order like, stars, log actions, then play status")
+	if libStart < 0 || likeStart < libStart || ratingStart < likeStart || logStart < ratingStart || libActionsStart < logStart || heroStatusStart < libActionsStart {
+		t.Fatal("library card should order like, stars, log actions, library actions, then play status")
 	}
 	if strings.Contains(body, "In your library") {
 		t.Fatal("library card still shows the 'In your library' label")
@@ -717,7 +718,7 @@ func TestProfilePolishAndInlineTrophies(t *testing.T) {
 	client, _ := authedClient(t, ts, st, alice)
 
 	_, body := getBody(t, client, ts.URL+"/users/polishalice")
-	for _, want := range []string{"Joined " + oldTime.Format("2006/01/02"), `class="profile-trophy-card"`, `class="timeline-item timeline-review"`} {
+	for _, want := range []string{"Joined " + oldTime.Format("2006/01/02"), `class="profile-trophy-card"`, `class="timeline-item timeline-review`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("profile missing %q", want)
 		}
@@ -1166,7 +1167,8 @@ func TestReviewListingControls(t *testing.T) {
 		`href="/reviews?tab=following&amp;sort=rating&amp;dir=desc"`,
 		`href="/reviews?tab=friends&amp;sort=popularity&amp;dir=desc"`,
 		`href="/reviews?tab=friends&amp;sort=rating&amp;dir=asc"`,
-		`class="sort-btn on"`,
+		`class="sort-picker-option on"`,
+		`class="sort-picker-current">Rating`,
 		"reviewbob",
 	} {
 		if !strings.Contains(body, want) {

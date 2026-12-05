@@ -22,7 +22,7 @@ func TestUnifiedTimelinePagesAndFilters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bare, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Status: "playing"})
+	bare, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Status: "completed"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +48,7 @@ func TestUnifiedTimelinePagesAndFilters(t *testing.T) {
 		t.Fatalf("profile overview = %d", code)
 	}
 	for _, want := range []string{
-		"Activity", "wrote a review", "logged a game", "played a session",
+		"Activity", "reviewed <a href=\"/games/timeline-web\">Timeline Web</a>", "completed <a href=\"/games/timeline-web\">Timeline Web</a>", "played a session",
 		"added <a href=\"/games/timeline-web\">Timeline Web</a> to Backlog",
 		"liked <a href=\"/games/timeline-web\">Timeline Web</a>",
 		"rated <a href=\"/games/timeline-web\">Timeline Web</a>",
@@ -86,7 +86,7 @@ func TestUnifiedTimelinePagesAndFilters(t *testing.T) {
 		t.Error("review filter included the wrong kinds")
 	}
 	_, logs := getBody(t, client, ts.URL+"/users/alice?kind=logs")
-	if !strings.Contains(logs, "logged a game") || strings.Contains(logs, "Timeline review body") {
+	if !strings.Contains(logs, "completed <a href=\"/games/timeline-web\">Timeline Web</a>") || strings.Contains(logs, "Timeline review body") {
 		t.Error("log filter included the wrong kinds")
 	}
 	_, sessions := getBody(t, client, ts.URL+"/users/alice?kind=sessions")
@@ -123,7 +123,7 @@ func TestTimelineFeedVisibilityAndPrivacySettings(t *testing.T) {
 	if err := st.Follow(ctx, alice.ID, bob.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.CreateLog(ctx, store.LogInput{UserID: bob.ID, GameID: game.ID, Status: "played"}); err != nil {
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: bob.ID, GameID: game.ID, Status: "completed"}); err != nil {
 		t.Fatal(err)
 	}
 	aliceClient, aliceSess := authedClient(t, ts, st, alice)
@@ -179,7 +179,7 @@ func TestFeedTabShowsFollowedTimeline(t *testing.T) {
 	if err := st.Follow(ctx, alice.ID, bob.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.CreateLog(ctx, store.LogInput{UserID: bob.ID, GameID: game.ID, Status: "played"}); err != nil {
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: bob.ID, GameID: game.ID, Status: "completed"}); err != nil {
 		t.Fatal(err)
 	}
 	client, _ := authedClient(t, ts, st, alice)
@@ -190,7 +190,7 @@ func TestFeedTabShowsFollowedTimeline(t *testing.T) {
 	}
 	for _, want := range []string{
 		`href="/feed" class="active"`, "Activity from you and the people you follow",
-		"Feed Tab Game", "logged a game", `href="/feed?kind=sessions"`,
+		"Feed Tab Game", "completed <a href=\"/games/feed-tab-game\">Feed Tab Game</a>", `href="/feed?kind=sessions"`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("feed missing %q", want)
@@ -223,8 +223,10 @@ func TestGamePageSessionCreatesAutoLog(t *testing.T) {
 	game := mustSaveGame(t, st, &models.Game{IGDBID: -6813, Slug: "session-entry-game", Title: "Session Entry Game", ReleaseStatus: "released"})
 	client, sess := authedClient(t, ts, st, alice)
 	_, page := getBody(t, client, ts.URL+"/games/session-entry-game")
-	if !strings.Contains(page, "Log a play session") || !strings.Contains(page, `action="/games/session-entry-game/sessions"`) {
-		t.Fatal("game page has no session entry point")
+	for _, unwanted := range []string{"Log a play session", "Play sessions", `action="/games/session-entry-game/sessions"`} {
+		if strings.Contains(page, unwanted) {
+			t.Fatalf("game page still exposes a session entry: %q", unwanted)
+		}
 	}
 	noRedirect := &http.Client{Jar: client.Jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := noRedirect.PostForm(ts.URL+"/games/session-entry-game/sessions", url.Values{
@@ -256,5 +258,49 @@ func TestGamePageSessionCreatesAutoLog(t *testing.T) {
 	_, sessionsPage := getBody(t, client, ts.URL+"/users/alice?kind=sessions")
 	if !strings.Contains(sessionsPage, "Session from the game page") {
 		t.Error("game-page session missing from Activity")
+	}
+}
+
+func TestFeedSkipsBareLogsAndLabelsOutcomes(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
+	bob, _ := st.CreateUser(ctx, "bob", "bob@example.test", "hash", false)
+	bareGame := mustSaveGame(t, st, &models.Game{IGDBID: -6815, Slug: "bare-log-game", Title: "Bare Log Game", ReleaseStatus: "released"})
+	doneGame := mustSaveGame(t, st, &models.Game{IGDBID: -6816, Slug: "done-log-game", Title: "Done Log Game", ReleaseStatus: "released"})
+	if err := st.Follow(ctx, alice.ID, bob.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: bob.ID, GameID: bareGame.ID, Status: "playing"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: bob.ID, GameID: doneGame.ID, Status: "completed"}); err != nil {
+		t.Fatal(err)
+	}
+	client, _ := authedClient(t, ts, st, alice)
+
+	code, feed := getBody(t, client, ts.URL+"/feed")
+	if code != http.StatusOK {
+		t.Fatalf("feed = %d", code)
+	}
+	if strings.Contains(feed, "/users/bob/logs/bare-log-game") {
+		t.Error("bare played log rendered as a feed card")
+	}
+	if !strings.Contains(feed, `completed <a href="/games/done-log-game">Done Log Game</a>`) {
+		t.Error("completed log is missing its outcome-aware action")
+	}
+	if !strings.Contains(feed, "/users/bob/logs/done-log-game") {
+		t.Error("completed log is missing its log link")
+	}
+
+	code, logs := getBody(t, client, ts.URL+"/feed?kind=logs")
+	if code != http.StatusOK {
+		t.Fatalf("logs feed = %d", code)
+	}
+	if strings.Contains(logs, "/users/bob/logs/bare-log-game") {
+		t.Error("bare played log rendered in the logs filter")
+	}
+	if !strings.Contains(logs, `completed <a href="/games/done-log-game">Done Log Game</a>`) {
+		t.Error("logs filter dropped the completed log")
 	}
 }

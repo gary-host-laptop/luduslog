@@ -1531,7 +1531,7 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 		COALESCE((SELECT COUNT(*) FROM logs l WHERE l.user_id=x.user_id AND l.game_id=x.game_id AND l.deleted_at IS NULL AND l.draft=1),0),
 		COALESCE((SELECT COUNT(*) FROM logs l WHERE l.user_id=x.user_id AND l.game_id=x.game_id AND l.deleted_at IS NULL),0),
 		COALESCE((SELECT l.id FROM logs l WHERE l.user_id=x.user_id AND l.game_id=x.game_id AND l.deleted_at IS NULL ORDER BY l.updated_at DESC LIMIT 1),0),
-		COALESCE((SELECT l.status FROM logs l WHERE l.user_id=x.user_id AND l.game_id=x.game_id AND l.deleted_at IS NULL ORDER BY l.updated_at DESC LIMIT 1),'played'),
+		COALESCE((SELECT l.status FROM logs l WHERE l.user_id=x.user_id AND l.game_id=x.game_id AND l.deleted_at IS NULL ORDER BY l.updated_at DESC LIMIT 1),''),
 		COALESCE((SELECT le.ownership FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
 		COALESCE((SELECT p.name FROM library_entries le JOIN platforms p ON p.id=le.platform_id
 			WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
@@ -1567,7 +1567,11 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 		row.Wishlist = row.Shelf == "wishlist"
 		row.Mastered = mastered == 1
 		row.HasReview = review == 1
-		row.PlayedStatus = NormalizePlayedStatus(playedStatus)
+		// No log means no playthrough outcome; leave it blank so a shelf-only
+		// game doesn't read as played.
+		if playedStatus != "" {
+			row.PlayedStatus = NormalizePlayedStatus(playedStatus)
+		}
 		row.Ownership = ownership
 		row.Platform = platform
 		row.UpdatedAt = parseTime(updated)

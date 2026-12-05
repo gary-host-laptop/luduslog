@@ -82,6 +82,34 @@ func timelineKey(kind string, id int64) string {
 	return fmt.Sprintf("%s:%020d", kind, id)
 }
 
+// logHasFeedDetail reports whether a plain log says anything beyond "this game
+// exists in my library". A bare log with the default played status and no
+// rating, time, dates or metadata duplicates the shelf event, so the timeline
+// leaves it out. Reviews always count, and every non-default play outcome is
+// meaningful on its own.
+func logHasFeedDetail(l *models.Log) bool {
+	if l == nil || l.Review != "" {
+		return true
+	}
+	if NormalizePlayedStatus(l.Status) != "played" {
+		return true
+	}
+	if l.Rating != 0 || l.Playtime != 0 ||
+		l.TimeToFinish != 0 || l.TimeToExtras != 0 || l.TimeToMaster != 0 {
+		return true
+	}
+	if l.StartedAt != "" || l.FinishedAt != "" {
+		return true
+	}
+	if l.PlatformID != nil || l.PlayedOnID != nil || l.EditionGameID != nil {
+		return true
+	}
+	if l.Ownership != "" || l.Storefront != "" || l.Difficulty != "" || l.Language != "" {
+		return true
+	}
+	return false
+}
+
 func timelineCursorTime(raw string) (time.Time, string, bool) {
 	at, key, ok := strings.Cut(raw, "|")
 	if !ok || key == "" {
@@ -219,6 +247,9 @@ func (s *Store) Timeline(ctx context.Context, viewerID int64, ownerIDs []int64, 
 			if !timelineKindWanted(filter, kind) {
 				continue
 			}
+			if kind == "log" && !logHasFeedDetail(l) {
+				continue
+			}
 			items = append(items, models.TimelineItem{
 				Key: timelineKey("log", l.ID), Kind: kind, At: l.CreatedAt, Log: l,
 				PostSubjectType: "log", PostSubjectID: l.ID,
@@ -347,7 +378,13 @@ func (s *Store) Timeline(ctx context.Context, viewerID int64, ownerIDs []int64, 
 		}
 	}
 
-	if boosts, err := s.BoostItems(ctx, ownerIDs, fetch); err == nil && timelineKindWanted(filter, "all") {
+	boostKinds := make([]string, 0, 7)
+	for _, kind := range []string{"review", "log", "session", "shelf", "like", "rating", "list"} {
+		if timelineKindWanted(filter, kind) {
+			boostKinds = append(boostKinds, kind)
+		}
+	}
+	if boosts, err := s.BoostItems(ctx, ownerIDs, boostKinds, fetch); err == nil {
 		items = append(items, boosts...)
 	}
 

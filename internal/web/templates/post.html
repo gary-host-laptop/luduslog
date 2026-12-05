@@ -27,13 +27,18 @@
       <button class="linklike{{if .Boosted}} on{{end}}" type="submit" aria-pressed="{{.Boosted}}"><i class="ph-light ph-repeat icon" aria-hidden="true"></i>Boost{{if .Boosts}} · {{.Boosts}}{{end}}</button>
     </form>
     <a class="linklike" href="#comments"><i class="ph-light ph-chat-circle icon" aria-hidden="true"></i>{{if .Comments}}{{.Comments}}{{else}}Reply{{end}}</a>
-    <a class="linklike post-report" href="/report?target_type=post&target_id={{.ID}}&return_to={{$.Path}}">Report</a>
-    {{if and $.User (eq $.User.ID .UserID)}}
-    <form class="inline-form" method="post" action="/posts/{{.ID}}/delete" onsubmit="return confirm('Delete this post?')">
-      <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="return_to" value="/feed">
-      <button class="linklike" type="submit">Delete</button>
-    </form>
-    {{end}}
+    <details class="post-more">
+      <summary title="More actions" aria-label="More actions"><i class="ph-light ph-dots-three icon" aria-hidden="true"></i></summary>
+      <div class="menu-panel">
+        <a href="/report?target_type=post&target_id={{.ID}}&return_to={{$.Path}}"><i class="ph-light ph-flag icon" aria-hidden="true"></i>Report</a>
+        {{if and $.User (eq $.User.ID .UserID)}}
+        <form method="post" action="/posts/{{.ID}}/delete" onsubmit="return confirm('Delete this post?')">
+          <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="return_to" value="/feed">
+          <button class="menu-action" type="submit"><i class="ph-light ph-trash icon" aria-hidden="true"></i>Delete</button>
+        </form>
+        {{end}}
+      </div>
+    </details>
   </div>
 </article>
 {{end}}

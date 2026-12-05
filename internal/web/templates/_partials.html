@@ -70,7 +70,7 @@
 
 {{define "review_preview"}}
 {{if .Review}}
-<div class="prose review-preview">{{if .Spoiler}}<details><summary>This review contains spoilers</summary>{{truncate (plain .Review) 500}}</details>{{else}}{{truncate (plain .Review) 500}}{{end}}</div>
+<div class="prose review-preview{{if .Spoiler}} has-spoiler{{end}}">{{if .Spoiler}}<details><summary>This review contains spoilers</summary>{{truncate (plain .Review) 500}}</details>{{else}}{{truncate (plain .Review) 500}}{{end}}</div>
 {{end}}
 {{end}}
 
@@ -100,82 +100,118 @@
 </article>
 {{end}}
 
-{{define "timeline_item"}}
-<article class="timeline-item timeline-{{.Kind}}">
-  {{if .User}}<a class="timeline-avatar" href="/users/{{.User.Username}}"><img class="avatar avatar-sm" src="{{avatar .User}}" alt=""></a>{{end}}
-  <div class="timeline-body">
-    <div class="timeline-head">
-      {{if .User}}<a href="/users/{{.User.Username}}"><strong>{{.User.Username}}</strong></a>{{else}}<span class="muted">Someone</span>{{end}}
-      {{if eq .Kind "boost"}} boosted a post{{else if eq .Kind "review"}} wrote a review{{else if eq .Kind "log"}} logged a game{{else if eq .Kind "session"}} played a session{{else if eq .Kind "follow"}} {{with .TargetUser}}<a href="/users/{{.Username}}">@{{.Username}}</a>{{end}}{{end}}
-      <span class="feed-time">{{timeago .At}}</span>
-    </div>
+{{define "feed_byline"}}
+<div class="timeline-byline{{if .compact}} timeline-byline-compact{{end}}">
+  {{with .user}}
+  <a class="timeline-avatar" href="/users/{{.Username}}"><img class="avatar {{if $.compact}}avatar-xs{{else}}avatar-sm{{end}}" src="{{avatar .}}" alt=""></a>
+  <div class="timeline-author">
+    <a href="/users/{{.Username}}"><strong>{{.Username}}</strong></a>
+    {{if not $.compact}}<span class="muted">@{{.Username}}</span>{{end}}
+  </div>
+  {{else}}<span class="muted">Someone</span>{{end}}
+  <span class="feed-time">{{timeago .at}}</span>
+</div>
+{{end}}
 
-    {{if eq .Kind "boost"}}{{with .Post}}
-    <div class="timeline-card timeline-boost">
-      <div class="timeline-card-body">
-        <div class="log-head">
-          {{with .User}}<a class="byline-author" href="/users/{{.Username}}"><img class="avatar avatar-xs" src="{{avatar .}}" alt=""> {{.Username}}</a>{{end}}
-          {{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}}
-          <span class="feed-time">{{timeago .CreatedAt}}</span>
-        </div>
-        <h3><a href="/posts/{{.ID}}">{{if and .Log .Log.Name}}{{.Log.Name}}{{else if .Game}}{{.Game.Title}}{{else}}{{.Kind}}{{end}}</a></h3>
-        {{if .Body}}<div class="prose review-preview">{{truncate (plain .Body) 420}}</div>{{end}}
-        <div class="log-actions"><a href="/posts/{{.ID}}">Open post →</a></div>
-      </div>
+{{define "feed_post"}}
+{{$kind := .kind}}
+{{$timelineClass := "timeline-head"}}
+{{if or (eq $kind "shelf") (eq $kind "like") (eq $kind "rating") (eq $kind "list")}}{{$timelineClass = "timeline-copy"}}{{end}}
+<div class="{{$timelineClass}}{{if eq $kind "shelf"}} timeline-shelf{{end}}">
+  {{if eq $kind "review"}}reviewed {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{else}}a game{{end}}
+  {{else if eq $kind "log"}}{{with .log}}{{playedStatusVerb .Status}} {{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{else}}a game{{end}}{{end}}
+  {{else if eq $kind "session"}}played a session
+  {{else if eq $kind "shelf"}}{{$action := shelfAction .target}}{{$action.Verb}} {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}} {{$action.Detail}}
+  {{else if eq $kind "like"}}liked {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}}
+  {{else if eq $kind "rating"}}{{$score := atof .target}}rated {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}}{{if $score}} {{stars $score 5}}{{end}}
+  {{else if eq $kind "list"}}added {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}}{{if .list}} to <a href="/users/{{.list.User.Username}}/lists/{{.list.Slug}}">{{.list.Title}}</a>{{end}}
+  {{end}}
+</div>
+{{if eq $kind "review"}}{{with .log}}
+<div class="timeline-card timeline-review">
+  {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
+  <div class="timeline-card-body">
+    <div class="timeline-review-title">
+      <h3><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
+      {{if .Rating}}<span class="timeline-review-rating">{{stars .Rating 5}}</span>{{end}}
     </div>
-    {{end}}{{else if eq .Kind "review"}}{{with .Log}}
-    <div class="timeline-card timeline-review">
-      {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
-      <div class="timeline-card-body">
-        <h3><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
-        <div class="log-head">{{if .Rating}}{{stars .Rating 5}}{{end}}{{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}}{{if .Spoiler}}<span class="pill">Spoilers</span>{{end}}</div>
-        {{template "review_preview" .}}
-        {{template "review_actions" .}}
-      </div>
+    {{if .Spoiler}}<div class="log-head"><span class="pill">Spoilers</span></div>{{end}}
+    {{template "review_preview" .}}
+    {{template "review_actions" .}}
+  </div>
+</div>
+{{end}}{{else if eq $kind "log"}}{{with .log}}
+<div class="timeline-card timeline-review timeline-log">
+  {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
+  <div class="timeline-card-body">
+    <div class="timeline-review-title">
+      <h3>{{if and .User .Game}}<a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">{{if .Name}}{{.Name}}{{else}}{{.Game.Title}}{{end}}</a>{{else if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{else}}Log{{end}}</h3>
+      <div class="timeline-review-rating log-head">{{if .Rating}}{{stars .Rating 5}}{{end}}{{if .Playtime}}<span>{{hours .Playtime}}</span>{{end}}</div>
     </div>
-    {{end}}{{else if eq .Kind "log"}}{{with .Log}}
-    <div class="timeline-card timeline-compact">
-      {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
-      <div class="timeline-card-body">
-        <h3>{{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}}</h3>
-        <div class="log-head">{{if .Rating}}{{stars .Rating 5}}{{end}}<span class="pill">{{.Status}}</span>{{if .Playtime}}<span>{{hours .Playtime}}</span>{{end}}<span>{{date .CreatedAt}}</span></div>
-        {{if and .User .Game}}<div class="log-actions"><a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">View log →</a></div>{{end}}
-      </div>
+    {{if and .Game .Game.Summary}}<div class="timeline-activity-summary">{{plain .Game.Summary}}</div>{{end}}
+    {{if and .User .Game}}<div class="log-actions"><a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">View log →</a></div>{{end}}
+  </div>
+</div>
+{{end}}{{else if eq $kind "session"}}{{with .session}}
+<div class="timeline-card timeline-session">
+  {{if $.game}}<a href="/games/{{$.game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover $.game}}" alt=""></a>{{end}}
+  <div class="timeline-card-body">
+    <div class="timeline-session-head">
+      <h3>{{if $.game}}<a href="/games/{{$.game.Slug}}">{{$.game.Title}}</a>{{end}}</h3>
+      {{if .Playtime}}<span class="timeline-session-time">{{hours .Playtime}}</span>{{end}}
     </div>
-    {{end}}{{else if eq .Kind "session"}}{{with .Session}}
-    <div class="timeline-card timeline-session">
-      {{if $.Game}}<a href="/games/{{$.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover $.Game}}" alt=""></a>{{end}}
-      <div class="timeline-card-body">
-        <h3>{{if $.Game}}<a href="/games/{{$.Game.Slug}}">{{$.Game.Title}}</a>{{end}}</h3>
-        <div class="log-head">
-          {{if .StartedOn}}<span>{{.StartedOn}}{{if .EndedOn}} → {{.EndedOn}}{{end}}</span>{{end}}
-          {{if .Playtime}}<span>{{hours .Playtime}}</span>{{end}}
-          <span>{{notePrivacyLabel .NotePrivacy}}</span>
-        </div>
-        {{if .Note}}<div class="prose mt1">{{md .Note}}</div>{{end}}
-        {{if .Days}}<div class="pill-row">{{range .Days}}<span class="pill">{{.}}</span>{{end}}</div>{{end}}
-        {{if .Tags}}<div class="pill-row">{{range .Tags}}<span class="pill">#{{.}}</span>{{end}}</div>{{end}}
-      </div>
+    {{if .Note}}<div class="prose mt1">{{md .Note}}</div>{{end}}
+    <div class="log-head">
+      {{if .StartedOn}}<span>{{.StartedOn}}{{if .EndedOn}} → {{.EndedOn}}{{end}}</span>{{end}}
+      <span>{{notePrivacyLabel .NotePrivacy}}</span>
     </div>
-    {{end}}{{else if eq .Kind "shelf"}}{{$action := shelfAction .TargetName}}
-    <div class="timeline-copy timeline-shelf">{{$action.Verb}} {{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}} {{$action.Detail}}</div>
-    {{else if eq .Kind "like"}}
-    <div class="timeline-copy">liked {{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}}</div>
-    {{else if eq .Kind "rating"}}{{$rating := atof .TargetName}}
-    <div class="timeline-copy">rated {{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}}{{if $rating}} {{stars $rating 5}}{{end}}</div>
-    {{else if eq .Kind "list"}}
-    <div class="timeline-copy">added {{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}}{{if .List}} to <a href="/users/{{.List.User.Username}}/lists/{{.List.Slug}}">{{.List.Title}}</a>{{end}}</div>
-    {{else if eq .Kind "follow"}}
-    <div class="timeline-copy">started following {{with .TargetUser}}<a href="/users/{{.Username}}">@{{.Username}}</a>{{end}}</div>
+    {{if .Days}}<div class="pill-row">{{range .Days}}<span class="pill">{{.}}</span>{{end}}</div>{{end}}
+    {{if .Tags}}<div class="pill-row">{{range .Tags}}<span class="pill">#{{.}}</span>{{end}}</div>{{end}}
+  </div>
+</div>
+{{end}}{{else if or (eq $kind "shelf") (eq $kind "like") (eq $kind "rating") (eq $kind "list")}}
+<div class="timeline-card timeline-activity">
+  {{if .game}}<a href="/games/{{.game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .game}}" alt=""></a>{{end}}
+  <div class="timeline-card-body">
+    {{if and .game .game.Summary}}<div class="timeline-activity-summary">{{plain .game.Summary}}</div>{{end}}
+  </div>
+</div>
+{{end}}
+{{end}}
+
+{{define "timeline_item"}}
+<article class="timeline-item timeline-{{.Kind}}{{if .Post}} has-post-actions{{end}}">
+  {{if eq .Kind "boost"}}
+  {{template "feed_byline" (dict "user" .User "at" .At)}}
+  <div class="timeline-body">
+    <div class="timeline-head">boosted a post</div>
+    {{with .Post}}
+    <div class="timeline-boost-card">
+      {{template "feed_byline" (dict "user" .User "at" .CreatedAt "compact" true)}}
+      {{template "feed_post" (dict "kind" .Kind "game" .Game "log" .Log "session" .Session "list" .List "target" .Body)}}
+    </div>
     {{end}}
     {{if .Post}}{{template "post_interactions" .}}{{end}}
   </div>
+  {{else if eq .Kind "follow"}}
+  {{template "feed_byline" (dict "user" .User "at" .At)}}
+  <div class="timeline-body">
+    <div class="timeline-copy">started following {{with .TargetUser}}<a href="/users/{{.Username}}">@{{.Username}}</a>{{end}}</div>
+  </div>
+  {{else}}
+  {{template "feed_byline" (dict "user" .User "at" .At)}}
+  <div class="timeline-body">
+    {{template "feed_post" (dict "kind" .Kind "game" .Game "log" .Log "session" .Session "list" .List "target" .TargetName)}}
+    {{if .Post}}{{template "post_interactions" .}}{{end}}
+  </div>
+  {{end}}
 </article>
 {{end}}
 
 {{define "post_interactions"}}
 {{with .Post}}
 <div class="post-actions" data-post="{{.ID}}">
+  <a class="linklike post-reply" href="/posts/{{.ID}}#comments" title="Reply" aria-label="Reply" data-composer-reply data-post-id="{{.ID}}"{{if .User}} data-username="{{.User.Username}}"{{end}}><i class="ph-light ph-arrow-left icon" aria-hidden="true"></i>{{if .Comments}}{{.Comments}}{{end}}</a>
   <form class="inline-form" method="post" action="/posts/{{.ID}}/like">
     <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="return_to" value="{{$.Path}}">
     <button class="linklike{{if .Liked}} on{{end}}" type="submit" aria-pressed="{{.Liked}}" title="Like"><i class="ph-light ph-heart icon" aria-hidden="true"></i>{{if .Likes}}{{.Likes}}{{end}}</button>
@@ -184,22 +220,25 @@
     <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="return_to" value="{{$.Path}}">
     <button class="linklike{{if .Boosted}} on{{end}}" type="submit" aria-pressed="{{.Boosted}}" title="Boost"><i class="ph-light ph-repeat icon" aria-hidden="true"></i>{{if .Boosts}}{{.Boosts}}{{end}}</button>
   </form>
-  <a class="linklike" href="/posts/{{.ID}}#comments"><i class="ph-light ph-chat-circle icon" aria-hidden="true"></i>{{if .Comments}}{{.Comments}}{{end}}</a>
-  <a class="linklike post-report" href="/report?target_type=post&target_id={{.ID}}&return_to={{$.Path}}">Report</a>
-  {{if and $.ViewerID (eq $.ViewerID .UserID)}}
-  <form class="inline-form" method="post" action="/posts/{{.ID}}/delete" onsubmit="return confirm('Delete this post?')">
-    <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="return_to" value="{{$.Path}}">
-    <button class="linklike" type="submit">Delete</button>
-  </form>
-  {{end}}
+  <details class="post-more">
+    <summary title="More actions" aria-label="More actions"><i class="ph-light ph-dots-three icon" aria-hidden="true"></i></summary>
+    <div class="menu-panel">
+      <a href="/report?target_type=post&target_id={{.ID}}&return_to={{$.Path}}"><i class="ph-light ph-flag icon" aria-hidden="true"></i>Report</a>
+      {{if and $.ViewerID (eq $.ViewerID .UserID)}}
+      <form method="post" action="/posts/{{.ID}}/delete" onsubmit="return confirm('Delete this post?')">
+        <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="return_to" value="{{$.Path}}">
+        <button class="menu-action" type="submit"><i class="ph-light ph-trash icon" aria-hidden="true"></i>Delete</button>
+      </form>
+      {{end}}
+    </div>
+  </details>
 </div>
 {{template "post_comments" (dict "Comments" $.Comments "CanReply" $.CanReply "CSRF" $.CSRF "SubjectType" "post" "SubjectID" .ID "Path" $.Path)}}
 {{end}}
 {{end}}
 
 {{define "post_comments"}}
-<details class="post-comments"{{if .Open}} open{{end}}>
-  <summary>{{if .Comments}}{{len .Comments}} comment{{if ne (len .Comments) 1}}s{{end}}{{else}}Reply{{end}}</summary>
+<div class="post-comments"{{if not .Open}} hidden{{end}}>
   <div class="comment-list mt1">
     {{range .Comments}}{{template "post_comment" (dict "Comment" . "Ctx" $)}}{{end}}
   </div>
@@ -213,7 +252,7 @@
     <button class="btn btn-sm btn-primary" type="submit">Reply</button>
   </form>
   {{end}}
-</details>
+</div>
 {{end}}
 
 {{define "post_comment"}}
@@ -357,11 +396,121 @@
   </a>
   <div class="list-card-meta muted">
     {{if eq $meta "profile"}}{{$l.EntryCount}} {{plural $l.EntryCount "game" "games"}} · {{privacyLabel $l.Privacy}}
-    {{else}}{{with $l.User}}<a class="list-card-author" href="/users/{{.Username}}"><img class="list-card-avatar" src="{{avatar .}}" alt="" width="20" height="20" loading="lazy"><span>{{.Username}}</span></a>{{end}} · {{$l.EntryCount}} {{plural $l.EntryCount "game" "games"}}{{end}}
+    {{else}}{{with $l.User}}<a class="list-card-author" href="/users/{{.Username}}"><img class="list-card-avatar" src="{{avatar .}}" alt="" width="20" height="20" loading="lazy"><span>{{.Username}}</span></a>{{end}} <span class="list-card-dot" aria-hidden="true">·</span> <span class="list-card-count">{{$l.EntryCount}} {{plural $l.EntryCount "game" "games"}}</span>{{end}}
   </div>
   <div class="list-card-tags pill-row">{{range tagPreview $l.Tags}}<span class="pill">{{.}}</span>{{end}}</div>
 </div>
 {{end}}
+
+{{define "feed_composer_targets"}}
+{{range $index, $target := .Targets}}
+<button class="composer-target{{if eq $index 0}} selected{{end}}" type="button" data-composer-target data-game-id="{{.Game.ID}}" data-game-slug="{{.Game.Slug}}" data-game-title="{{.Game.Title}}" data-log-id="{{if .Logs}}{{(index .Logs 0).ID}}{{end}}" data-log-label="{{.LogLabel}}" aria-pressed="{{if eq $index 0}}true{{else}}false{{end}}">
+  <img class="composer-target-cover" src="{{cover .Game}}" alt="">
+  <span class="composer-target-copy">
+    <strong>{{.Game.Title}}</strong>
+    <span class="muted">{{if .LogLabel}}{{.LogLabel}}{{else}}{{.Game.Title}} log{{end}}</span>
+  </span>
+</button>
+{{end}}
+{{end}}
+
+{{define "feed_composer"}}
+{{$hasGame := ne .DefaultGameID 0}}
+{{$hasLog := ne .DefaultLogID 0}}
+<aside class="card feed-composer" data-feed-composer data-today="{{.Today}}" data-default-game-id="{{.DefaultGameID}}" data-default-slug="{{.DefaultSlug}}" data-default-log="{{.DefaultLogID}}" data-default-log-label="{{.DefaultLogLabel}}" data-max-chars="{{.MaxChars}}" aria-label="Create a post">
+  <div class="composer-identity">
+    <img class="avatar avatar-md" src="{{avatar .User}}" alt="">
+    <div>
+      <strong>{{.User.Username}}</strong>
+      <div class="muted">@{{.User.Username}}</div>
+    </div>
+  </div>
+
+  <form class="composer-form" data-composer-form method="post" action="{{if $hasLog}}/logs/{{.DefaultLogID}}/sessions{{else if $hasGame}}/games/{{.DefaultSlug}}/sessions{{else}}#{{end}}">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <input type="hidden" name="return_to" value="/feed">
+
+    <div class="composer-compose-ui" data-composer-compose>
+      <div class="composer-section-head">
+        <h3>Playing now</h3>
+        <div class="composer-section-links">
+          <a class="linklike composer-editor-link" data-composer-editor href="{{if $hasGame}}/games/{{.DefaultSlug}}/log{{if $hasLog}}?log={{.DefaultLogID}}&amp;tab=logs{{end}}{{else}}#{{end}}">Open full editor</a>
+          <button class="linklike" type="button" data-composer-search-open>Find another game</button>
+        </div>
+      </div>
+      <div class="composer-targets" data-composer-target-list>{{template "feed_composer_targets" .}}</div>
+    </div>
+
+    <div class="composer-reply-banner" data-composer-reply-banner role="status" hidden>
+      <i class="ph-light ph-arrow-left icon" aria-hidden="true"></i>
+      <span>Replying to <strong data-composer-reply-name></strong></span>
+      <button class="linklike" type="button" data-composer-cancel>Cancel reply</button>
+    </div>
+
+    <div class="composer-actions" data-composer-actions role="group" aria-label="What are you posting?">
+      <button class="composer-action" type="button" data-composer-action="session" aria-pressed="true"{{if not $hasGame}} disabled{{end}}><i class="ph-light ph-play icon" aria-hidden="true"></i> Session</button>
+      <button class="composer-action" type="button" data-composer-action="review" aria-pressed="false"{{if not $hasGame}} disabled{{end}}><i class="ph-light ph-star icon" aria-hidden="true"></i> Review</button>
+    </div>
+
+    <fieldset class="composer-fieldset" data-composer-fields="review" hidden disabled>
+      <span class="composer-field-label">Title</span>
+      <input type="text" name="review_title" maxlength="200" aria-label="Title" placeholder="{{with .Targets}}{{with index . 0}}{{.Game.Title}}{{end}}{{end}}">
+    </fieldset>
+
+    <fieldset class="composer-fieldset" data-composer-fields="session"{{if not $hasGame}} hidden disabled{{end}}>
+      <span class="composer-field-label">Time</span>
+      <div class="composer-time-pair">
+        <label class="composer-time-part">
+          <input type="number" name="playtime_hours" min="0" max="9999" step="1" placeholder="0" aria-label="Hours">
+          <span class="composer-time-unit" aria-hidden="true">hours</span>
+        </label>
+        <label class="composer-time-part">
+          <input type="number" name="playtime_minutes" min="0" max="59" step="1" placeholder="0" aria-label="Minutes">
+          <span class="composer-time-unit" aria-hidden="true">minutes</span>
+        </label>
+      </div>
+      <input type="hidden" name="days" value="{{.Today}}" data-composer-day>
+    </fieldset>
+
+    <div class="composer-text-head">
+      <label class="composer-text-label" for="composer-text" data-composer-label-text>What happened?</label>
+      <fieldset class="composer-fieldset composer-spoiler" data-composer-fields="review" hidden disabled>
+        <label class="check"><input type="checkbox" name="spoiler" value="1"> Contains spoilers</label>
+      </fieldset>
+    </div>
+    <textarea id="composer-text" class="composer-text" name="note" rows="4" maxlength="{{.MaxChars}}" data-composer-text placeholder="Beat the third boss, found the hidden path…" required{{if not $hasGame}} disabled{{end}}></textarea>
+    <div class="field-hint composer-hint" data-composer-hint>Markdown is supported. {{.MaxChars}} characters maximum.</div>
+
+    <fieldset class="composer-fieldset" data-composer-fields="reply" hidden disabled>
+      <input type="hidden" name="subject_type" value="post">
+      <input type="hidden" name="subject_id" value="" data-composer-subject-id>
+    </fieldset>
+
+    <button class="btn btn-primary btn-block composer-submit" type="submit" data-composer-submit{{if not $hasGame}} disabled{{end}}>Post session</button>
+  </form>
+
+  <dialog class="game-action-dialog composer-search-dialog" id="composer-search-dialog" aria-labelledby="composer-search-title">
+    <h2 id="composer-search-title">Find a game</h2>
+    <div class="composer-search-row">
+      <label class="sr-only" for="composer-search-input">Search games</label>
+      <input id="composer-search-input" type="search" data-composer-search-input placeholder="Search your games…" minlength="2">
+      <button class="btn btn-sm btn-primary" type="button" data-composer-search-submit>Search</button>
+    </div>
+    <div class="composer-search-results" data-composer-search-results><p class="muted">Search for a game to post about it.</p></div>
+    <div class="dialog-actions"><button class="btn" type="button" data-composer-search-close>Close</button></div>
+  </dialog>
+
+  <dialog class="game-action-dialog" id="composer-reply-dialog" aria-labelledby="composer-reply-title">
+    <h2 id="composer-reply-title">Replace draft?</h2>
+    <p class="muted">You have text in the composer. Discard it and start a reply instead?</p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" data-composer-keep>Keep writing</button>
+      <button class="btn btn-danger" type="button" data-composer-discard>Discard draft and reply</button>
+    </div>
+  </dialog>
+</aside>
+{{end}}
+
 {{define "sort_menu"}}
 <details class="sort-picker" data-sort-picker>
   <summary class="sort-picker-trigger">

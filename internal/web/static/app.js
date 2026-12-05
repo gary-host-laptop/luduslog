@@ -449,4 +449,828 @@
       });
     });
   });
+
+  // Games page filters. Each control only mirrors what the plain form would
+  // submit, so the page keeps working when this file is unavailable.
+  var gamesForm = document.querySelector("[data-games-filters]");
+  if (gamesForm) {
+    // Rating slider: keep the thumbs from crossing, paint the selected span
+    // and mirror the star values into the hidden min/max fields.
+    var range = gamesForm.querySelector("[data-range-slider]");
+    if (range) {
+      var rangeMin = range.querySelector("[data-range-min]");
+      var rangeMax = range.querySelector("[data-range-max]");
+      var rangeFill = range.querySelector("[data-range-fill]");
+      var hiddenMin = range.querySelector("[data-rating-min]");
+      var hiddenMax = range.querySelector("[data-rating-max]");
+      var ratingLabel = gamesForm.querySelector("[data-rating-label]");
+      var lo = parseFloat(rangeMin.min) || 0;
+      var hi = parseFloat(rangeMax.max) || 5;
+      var syncRange = function (active) {
+        var min = parseFloat(rangeMin.value);
+        var max = parseFloat(rangeMax.value);
+        if (min > max) {
+          if (active === rangeMin) min = max;
+          else max = min;
+          rangeMin.value = min;
+          rangeMax.value = max;
+        }
+        // The most recently touched thumb sits on top so equal thumbs separate.
+        rangeMin.style.zIndex = active === rangeMin ? "5" : "3";
+        rangeMax.style.zIndex = active === rangeMax ? "5" : "4";
+        var span = hi - lo || 1;
+        rangeFill.style.left = ((min - lo) / span * 100) + "%";
+        rangeFill.style.width = ((max - min) / span * 100) + "%";
+        if (hiddenMin) hiddenMin.value = min > lo ? String(min * 2) : "";
+        if (hiddenMax) hiddenMax.value = max < hi ? String(max * 2) : "";
+        if (ratingLabel) {
+          if (min === lo && max === hi) ratingLabel.textContent = "";
+          else if (max === hi) ratingLabel.textContent = min + "★+";
+          else if (min === max) ratingLabel.textContent = min + "★";
+          else ratingLabel.textContent = min + "–" + max + "★";
+        }
+      };
+      [rangeMin, rangeMax].forEach(function (input) {
+        input.addEventListener("pointerdown", function () { syncRange(input); });
+        input.addEventListener("input", function () { syncRange(input); });
+      });
+      syncRange(null);
+    }
+
+    // Only one dropdown stays open at a time, and clicking outside closes it.
+    var popovers = Array.prototype.slice.call(gamesForm.querySelectorAll("[data-filter-combo], [data-year-picker]"));
+    popovers.forEach(function (popover) {
+      popover.addEventListener("toggle", function () {
+        if (!popover.open) return;
+        popovers.forEach(function (other) {
+          if (other !== popover) other.open = false;
+        });
+      });
+    });
+    document.addEventListener("click", function (evt) {
+      popovers.forEach(function (popover) {
+        if (popover.open && !popover.contains(evt.target)) popover.open = false;
+      });
+    });
+    document.addEventListener("keydown", function (evt) {
+      if (evt.key !== "Escape") return;
+      popovers.forEach(function (popover) {
+        if (!popover.open) return;
+        popover.open = false;
+        var summary = popover.querySelector("summary");
+        if (summary) summary.focus();
+      });
+    });
+
+    // Multi-select combos: in-panel search, empty message and selected count.
+    gamesForm.querySelectorAll("[data-filter-combo]").forEach(function (combo) {
+      var search = combo.querySelector("[data-combo-search]");
+      var empty = combo.querySelector("[data-combo-empty]");
+      var items = Array.prototype.slice.call(combo.querySelectorAll("[data-combo-item]"));
+      var countEl = combo.closest(".filter-field") ? combo.closest(".filter-field").querySelector("[data-combo-count]") : null;
+      if (search) {
+        search.addEventListener("input", function () {
+          var q = search.value.trim().toLowerCase();
+          var shown = 0;
+          items.forEach(function (item) {
+            var match = !q || item.textContent.toLowerCase().indexOf(q) !== -1;
+            item.hidden = !match;
+            if (match) shown++;
+          });
+          if (empty) empty.hidden = shown > 0;
+        });
+      }
+      var updateCount = function () {
+        if (!countEl) return;
+        var n = items.filter(function (item) {
+          var box = item.querySelector('input[type="checkbox"]');
+          return box && box.checked;
+        }).length;
+        countEl.textContent = n ? n + " selected" : "";
+      };
+      items.forEach(function (item) {
+        var box = item.querySelector('input[type="checkbox"]');
+        if (box) box.addEventListener("change", updateCount);
+      });
+      updateCount();
+    });
+
+    // Applied tag chips: clicking the × clears the matching checkbox and
+    // reapplies the filters. Tags applied from a link have no checkbox, so
+    // those are dropped from the query string instead.
+    var selectedTags = gamesForm.querySelector("[data-selected-tags]");
+    if (selectedTags) {
+      selectedTags.addEventListener("click", function (evt) {
+        var chip = evt.target.closest("[data-remove-tag]");
+        if (!chip) return;
+        var name = chip.getAttribute("data-remove-tag");
+        var box = null;
+        gamesForm.querySelectorAll('[data-tag-combo] input[type="checkbox"]').forEach(function (input) {
+          if (!box && input.value === name) box = input;
+        });
+        if (box) {
+          box.checked = false;
+          box.dispatchEvent(new Event("change", { bubbles: true }));
+          if (gamesForm.requestSubmit) gamesForm.requestSubmit();
+          else gamesForm.submit();
+          return;
+        }
+        var url = new URL(window.location.href);
+        ["tag", "genre", "theme"].forEach(function (key) {
+          var kept = url.searchParams.getAll(key).filter(function (value) { return value !== name; });
+          url.searchParams.delete(key);
+          kept.forEach(function (value) { url.searchParams.append(key, value); });
+        });
+        url.searchParams.delete("page");
+        window.location.assign(url.toString());
+      });
+    }
+
+    // Release status is a pair of toggle buttons writing one hidden field.
+    var releaseInput = gamesForm.querySelector("[data-release-input]");
+    var releaseButtons = Array.prototype.slice.call(gamesForm.querySelectorAll("[data-release-option]"));
+    releaseButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var on = !btn.classList.contains("on");
+        releaseButtons.forEach(function (other) {
+          other.classList.remove("on");
+          other.setAttribute("aria-pressed", "false");
+        });
+        if (on) {
+          btn.classList.add("on");
+          btn.setAttribute("aria-pressed", "true");
+        }
+        if (releaseInput) releaseInput.value = on ? btn.getAttribute("data-release-option") : "";
+      });
+    });
+
+    // Year pickers page through one decade at a time.
+    gamesForm.querySelectorAll("[data-year-picker]").forEach(function (picker) {
+      var grid = picker.querySelector("[data-year-grid]");
+      var decadeLabel = picker.querySelector("[data-year-decade]");
+      var yearLabel = picker.querySelector("[data-year-label]");
+      var yearInput = picker.querySelector("[data-year-input]");
+      var prev = picker.querySelector("[data-year-prev]");
+      var next = picker.querySelector("[data-year-next]");
+      if (!grid || !yearInput) return;
+      var buttons = Array.prototype.slice.call(grid.querySelectorAll("[data-year]"));
+      var decades = [];
+      buttons.forEach(function (btn) {
+        var decade = Math.floor(parseInt(btn.getAttribute("data-year"), 10) / 10) * 10;
+        if (decades.indexOf(decade) === -1) decades.push(decade);
+      });
+      if (!decades.length) return;
+      decades.sort(function (a, b) { return a - b; });
+      var selectedYear = parseInt(yearInput.value, 10);
+      var current = isNaN(selectedYear) ? decades[decades.length - 1] : Math.floor(selectedYear / 10) * 10;
+      if (decades.indexOf(current) === -1) current = decades[decades.length - 1];
+      var render = function () {
+        buttons.forEach(function (btn) {
+          var year = parseInt(btn.getAttribute("data-year"), 10);
+          var inDecade = Math.floor(year / 10) * 10 === current;
+          btn.hidden = !inDecade;
+          btn.classList.toggle("on", year === parseInt(yearInput.value, 10));
+        });
+        if (decadeLabel) decadeLabel.textContent = current + "s";
+        if (prev) prev.disabled = decades.indexOf(current) <= 0;
+        if (next) next.disabled = decades.indexOf(current) >= decades.length - 1;
+      };
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          yearInput.value = btn.getAttribute("data-year");
+          if (yearLabel) yearLabel.textContent = yearInput.value;
+          render();
+          picker.open = false;
+        });
+      });
+      if (prev) prev.addEventListener("click", function () {
+        var i = decades.indexOf(current) - 1;
+        if (i < 0) return;
+        current = decades[i];
+        render();
+      });
+      if (next) next.addEventListener("click", function () {
+        var i = decades.indexOf(current) + 1;
+        if (i >= decades.length) return;
+        current = decades[i];
+        render();
+      });
+      render();
+    });
+  }
+
+  // Journal calendar. The server renders the current month; this keeps day
+  // selection, month paging and the per-day session forms in sync afterwards.
+  var journalCalendar = document.querySelector("[data-journal-calendar]");
+  if (journalCalendar) {
+    var journalPanel = journalCalendar.closest(".log-journal-grid");
+    var journalGrid = journalCalendar.querySelector("[data-calendar-grid]");
+    var journalMonth = journalCalendar.querySelector("[data-calendar-month]");
+    var journalYear = journalCalendar.querySelector("[data-calendar-year]");
+    var journalDays = (journalCalendar.getAttribute("data-journal-days") || "").split(",").filter(Boolean);
+    var journalSelected = journalCalendar.getAttribute("data-initial-day") || "";
+    var journalDayLabel = journalPanel.querySelector("[data-journal-day-label]");
+    var journalChoices = journalPanel.querySelector("[data-journal-choices]");
+    var journalChoiceList = journalPanel.querySelector("[data-journal-choice-list]");
+    var journalStatus = journalPanel.querySelector("[data-journal-status]");
+    var journalForms = journalPanel.querySelector("[data-journal-forms]");
+    var journalCreate = journalForms.querySelector("[data-session-create]");
+    var journalAdd = journalPanel.querySelector("[data-journal-add-another]");
+    var journalEntries = Array.prototype.slice.call(journalForms.querySelectorAll("[data-session-entry]")).filter(function (entry) {
+      return entry !== journalCreate;
+    });
+    var journalDialog = document.getElementById("session-day-dialog");
+    var journalDirty = false;
+    var journalPending = "";
+    var journalMinYear = parseInt(journalCalendar.getAttribute("data-min-year"), 10) || 1970;
+    var journalMaxYear = parseInt(journalCalendar.getAttribute("data-max-year"), 10) || new Date().getFullYear();
+
+    var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var isoDay = function (y, m, d) { return y + "-" + pad2(m) + "-" + pad2(d); };
+    var entryDays = function (entry) {
+      return (entry.getAttribute("data-session-days") || "").split(",").filter(Boolean);
+    };
+    var dayLabel = function (day) {
+      var parts = day.split("-").map(Number);
+      if (parts.length !== 3) return day;
+      var date = new Date(parts[0], parts[1] - 1, parts[2]);
+      return date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    };
+    var storeDay = function (day) {
+      try { window.sessionStorage.setItem("luduslog:journal-day", day); } catch (err) { /* private mode */ }
+    };
+
+    var paintGrid = function () {
+      var year = parseInt(journalYear.value, 10);
+      var month = parseInt(journalMonth.value, 10);
+      while (journalGrid.children.length > 7) {
+        journalGrid.removeChild(journalGrid.lastChild);
+      }
+      var first = new Date(year, month - 1, 1);
+      var offset = (first.getDay() + 6) % 7;
+      var total = new Date(year, month, 0).getDate();
+      for (var blank = 0; blank < offset; blank++) {
+        var spacer = document.createElement("span");
+        spacer.className = "calendar-day out";
+        journalGrid.appendChild(spacer);
+      }
+      for (var d = 1; d <= total; d++) {
+        var day = isoDay(year, month, d);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "calendar-day";
+        btn.setAttribute("data-day", day);
+        btn.textContent = d;
+        if (journalDays.indexOf(day) !== -1) {
+          btn.classList.add("played");
+          btn.title = "Played this day";
+        }
+        if (day === journalSelected) btn.classList.add("selected");
+        journalGrid.appendChild(btn);
+      }
+    };
+
+    var setDayFields = function (root, day) {
+      root.querySelectorAll('input[name="days"]').forEach(function (input) { input.value = day; });
+    };
+    var resetEntry = function (entry) {
+      entry.querySelectorAll("input, textarea, select").forEach(function (field) {
+        if (field.type === "hidden" || field.name === "_csrf" || field.name === "return_to") return;
+        if (field.tagName === "SELECT") { field.selectedIndex = 0; return; }
+        if (field.type === "checkbox" || field.type === "radio") { field.checked = false; return; }
+        field.value = "";
+      });
+    };
+    var showEntry = function (entry) {
+      journalEntries.concat([journalCreate]).forEach(function (item) { item.hidden = item !== entry; });
+    };
+    var renderChoices = function (matching, active) {
+      if (!journalChoices || !journalChoiceList) return;
+      journalChoiceList.replaceChildren();
+      if (matching.length < 2) { journalChoices.hidden = true; return; }
+      matching.forEach(function (entry) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "linklike";
+        button.setAttribute("data-session-choice", entry.getAttribute("data-session-id") || "");
+        button.textContent = entry.getAttribute("data-session-summary") || "Session";
+        if (entry === active) button.setAttribute("aria-current", "true");
+        journalChoiceList.appendChild(button);
+      });
+      journalChoices.hidden = false;
+    };
+
+    var selectJournalDay = function (day) {
+      journalSelected = day;
+      storeDay(day);
+      if (journalDayLabel) journalDayLabel.textContent = dayLabel(day);
+      setDayFields(journalCreate, day);
+      if (journalStatus) journalStatus.textContent = "";
+      var matching = journalEntries.filter(function (entry) { return entryDays(entry).indexOf(day) !== -1; });
+      if (matching.length === 0) {
+        resetEntry(journalCreate);
+        setDayFields(journalCreate, day);
+        showEntry(journalCreate);
+        renderChoices([], null);
+        if (journalAdd) journalAdd.hidden = true;
+      } else {
+        showEntry(matching[0]);
+        renderChoices(matching, matching[0]);
+        if (journalAdd) journalAdd.hidden = false;
+      }
+      journalGrid.querySelectorAll("[data-day]").forEach(function (btn) {
+        btn.classList.toggle("selected", btn.getAttribute("data-day") === day);
+      });
+      journalDirty = false;
+    };
+
+    // Restore the day after a save-and-switch reload.
+    try {
+      var remembered = window.sessionStorage.getItem("luduslog:journal-day");
+      if (remembered && remembered.indexOf("-") > 0) {
+        var rememberedParts = remembered.split("-").map(Number);
+        journalSelected = remembered;
+        journalMonth.value = String(rememberedParts[1]);
+        journalYear.value = String(rememberedParts[0]);
+      }
+    } catch (err) { /* private mode */ }
+
+    paintGrid();
+    if (journalSelected) selectJournalDay(journalSelected);
+
+    journalGrid.addEventListener("click", function (evt) {
+      var btn = evt.target.closest("[data-day]");
+      if (!btn) return;
+      var day = btn.getAttribute("data-day");
+      if (!day || day === journalSelected) return;
+      if (journalDirty && journalDialog && journalDialog.showModal) {
+        journalPending = day;
+        journalDialog.showModal();
+        return;
+      }
+      selectJournalDay(day);
+    });
+
+    var pageJournal = function (step) {
+      var month = parseInt(journalMonth.value, 10) + step;
+      var year = parseInt(journalYear.value, 10);
+      if (month < 1) { month = 12; year -= 1; }
+      if (month > 12) { month = 1; year += 1; }
+      if (year < journalMinYear || year > journalMaxYear) return;
+      journalMonth.value = String(month);
+      journalYear.value = String(year);
+      paintGrid();
+    };
+    var prev = journalCalendar.querySelector("[data-calendar-prev]");
+    var next = journalCalendar.querySelector("[data-calendar-next]");
+    if (prev) prev.addEventListener("click", function () { pageJournal(-1); });
+    if (next) next.addEventListener("click", function () { pageJournal(1); });
+    journalMonth.addEventListener("change", paintGrid);
+    journalYear.addEventListener("change", paintGrid);
+
+    if (journalChoiceList) {
+      journalChoiceList.addEventListener("click", function (evt) {
+        var button = evt.target.closest("[data-session-choice]");
+        if (!button) return;
+        var id = button.getAttribute("data-session-choice");
+        var entry = journalEntries.filter(function (item) { return item.getAttribute("data-session-id") === id; })[0];
+        if (!entry) return;
+        showEntry(entry);
+        renderChoices(journalEntries.filter(function (item) { return entryDays(item).indexOf(journalSelected) !== -1; }), entry);
+      });
+    }
+
+    if (journalAdd) {
+      journalAdd.addEventListener("click", function () {
+        resetEntry(journalCreate);
+        setDayFields(journalCreate, journalSelected);
+        showEntry(journalCreate);
+        if (journalChoices) journalChoices.hidden = true;
+        journalAdd.hidden = true;
+        var note = journalCreate.querySelector('textarea[name="note"]');
+        if (note) note.focus();
+      });
+    }
+
+    journalForms.addEventListener("input", function (evt) {
+      if (!evt.target.closest("[data-unsaved-ignore]")) return;
+      journalDirty = true;
+    });
+    journalForms.addEventListener("change", function (evt) {
+      if (!evt.target.closest("[data-unsaved-ignore]")) return;
+      journalDirty = true;
+    });
+    journalForms.addEventListener("submit", function () { journalDirty = false; }, true);
+
+    if (journalDialog) {
+      var sessionStay = journalDialog.querySelector("[data-session-stay]");
+      var sessionDiscard = journalDialog.querySelector("[data-session-discard]");
+      var sessionSaveSwitch = journalDialog.querySelector("[data-session-save-switch]");
+      if (sessionStay) sessionStay.addEventListener("click", function () {
+        journalPending = "";
+        journalDialog.close();
+      });
+      if (sessionDiscard) sessionDiscard.addEventListener("click", function () {
+        journalDirty = false;
+        journalDialog.close();
+        if (journalPending) selectJournalDay(journalPending);
+        journalPending = "";
+      });
+      if (sessionSaveSwitch) sessionSaveSwitch.addEventListener("click", function () {
+        var form = journalForms.querySelector("[data-session-entry]:not([hidden]) form.journal-session-form");
+        if (!form) { journalDialog.close(); return; }
+        var payload = new URLSearchParams(new FormData(form));
+        fetch(form.action, {
+          method: "POST",
+          body: payload,
+          credentials: "same-origin",
+          headers: { "X-Requested-With": "fetch" }
+        }).then(function (resp) {
+          if (!resp.ok) throw new Error("save failed");
+          journalDirty = false;
+          if (journalPending) storeDay(journalPending);
+          window.location.reload();
+        }).catch(function () {
+          if (journalStatus) journalStatus.textContent = "Could not save this session. Try again.";
+          journalDialog.close();
+        });
+      });
+    }
+  }
+
+  // Unsaved-changes guard for the log editor.
+  var unsavedGuard = document.querySelector("[data-unsaved-guard]");
+  if (unsavedGuard) {
+    var unsavedDialog = document.getElementById("unsaved-dialog");
+    var unsavedDirty = false;
+    var unsavedPending = "";
+    var markDirty = function (evt) {
+      if (evt.target.closest("[data-unsaved-ignore]")) return;
+      unsavedDirty = true;
+    };
+    unsavedGuard.addEventListener("input", markDirty, true);
+    unsavedGuard.addEventListener("change", markDirty, true);
+    unsavedGuard.addEventListener("submit", function () { unsavedDirty = false; }, true);
+
+    window.addEventListener("beforeunload", function (evt) {
+      if (!unsavedDirty) return;
+      evt.preventDefault();
+      evt.returnValue = "";
+    });
+
+    document.addEventListener("click", function (evt) {
+      if (!unsavedDirty) return;
+      if (evt.defaultPrevented || evt.button !== 0 || evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
+      var link = evt.target.closest && evt.target.closest("a[href]");
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      if (link.closest("[data-unsaved-ignore]") || link.closest("dialog")) return;
+      var href = link.getAttribute("href");
+      if (!href || href.charAt(0) === "#" || href.indexOf("javascript:") === 0) return;
+      evt.preventDefault();
+      unsavedPending = link.href;
+      if (unsavedDialog && unsavedDialog.showModal) unsavedDialog.showModal();
+      else if (window.confirm("Leave without saving your changes?")) window.location.assign(unsavedPending);
+    });
+
+    if (unsavedDialog) {
+      var unsavedStay = unsavedDialog.querySelector("[data-unsaved-stay]");
+      var unsavedLeave = unsavedDialog.querySelector("[data-unsaved-leave]");
+      if (unsavedStay) unsavedStay.addEventListener("click", function () {
+        unsavedPending = "";
+        unsavedDialog.close();
+      });
+      if (unsavedLeave) unsavedLeave.addEventListener("click", function () {
+        unsavedDirty = false;
+        unsavedDialog.close();
+        if (unsavedPending) window.location.assign(unsavedPending);
+      });
+    }
+
+    // Game-level auto-save: the shelf is a submit menu, Times played saves here.
+    document.querySelectorAll("[data-game-save]").forEach(function (form) {
+      var status = form.querySelector("[data-game-save-status]");
+      var timer = null;
+      form.addEventListener("change", function () {
+        if (timer) window.clearTimeout(timer);
+        if (status) status.textContent = "Saving…";
+        timer = window.setTimeout(function () {
+          fetch(form.action, {
+            method: "POST",
+            body: new URLSearchParams(new FormData(form)),
+            credentials: "same-origin",
+            headers: { "X-Requested-With": "fetch" }
+          }).then(function (resp) {
+            if (status) status.textContent = resp.ok ? "Saved" : "Could not save";
+            if (resp.ok) window.setTimeout(function () { if (status) status.textContent = ""; }, 1800);
+          }).catch(function () {
+            if (status) status.textContent = "Could not save";
+          });
+        }, 250);
+      });
+    });
+  }
+
+  // Feed composer: target selection, session/review/reply modes and game search.
+  var feedComposer = document.querySelector("[data-feed-composer]");
+  if (feedComposer) {
+    var composerForm = feedComposer.querySelector("[data-composer-form]");
+    var composerText = feedComposer.querySelector("[data-composer-text]");
+    var composerSubmit = feedComposer.querySelector("[data-composer-submit]");
+    var composerLabel = feedComposer.querySelector("[data-composer-label-text]");
+    var composerEditor = feedComposer.querySelector("[data-composer-editor]");
+    var composerTargetsBox = feedComposer.querySelector("[data-composer-target-list]");
+    var composerActions = Array.prototype.slice.call(feedComposer.querySelectorAll("[data-composer-action]"));
+    var composerFields = Array.prototype.slice.call(feedComposer.querySelectorAll("[data-composer-fields]"));
+    var composerReplyBanner = feedComposer.querySelector("[data-composer-reply-banner]");
+    var composerReplyName = feedComposer.querySelector("[data-composer-reply-name]");
+    var composerCancelReply = feedComposer.querySelector("[data-composer-cancel]");
+    var composerSubject = feedComposer.querySelector("[data-composer-subject-id]");
+    var composerMode = "session";
+    var composerCurrent = {
+      slug: feedComposer.getAttribute("data-default-slug") || "",
+      logId: feedComposer.getAttribute("data-default-log") || "",
+      gameId: feedComposer.getAttribute("data-default-game-id") || "0"
+    };
+
+    var composerHasLog = function () { return composerCurrent.logId && composerCurrent.logId !== "0"; };
+    var composerHasGame = function () { return composerCurrent.slug !== ""; };
+    var composerAction = function () {
+      if (composerMode === "reply") return "/comments";
+      if (composerMode === "review") return composerHasLog() ? "/logs/" + composerCurrent.logId + "/review" : "#";
+      if (composerHasLog()) return "/logs/" + composerCurrent.logId + "/sessions";
+      return composerHasGame() ? "/games/" + composerCurrent.slug + "/sessions" : "#";
+    };
+    var composerReady = function () {
+      if (composerMode === "reply") return true;
+      if (composerMode === "review") return composerHasLog();
+      return composerHasGame();
+    };
+    var syncComposer = function () {
+      if (!composerForm) return;
+      composerForm.setAttribute("action", composerAction());
+      composerFields.forEach(function (field) {
+        var on = field.getAttribute("data-composer-fields") === composerMode;
+        field.hidden = !on;
+        field.disabled = !on;
+      });
+      if (composerText) {
+        if (composerMode === "review") composerText.setAttribute("name", "review");
+        else if (composerMode === "reply") composerText.setAttribute("name", "body");
+        else composerText.setAttribute("name", "note");
+      }
+      if (composerLabel) {
+        composerLabel.textContent = composerMode === "review" ? "Your review" : composerMode === "reply" ? "Your reply" : "What happened?";
+      }
+      if (composerSubmit) {
+        composerSubmit.textContent = composerMode === "review" ? "Post review" : composerMode === "reply" ? "Post reply" : "Post session";
+        composerSubmit.disabled = !composerReady();
+      }
+      if (composerText) composerText.disabled = !composerReady();
+      composerActions.forEach(function (button) {
+        var kind = button.getAttribute("data-composer-action");
+        var active = kind === composerMode;
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+        button.disabled = composerMode === "reply" || (kind === "review" && !composerHasLog()) || (kind === "session" && !composerHasGame());
+      });
+      if (composerEditor) {
+        var href = composerHasGame() ? "/games/" + composerCurrent.slug + "/log" : "#";
+        if (composerHasGame() && composerHasLog()) href += "?log=" + composerCurrent.logId + "&tab=logs";
+        composerEditor.setAttribute("href", href);
+      }
+    };
+    var paintTargets = function () {
+      if (!composerTargetsBox) return;
+      composerTargetsBox.querySelectorAll("[data-composer-target]").forEach(function (button) {
+        var on = button.getAttribute("data-game-slug") === composerCurrent.slug &&
+          (button.getAttribute("data-log-id") || "") === (composerCurrent.logId || "");
+        button.classList.toggle("selected", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    };
+    var applyTarget = function (button) {
+      if (!button) return;
+      composerCurrent.slug = button.getAttribute("data-game-slug") || "";
+      composerCurrent.gameId = button.getAttribute("data-game-id") || "0";
+      composerCurrent.logId = button.getAttribute("data-log-id") || "";
+      if (composerTargetsBox && !composerTargetsBox.contains(button)) {
+        composerTargetsBox.replaceChildren(button.cloneNode(true));
+        paintTargets();
+      } else {
+        paintTargets();
+      }
+      if (composerMode === "review" && !composerHasLog()) composerMode = "session";
+      syncComposer();
+    };
+
+    if (composerTargetsBox) {
+      composerTargetsBox.addEventListener("click", function (evt) {
+        applyTarget(evt.target.closest("[data-composer-target]"));
+      });
+    }
+    composerActions.forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (button.disabled) return;
+        composerMode = button.getAttribute("data-composer-action");
+        syncComposer();
+        if (composerText) composerText.focus();
+      });
+    });
+
+    var composerSearch = document.getElementById("composer-search-dialog");
+    var composerSearchInput = feedComposer.querySelector("[data-composer-search-input]");
+    var composerSearchResults = feedComposer.querySelector("[data-composer-search-results]");
+    var runComposerSearch = function () {
+      if (!composerSearchInput || !composerSearchResults) return;
+      var q = composerSearchInput.value.trim();
+      if (q.length < 2) {
+        composerSearchResults.innerHTML = '<p class="muted">Type at least two characters.</p>';
+        return;
+      }
+      composerSearchResults.innerHTML = '<p class="muted">Searching…</p>';
+      fetch("/feed/composer/targets?q=" + encodeURIComponent(q), { credentials: "same-origin", headers: { "Accept": "text/html" } })
+        .then(function (resp) { return resp.text(); })
+        .then(function (html) {
+          composerSearchResults.innerHTML = html || '<p class="muted">No matching games.</p>';
+          composerSearchResults.querySelectorAll(".composer-target").forEach(function (button) {
+            button.classList.remove("selected");
+          });
+        })
+        .catch(function () {
+          composerSearchResults.innerHTML = '<p class="muted">Search failed. Try again.</p>';
+        });
+    };
+    var openSearch = feedComposer.querySelector("[data-composer-search-open]");
+    if (openSearch && composerSearch) {
+      openSearch.addEventListener("click", function () {
+        if (composerSearch.showModal) composerSearch.showModal();
+        if (composerSearchInput) composerSearchInput.focus();
+      });
+    }
+    var searchSubmit = feedComposer.querySelector("[data-composer-search-submit]");
+    if (searchSubmit) searchSubmit.addEventListener("click", runComposerSearch);
+    if (composerSearchInput) {
+      composerSearchInput.addEventListener("keydown", function (evt) {
+        if (evt.key === "Enter") { evt.preventDefault(); runComposerSearch(); }
+      });
+    }
+    if (composerSearchResults) {
+      composerSearchResults.addEventListener("click", function (evt) {
+        var button = evt.target.closest("[data-composer-target]");
+        if (!button) return;
+        applyTarget(button);
+        if (composerSearch && composerSearch.close) composerSearch.close();
+      });
+    }
+    var searchClose = feedComposer.querySelector("[data-composer-search-close]");
+    if (searchClose && composerSearch) searchClose.addEventListener("click", function () { composerSearch.close(); });
+
+    var replyDialog = document.getElementById("composer-reply-dialog");
+    var enterReply = function (id, username) {
+      if (!id) return;
+      composerMode = "reply";
+      if (composerSubject) composerSubject.value = id;
+      if (composerReplyName) composerReplyName.textContent = username ? "@" + username : "this post";
+      if (composerReplyBanner) composerReplyBanner.hidden = false;
+      syncComposer();
+      if (composerText) { composerText.focus(); }
+      if (composerSearch && composerSearch.open) composerSearch.close();
+    };
+    var exitReply = function () {
+      composerMode = "session";
+      if (composerSubject) composerSubject.value = "";
+      if (composerReplyBanner) composerReplyBanner.hidden = true;
+      syncComposer();
+    };
+    if (composerCancelReply) composerCancelReply.addEventListener("click", exitReply);
+    window.luduslogReply = enterReply;
+    if (replyDialog) {
+      var replyKeep = replyDialog.querySelector("[data-composer-keep]");
+      var replyDiscard = replyDialog.querySelector("[data-composer-discard]");
+      var pendingReply = null;
+      if (replyKeep) replyKeep.addEventListener("click", function () { pendingReply = null; replyDialog.close(); });
+      if (replyDiscard) replyDiscard.addEventListener("click", function () {
+        replyDialog.close();
+        if (composerText) composerText.value = "";
+        if (pendingReply) enterReply(pendingReply.id, pendingReply.username);
+        pendingReply = null;
+      });
+      window.luduslogPendingReply = function (id, username) {
+        pendingReply = { id: id, username: username };
+      };
+      window.luduslogShowReplyDialog = function () { if (replyDialog.showModal) replyDialog.showModal(); };
+    }
+
+    syncComposer();
+  }
+
+  // Reply links: start a composer reply when one exists, otherwise reveal the
+  // inline comments on that post.
+  if (!feedComposer) {
+    document.addEventListener("click", function (evt) {
+      var link = evt.target.closest && evt.target.closest("[data-composer-reply]");
+      if (!link) return;
+      var article = link.closest("article");
+      var box = article && article.querySelector(".post-comments");
+      if (!box) return;
+      evt.preventDefault();
+      box.hidden = !box.hidden;
+      var area = box.querySelector("textarea");
+      if (!box.hidden && area) area.focus();
+    });
+  } else {
+    document.addEventListener("click", function (evt) {
+      var link = evt.target.closest && evt.target.closest("[data-composer-reply]");
+      if (!link) return;
+      evt.preventDefault();
+      var id = link.getAttribute("data-post-id");
+      var username = link.getAttribute("data-username") || "";
+      if (composerText && composerText.value.trim() !== "" && window.luduslogShowReplyDialog) {
+        if (window.luduslogPendingReply) window.luduslogPendingReply(id, username);
+        window.luduslogShowReplyDialog();
+        return;
+      }
+      window.luduslogReply(id, username);
+    });
+  }
+
+  // Forms that ask for confirmation before submitting (for example removing
+  // the last game from a list, which deletes the list).
+  document.addEventListener("submit", function (evt) {
+    var form = evt.target;
+    var message = form && form.getAttribute && form.getAttribute("data-confirm");
+    if (message && !window.confirm(message)) evt.preventDefault();
+  }, true);
+
+  // Game picker used by the list forms.
+  document.querySelectorAll("[data-game-picker]").forEach(function (picker) {
+    var hidden = picker.querySelector("[data-game-picker-id]");
+    var input = picker.querySelector("[data-game-picker-input]");
+    var results = picker.querySelector("[data-game-picker-results]");
+    var wrap = picker.querySelector("[data-game-picker-search-wrap]");
+    var display = picker.querySelector("[data-game-picker-selected]");
+    var titleEl = picker.querySelector("[data-game-picker-title]");
+    var yearEl = picker.querySelector("[data-game-picker-year]");
+    var coverEl = picker.querySelector("[data-game-picker-cover]");
+    var clearBtn = picker.querySelector("[data-game-picker-clear]");
+    if (!hidden || !input || !results) return;
+    var slugInput = document.createElement("input");
+    slugInput.type = "hidden";
+    slugInput.name = "game_slug";
+    picker.appendChild(slugInput);
+    var timer = null;
+    var controller = null;
+
+    var choose = function (button) {
+      var slug = button.getAttribute("data-game-slug") || "";
+      slugInput.value = slug;
+      hidden.value = "0";
+      if (titleEl) titleEl.textContent = button.getAttribute("data-game-title") || "";
+      if (yearEl) yearEl.textContent = button.getAttribute("data-game-year") || "";
+      var cover = button.getAttribute("data-game-cover") || "";
+      if (coverEl && cover) { coverEl.src = cover; coverEl.hidden = false; }
+      if (display) display.classList.remove("is-empty");
+      if (clearBtn) clearBtn.hidden = false;
+      if (wrap) wrap.hidden = true;
+      results.innerHTML = "";
+      input.value = "";
+    };
+    var clear = function () {
+      hidden.value = "";
+      slugInput.value = "";
+      if (titleEl) titleEl.textContent = "No game selected";
+      if (yearEl) yearEl.textContent = "";
+      if (coverEl) { coverEl.hidden = true; coverEl.removeAttribute("src"); }
+      if (display) display.classList.add("is-empty");
+      if (clearBtn) clearBtn.hidden = true;
+      if (wrap) wrap.hidden = false;
+      input.value = "";
+      results.innerHTML = "";
+      input.focus();
+    };
+    var search = function () {
+      var q = input.value.trim();
+      if (q.length < 2) { results.innerHTML = ""; return; }
+      if (controller && controller.abort) controller.abort();
+      controller = window.AbortController ? new AbortController() : null;
+      fetch("/lists/game-search?q=" + encodeURIComponent(q), {
+        credentials: "same-origin",
+        headers: { "Accept": "text/html" },
+        signal: controller ? controller.signal : undefined
+      }).then(function (resp) { return resp.text(); }).then(function (html) {
+        results.innerHTML = html;
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        results.innerHTML = '<p class="muted">Search failed. Try again.</p>';
+      });
+    };
+    input.addEventListener("input", function () {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(search, 220);
+    });
+    results.addEventListener("click", function (evt) {
+      var button = evt.target.closest("[data-game-pick]");
+      if (button) choose(button);
+    });
+    if (clearBtn) clearBtn.addEventListener("click", clear);
+  });
 })();

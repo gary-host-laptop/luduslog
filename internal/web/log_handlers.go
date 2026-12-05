@@ -62,18 +62,14 @@ func (s *Server) setStatus(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, r, err)
 		return
 	}
-	target := selected + ":1"
-	if selected == "" {
-		target = "shelf:0"
+	if selected != "" {
+		s.st.AddActivity(r.Context(), u.ID, "status", &g.ID, nil, nil, selected+":1", "public")
+		label := "Added to " + selected
+		if selected == "playing" {
+			label = "Started playing"
+		}
+		s.deliverStatusActivity(r, u, g, label)
 	}
-	s.st.AddActivity(r.Context(), u.ID, "status", &g.ID, nil, nil, target, "public")
-	label := "Added to " + selected
-	if selected == "" {
-		label = "Removed from shelf"
-	} else if selected == "playing" {
-		label = "Started playing"
-	}
-	s.deliverStatusActivity(r, u, g, label)
 	if back := safeReturnTo(r.FormValue("return_to")); back != "" {
 		s.redirect(w, r, back)
 		return

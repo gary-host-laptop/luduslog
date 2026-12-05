@@ -47,6 +47,7 @@ func TestListsDiscoverAudienceSortAndPreservation(t *testing.T) {
 	for _, want := range []string{
 		"tabs tabs-reviews", "Everyone", "Friends", "Following",
 		"Popularity", "Date", `class="sort-btn sort-dir-btn"`,
+		`class="sort-picker"`, `class="sort-picker-current">Popularity`,
 		"3 lists",
 		`href="/lists?tab=all&amp;sort=popularity&amp;dir=desc"`,
 		"Bob Public", "Carol Public", "Dave Public",
@@ -60,7 +61,7 @@ func TestListsDiscoverAudienceSortAndPreservation(t *testing.T) {
 			t.Fatalf("Everyone rendered non-public list %q", hidden)
 		}
 	}
-	if !strings.Contains(body, `href="/lists?tab=all&amp;sort=popularity&amp;dir=desc" class="sort-btn on"`) {
+	if !strings.Contains(body, `href="/lists?tab=all&amp;sort=popularity&amp;dir=desc" class="sort-picker-option on"`) {
 		t.Fatal("default sort is not popularity descending")
 	}
 
@@ -113,11 +114,11 @@ func TestListsDiscoverAudienceSortAndPreservation(t *testing.T) {
 	}
 
 	_, oldest := getBody(t, client, ts.URL+"/lists?sort=oldest")
-	if !strings.Contains(oldest, `href="/lists?tab=all&amp;sort=date&amp;dir=asc" class="sort-btn on"`) {
+	if !strings.Contains(oldest, `href="/lists?tab=all&amp;sort=date&amp;dir=asc" class="sort-picker-option on"`) {
 		t.Fatal("legacy oldest URL did not select date ascending")
 	}
 	_, likes := getBody(t, client, ts.URL+"/lists?sort=likes")
-	if !strings.Contains(likes, `href="/lists?tab=all&amp;sort=popularity&amp;dir=desc" class="sort-btn on"`) {
+	if !strings.Contains(likes, `href="/lists?tab=all&amp;sort=popularity&amp;dir=desc" class="sort-picker-option on"`) {
 		t.Fatal("legacy likes URL did not select popularity descending")
 	}
 }
