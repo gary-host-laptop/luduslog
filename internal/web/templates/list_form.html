@@ -7,6 +7,9 @@
     <label for="title">Title</label>
     <input id="title" type="text" name="title" required maxlength="120" value="{{if .List}}{{.List.Title}}{{end}}">
   </div>
+  {{if not .List}}
+  {{template "game_picker" (dict "id" "list-first-game" "label" "First game" "required" true "selectedID" .GameID "selectedSlug" .GameSlug "selectedTitle" .GameTitle "selectedCover" .GameCover "selectedYear" .GameYear)}}
+  {{end}}
   <div>
     <label for="description">Description <span class="muted">(Markdown)</span></label>
     <textarea id="description" name="description" rows="4">{{if .List}}{{.List.Description}}{{end}}</textarea>

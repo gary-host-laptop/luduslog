@@ -252,11 +252,61 @@ func (in ListInput) privacy() string {
 }
 
 func (s *Store) CreateList(ctx context.Context, in ListInput) (*models.List, error) {
+	id, err := s.createList(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	return s.ListByID(ctx, id, false)
+}
+
+// CreateListWithGame creates a list and adds one game as its first entry.
+func (s *Store) CreateListWithGame(ctx context.Context, in ListInput, gameID int64) (*models.List, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	id, err := s.createListTx(ctx, tx, in)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO list_entries(list_id,game_id,position,note,added_at) VALUES(?,?,?,?,?)`,
+		id, gameID, 1, "", Now()); err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return s.ListByID(ctx, id, false)
+}
+
+func (s *Store) createList(ctx context.Context, in ListInput) (int64, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	id, err := s.createListTx(ctx, tx, in)
+	if err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return id, nil
+}
+
+type execer interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func (s *Store) createListTx(ctx context.Context, tx execer, in ListInput) (int64, error) {
 	slug := Slugify(in.Title)
 	base := slug
 	for i := 2; ; i++ {
 		var n int
-		s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM lists WHERE user_id=? AND slug=?`, in.UserID, slug).Scan(&n)
+		tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM lists WHERE user_id=? AND slug=?`, in.UserID, slug).Scan(&n)
 		if n == 0 {
 			break
 		}
@@ -264,16 +314,16 @@ func (s *Store) CreateList(ctx context.Context, in ListInput) (*models.List, err
 	}
 	tags, _ := json.Marshal(in.Tags)
 	now := Now()
-	res, err := s.DB.ExecContext(ctx, `INSERT INTO lists(user_id,slug,title,description,tags,privacy,ranked,progress,
+	res, err := tx.ExecContext(ctx, `INSERT INTO lists(user_id,slug,title,description,tags,privacy,ranked,progress,
 		default_sort,sort_dir,fade_played,display_mode,immersive,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		in.UserID, slug, in.Title, in.Description, string(tags), in.privacy(), b2i(in.Ranked), b2i(in.Progress),
 		defaultOr(in.DefaultSort, "user"), defaultOr(in.SortDir, "asc"), b2i(in.FadePlayed),
 		defaultOr(in.DisplayMode, "grid"), b2i(in.Immersive), now, now)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
 	id, _ := res.LastInsertId()
-	return s.ListByID(ctx, id, false)
+	return id, nil
 }
 
 func (s *Store) UpdateList(ctx context.Context, id, userID int64, in ListInput) error {
@@ -331,12 +381,38 @@ func (s *Store) AddListEntry(ctx context.Context, listID, gameID int64, note str
 	return err
 }
 
-func (s *Store) RemoveListEntry(ctx context.Context, listID, gameID int64) error {
-	_, err := s.DB.ExecContext(ctx, `DELETE FROM list_entries WHERE list_id=? AND game_id=?`, listID, gameID)
-	if err == nil {
-		s.DB.ExecContext(ctx, `UPDATE lists SET updated_at=? WHERE id=?`, Now(), listID)
+// RemoveListEntry removes a game from a list. If that was the last game, the
+// list is soft-deleted because lists must contain at least one game.
+func (s *Store) RemoveListEntry(ctx context.Context, listID, userID, gameID int64) (deleted bool, err error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return false, err
 	}
-	return err
+	defer tx.Rollback()
+	res, err := tx.ExecContext(ctx, `DELETE FROM list_entries WHERE list_id=? AND game_id=?`, listID, gameID)
+	if err != nil {
+		return false, err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return false, tx.Commit()
+	}
+	var remaining int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM list_entries WHERE list_id=?`, listID).Scan(&remaining); err != nil {
+		return false, err
+	}
+	if remaining == 0 {
+		if _, err := tx.ExecContext(ctx, `UPDATE lists SET deleted_at=? WHERE id=? AND user_id=?`, Now(), listID, userID); err != nil {
+			return false, err
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM activities WHERE list_id=?`, listID); err != nil {
+			return false, err
+		}
+		return true, tx.Commit()
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE lists SET updated_at=? WHERE id=?`, Now(), listID); err != nil {
+		return false, err
+	}
+	return false, tx.Commit()
 }
 
 func (s *Store) ReorderList(ctx context.Context, listID int64, gameIDs []int64) error {

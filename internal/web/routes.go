@@ -74,6 +74,7 @@ func (s *Server) routes() {
 	// Lists
 	m.HandleFunc("GET /lists/new", s.requireUser(s.listForm))
 	m.HandleFunc("POST /lists/new", s.requireUser(s.listCreate))
+	m.HandleFunc("GET /lists/game-search", s.requireUser(s.listGameSearch))
 	m.HandleFunc("GET /lists/{id}/edit", s.requireUser(s.listEditForm))
 	m.HandleFunc("POST /lists/{id}/edit", s.requireUser(s.listUpdate))
 	m.HandleFunc("POST /lists/{id}/delete", s.requireUser(s.listDelete))

@@ -375,3 +375,54 @@
 </details>
 {{end}}
 
+{{define "list_game_search_results"}}
+{{if .Results}}
+<div class="game-pick-results">
+  {{range .Results}}
+  <button type="button" class="game-pick-result" data-game-pick data-game-id="0" data-game-slug="{{.Slug}}" data-game-title="{{.Title}}" data-game-cover="{{.Cover}}" data-game-year="{{.Year}}">
+    <img class="game-pick-cover" src="{{.Cover}}" alt="">
+    <span class="game-pick-meta">
+      <strong>{{.Title}}</strong>
+      {{if .Year}}<span class="muted">{{.Year}}</span>{{end}}
+    </span>
+  </button>
+  {{end}}
+</div>
+{{else if .Q}}
+<p class="muted" style="padding:.5rem .1rem 0">No matching games.</p>
+{{else}}
+<p class="muted" style="padding:.5rem .1rem 0">Type at least two characters to search.</p>
+{{end}}
+{{end}}
+
+{{define "game_picker"}}
+{{$id := index . "id"}}
+{{$label := index . "label"}}
+{{$required := index . "required"}}
+{{$selectedID := index . "selectedID"}}
+{{$selectedSlug := index . "selectedSlug"}}
+{{$selectedTitle := index . "selectedTitle"}}
+{{$selectedCover := index . "selectedCover"}}
+{{$selectedYear := index . "selectedYear"}}
+<div class="game-picker" data-game-picker>
+  <label for="{{$id}}-search">{{$label}}</label>
+  <input type="hidden" name="game_id" value="{{if $selectedID}}{{$selectedID}}{{end}}" data-game-picker-id>
+  <div class="game-picker-selected{{if not $selectedTitle}} is-empty{{end}}" data-game-picker-selected>
+    <img class="game-pick-cover" src="{{$selectedCover}}" alt="" data-game-picker-cover{{if not $selectedTitle}} hidden{{end}}>
+    <span class="game-pick-meta">
+      <strong data-game-picker-title>{{if $selectedTitle}}{{$selectedTitle}}{{else}}No game selected{{end}}</strong>
+      <span class="muted" data-game-picker-year>{{if $selectedYear}}{{$selectedYear}}{{end}}</span>
+    </span>
+    <button type="button" class="linklike" data-game-picker-clear{{if not $selectedTitle}} hidden{{end}}>Change</button>
+  </div>
+  <div class="game-picker-search-wrap" data-game-picker-search-wrap{{if $selectedTitle}} hidden{{end}}>
+    <input id="{{$id}}-search" type="search" class="game-picker-search" data-game-picker-input placeholder="Search games…" autocomplete="off"{{if $required}} {{end}}>
+    <noscript>
+      <label class="mt1" for="{{$id}}-slug">Game slug</label>
+      <input id="{{$id}}-slug" type="text" name="game_slug" value="{{$selectedSlug}}" placeholder="e.g. hollow-knight"{{if $required}} required{{end}}>
+    </noscript>
+    <div class="game-picker-results" data-game-picker-results></div>
+  </div>
+  <div class="field-hint">Search by title, then pick a game from the results.</div>
+</div>
+{{end}}

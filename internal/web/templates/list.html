@@ -30,7 +30,7 @@
       {{if $e.Note}}<div class="prose mt1">{{md $e.Note}}</div>{{end}}
       {{if $.IsOwner}}
       <div class="log-actions">
-        <form method="post" action="/lists/{{$.List.ID}}/remove"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{$e.GameID}}"><button class="linklike" type="submit">Remove</button></form>
+        <form method="post" action="/lists/{{$.List.ID}}/remove"{{if eq (len $.Entries) 1}} data-confirm="This is the last game in this list. Removing it will delete the list. Continue?"{{end}}><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{$e.GameID}}"><button class="linklike" type="submit">Remove</button></form>
       </div>
       {{end}}
     </div>
@@ -44,12 +44,11 @@
 {{if .IsOwner}}
 <section class="card mt2">
   <div class="card-head"><h2>Add a game</h2></div>
-  <form class="row" method="post" action="/lists/{{.List.ID}}/add">
+  <form class="stack" method="post" action="/lists/{{.List.ID}}/add">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
-    <input type="text" name="game_slug" placeholder="Game slug, e.g. hollow-knight" required style="flex:1">
-    <button class="btn btn-primary" type="submit">Add</button>
+    {{template "game_picker" (dict "id" "list-add-game" "label" "Game" "required" true "selectedID" 0 "selectedSlug" "" "selectedTitle" "" "selectedCover" "" "selectedYear" 0)}}
+    <div><button class="btn btn-primary" type="submit">Add</button></div>
   </form>
-  <p class="field-hint">Tip: open a game and use the URL slug. A full game picker comes with search.</p>
   {{if .Folders}}
   <form class="row mt1" method="post" action="/lists/{{.List.ID}}/folder">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -145,13 +146,27 @@ func (s *Server) listPage(w http.ResponseWriter, r *http.Request) {
 
 type listFormData struct {
 	Page
-	List   *models.List
-	Action string
-	Error  string
+	List      *models.List
+	Action    string
+	Error     string
+	GameID    int64
+	GameSlug  string
+	GameTitle string
+	GameCover string
+	GameYear  int
 }
 
 func (s *Server) listForm(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, "list_form", listFormData{Page: s.page(r, "New list"), Action: "/lists/new"})
+	u := currentUser(r)
+	data := listFormData{Page: s.page(r, "New list"), Action: "/lists/new"}
+	if slug := strings.TrimSpace(r.URL.Query().Get("game")); slug != "" {
+		if g, err := s.st.GameBySlug(r.Context(), slug); err == nil && g != nil {
+			if !g.Adult || (u != nil && u.AdultOptIn) {
+				s.fillListGame(&data, g)
+			}
+		}
+	}
+	s.render(w, r, "list_form", data)
 }
 
 func listInputFrom(r *http.Request, userID int64) store.ListInput {
@@ -177,19 +192,74 @@ func listInputFrom(r *http.Request, userID int64) store.ListInput {
 	}
 }
 
+func (s *Server) resolveListGame(r *http.Request) (*models.Game, error) {
+	if id, _ := strconv.ParseInt(r.FormValue("game_id"), 10, 64); id > 0 {
+		g, err := s.st.GameByID(r.Context(), id)
+		if err != nil {
+			return nil, err
+		}
+		u := currentUser(r)
+		if g.Adult && (u == nil || !u.AdultOptIn) {
+			return nil, store.ErrNotFound
+		}
+		return g, nil
+	}
+	slug := strings.TrimSpace(r.FormValue("game_slug"))
+	if slug == "" {
+		return nil, nil
+	}
+	g, err := s.st.GameBySlug(r.Context(), slug)
+	if err != nil {
+		return nil, err
+	}
+	u := currentUser(r)
+	if g.Adult && (u == nil || !u.AdultOptIn) {
+		return nil, store.ErrNotFound
+	}
+	return g, nil
+}
+
+func (s *Server) fillListGame(data *listFormData, g *models.Game) {
+	if data == nil || g == nil {
+		return
+	}
+	data.GameID = g.ID
+	data.GameSlug = g.Slug
+	data.GameTitle = g.Title
+	data.GameCover = coverURL(g)
+	data.GameYear = g.ReleaseYear
+}
+
 func (s *Server) listCreate(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
 	in := listInputFrom(r, u.ID)
-	if in.Title == "" {
+	data := listFormData{Page: s.page(r, "New list"), Action: "/lists/new"}
+	g, err := s.resolveListGame(r)
+	if err != nil {
+		data.Error = "Choose a valid game to start this list."
 		w.WriteHeader(http.StatusBadRequest)
-		s.render(w, r, "list_form", listFormData{Page: s.page(r, "New list"), Action: "/lists/new", Error: "Give your list a title."})
+		s.render(w, r, "list_form", data)
 		return
 	}
-	l, err := s.st.CreateList(r.Context(), in)
+	s.fillListGame(&data, g)
+	if in.Title == "" {
+		data.Error = "Give your list a title."
+		w.WriteHeader(http.StatusBadRequest)
+		s.render(w, r, "list_form", data)
+		return
+	}
+	if g == nil {
+		data.Error = "Choose a game to start this list."
+		w.WriteHeader(http.StatusBadRequest)
+		s.render(w, r, "list_form", data)
+		return
+	}
+	l, err := s.st.CreateListWithGame(r.Context(), in, g.ID)
 	if err != nil {
 		s.serverError(w, r, err)
 		return
 	}
+	s.st.AddActivity(r.Context(), u.ID, "list_add", &g.ID, nil, &l.ID, "", "public")
 	s.deliverListActivity(r, u, l)
 	s.flash(w, r, "success", "List created.")
 	s.redirect(w, r, "/users/"+u.Username+"/lists/"+l.Slug)
@@ -241,23 +311,17 @@ func (s *Server) listAddGame(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	gameID, _ := strconv.ParseInt(r.FormValue("game_id"), 10, 64)
-	if gameID == 0 {
-		slug := r.FormValue("game_slug")
-		if g, err := s.st.GameBySlug(r.Context(), slug); err == nil {
-			gameID = g.ID
-		}
-	}
-	if gameID == 0 {
+	g, err := s.resolveListGame(r)
+	if err != nil || g == nil {
 		s.flash(w, r, "error", "Choose a game to add.")
 		s.redirect(w, r, "/users/"+u.Username+"/lists/"+l.Slug)
 		return
 	}
-	if err := s.st.AddListEntry(r.Context(), id, gameID, strings.TrimSpace(r.FormValue("note"))); err != nil && !store.IsUnique(err) {
+	if err := s.st.AddListEntry(r.Context(), id, g.ID, strings.TrimSpace(r.FormValue("note"))); err != nil && !store.IsUnique(err) {
 		s.serverError(w, r, err)
 		return
 	}
-	s.st.AddActivity(r.Context(), u.ID, "list_add", &gameID, nil, &l.ID, "", "public")
+	s.st.AddActivity(r.Context(), u.ID, "list_add", &g.ID, nil, &l.ID, "", "public")
 	s.flash(w, r, "success", "Game added to list.")
 	s.redirect(w, r, "/users/"+u.Username+"/lists/"+l.Slug)
 }
@@ -271,7 +335,16 @@ func (s *Server) listRemoveGame(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	gameID, _ := strconv.ParseInt(r.FormValue("game_id"), 10, 64)
-	s.st.RemoveListEntry(r.Context(), id, gameID)
+	deleted, err := s.st.RemoveListEntry(r.Context(), id, u.ID, gameID)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	if deleted {
+		s.flash(w, r, "warn", "Game removed. The list was deleted because it needs at least one game.")
+		s.redirect(w, r, "/users/"+u.Username+"?tab=lists")
+		return
+	}
 	s.flash(w, r, "success", "Game removed.")
 	s.redirect(w, r, "/users/"+u.Username+"/lists/"+l.Slug)
 }
@@ -447,4 +520,42 @@ func (s *Server) folderRemoveList(w http.ResponseWriter, r *http.Request) {
 	}
 	s.flash(w, r, "success", "List removed from folder.")
 	s.redirect(w, r, "/settings?tab=folders")
+}
+
+type listGameOption struct {
+	Slug  string
+	Title string
+	Cover string
+	Year  int
+}
+
+func (s *Server) listGameSearch(w http.ResponseWriter, r *http.Request) {
+	u := currentUser(r)
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	type result struct {
+		ID          int64  `json:"ID"`
+		Slug        string `json:"Slug"`
+		Title       string `json:"Title"`
+		Cover       string `json:"Cover"`
+		ReleaseYear int    `json:"ReleaseYear"`
+	}
+	results := []result{}
+	if len(q) >= 2 {
+		games, _, err := s.st.SearchGames(r.Context(), q, 8, 0, u.AdultOptIn)
+		if err == nil {
+			for i := range games {
+				results = append(results, result{ID: games[i].ID, Slug: games[i].Slug, Title: games[i].Title, Cover: coverURL(&games[i]), ReleaseYear: games[i].ReleaseYear})
+			}
+		}
+	}
+	if strings.Contains(r.Header.Get("Accept"), "application/json") {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_ = json.NewEncoder(w).Encode(results)
+		return
+	}
+	view := make([]listGameOption, 0, len(results))
+	for _, r := range results {
+		view = append(view, listGameOption{Slug: r.Slug, Title: r.Title, Cover: r.Cover, Year: r.ReleaseYear})
+	}
+	s.renderFragment(w, "partials", "list_game_search_results", map[string]any{"Q": q, "Results": view})
 }
