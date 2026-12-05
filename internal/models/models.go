@@ -110,8 +110,7 @@ type Game struct {
 	UpdatedAt     time.Time
 	SyncedAt      *time.Time
 	Platforms     []Platform
-	Genres        []string
-	Themes        []string
+	Tags          []string
 	Modes         []string
 	Companies     []CompanyRole
 	Screenshots   []string
@@ -190,6 +189,7 @@ type Log struct {
 	StartedAt     string
 	FinishedAt    string
 	TimeToFinish  float64
+	TimeToExtras  float64
 	TimeToMaster  float64
 	Playtime      float64
 	SyncSessions  bool

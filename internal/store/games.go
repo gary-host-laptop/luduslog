@@ -125,8 +125,7 @@ func (s *Store) GameDetail(ctx context.Context, g *models.Game) (*models.Game, e
 		}
 		return out
 	}
-	g.Genres = loadStrings("game_genres", "genre")
-	g.Themes = loadStrings("game_themes", "theme")
+	g.Tags = loadStrings("game_tags", "tag")
 	g.Modes = loadStrings("game_modes", "mode")
 	g.AltNames = loadStrings("game_alt_names", "name")
 	crows, err := s.DB.QueryContext(ctx, `SELECT name,role FROM game_companies WHERE game_id=? ORDER BY role,name`, g.ID)
@@ -341,16 +340,15 @@ func (s *Store) RelatedGames(ctx context.Context, gameID int64, limit int) ([]mo
 // GameFilter is the full games-index filter surface.
 type GameFilter struct {
 	Q               string
-	Genres          []string
-	Themes          []string
+	Tags            []string
 	Platforms       []int64
 	YearFrom        int
 	YearTo          int
 	Release         string // "" | released | upcoming
 	Categories      []string
 	Company         string
-	Franchise       string
 	MinRating       float64
+	MaxRating       float64
 	ObscurityMin    int
 	ObscurityMax    int
 	Mastered        bool
@@ -405,13 +403,9 @@ func (f GameFilter) where(ctx context.Context, s *Store) (string, []any) {
 			conds = append(conds, "1=0")
 		}
 	}
-	for _, genre := range f.Genres {
-		conds = append(conds, "EXISTS(SELECT 1 FROM game_genres gg WHERE gg.game_id=g.id AND gg.genre=?)")
-		args = append(args, genre)
-	}
-	for _, theme := range f.Themes {
-		conds = append(conds, "EXISTS(SELECT 1 FROM game_themes gt WHERE gt.game_id=g.id AND gt.theme=?)")
-		args = append(args, theme)
+	for _, tag := range f.Tags {
+		conds = append(conds, "EXISTS(SELECT 1 FROM game_tags gt WHERE gt.game_id=g.id AND gt.tag=?)")
+		args = append(args, tag)
 	}
 	for _, p := range f.Platforms {
 		conds = append(conds, "EXISTS(SELECT 1 FROM game_platforms gp WHERE gp.game_id=g.id AND gp.platform_id=?)")
@@ -443,13 +437,13 @@ func (f GameFilter) where(ctx context.Context, s *Store) (string, []any) {
 		conds = append(conds, "EXISTS(SELECT 1 FROM game_companies gc WHERE gc.game_id=g.id AND gc.name=?)")
 		args = append(args, f.Company)
 	}
-	if f.Franchise != "" {
-		conds = append(conds, "g.franchise=?")
-		args = append(args, f.Franchise)
-	}
 	if f.MinRating > 0 {
 		conds = append(conds, "g.avg_rating>=?")
 		args = append(args, f.MinRating)
+	}
+	if f.MaxRating > 0 && f.MaxRating < 10 {
+		conds = append(conds, "g.avg_rating<=?")
+		args = append(args, f.MaxRating)
 	}
 	if f.ObscurityMin > 0 {
 		conds = append(conds, "g.plays>=?")
@@ -715,7 +709,7 @@ func (s *Store) SaveGame(ctx context.Context, g *models.Game) (*models.Game, err
 		return nil, fmt.Errorf("games: could not resolve id for %q", g.Title)
 	}
 	g.ID = id
-	for _, table := range []string{"game_platforms", "game_genres", "game_themes", "game_modes", "game_companies", "game_alt_names", "game_release_dates"} {
+	for _, table := range []string{"game_platforms", "game_tags", "game_modes", "game_companies", "game_alt_names", "game_release_dates"} {
 		tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE game_id=?`, id)
 	}
 	for _, p := range g.Platforms {
@@ -729,11 +723,8 @@ func (s *Store) SaveGame(ctx context.Context, g *models.Game) (*models.Game, err
 			}
 		}
 	}
-	for _, v := range g.Genres {
-		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_genres(game_id,genre) VALUES(?,?)`, id, v)
-	}
-	for _, v := range g.Themes {
-		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_themes(game_id,theme) VALUES(?,?)`, id, v)
+	for _, v := range g.Tags {
+		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_tags(game_id,tag,kind) VALUES(?,?,?)`, id, v, "tag")
 	}
 	for _, v := range g.Modes {
 		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_modes(game_id,mode) VALUES(?,?)`, id, v)
@@ -1062,11 +1053,9 @@ func (s *Store) RefreshAllGameStats(ctx context.Context) error {
 
 // Facets returns filter sidebar values with counts.
 type Facets struct {
-	Genres     []Facet
-	Themes     []Facet
+	Tags       []Facet
 	Platforms  []models.Platform
 	Companies  []string
-	Franchises []string
 	Years      []int
 	Categories []Facet
 }
@@ -1083,8 +1072,7 @@ func (s *Store) GameFacets(ctx context.Context) Facets {
 		col   string
 		dst   *[]Facet
 	}{
-		{"game_genres", "genre", &f.Genres},
-		{"game_themes", "theme", &f.Themes},
+		{"game_tags", "tag", &f.Tags},
 		{"(SELECT game_id, category AS genre FROM games WHERE parent_id IS NULL)", "genre", &f.Categories},
 	} {
 		rows, err := s.DB.QueryContext(ctx, `SELECT `+spec.col+`, COUNT(*) FROM `+spec.table+` GROUP BY 1 ORDER BY 2 DESC, 1`)
@@ -1119,15 +1107,6 @@ func (s *Store) GameFacets(ctx context.Context) Facets {
 			f.Companies = append(f.Companies, n)
 		}
 		crows.Close()
-	}
-	frows, _ := s.DB.QueryContext(ctx, `SELECT franchise FROM games WHERE franchise<>'' GROUP BY franchise ORDER BY COUNT(*) DESC`)
-	if frows != nil {
-		for frows.Next() {
-			var n string
-			frows.Scan(&n)
-			f.Franchises = append(f.Franchises, n)
-		}
-		frows.Close()
 	}
 	yrows, _ := s.DB.QueryContext(ctx, `SELECT DISTINCT release_year FROM games WHERE release_year>0 ORDER BY release_year DESC`)
 	if yrows != nil {
@@ -1295,7 +1274,7 @@ func (s *Store) GamesInList(ctx context.Context, listID int64) ([]models.ListEnt
 	return out, nil
 }
 
-// AllGenres/Themes are used by settings and discovery.
+// DistinctGameColumn is used by settings and discovery.
 func (s *Store) DistinctGameColumn(ctx context.Context, table, col string) []string {
 	rows, err := s.DB.QueryContext(ctx, `SELECT DISTINCT `+col+` FROM `+table+` ORDER BY 1`)
 	if err != nil {

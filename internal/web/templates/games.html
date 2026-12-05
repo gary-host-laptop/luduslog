@@ -1,99 +1,126 @@
 {{define "content"}}
 <div class="section-head">
   <div><h1 class="mb0">Games</h1><div class="muted">{{.Total}} titles in the catalog</div></div>
-  <div class="row">
-    {{if .CanEditCatalog}}<a class="btn" href="/games/new">New game</a>{{end}}
-    <form method="get" action="/games" class="row">
-      <input type="search" name="q" value="{{.Q}}" placeholder="Search titles…" aria-label="Search games">
-      <button class="btn" type="submit">Search</button>
-    </form>
-  </div>
 </div>
 
 <div class="games-layout">
   <aside class="filters card">
-    <form method="get" action="/games">
+    <form method="get" action="/games" data-games-filters>
       <input type="hidden" name="q" value="{{.Q}}">
-      <div class="row between"><strong>Filters</strong><a href="/games" class="muted" style="font-size:.8rem">Reset</a></div>
-      {{if .Franchise}}
-      <div class="mt1"><span class="pill">Franchise: {{.Franchise}}</span></div>
-      {{end}}
-      <details open>
-        <summary>Sort</summary>
-        <select name="sort" class="mt1">
-          <option value="popular" {{if or (eq .Sort "") (eq .Sort "popular")}}selected{{end}}>Popularity</option>
-          <option value="rating" {{if eq .Sort "rating"}}selected{{end}}>Weighted rating</option>
-          <option value="released" {{if eq .Sort "released"}}selected{{end}}>Release date</option>
-          <option value="title" {{if eq .Sort "title"}}selected{{end}}>Title</option>
-          <option value="reviews" {{if eq .Sort "reviews"}}selected{{end}}>Reviews</option>
-          <option value="trending" {{if eq .Sort "trending"}}selected{{end}}>Trending</option>
-        </select>
-        <select name="dir" class="mt1">
-          <option value="desc" {{if or (eq .Dir "") (eq .Dir "desc")}}selected{{end}}>Descending</option>
-          <option value="asc" {{if eq .Dir "asc"}}selected{{end}}>Ascending</option>
-        </select>
-      </details>
-      {{if .Facets.Genres}}
-      <details>
-        <summary>Genre</summary>
-        {{range .Facets.Genres}}<label class="check"><input type="checkbox" name="genre" value="{{.Name}}" {{if contains $.Genres .Name}}checked{{end}}> {{.Name}} <span class="muted">({{.Count}})</span></label>{{end}}
-      </details>{{end}}
-      {{if .Facets.Platforms}}
-      <details>
-        <summary>Platform</summary>
-        {{range .Facets.Platforms}}<label class="check"><input type="checkbox" name="platform" value="{{.ID}}" {{if contains $.Platforms (printf "%d" .ID)}}checked{{end}}> {{.Name}}</label>{{end}}
-      </details>{{end}}
-      {{if .Facets.Themes}}
-      <details>
-        <summary>Theme</summary>
-        {{range .Facets.Themes}}<label class="check"><input type="checkbox" name="theme" value="{{.Name}}" {{if contains $.Themes .Name}}checked{{end}}> {{.Name}}</label>{{end}}
-      </details>{{end}}
-      {{if .Facets.Franchises}}
-      <details>
-        <summary>Franchise</summary>
-        <select name="franchise" class="mt1">
-          <option value="">Any franchise</option>
-          {{range .Facets.Franchises}}<option value="{{.}}" {{if eq $.Franchise .}}selected{{end}}>{{.}}</option>{{end}}
-        </select>
-      </details>{{end}}
-      <details>
-        <summary>Release year</summary>
-        <div class="form-row mt1"><input type="number" name="from" placeholder="From" value="{{.YearFrom}}" min="1950" max="2100"><input type="number" name="to" placeholder="To" value="{{.YearTo}}" min="1950" max="2100"></div>
-        <select name="release" class="mt1">
-          <option value="">Any status</option>
-          <option value="released" {{if eq .Release "released"}}selected{{end}}>Released</option>
-          <option value="upcoming" {{if eq .Release "upcoming"}}selected{{end}}>Upcoming</option>
-        </select>
-      </details>
-      <details>
-        <summary>Rating</summary>
-        <select name="min_rating" class="mt1">
-          <option value="">Any rating</option>
-          <option value="9" {{if eq .MinRating "9"}}selected{{end}}>9+</option>
-          <option value="8" {{if eq .MinRating "8"}}selected{{end}}>8+</option>
-          <option value="7" {{if eq .MinRating "7"}}selected{{end}}>7+</option>
-          <option value="6" {{if eq .MinRating "6"}}selected{{end}}>6+</option>
-        </select>
-      </details>
-      {{if .LoggedIn}}
-      <details>
-        <summary>Your shelf</summary>
-        <label class="check"><input type="checkbox" name="friends" value="1" {{if .FriendsOnly}}checked{{end}}> Friends' games only</label>
-        <label class="check"><input type="checkbox" name="hide_owned" value="1" {{if .HideOwned}}checked{{end}}> Hide games I own</label>
-        <label class="check"><input type="checkbox" name="no_status" value="1" {{if .NoStatus}}checked{{end}}> Hide games on my shelves</label>
-        <label class="check"><input type="checkbox" name="status" value="playing" {{if contains $.Statuses "playing"}}checked{{end}}> Playing</label>
-        <label class="check"><input type="checkbox" name="status" value="played" {{if contains $.Statuses "played"}}checked{{end}}> Played</label>
-        <label class="check"><input type="checkbox" name="status" value="backlog" {{if contains $.Statuses "backlog"}}checked{{end}}> Backlog</label>
-        <label class="check"><input type="checkbox" name="status" value="wishlist" {{if contains $.Statuses "wishlist"}}checked{{end}}> Wishlist</label>
-        <label class="check"><input type="checkbox" name="status" value="completed" {{if contains $.Statuses "completed"}}checked{{end}}> Completed</label>
-        <label class="check"><input type="checkbox" name="status" value="abandoned" {{if contains $.Statuses "abandoned"}}checked{{end}}> Abandoned</label>
-        <div class="field-hint">Completed and abandoned come from your logs; the others are shelves.</div>
-      </details>
-      {{end}}
-      <div class="filter-actions"><button class="btn btn-primary btn-sm" type="submit">Apply</button></div>
+      <input type="hidden" name="sort" value="{{.Sort}}">
+      <input type="hidden" name="dir" value="{{.Dir}}">
+      <div class="row between filter-head">
+        <strong>Filters</strong>
+        <div class="filter-head-actions">
+          <a href="/games" class="muted" style="font-size:.8rem">Reset</a>
+          <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <div class="filter-field-label">Rating <span class="muted" data-rating-label></span></div>
+        <div class="range-slider" data-range-slider>
+          <div class="range-track">
+            <div class="range-fill" data-range-fill></div>
+            <div class="range-ticks" aria-hidden="true">
+              <span class="range-tick major"></span><span class="range-tick"></span><span class="range-tick"></span><span class="range-tick"></span><span class="range-tick"></span><span class="range-tick major"></span><span class="range-tick"></span><span class="range-tick"></span><span class="range-tick"></span><span class="range-tick"></span><span class="range-tick major"></span>
+            </div>
+          </div>
+          <input type="range" min="0" max="5" step="0.5" value="{{.RatingFrom}}" aria-label="Minimum rating" data-range-min>
+          <input type="range" min="0" max="5" step="0.5" value="{{.RatingTo}}" aria-label="Maximum rating" data-range-max>
+          <input type="hidden" name="min_rating" value="{{.MinRating}}" data-rating-min>
+          <input type="hidden" name="max_rating" value="{{.MaxRating}}" data-rating-max>
+        </div>
+        <div class="range-scale muted"><span>0★</span><span>5★</span></div>
+      </div>
+
+      <div class="filter-field">
+        <div class="filter-field-label">Release</div>
+        <div class="form-row filter-years">
+          <details class="filter-year" data-year-picker data-placeholder="From">
+            <summary class="filter-combo-toggle filter-year-toggle"><span data-year-label>{{if .YearFrom}}{{.YearFrom}}{{else}}From{{end}}</span><span class="filter-combo-caret" aria-hidden="true">▾</span></summary>
+            <div class="filter-year-panel">
+              <div class="filter-year-head">
+                <button type="button" class="filter-year-arrow" data-year-prev aria-label="Earlier decade">‹</button>
+                <span data-year-decade></span>
+                <button type="button" class="filter-year-arrow" data-year-next aria-label="Later decade">›</button>
+              </div>
+              <div class="filter-year-grid" data-year-grid>
+                {{range .YearGroups}}{{range .Years}}<button type="button" class="filter-year-btn" data-year="{{.}}" hidden>{{.}}</button>{{end}}{{end}}
+              </div>
+            </div>
+            <input type="hidden" name="from" value="{{.YearFrom}}" data-year-input>
+          </details>
+          <details class="filter-year" data-year-picker data-placeholder="To">
+            <summary class="filter-combo-toggle filter-year-toggle"><span data-year-label>{{if .YearTo}}{{.YearTo}}{{else}}To{{end}}</span><span class="filter-combo-caret" aria-hidden="true">▾</span></summary>
+            <div class="filter-year-panel">
+              <div class="filter-year-head">
+                <button type="button" class="filter-year-arrow" data-year-prev aria-label="Earlier decade">‹</button>
+                <span data-year-decade></span>
+                <button type="button" class="filter-year-arrow" data-year-next aria-label="Later decade">›</button>
+              </div>
+              <div class="filter-year-grid" data-year-grid>
+                {{range .YearGroups}}{{range .Years}}<button type="button" class="filter-year-btn" data-year="{{.}}" hidden>{{.}}</button>{{end}}{{end}}
+              </div>
+            </div>
+            <input type="hidden" name="to" value="{{.YearTo}}" data-year-input>
+          </details>
+        </div>
+        <input type="hidden" name="release" value="{{.Release}}" data-release-input>
+        <div class="filter-seg mt1" role="group" aria-label="Release status">
+          <button type="button" class="filter-seg-btn{{if eq .Release "released"}} on{{end}}" data-release-option="released" aria-pressed="{{if eq .Release "released"}}true{{else}}false{{end}}">Released</button>
+          <button type="button" class="filter-seg-btn{{if eq .Release "upcoming"}} on{{end}}" data-release-option="upcoming" aria-pressed="{{if eq .Release "upcoming"}}true{{else}}false{{end}}">Upcoming</button>
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <div class="filter-field-label">Platform <span class="muted" data-combo-count></span></div>
+        <details class="filter-combo" data-filter-combo>
+          <summary class="filter-combo-toggle"><span>Choose platforms</span><span class="filter-combo-caret">▾</span></summary>
+          <div class="filter-combo-panel">
+            <input type="search" class="filter-combo-search" placeholder="Search platforms…" aria-label="Search platforms" data-combo-search autocomplete="off">
+            <div class="filter-combo-list">
+              {{range .Facets.Platforms}}<label class="check" data-combo-item><input type="checkbox" name="platform" value="{{.ID}}" {{if contains $.Platforms (printf "%d" .ID)}}checked{{end}}> {{.Name}}</label>{{end}}
+            </div>
+            <div class="filter-combo-empty muted" data-combo-empty hidden>No platforms match</div>
+          </div>
+        </details>
+      </div>
+
+      <div class="filter-field">
+        <div class="filter-field-label">Tags <span class="muted" data-combo-count></span></div>
+        <details class="filter-combo" data-filter-combo data-tag-combo>
+          <summary class="filter-combo-toggle"><span>Choose tags</span><span class="filter-combo-caret">▾</span></summary>
+          <div class="filter-combo-panel">
+            <input type="search" class="filter-combo-search" placeholder="Search tags…" aria-label="Search tags" data-combo-search autocomplete="off">
+            <div class="filter-combo-list">
+              {{range .Facets.Tags}}<label class="check" data-combo-item><input type="checkbox" name="tag" value="{{.Name}}" {{if contains $.Tags .Name}}checked{{end}}> {{.Name}} <span class="muted">({{.Count}})</span></label>{{end}}
+            </div>
+            <div class="filter-combo-empty muted" data-combo-empty hidden>No tags match</div>
+          </div>
+        </details>
+        <div class="filter-selected-tags{{if not .Tags}} is-empty{{end}}" data-selected-tags aria-live="polite">
+          {{range .Tags}}<button type="button" class="pill filter-tag-pill" data-remove-tag="{{.}}">{{.}} <span aria-hidden="true">×</span></button>{{end}}
+        </div>
+      </div>
+
     </form>
   </aside>
   <div>
+    <div class="games-toolbar">
+      <form method="get" action="/games" class="games-search" role="search">
+        <input type="hidden" name="sort" value="{{.Sort}}">
+        <input type="hidden" name="dir" value="{{.Dir}}">
+        <label class="sr-only" for="games-search-input">Search games</label>
+        <input id="games-search-input" type="search" name="q" value="{{.Q}}" placeholder="Search titles…">
+        {{if .CanEditCatalog}}<a class="btn games-add" href="/games/new" aria-label="New game" title="New game">+</a>{{end}}
+      </form>
+      <div class="review-sort" role="group" aria-label="Sort games">
+        <span class="tabs-label">Sort</span>
+        {{template "sort_menu" .}}
+        <span class="sort-dir"><a href="{{.SortDirHref}}" class="sort-btn sort-dir-btn" aria-label="Sorting {{if .SortDirAsc}}ascending{{else}}descending{{end}}; click to sort {{if .SortDirAsc}}descending{{else}}ascending{{end}}" title="{{if .SortDirAsc}}Ascending{{else}}Descending{{end}} · click to reverse">{{if .SortDirAsc}}↑{{else}}↓{{end}}</a></span>
+      </div>
+    </div>
     {{if .Games}}
       {{template "game_grid" .Games}}
       {{template "pager" .}}

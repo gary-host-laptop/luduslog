@@ -362,3 +362,16 @@
   <div class="list-card-tags pill-row">{{range tagPreview $l.Tags}}<span class="pill">{{.}}</span>{{end}}</div>
 </div>
 {{end}}
+{{define "sort_menu"}}
+<details class="sort-picker" data-sort-picker>
+  <summary class="sort-picker-trigger">
+    <span class="sort-picker-sizer" aria-hidden="true">{{range .SortOptions}}<span>{{.Label}}</span>{{end}}</span>
+    <span class="sort-picker-current">{{range .SortOptions}}{{if .On}}{{.Label}}{{end}}{{end}}</span>
+    <i class="ph-light ph-caret-down" aria-hidden="true"></i>
+  </summary>
+  <div class="sort-picker-menu">
+    {{range .SortOptions}}<a href="{{.Href}}" class="sort-picker-option{{if .On}} on{{end}}"{{if .On}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}
+  </div>
+</details>
+{{end}}
+

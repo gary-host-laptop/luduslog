@@ -393,7 +393,7 @@ func mapGame(r apiGame) models.Game {
 		g.CoverURL = imageURL(r.Cover.URL, "t_cover_big_2x")
 	}
 	for _, gen := range r.Genres {
-		g.Genres = appendUnique(g.Genres, gen.Name)
+		g.Tags = appendUnique(g.Tags, gen.Name)
 	}
 	for _, p := range r.Platforms {
 		g.Platforms = append(g.Platforms, models.Platform{IGDBID: p.ID, Name: p.Name})
@@ -416,7 +416,7 @@ func mapGame(r apiGame) models.Game {
 		}
 	}
 	for _, x := range r.Themes {
-		g.Themes = appendUnique(g.Themes, x.Name)
+		g.Tags = appendUnique(g.Tags, x.Name)
 	}
 	for _, x := range r.GameModes {
 		g.Modes = appendUnique(g.Modes, x.Name)

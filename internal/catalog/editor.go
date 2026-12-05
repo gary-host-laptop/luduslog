@@ -56,8 +56,7 @@ type GameInput struct {
 	Restricted    bool
 
 	Platforms []string
-	Genres    []string
-	Themes    []string
+	Tags      []string
 	Modes     []string
 	AltNames  []string
 	Companies []models.CompanyRole
@@ -186,8 +185,7 @@ func (s *Service) build(ctx context.Context, in GameInput, current *models.Game)
 	platforms, errs := s.resolvePlatforms(ctx, in.Platforms)
 	problems = append(problems, errs...)
 	g.Platforms = platforms
-	g.Genres = cleanUnique(in.Genres)
-	g.Themes = cleanUnique(in.Themes)
+	g.Tags = cleanUnique(in.Tags)
 	g.Modes = cleanUnique(in.Modes)
 	g.AltNames = cleanUnique(in.AltNames)
 
@@ -416,8 +414,7 @@ func cleanUnique(values []string) []string {
 // Lines helpers keep the server-rendered textareas round-trippable.
 
 func (in GameInput) PlatformLines() string { return strings.Join(in.Platforms, "\n") }
-func (in GameInput) GenreLines() string    { return strings.Join(in.Genres, "\n") }
-func (in GameInput) ThemeLines() string    { return strings.Join(in.Themes, "\n") }
+func (in GameInput) TagLines() string      { return strings.Join(in.Tags, "\n") }
 func (in GameInput) ModeLines() string     { return strings.Join(in.Modes, "\n") }
 func (in GameInput) AltNameLines() string  { return strings.Join(in.AltNames, "\n") }
 func (in GameInput) ScreenshotLines() string {
@@ -469,8 +466,7 @@ func InputFromGame(g *models.Game, relations map[string][]models.Game, parentSlu
 	for _, p := range g.Platforms {
 		in.Platforms = append(in.Platforms, p.Name)
 	}
-	in.Genres = g.Genres
-	in.Themes = g.Themes
+	in.Tags = g.Tags
 	in.Modes = g.Modes
 	in.AltNames = g.AltNames
 	in.Companies = g.Companies

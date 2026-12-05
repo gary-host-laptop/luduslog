@@ -77,8 +77,7 @@ type gamesData struct {
 	Total       int
 	Facets      store.Facets
 	Q           string
-	Genres      []string
-	Themes      []string
+	Tags        []string
 	Platforms   []string
 	Categories  []string
 	Statuses    []string
@@ -87,11 +86,18 @@ type gamesData struct {
 	YearTo      string
 	Release     string
 	Company     string
-	Franchise   string
 	Sort        string
 	Dir         string
 	MinRating   string
+	MaxRating   string
 	View        string
+	YearGroups  []yearGroup
+	RatingFrom  string
+	RatingTo    string
+	SortOptions []sortLink
+	SortDirHref string
+	SortDirAsc  bool
+
 	FriendsOnly bool
 	HideOwned   bool
 	NoStatus    bool
@@ -102,20 +108,33 @@ type gamesData struct {
 	LoggedIn    bool
 }
 
+type sortLink struct {
+	Label string
+	Href  string
+	On    bool
+}
+
+type yearGroup struct {
+	Label string
+	Years []int
+}
+
 func (s *Server) gamesIndex(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
 	q := r.URL.Query()
+	tags := nonEmpty(q["tag"])
+	tags = append(tags, nonEmpty(q["genre"])...)
+	tags = append(tags, nonEmpty(q["theme"])...)
 	f := store.GameFilter{
 		Q:               strings.TrimSpace(q.Get("q")),
-		Genres:          nonEmpty(q["genre"]),
-		Themes:          nonEmpty(q["theme"]),
+		Tags:            tags,
 		Categories:      nonEmpty(q["category"]),
 		YearFrom:        atoi(q.Get("from")),
 		YearTo:          atoi(q.Get("to")),
 		Release:         q.Get("release"),
 		Company:         q.Get("company"),
-		Franchise:       strings.TrimSpace(q.Get("franchise")),
 		MinRating:       atof(q.Get("min_rating")),
+		MaxRating:       atof(q.Get("max_rating")),
 		Statuses:        nonEmpty(q["status"]),
 		Ownership:       q.Get("ownership"),
 		Sort:            q.Get("sort"),
@@ -162,18 +181,19 @@ func (s *Server) gamesIndex(w http.ResponseWriter, r *http.Request) {
 		Total:       total,
 		Facets:      facets,
 		Q:           f.Q,
-		Genres:      f.Genres,
-		Themes:      f.Themes,
+		Tags:        f.Tags,
 		Categories:  f.Categories,
 		Statuses:    f.Statuses,
 		YearFrom:    q.Get("from"),
 		YearTo:      q.Get("to"),
 		Release:     f.Release,
 		Company:     f.Company,
-		Franchise:   f.Franchise,
 		Sort:        f.Sort,
 		Dir:         f.Dir,
 		MinRating:   q.Get("min_rating"),
+		MaxRating:   q.Get("max_rating"),
+		RatingFrom:  strconv.FormatFloat(f.MinRating/2, 'f', -1, 64),
+		RatingTo:    "5",
 		FriendsOnly: f.FriendsOnly,
 		HideOwned:   f.HideOwned,
 		NoStatus:    f.NoStatus,
@@ -185,6 +205,63 @@ func (s *Server) gamesIndex(w http.ResponseWriter, r *http.Request) {
 	for _, p := range f.Platforms {
 		data.Platforms = append(data.Platforms, strconv.FormatInt(p, 10))
 	}
+	if f.MaxRating > 0 {
+		data.RatingTo = strconv.FormatFloat(f.MaxRating/2, 'f', -1, 64)
+	}
+	for i := len(facets.Years) - 1; i >= 0; i-- {
+		y := facets.Years[i]
+		n := len(data.YearGroups)
+		if n > 0 && y/10 == data.YearGroups[n-1].Years[0]/10 {
+			data.YearGroups[n-1].Years = append(data.YearGroups[n-1].Years, y)
+			continue
+		}
+		data.YearGroups = append(data.YearGroups, yearGroup{Years: []int{y}})
+	}
+	for i := range data.YearGroups {
+		data.YearGroups[i].Label = strconv.Itoa(data.YearGroups[i].Years[0]/10*10) + "s"
+	}
+	curSort := f.Sort
+	if curSort == "" {
+		curSort = "popular"
+	}
+	curDir := f.Dir
+	if curDir == "" {
+		curDir = "desc"
+	}
+	filterBase := url.Values{}
+	for k, v := range q {
+		if k == "page" || k == "sort" || k == "dir" {
+			continue
+		}
+		for _, x := range v {
+			filterBase.Add(k, x)
+		}
+	}
+	sortHref := func(sortKey, dir string) string {
+		values := url.Values{}
+		for k, vv := range filterBase {
+			for _, x := range vv {
+				values.Add(k, x)
+			}
+		}
+		values.Set("sort", sortKey)
+		values.Set("dir", dir)
+		return "/games?" + values.Encode()
+	}
+	for _, opt := range []struct{ key, label string }{
+		{"popular", "Popularity"},
+		{"rating", "Rating"},
+		{"released", "Release date"},
+		{"trending", "Trending"},
+	} {
+		data.SortOptions = append(data.SortOptions, sortLink{Label: opt.label, Href: sortHref(opt.key, curDir), On: curSort == opt.key})
+	}
+	flipDir := "asc"
+	if curDir == "asc" {
+		flipDir = "desc"
+		data.SortDirAsc = true
+	}
+	data.SortDirHref = sortHref(curSort, flipDir)
 	if u != nil {
 		data.Friends, _ = s.st.Following(r.Context(), u.ID, 50, 0)
 	}
@@ -370,17 +447,20 @@ func (s *Server) gameRelated(w http.ResponseWriter, r *http.Request) {
 
 type reviewsData struct {
 	Page
-	Reviews   []*models.Log
-	Total     int
-	Tab       string
-	Sort      string
-	Dir       string
-	PageNum   int
-	Pages     int
-	Base      string
-	BaseQuery string
-	Game      *models.Game
-	LoggedIn  bool
+	Reviews     []*models.Log
+	Total       int
+	Tab         string
+	Sort        string
+	Dir         string
+	PageNum     int
+	Pages       int
+	Base        string
+	BaseQuery   string
+	Game        *models.Game
+	LoggedIn    bool
+	SortOptions []sortLink
+	SortDirHref string
+	SortDirAsc  bool
 }
 
 func reviewTab(raw string) string {
@@ -410,6 +490,38 @@ func reviewSort(rawSort, rawDir, defaultSort string) (key, dir, storeKey string)
 		dir = rawDir
 	}
 	return key, dir, key
+}
+
+// sortLinkURL builds a sort URL for the feed-style sort menu. Query params are
+// ordered like the rest of the site (tab, sort, dir) for stable links.
+func sortLinkURL(base, tab, sortKey, dir string) string {
+	return base + "?tab=" + url.QueryEscape(tab) + "&sort=" + url.QueryEscape(sortKey) + "&dir=" + url.QueryEscape(dir)
+}
+
+// reviewSortOptions returns the dropdown options for the reviews feed.
+func reviewSortOptions(base, tab, sortKey, dir string) []sortLink {
+	return []sortLink{
+		{Label: "Popularity", Href: sortLinkURL(base, tab, "popularity", dir), On: sortKey == "popularity"},
+		{Label: "Date", Href: sortLinkURL(base, tab, "date", dir), On: sortKey == "date"},
+		{Label: "Rating", Href: sortLinkURL(base, tab, "rating", dir), On: sortKey == "rating"},
+	}
+}
+
+// listSortOptions is reviewSortOptions without the rating option.
+func listSortOptions(base, tab, sortKey, dir string) []sortLink {
+	return []sortLink{
+		{Label: "Popularity", Href: sortLinkURL(base, tab, "popularity", dir), On: sortKey == "popularity"},
+		{Label: "Date", Href: sortLinkURL(base, tab, "date", dir), On: sortKey == "date"},
+	}
+}
+
+// reviewSortDirHref flips the current direction while keeping the sort key.
+func reviewSortDirHref(base, tab, sortKey, dir string) string {
+	flip := "asc"
+	if dir == "asc" {
+		flip = "desc"
+	}
+	return sortLinkURL(base, tab, sortKey, flip)
 }
 
 func (s *Server) reviewsPage(w http.ResponseWriter, r *http.Request) {
@@ -443,6 +555,9 @@ func (s *Server) reviewsPage(w http.ResponseWriter, r *http.Request) {
 		BaseQuery: base.Encode(),
 		LoggedIn:  u != nil,
 	}
+	data.SortOptions = reviewSortOptions("/reviews", tab, sortKey, dir)
+	data.SortDirHref = reviewSortDirHref("/reviews", tab, sortKey, dir)
+	data.SortDirAsc = dir == "asc"
 	s.render(w, r, "reviews", data)
 }
 
@@ -494,6 +609,9 @@ func (s *Server) gameReviews(w http.ResponseWriter, r *http.Request) {
 		BaseQuery: base.Encode(),
 		LoggedIn:  u != nil,
 	}
+	data.SortOptions = reviewSortOptions("/games/"+g.Slug+"/reviews", tab, sortKey, dir)
+	data.SortDirHref = reviewSortDirHref("/games/"+g.Slug+"/reviews", tab, sortKey, dir)
+	data.SortDirAsc = dir == "asc"
 	s.render(w, r, "reviews", data)
 }
 

@@ -377,8 +377,8 @@ type UserStats struct {
 	PerfectGames  int
 	LongestGame   string
 	LongestHours  float64
-	TopGenre      string
-	TopGenreCount int
+	TopTag        string
+	TopTagCount   int
 	TopPlatform   string
 	ThisYear      int
 	RatingCounts  map[int]int
@@ -402,10 +402,10 @@ func (s *Store) StatsFor(ctx context.Context, userID int64) (*UserStats, error) 
 	var longest sql.NullString
 	s.DB.QueryRowContext(ctx, `SELECT g.title, MAX(l.playtime) FROM logs l JOIN games g ON g.id=l.game_id WHERE l.user_id=? AND l.deleted_at IS NULL GROUP BY g.id ORDER BY 2 DESC LIMIT 1`, userID).Scan(&longest, &st.LongestHours)
 	st.LongestGame = longest.String
-	var topGenre sql.NullString
-	s.DB.QueryRowContext(ctx, `SELECT gg.genre, COUNT(*) n FROM statuses st2 JOIN game_genres gg ON gg.game_id=st2.game_id
-		WHERE st2.user_id=? AND st2.played>0 GROUP BY gg.genre ORDER BY n DESC LIMIT 1`, userID).Scan(&topGenre, &st.TopGenreCount)
-	st.TopGenre = topGenre.String
+	var topTag sql.NullString
+	s.DB.QueryRowContext(ctx, `SELECT gt.tag, COUNT(*) n FROM statuses st2 JOIN game_tags gt ON gt.game_id=st2.game_id
+		WHERE st2.user_id=? AND st2.played>0 GROUP BY gt.tag ORDER BY n DESC, gt.tag LIMIT 1`, userID).Scan(&topTag, &st.TopTagCount)
+	st.TopTag = topTag.String
 	var topPlatform sql.NullString
 	var topN int
 	s.DB.QueryRowContext(ctx, `SELECT p.name, COUNT(*) n FROM logs l JOIN platforms p ON p.id=l.platform_id

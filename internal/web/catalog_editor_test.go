@@ -132,8 +132,8 @@ func TestCatalogEditorControlsVisibility(t *testing.T) {
 		t.Fatal("editor does not see the edit control")
 	}
 	_, index := getBody(t, editorClient, ts.URL+"/games")
-	if !strings.Contains(index, `href="/games/new"`) {
-		t.Fatal("editor does not see the New game control")
+	if !strings.Contains(index, `class="games-search"`) || !strings.Contains(index, `class="btn games-add" href="/games/new"`) {
+		t.Fatal("editor does not see the new game control beside search")
 	}
 	if code, _ := getBody(t, regularClient, ts.URL+"/games/catalog-control/edit"); code != http.StatusNotFound {
 		t.Fatalf("regular user edit page = %d, want 404", code)
@@ -167,8 +167,7 @@ func TestCatalogEditorCreateEditAndValidation(t *testing.T) {
 		"category":        {"main_game"},
 		"franchise":       {"Manual Saga"},
 		"platforms":       {"PC\nSwitch"},
-		"genres":          {"Adventure\nRPG"},
-		"themes":          {"Fantasy"},
+		"tags":            {"Adventure\nRPG\nFantasy"},
 		"modes":           {"Single player"},
 		"alt_names":       {"MQ"},
 		"companies":       {"Example Studio | developer"},
@@ -195,7 +194,7 @@ func TestCatalogEditorCreateEditAndValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(detail.Platforms) != 2 || len(detail.Genres) != 2 || len(detail.Companies) != 1 || detail.TimeToBeat == nil || detail.TimeToBeat.Hastily != 18000 {
+	if len(detail.Platforms) != 2 || len(detail.Tags) != 3 || len(detail.Companies) != 1 || detail.TimeToBeat == nil || detail.TimeToBeat.Hastily != 18000 {
 		t.Fatalf("created associations = %+v", detail)
 	}
 	rel, err := st.CatalogRelations(ctx, created.ID)
@@ -214,7 +213,7 @@ func TestCatalogEditorCreateEditAndValidation(t *testing.T) {
 		"release_status": {"released"},
 		"category":       {"main_game"},
 		"platforms":      {"PC"},
-		"genres":         {"Puzzle"},
+		"tags":           {"Puzzle"},
 		"related_ports":  {target.Slug},
 	}
 	resp, err = noRedirect.PostForm(ts.URL+"/games/"+igdbGame.Slug+"/edit", edit)

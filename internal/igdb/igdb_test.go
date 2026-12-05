@@ -48,8 +48,8 @@ func TestMapGameCompleteMetadata(t *testing.T) {
 	if g.ReleaseDates[0].Date == "" || g.ReleaseDates[0].Human == "" {
 		t.Fatalf("release date values missing: %+v", g.ReleaseDates[0])
 	}
-	if g.Franchise != "Celeste Collection" || len(g.Themes) != 1 || len(g.Modes) != 1 {
-		t.Fatalf("collection/theme/mode mapping failed: %+v", g)
+	if g.Franchise != "Celeste Collection" || len(g.Tags) != 2 || len(g.Modes) != 1 {
+		t.Fatalf("collection/tag/mode mapping failed: %+v", g)
 	}
 	if len(g.Screenshots) != 1 || g.Screenshots[0] != "https://images.igdb.com/t_screenshot_big/shot.jpg" {
 		t.Fatalf("screenshot URL: %+v", g.Screenshots)

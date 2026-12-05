@@ -26,7 +26,7 @@
   </section>
   <section class="card">
     <div class="card-head"><h2>Highlights</h2></div>
-    <p>{{if .Stats.TopGenre}}Favourite genre: <strong>{{.Stats.TopGenre}}</strong> ({{.Stats.TopGenreCount}} games).{{else}}Not enough games for a favourite genre yet.{{end}}</p>
+    <p>{{if .Stats.TopTag}}Favourite tag: <strong>{{.Stats.TopTag}}</strong> ({{.Stats.TopTagCount}} games).{{else}}Not enough games for a favourite tag yet.{{end}}</p>
     {{if .Stats.TopPlatform}}<p>Most played on: <strong>{{.Stats.TopPlatform}}</strong>.</p>{{end}}
     {{if .Stats.LongestGame}}<p>Longest game: <strong>{{.Stats.LongestGame}}</strong> at {{hours .Stats.LongestHours}}.</p>{{end}}
     <p>{{.Stats.ThisYear}} games played this year.</p>

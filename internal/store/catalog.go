@@ -76,7 +76,7 @@ func (s *Store) SaveCatalogGame(ctx context.Context, g *models.Game) (*models.Ga
 }
 
 func replaceCatalogAssociations(ctx context.Context, tx execQueryer, g *models.Game) error {
-	for _, table := range []string{"game_platforms", "game_genres", "game_themes", "game_modes", "game_companies", "game_alt_names", "game_release_dates"} {
+	for _, table := range []string{"game_platforms", "game_tags", "game_modes", "game_companies", "game_alt_names", "game_release_dates"} {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE game_id=?`, g.ID); err != nil {
 			return err
 		}
@@ -89,13 +89,8 @@ func replaceCatalogAssociations(ctx context.Context, tx execQueryer, g *models.G
 			return err
 		}
 	}
-	for _, v := range g.Genres {
-		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_genres(game_id,genre) VALUES(?,?)`, g.ID, v); err != nil {
-			return err
-		}
-	}
-	for _, v := range g.Themes {
-		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_themes(game_id,theme) VALUES(?,?)`, g.ID, v); err != nil {
+	for _, v := range g.Tags {
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_tags(game_id,tag,kind) VALUES(?,?,?)`, g.ID, v, "tag"); err != nil {
 			return err
 		}
 	}

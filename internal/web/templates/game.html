@@ -41,36 +41,17 @@
         </form>
       </div>
       <div class="game-log-actions">
-        <a class="btn btn-primary btn-block" href="/games/{{.Game.Slug}}/log"><i class="ph-light ph-notebook icon" aria-hidden="true"></i>{{if .UserLog}}Edit your log{{else}}Log this game{{end}}</a>
-        {{if .UserLog}}<a class="btn btn-sm btn-block" href="/logs/{{.UserLog.ID}}/sessions"><i class="ph-light ph-clock-counter-clockwise icon" aria-hidden="true"></i>Play sessions</a>{{end}}
+        <a class="btn btn-primary btn-block" href="/games/{{.Game.Slug}}/log"><i class="ph-light ph-notebook icon" aria-hidden="true"></i>{{if .UserLog}}Logs{{else}}Log this game{{end}}</a>
       </div>
-      <details class="game-session-entry">
-        <summary class="btn btn-sm btn-block"><i class="ph-light ph-clock-counter-clockwise icon" aria-hidden="true"></i>Log a play session</summary>
-        <form class="stack mt1" method="post" action="/games/{{.Game.Slug}}/sessions">
-          <input type="hidden" name="_csrf" value="{{.CSRF}}">
-          <div><label for="game-session-note">What happened?</label><textarea id="game-session-note" name="note" rows="3" placeholder="Beat the third boss, found the hidden path…"></textarea></div>
-          <div class="form-row">
-            <div><label for="game-session-playtime">Hours</label><input id="game-session-playtime" type="number" step="0.1" min="0" name="playtime" placeholder="1.5"></div>
-            <div><label for="game-session-privacy">Note privacy</label><select id="game-session-privacy" name="privacy">
-              <option value="everyone" {{if eq .User.NotePrivacy "everyone"}}selected{{end}}>Everyone</option>
-              <option value="friends" {{if or (eq .User.NotePrivacy "friends") (eq .User.NotePrivacy "")}}selected{{end}}>Friends</option>
-              <option value="none" {{if eq .User.NotePrivacy "none"}}selected{{end}}>Private</option>
-            </select></div>
-          </div>
-          <div><label>Days played</label><input type="date" name="days"><input type="date" name="days"><input type="date" name="days"><div class="field-hint">Add one date per day. Hours above are the total for the session.</div></div>
-          <div><label for="game-session-tags">Tags <span class="muted">(comma separated)</span></label><input id="game-session-tags" type="text" name="tags" placeholder="boss, co-op, stream"></div>
-          <button class="btn btn-sm btn-primary" type="submit">Add session</button>
-        </form>
-      </details>
+      <div class="game-library-actions">
+        <button class="btn btn-sm btn-block game-action-open" type="button" data-dialog-open="game-list-dialog"><i class="ph-light ph-list-plus icon" aria-hidden="true"></i>Add to a list</button>
+        <button class="btn btn-sm btn-block game-action-open" type="button" data-dialog-open="game-library-dialog"><i class="ph-light ph-books icon" aria-hidden="true"></i>{{if .Owned}}Edit library entry{{else}}Add to library{{end}}</button>
+      </div>
       <div class="status-bar">
         <form method="post" action="/games/{{.Game.Slug}}/status">
           <input type="hidden" name="_csrf" value="{{.CSRF}}">
           {{template "shelf_menu" dict "Name" "shelf" "Current" .Status.Shelf}}
         </form>
-      </div>
-      <div class="game-library-actions">
-        <button class="btn btn-sm btn-block game-action-open" type="button" data-dialog-open="game-list-dialog"><i class="ph-light ph-list-plus icon" aria-hidden="true"></i>Add to a list</button>
-        <button class="btn btn-sm btn-block game-action-open" type="button" data-dialog-open="game-library-dialog"><i class="ph-light ph-books icon" aria-hidden="true"></i>{{if .Owned}}Edit library entry{{else}}Add to library{{end}}</button>
       </div>
       <noscript>
         <style>.game-library-actions .game-action-open{display:none}</style>
@@ -127,7 +108,7 @@
       <div><strong id="game-like-count">{{.Game.Likes}}</strong><span class="stat-label"><i class="ph-light ph-heart icon" aria-hidden="true"></i>likes</span></div>
     </div>
 
-    {{if .Game.Genres}}<div class="genre-row">{{range .Game.Genres}}<a href="/games?genre={{.}}">{{.}}</a>{{end}}</div>{{end}}
+    {{if .Game.Tags}}<div class="genre-row">{{range .Game.Tags}}<a href="/games?tag={{.}}">{{.}}</a>{{end}}</div>{{end}}
     {{if .Game.Platforms}}<div class="pill-row">{{range .Game.Platforms}}<span class="pill">{{.Name}}</span>{{end}}</div>{{end}}
 
     <div class="game-meta-cards">
@@ -191,14 +172,14 @@
       {{end}}
     </div>
     <div class="dialog-actions">
-      <a href="/lists/new">Create list</a>
+      <a href="/lists/new?game={{.Game.Slug}}">Create list</a>
       <button class="btn btn-sm btn-primary" type="submit">Add to list</button>
     </div>
   </form>
   {{else}}
   <p class="muted">You don't have any lists yet.</p>
   <div class="dialog-actions">
-    <a class="btn btn-sm btn-primary" href="/lists/new">Create list</a>
+    <a class="btn btn-sm btn-primary" href="/lists/new?game={{.Game.Slug}}">Create list</a>
   </div>
   {{end}}
 </dialog>
@@ -310,7 +291,6 @@
   <div class="card-head"><h2>Details</h2></div>
   <dl style="display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;font-size:.9rem;margin:0">
     {{if .Game.Modes}}<dt class="muted">Modes</dt><dd style="margin:0">{{range .Game.Modes}}{{.}} {{end}}</dd>{{end}}
-    {{if .Game.Themes}}<dt class="muted">Themes</dt><dd style="margin:0">{{range .Game.Themes}}{{.}} {{end}}</dd>{{end}}
     {{if .Game.ReleaseDates}}<dt class="muted">Releases</dt><dd style="margin:0">{{range .Game.ReleaseDates}}{{if .Platform}}{{.Platform}} · {{end}}{{if .Human}}{{.Human}}{{else}}{{releaseDate .Date}}{{end}}{{if .Region}} · {{.Region}}{{end}}{{if .Status}} · {{.Status}}{{end}}<br>{{end}}</dd>{{end}}
     {{if $names := altNames .Game.AltNames}}<dt class="muted">Also known as</dt><dd style="margin:0">{{join $names ", "}}</dd>{{end}}
   </dl>
