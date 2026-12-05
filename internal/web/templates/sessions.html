@@ -27,7 +27,7 @@
               </select></div>
             </div>
             <div><label>Days played</label>
-              {{range .Days}}<input type="date" name="days" value="{{.}}">{{else}}{{end}}
+              {{range $i, $day := .Days}}<input type="date" name="days" value="{{$day}}" {{if eq $i 0}}required{{end}}>{{else}}<input type="date" name="days" required>{{end}}
               <input type="date" name="days"><input type="date" name="days">
             </div>
             <div><label for="tags-{{.ID}}">Tags <span class="muted">(comma separated)</span></label><input id="tags-{{.ID}}" type="text" name="tags" value="{{join .Tags ", "}}"></div>
@@ -48,7 +48,7 @@
         <div><label for="playtime">Hours</label><input id="playtime" type="number" step="0.1" min="0" name="playtime" placeholder="1.5"></div>
         <div><label for="privacy">Note privacy</label><select id="privacy" name="privacy"><option value="friends">Friends</option><option value="everyone">Everyone</option><option value="none">Private</option></select></div>
       </div>
-      <div><label>Days played</label><input type="date" name="days"><input type="date" name="days"><input type="date" name="days"><div class="field-hint">Add one date per day. Hours above are the total for the session.</div></div>
+      <div><label>Days played</label><input type="date" name="days" required><input type="date" name="days"><input type="date" name="days"><div class="field-hint">Add one date per day. Hours above are the total for the session.</div></div>
       <div><label for="tags">Tags <span class="muted">(comma separated)</span></label><input id="tags" type="text" name="tags" placeholder="boss, co-op, stream"></div>
       <button class="btn btn-primary" type="submit">Add session</button>
     </form>

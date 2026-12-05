@@ -12,73 +12,48 @@
       <h1>{{if $editing}}{{if $log.Name}}{{$log.Name}}{{else}}Edit log{{end}}{{else}}Log {{.Game.Title}}{{end}}</h1>
       <div class="pill-row">
         {{$status := .DefaultStatus}}{{if $log}}{{$status = $log.Status}}{{end}}
-        <span class="pill">{{playedStatusLabel $status}}</span>
-        {{if .GameStatus.Shelf}}<span class="pill">{{shelfLabel .GameStatus.Shelf}}</span>{{end}}
+        {{$statusLabel := playedStatusLabel $status}}
+        <span class="pill">{{$statusLabel}}</span>
+        {{if .GameStatus.Shelf}}{{$shelfLabel := shelfLabel .GameStatus.Shelf}}{{if ne $shelfLabel $statusLabel}}<span class="pill">{{$shelfLabel}}</span>{{end}}{{end}}
         {{if .GameStatus.Played}}<span class="pill">Played {{.GameStatus.Played}}×</span>{{end}}
       </div>
     </div>
   </div>
-  <div class="log-editor-actions">
-    <button class="btn" type="submit" form="game-strip-form">Save game</button>
-    {{if $editing}}
-    <button class="btn btn-primary" type="submit" form="log-form" data-log-save="logs">Save log</button>
-    <button class="btn btn-primary" type="submit" form="review-form" data-log-save="review">Save review</button>
-    {{else}}
-    <button class="btn btn-primary" type="submit" form="log-form" data-log-save="logs">Create log</button>
-    {{end}}
-    <a class="btn" href="{{if $editing}}/users/{{.Page.User.Username}}/logs/{{.Game.Slug}}{{else}}/games/{{.Game.Slug}}{{end}}">Cancel</a>
+  <div class="log-editor-side">
+    <div class="log-editor-actions">
+      <noscript><button class="btn" type="submit" form="game-strip-form">Save game</button></noscript>
+    </div>
+    {{/* Game-level data: the shelf saves on selection, Times played saves on change. */}}
+    <div class="game-strip">
+      <form class="game-strip-shelf" method="post" action="/games/{{.Game.Slug}}/status">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        <input type="hidden" name="return_to" value="{{$tabURL}}">
+        <span class="game-strip-label">Shelf</span>
+        {{template "shelf_menu" dict "Name" "shelf" "Current" .GameStatus.Shelf}}
+      </form>
+      <form class="game-strip-played" id="game-strip-form" data-game-save method="post" action="/games/{{.Game.Slug}}/game">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        <input type="hidden" name="return_to" value="{{$tabURL}}">
+        <div class="log-field game-strip-played-field">
+          <label for="played">Times played</label>
+          <span class="game-save-status" data-game-save-status role="status" aria-live="polite"></span>
+          <input id="played" type="number" step="1" min="0" max="9999" name="played" value="{{.Played}}">
+        </div>
+      </form>
+    </div>
   </div>
 </header>
 
 {{if .Error}}<div class="alert alert-error">{{.Error}}</div>{{end}}
 {{if ge .LogCount 90}}<div class="alert alert-warn">This game has {{.LogCount}} of {{.MaxLogs}} possible logs. Delete older logs before creating more.</div>{{end}}
 
-{{/* Game-level data: the shelf saves on selection, Times played needs Save game. */}}
-<div class="game-strip">
-  <form class="game-strip-shelf" method="post" action="/games/{{.Game.Slug}}/status">
-    <input type="hidden" name="_csrf" value="{{.CSRF}}">
-    <input type="hidden" name="return_to" value="{{$tabURL}}">
-    <span class="game-strip-label">Shelf</span>
-    {{template "shelf_menu" dict "Name" "shelf" "Current" .GameStatus.Shelf}}
-  </form>
-  <form class="game-strip-played" id="game-strip-form" method="post" action="/games/{{.Game.Slug}}/game">
-    <input type="hidden" name="_csrf" value="{{.CSRF}}">
-    <input type="hidden" name="return_to" value="{{$tabURL}}">
-    <div class="log-field">
-      <label for="played">Times played</label>
-      <input id="played" type="number" step="1" min="0" max="9999" name="played" value="{{.Played}}">
-      <div class="field-hint">The play counter shown on the game page.</div>
-    </div>
-    <button class="btn btn-primary" type="submit">Save game</button>
-  </form>
-</div>
-
 <nav class="log-chipbar" aria-label="Logs for {{.Game.Title}}">
   <div class="log-chips">
     {{range .Logs}}
-    <a class="log-chip{{if and $log (eq $log.ID .ID)}} active{{end}}" href="/logs/{{.ID}}/edit?tab={{$.Tab}}" {{if and $log (eq $log.ID .ID)}}aria-current="page"{{end}} title="{{if .Name}}{{.Name}}{{else}}{{playedStatusLabel .Status}}{{end}} · {{date .CreatedAt}}">{{if .Name}}{{.Name}}{{else}}{{playedStatusLabel .Status}}{{end}} <span class="log-chip-date">{{date .CreatedAt}}</span></a>
+    <a class="log-chip{{if and $log (eq $log.ID .ID)}} active{{end}}" href="/logs/{{.ID}}/edit?tab={{$.Tab}}" {{if and $log (eq $log.ID .ID)}}aria-current="page"{{end}} title="{{if .Name}}{{.Name}}{{else}}{{playedStatusLabel .Status}}{{end}}">{{if .Name}}{{.Name}}{{else}}{{playedStatusLabel .Status}}{{end}}</a>
     {{end}}
     {{if .IsNew}}
     <a class="log-chip active" aria-current="page" href="/games/{{.Game.Slug}}/log?new=1&amp;tab={{.Tab}}">{{if .Logs}}New log{{else}}Log 1{{end}}</a>
-    {{end}}
-    {{if $editing}}
-    <details class="log-chip-pop">
-      <summary class="log-chip log-chip-more" aria-label="Rename or delete this log" title="Rename or delete this log">···</summary>
-      <div class="log-chip-menu card">
-        <form class="log-chip-menu-form" method="post" action="/logs/{{$log.ID}}/rename">
-          <input type="hidden" name="_csrf" value="{{.CSRF}}">
-          <label for="log-rename">Log title</label>
-          <div class="row">
-            <input id="log-rename" type="text" name="name" maxlength="200" value="{{$log.Name}}" placeholder="Log title">
-            <button class="btn btn-sm btn-primary" type="submit">Rename</button>
-          </div>
-        </form>
-        <form method="post" action="/logs/{{$log.ID}}/delete" onsubmit="return confirm('Delete this log and its review?')">
-          <input type="hidden" name="_csrf" value="{{.CSRF}}">
-          <button class="linklike log-chip-delete" type="submit">Delete log</button>
-        </form>
-      </div>
-    </details>
     {{end}}
     {{if or .IsNew (ge .LogCount .MaxLogs)}}
     <span class="log-chip log-chip-add is-disabled" aria-disabled="true" title="{{if .IsNew}}Save this log before adding another{{else}}This game already has the maximum number of logs{{end}}"><i class="ph-light ph-plus icon" aria-hidden="true"></i> Add log</span>
@@ -88,9 +63,9 @@
   </div>
 </nav>
 
-<div class="log-editor" data-log-tabs>
+<div class="log-editor" data-log-tabs data-unsaved-guard>
   <nav class="log-tabs" role="tablist" aria-label="Log editor sections">
-    <button type="button" role="tab" data-log-tab="logs" aria-controls="log-form" aria-selected="{{if eq .Tab "logs"}}true{{else}}false{{end}}">Logs</button>
+    <button type="button" role="tab" data-log-tab="logs" aria-controls="log-form" aria-selected="{{if eq .Tab "logs"}}true{{else}}false{{end}}">Log</button>
     <button type="button" role="tab" data-log-tab="journal" aria-controls="panel-journal" aria-selected="{{if eq .Tab "journal"}}true{{else}}false{{end}}">Journal</button>
     <button type="button" role="tab" data-log-tab="review" aria-controls="panel-review" aria-selected="{{if eq .Tab "review"}}true{{else}}false{{end}}">Review</button>
     <button type="button" role="tab" data-log-tab="library" aria-controls="panel-library" aria-selected="{{if eq .Tab "library"}}true{{else}}false{{end}}">Library</button>
@@ -99,36 +74,44 @@
   <form id="log-form" class="log-panel" role="tabpanel" data-log-panel="logs" method="post" action="{{.Action}}">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <input type="hidden" name="return_to" value="{{$tabURL}}">
-    <div class="log-sheet">
+    <div class="section-head"><div><h2>Log</h2><span class="muted">{{if $editing}}Edit this particular log{{else}}Details for this playthrough{{end}}</span></div></div>
+    <div class="log-sheet log-sheet-card">
       <section class="log-band">
-        <div class="log-band-head">
-          <div>
-            <h2>Rating</h2>
-            <div class="field-hint">This rating belongs to this playthrough.</div>
-          </div>
-        </div>
         {{$rating := .Rating}}
-        <div class="log-rating-row">
-          <div class="log-rating">
-            <label class="log-rating-clear" title="Clear rating"><input type="radio" name="rating" value="0" {{if eq $rating 0.0}}checked{{end}}><i class="ph-light ph-x" aria-hidden="true"></i><span class="sr-only">No rating</span></label>
-            <fieldset class="quick-rate log-rate">
-              <legend class="sr-only">Rating out of 5 stars</legend>
-              {{range $star := seq 5 1}}{{$full := add $star $star}}{{$half := sub $full 1}}
-              <input type="radio" id="log-r{{$full}}" name="rating" value="{{$full}}" {{if eq $rating (float64 $full)}}checked{{end}}>
-              <label class="quick-half right" for="log-r{{$full}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $full) 10}} out of 10</span></label>
-              <input type="radio" id="log-r{{$half}}" name="rating" value="{{$half}}" {{if eq $rating (float64 $half)}}checked{{end}}>
-              <label class="quick-half" for="log-r{{$half}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $half) 10}} out of 10</span></label>
-              {{end}}
-            </fieldset>
+        <div class="log-fields log-rating-playthrough">
+          <div class="log-field log-title-field">
+            <label for="log-name">Log title</label>
+            <input id="log-name" type="text" name="name" maxlength="200" value="{{if $log}}{{$log.Name}}{{end}}" placeholder="Optional playthrough name">
           </div>
-          <label class="check log-inline-check"><input type="checkbox" name="primary_rating" value="1" {{if and $log $log.PrimaryRating}}checked{{end}}> Use this rating as the game rating</label>
-          <input type="hidden" name="primary_rating" value="0">
-        </div>
-      </section>
 
-      <section class="log-band">
-        <div class="log-band-head"><h2>This playthrough</h2></div>
-        <div class="log-fields">
+          <div class="log-field log-rating-main">
+            <div class="log-band-head"><h2>Rating</h2></div>
+            <div class="log-rating-row">
+              <div class="log-rating">
+                <fieldset class="quick-rate log-rate">
+                  <legend class="sr-only">Rating out of 5 stars</legend>
+                  {{range $star := seq 5 1}}{{$full := add $star $star}}{{$half := sub $full 1}}
+                  <input type="radio" id="log-r{{$full}}" name="rating" value="{{$full}}" {{if eq $rating (float64 $full)}}checked{{end}}>
+                  <label class="quick-half right" for="log-r{{$full}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $full) 10}} out of 10</span></label>
+                  <input type="radio" id="log-r{{$half}}" name="rating" value="{{$half}}" {{if eq $rating (float64 $half)}}checked{{end}}>
+                  <label class="quick-half" for="log-r{{$half}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $half) 10}} out of 10</span></label>
+                  {{end}}
+                </fieldset>
+                <label class="log-rating-clear" title="Clear rating"><input type="radio" name="rating" value="0" {{if eq $rating 0.0}}checked{{end}}><i class="ph-light ph-x" aria-hidden="true"></i><span class="sr-only">No rating</span></label>
+              </div>
+            </div>
+            <label class="check log-inline-check"><input type="checkbox" name="primary_rating" value="1" {{if and $log $log.PrimaryRating}}checked{{end}}> Use as game rating</label>
+            <input type="hidden" name="primary_rating" value="0">
+          </div>
+
+          <div class="log-field log-toggle-field">
+            <span class="log-field-label" aria-hidden="true">&nbsp;</span>
+            <div class="log-toggle-row">
+              <label class="log-toggle"><input type="checkbox" name="replay" value="1" {{if and $log $log.Replay}}checked{{end}}> Replay</label>
+              <label class="log-toggle"><input type="checkbox" name="mastered" value="1" {{if and $log $log.Mastered}}checked{{end}}> Mastered</label>
+            </div>
+          </div>
+
           <div class="log-field">
             <label for="status">Played status</label>
             <select id="status" name="status">
@@ -137,33 +120,11 @@
               <option value="{{$s}}" {{if eq $status $s}}selected{{end}}>{{playedStatusLabel $s}}</option>
               {{end}}
             </select>
-            <div class="field-hint">How this playthrough ended. Separate from your game shelf.</div>
-          </div>
-          <div class="log-field">
-            <label for="language">Language</label>
-            <input id="language" type="text" name="language" list="language-options" value="{{if $log}}{{$log.Language}}{{end}}" placeholder="English">
-            <datalist id="language-options"><option value="English"><option value="Japanese"><option value="French"><option value="German"><option value="Spanish"><option value="Portuguese"><option value="Italian"><option value="Korean"><option value="Chinese"></datalist>
-          </div>
-          <div class="log-field">
-            <label for="played_on_id">Played on</label>
-            <select id="played_on_id" name="played_on_id"><option value="">—</option>{{range .PlayedOnPlatforms}}<option value="{{.ID}}" {{if and $log $log.PlayedOnID (eq (derefInt $log.PlayedOnID) .ID)}}selected{{end}}>{{.Name}}</option>{{end}}</select>
-            <div class="field-hint">Any system works, including emulation — e.g. Doom on a 3DS.</div>
-          </div>
-          <div class="log-field">
-            <label for="platform_id">Release platform</label>
-            <select id="platform_id" name="platform_id"><option value="">—</option>{{range .Platforms}}<option value="{{.ID}}" {{if and $log $log.PlatformID (eq (derefInt $log.PlatformID) .ID)}}selected{{end}}>{{.Name}}</option>{{end}}</select>
-            <div class="field-hint">Optional catalog platform, when it differs from where you played.</div>
           </div>
           <div class="log-field">
             <label for="edition_game_id">Edition</label>
             <select id="edition_game_id" name="edition_game_id"><option value="">—</option>{{range .Game.Editions}}<option value="{{.ID}}" {{if and $log $log.EditionGameID (eq (derefInt $log.EditionGameID) .ID)}}selected{{end}}>{{if .EditionName}}{{.EditionName}}{{else}}{{.Title}}{{end}}</option>{{end}}</select>
           </div>
-        </div>
-      </section>
-
-      <section class="log-band">
-        <div class="log-band-head"><h2>Time</h2></div>
-        <div class="log-fields">
           <div class="log-field">
             <label for="started_at">Started on</label>
             <input id="started_at" type="date" name="started_at" value="{{if $log}}{{$log.StartedAt}}{{end}}">
@@ -172,54 +133,47 @@
             <label for="finished_at">Finished on</label>
             <input id="finished_at" type="date" name="finished_at" value="{{if $log}}{{$log.FinishedAt}}{{end}}">
           </div>
-          <div class="log-field log-duration">
-            <span class="log-field-label">Playtime</span>
-            <div class="log-duration-pair">
-              <div class="log-duration-part">
-                <input id="playtime-hours" type="number" min="0" max="9999" step="1" name="playtime_hours" value="{{if $log}}{{durationHours $log.Playtime}}{{end}}" aria-label="Playtime hours">
-                <span class="log-duration-unit" aria-hidden="true">hrs</span>
-              </div>
-              <div class="log-duration-part">
-                <input id="playtime-minutes" type="number" min="0" max="59" step="1" name="playtime_minutes" value="{{if $log}}{{durationMinutes $log.Playtime}}{{end}}" aria-label="Playtime minutes">
-                <span class="log-duration-unit" aria-hidden="true">mins</span>
-              </div>
-            </div>
-          </div>
-          <div class="log-field log-duration">
-            <span class="log-field-label">Time to finish</span>
-            <div class="log-duration-pair">
-              <div class="log-duration-part">
-                <input id="time-to-finish-hours" type="number" min="0" max="9999" step="1" name="time_to_finish_hours" value="{{if $log}}{{durationHours $log.TimeToFinish}}{{end}}" aria-label="Time to finish hours">
-                <span class="log-duration-unit" aria-hidden="true">hrs</span>
-              </div>
-              <div class="log-duration-part">
-                <input id="time-to-finish-minutes" type="number" min="0" max="59" step="1" name="time_to_finish_minutes" value="{{if $log}}{{durationMinutes $log.TimeToFinish}}{{end}}" aria-label="Time to finish minutes">
-                <span class="log-duration-unit" aria-hidden="true">mins</span>
-              </div>
-            </div>
-          </div>
-          <div class="log-field log-duration">
-            <span class="log-field-label">Time to master</span>
-            <div class="log-duration-pair">
-              <div class="log-duration-part">
-                <input id="time-to-master-hours" type="number" min="0" max="9999" step="1" name="time_to_master_hours" value="{{if $log}}{{durationHours $log.TimeToMaster}}{{end}}" aria-label="Time to master hours">
-                <span class="log-duration-unit" aria-hidden="true">hrs</span>
-              </div>
-              <div class="log-duration-part">
-                <input id="time-to-master-minutes" type="number" min="0" max="59" step="1" name="time_to_master_minutes" value="{{if $log}}{{durationMinutes $log.TimeToMaster}}{{end}}" aria-label="Time to master minutes">
-                <span class="log-duration-unit" aria-hidden="true">mins</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="log-band-actions">
-          <label class="check log-inline-check"><input type="checkbox" name="sync_sessions" value="1" {{if and $log $log.SyncSessions}}checked{{end}}> Add playtime from sessions</label>
-        </div>
-      </section>
 
-      <section class="log-band">
-        <div class="log-band-head"><h2>Play details</h2></div>
-        <div class="log-fields">
+          <div class="log-field">
+            <label for="platform_id">Release platform</label>
+            <select id="platform_id" name="platform_id"><option value="">—</option>{{range .Platforms}}<option value="{{.ID}}" {{if and $log $log.PlatformID (eq (derefInt $log.PlatformID) .ID)}}selected{{end}}>{{.Name}}</option>{{end}}</select>
+          </div>
+          <div class="log-field">
+            <label for="played_on_id">Played on</label>
+            <select id="played_on_id" name="played_on_id"><option value="">—</option>{{range .PlayedOnPlatforms}}<option value="{{.ID}}" {{if and $log $log.PlayedOnID (eq (derefInt $log.PlayedOnID) .ID)}}selected{{end}}>{{.Name}}</option>{{end}}</select>
+          </div>
+          <div class="log-field log-duration">
+            <span class="log-field-label">Main story</span>
+            <div class="log-duration-pair">
+              <div class="log-duration-part">
+                <input id="time-to-finish-hours" type="number" min="0" max="9999" step="1" name="time_to_finish_hours" value="{{if $log}}{{durationHours $log.TimeToFinish}}{{end}}" aria-label="Main story hours">
+                <span class="log-duration-unit" aria-hidden="true">hrs</span>
+              </div>
+              <div class="log-duration-part">
+                <input id="time-to-finish-minutes" type="number" min="0" max="59" step="1" name="time_to_finish_minutes" value="{{if $log}}{{durationMinutes $log.TimeToFinish}}{{end}}" aria-label="Main story minutes">
+                <span class="log-duration-unit" aria-hidden="true">mins</span>
+              </div>
+            </div>
+          </div>
+          <div class="log-field log-duration">
+            <span class="log-field-label">Main + extras</span>
+            <div class="log-duration-pair">
+              <div class="log-duration-part">
+                <input id="time-to-extras-hours" type="number" min="0" max="9999" step="1" name="time_to_extras_hours" value="{{if $log}}{{durationHours $log.TimeToExtras}}{{end}}" aria-label="Main and extras hours">
+                <span class="log-duration-unit" aria-hidden="true">hrs</span>
+              </div>
+              <div class="log-duration-part">
+                <input id="time-to-extras-minutes" type="number" min="0" max="59" step="1" name="time_to_extras_minutes" value="{{if $log}}{{durationMinutes $log.TimeToExtras}}{{end}}" aria-label="Main and extras minutes">
+                <span class="log-duration-unit" aria-hidden="true">mins</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="log-field">
+            <label for="language">Language</label>
+            <input id="language" type="text" name="language" list="language-options" value="{{if $log}}{{$log.Language}}{{end}}" placeholder="English">
+            <datalist id="language-options"><option value="English"><option value="Japanese"><option value="French"><option value="German"><option value="Spanish"><option value="Portuguese"><option value="Italian"><option value="Korean"><option value="Chinese"></datalist>
+          </div>
           <div class="log-field">
             <label for="difficulty">Difficulty</label>
             <select id="difficulty" name="difficulty">
@@ -227,79 +181,142 @@
               <option value="">—</option><option value="easy" {{if eq $diff "easy"}}selected{{end}}>Easy</option><option value="normal" {{if eq $diff "normal"}}selected{{end}}>Normal</option><option value="hard" {{if eq $diff "hard"}}selected{{end}}>Hard</option><option value="brutal" {{if eq $diff "brutal"}}selected{{end}}>Brutal</option>
             </select>
           </div>
-          <div class="log-field">
-            <span class="log-field-label">Flags</span>
-            <div class="log-toggle-row">
-              <label class="log-toggle"><input type="checkbox" name="replay" value="1" {{if and $log $log.Replay}}checked{{end}}> Replay</label>
-              <label class="log-toggle"><input type="checkbox" name="mastered" value="1" {{if and $log $log.Mastered}}checked{{end}}> Mastered / 100%</label>
+          <div class="log-field log-duration">
+            <span class="log-field-label">Mastered</span>
+            <div class="log-duration-pair">
+              <div class="log-duration-part">
+                <input id="time-to-master-hours" type="number" min="0" max="9999" step="1" name="time_to_master_hours" value="{{if $log}}{{durationHours $log.TimeToMaster}}{{end}}" aria-label="Mastered hours">
+                <span class="log-duration-unit" aria-hidden="true">hrs</span>
+              </div>
+              <div class="log-duration-part">
+                <input id="time-to-master-minutes" type="number" min="0" max="59" step="1" name="time_to_master_minutes" value="{{if $log}}{{durationMinutes $log.TimeToMaster}}{{end}}" aria-label="Mastered minutes">
+                <span class="log-duration-unit" aria-hidden="true">mins</span>
+              </div>
             </div>
+          </div>
+          <div class="log-field log-duration">
+            <span class="log-field-label">Total playtime</span>
+            <div class="log-duration-pair">
+              <div class="log-duration-part">
+                <input id="playtime-hours" type="number" min="0" max="9999" step="1" name="playtime_hours" value="{{if $log}}{{durationHours $log.Playtime}}{{end}}" aria-label="Total playtime hours">
+                <span class="log-duration-unit" aria-hidden="true">hrs</span>
+              </div>
+              <div class="log-duration-part">
+                <input id="playtime-minutes" type="number" min="0" max="59" step="1" name="playtime_minutes" value="{{if $log}}{{durationMinutes $log.Playtime}}{{end}}" aria-label="Total playtime minutes">
+                <span class="log-duration-unit" aria-hidden="true">mins</span>
+              </div>
+            </div>
+          </div>
+          <div class="log-field log-sync-field">
+            <label class="check log-inline-check"><input type="checkbox" name="sync_sessions" value="1" {{if and $log $log.SyncSessions}}checked{{end}}> Add playtime from sessions</label>
           </div>
         </div>
       </section>
     </div>
-    <div class="btn-group"><button class="btn btn-primary" type="submit">{{if $editing}}Save log{{else}}Create log{{end}}</button></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" type="submit">{{if $editing}}Save log{{else}}Create log{{end}}</button>
+      {{if $editing}}
+      <button class="btn btn-danger" type="submit" formaction="/logs/{{$log.ID}}/delete" formmethod="post" data-unsaved-ignore onclick="return confirm('Delete this log and its review?')">Delete log</button>
+      {{end}}
+    </div>
   </form>
 
   <section class="log-panel" role="tabpanel" data-log-panel="journal" id="panel-journal">
     {{if $editing}}
     <div class="section-head"><div><h2>Journal</h2><span class="muted">Sessions for this log · {{hours $log.Playtime}} total</span></div></div>
     <div class="log-journal-grid">
-      <div>
-        {{if .Sessions}}
+      <div class="card journal-calendar" data-journal-calendar data-journal-days="{{join $.JournalDays ","}}" data-initial-day="{{$.JournalDay}}" data-min-year="{{$.JournalStartYear}}" data-max-year="{{$.JournalEndYear}}">
+        <div class="section-head"><div><h2>Calendar</h2></div></div>
+        <div class="journal-calendar-nav">
+          <label class="sr-only" for="journal-month">Month</label>
+          <select id="journal-month" data-calendar-month>
+            <option value="1" {{if eq $.JournalMonth 1}}selected{{end}}>January</option>
+            <option value="2" {{if eq $.JournalMonth 2}}selected{{end}}>February</option>
+            <option value="3" {{if eq $.JournalMonth 3}}selected{{end}}>March</option>
+            <option value="4" {{if eq $.JournalMonth 4}}selected{{end}}>April</option>
+            <option value="5" {{if eq $.JournalMonth 5}}selected{{end}}>May</option>
+            <option value="6" {{if eq $.JournalMonth 6}}selected{{end}}>June</option>
+            <option value="7" {{if eq $.JournalMonth 7}}selected{{end}}>July</option>
+            <option value="8" {{if eq $.JournalMonth 8}}selected{{end}}>August</option>
+            <option value="9" {{if eq $.JournalMonth 9}}selected{{end}}>September</option>
+            <option value="10" {{if eq $.JournalMonth 10}}selected{{end}}>October</option>
+            <option value="11" {{if eq $.JournalMonth 11}}selected{{end}}>November</option>
+            <option value="12" {{if eq $.JournalMonth 12}}selected{{end}}>December</option>
+          </select>
+          <label class="sr-only" for="journal-year">Year</label>
+          <select id="journal-year" data-calendar-year>
+            {{range $year := seq $.JournalStartYear $.JournalEndYear}}<option value="{{$year}}" {{if eq $year $.JournalYear}}selected{{end}}>{{$year}}</option>{{end}}
+          </select>
+          <button class="btn btn-sm" type="button" data-calendar-prev aria-label="Previous month">←</button>
+          <button class="btn btn-sm" type="button" data-calendar-next aria-label="Next month">→</button>
+        </div>
+        <div class="calendar-grid mt1" data-calendar-grid>
+          <span class="calendar-head">Mon</span><span class="calendar-head">Tue</span><span class="calendar-head">Wed</span><span class="calendar-head">Thu</span><span class="calendar-head">Fri</span><span class="calendar-head">Sat</span><span class="calendar-head">Sun</span>
+          {{range .JournalCalendar.Weeks}}{{range .}}
+            {{if .InMonth}}
+            <button type="button" class="calendar-day{{if .Played}} played{{end}}{{if eq .Date $.JournalDay}} selected{{end}}" data-day="{{.Date}}"{{if .Played}} title="Played this day"{{end}}>{{.Day}}</button>
+            {{else}}<span class="calendar-day out"></span>{{end}}
+          {{end}}{{end}}
+        </div>
+        <div class="field-hint">Highlighted days have sessions for this log.</div>
+      </div>
+      <div class="card journal-session-panel" data-journal-session-panel>
+        <div class="section-head"><div><h2>Session</h2><span class="muted" data-journal-day-label>Select a day on the calendar.</span></div></div>
+        <div class="journal-session-choices" data-journal-choices hidden>
+          <span class="muted">Sessions on this day:</span>
+          <div class="journal-session-choice-list" data-journal-choice-list></div>
+        </div>
+        <div class="journal-session-status" data-journal-status role="status" aria-live="polite"></div>
+
+        <div data-journal-forms>
+          <div class="journal-session-entry" data-session-entry data-session-create data-session-days="" data-session-summary="">
+            <form class="stack journal-session-form" data-unsaved-ignore method="post" action="/logs/{{$log.ID}}/sessions">
+              <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+              <input type="hidden" name="return_to" value="/logs/{{$log.ID}}/edit?tab=journal">
+              <div><label for="journal-note">What happened?</label><textarea id="journal-note" name="note" rows="3" placeholder="Beat the third boss, found the hidden path…"></textarea></div>
+              <div class="form-row">
+                <div><label for="journal-playtime">Hours</label><input id="journal-playtime" type="number" step="0.1" min="0" name="playtime" placeholder="1.5"></div>
+                <div><label for="journal-privacy">Note privacy</label><select id="journal-privacy" name="privacy"><option value="friends">Friends</option><option value="everyone">Everyone</option><option value="none">Private</option></select></div>
+              </div>
+              <input type="hidden" name="days" value="">
+              <div><label for="journal-tags">Tags <span class="muted">(up to 8, comma separated)</span></label><input id="journal-tags" type="text" name="tags" placeholder="boss, co-op, stream"></div>
+              <button class="btn btn-primary" type="submit">Add session</button>
+            </form>
+            <form class="journal-session-delete" data-session-delete method="post" action="#" hidden>
+              <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+              <input type="hidden" name="return_to" value="/logs/{{$log.ID}}/edit?tab=journal">
+              <button class="linklike" type="submit">Delete session</button>
+            </form>
+          </div>
           {{range .Sessions}}
-          <article class="card log-session">
-            <div class="row between"><strong>{{if .StartedOn}}{{.StartedOn}}{{else}}{{date .CreatedAt}}{{end}}{{if .EndedOn}} → {{.EndedOn}}{{end}}</strong><span>{{hours .Playtime}}</span></div>
-            <div class="muted">{{notePrivacyLabel .NotePrivacy}}</div>
-            {{if .Note}}<div class="prose mt1">{{md .Note}}</div>{{end}}
-            {{if .Days}}<div class="pill-row">{{range .Days}}<span class="pill">{{.}}</span>{{end}}</div>{{end}}
-            {{if .Tags}}<div class="pill-row">{{range .Tags}}<span class="pill">#{{.}}</span>{{end}}</div>{{end}}
-            <details class="mt1">
-              <summary>Edit session</summary>
-              <form class="stack mt1" method="post" action="/sessions/{{.ID}}/edit">
-                <input type="hidden" name="_csrf" value="{{$.CSRF}}">
-                <input type="hidden" name="return_to" value="/logs/{{$log.ID}}/edit?tab=journal">
-                <div><label for="note-{{.ID}}">What happened?</label><textarea id="note-{{.ID}}" name="note" rows="3">{{.Note}}</textarea></div>
-                <div class="form-row">
-                  <div><label for="playtime-{{.ID}}">Hours</label><input id="playtime-{{.ID}}" type="number" step="0.1" min="0" name="playtime" value="{{.Playtime}}"></div>
-                  <div><label for="privacy-{{.ID}}">Note privacy</label><select id="privacy-{{.ID}}" name="privacy">
-                    <option value="everyone" {{if eq .NotePrivacy "everyone"}}selected{{end}}>Everyone</option>
-                    <option value="friends" {{if eq .NotePrivacy "friends"}}selected{{end}}>Friends</option>
-                    <option value="none" {{if eq .NotePrivacy "none"}}selected{{end}}>Private</option>
-                  </select></div>
-                </div>
-                <div><label>Days played</label>
-                  {{range .Days}}<input type="date" name="days" value="{{.}}">{{end}}
-                  <input type="date" name="days"><input type="date" name="days">
-                  <button class="btn btn-sm" type="button" data-today>Today</button>
-                </div>
-                <div><label for="tags-{{.ID}}">Tags <span class="muted">(up to 8, comma separated)</span></label><input id="tags-{{.ID}}" type="text" name="tags" value="{{join .Tags ", "}}"></div>
-                <button class="btn btn-sm btn-primary" type="submit">Save session</button>
-              </form>
-            </details>
+          <div class="journal-session-entry" data-session-entry data-session-id="{{.ID}}" data-session-days="{{join .Days ","}}" data-session-summary="{{hours .Playtime}}{{if .Note}} · {{.Note}}{{end}}" hidden>
+            <form class="stack journal-session-form" data-unsaved-ignore method="post" action="/sessions/{{.ID}}/edit">
+              <input type="hidden" name="_csrf" value="{{$.CSRF}}">
+              <input type="hidden" name="return_to" value="/logs/{{$log.ID}}/edit?tab=journal">
+              <div><label for="note-{{.ID}}">What happened?</label><textarea id="note-{{.ID}}" name="note" rows="3">{{.Note}}</textarea></div>
+              <div class="form-row">
+                <div><label for="playtime-{{.ID}}">Hours</label><input id="playtime-{{.ID}}" type="number" step="0.1" min="0" name="playtime" value="{{.Playtime}}"></div>
+                <div><label for="privacy-{{.ID}}">Note privacy</label><select id="privacy-{{.ID}}" name="privacy">
+                  <option value="everyone" {{if eq .NotePrivacy "everyone"}}selected{{end}}>Everyone</option>
+                  <option value="friends" {{if eq .NotePrivacy "friends"}}selected{{end}}>Friends</option>
+                  <option value="none" {{if eq .NotePrivacy "none"}}selected{{end}}>Private</option>
+                </select></div>
+              </div>
+              {{range .Days}}<input type="hidden" name="days" value="{{.}}">{{end}}
+              {{if not .Days}}<input type="hidden" name="days" value="{{$.JournalDay}}">{{end}}
+              <div><label for="tags-{{.ID}}">Tags <span class="muted">(up to 8, comma separated)</span></label><input id="tags-{{.ID}}" type="text" name="tags" value="{{join .Tags ", "}}"></div>
+              <button class="btn btn-primary" type="submit">Save session</button>
+            </form>
             <form method="post" action="/sessions/{{.ID}}/delete" class="mt1">
               <input type="hidden" name="_csrf" value="{{$.CSRF}}">
               <input type="hidden" name="return_to" value="/logs/{{$log.ID}}/edit?tab=journal">
               <button class="linklike" type="submit">Delete session</button>
             </form>
-          </article>
-          {{end}}
-        {{else}}<div class="empty"><h3>No sessions logged</h3><p>Write down what you played — it feeds your journal and playtime.</p></div>{{end}}
-      </div>
-      <aside class="card">
-        <h2>Add a session</h2>
-        <form class="stack" method="post" action="/logs/{{$log.ID}}/sessions">
-          <input type="hidden" name="_csrf" value="{{.CSRF}}">
-          <input type="hidden" name="return_to" value="/logs/{{$log.ID}}/edit?tab=journal">
-          <div><label for="journal-note">What happened?</label><textarea id="journal-note" name="note" rows="3" placeholder="Beat the third boss, found the hidden path…"></textarea></div>
-          <div class="form-row">
-            <div><label for="journal-playtime">Hours</label><input id="journal-playtime" type="number" step="0.1" min="0" name="playtime" placeholder="1.5"></div>
-            <div><label for="journal-privacy">Note privacy</label><select id="journal-privacy" name="privacy"><option value="friends">Friends</option><option value="everyone">Everyone</option><option value="none">Private</option></select></div>
           </div>
-          <div><label>Days played</label><input type="date" name="days"><input type="date" name="days"><input type="date" name="days"><button class="btn btn-sm" type="button" data-today>Today</button><div class="field-hint">One date per day. Hours above are the total for the session.</div></div>
-          <div><label for="journal-tags">Tags <span class="muted">(up to 8, comma separated)</span></label><input id="journal-tags" type="text" name="tags" placeholder="boss, co-op, stream"></div>
-          <button class="btn btn-primary" type="submit">Add session</button>
-        </form>
-      </aside>
+          {{end}}
+        </div>
+        <button class="btn btn-sm" type="button" data-journal-add-another hidden>Add another session</button>
+      </div>
     </div>
     {{else}}
     <div class="empty"><h3>Save the log first</h3><p>The journal starts once this log exists.</p></div>
@@ -403,15 +420,10 @@
 
   <section class="log-panel" role="tabpanel" data-log-panel="review" id="panel-review">
     {{if $editing}}
-    <form class="log-review-form" id="review-form" method="post" action="/logs/{{$log.ID}}/review">
+    <div class="section-head"><div><h2>Review</h2><span class="muted">This review belongs to this playthrough. The log title above stays independent.</span></div></div>
+    <form class="log-review-form card" id="review-form" method="post" action="/logs/{{$log.ID}}/review">
       <input type="hidden" name="_csrf" value="{{.CSRF}}">
       <input type="hidden" name="return_to" value="{{$tabURL}}">
-      <div class="log-section-head">
-        <div>
-          <h2>Review</h2>
-          <p class="muted">This review belongs to this playthrough. The log title above stays independent.</p>
-        </div>
-      </div>
       <div class="log-field">
         <label for="review_title">Review title <span class="muted">(optional)</span></label>
         <input id="review_title" type="text" name="review_title" maxlength="200" value="{{$log.ReviewTitle}}" placeholder="{{.Game.Title}}">
@@ -437,4 +449,23 @@
     {{end}}
   </section>
 </div>
+
+<dialog class="game-action-dialog unsaved-dialog" id="unsaved-dialog" aria-labelledby="unsaved-dialog-title">
+  <h2 id="unsaved-dialog-title">Unsaved changes</h2>
+  <p class="muted" data-unsaved-message>You have unsaved changes in this log. Save them before leaving, or discard them.</p>
+  <div class="dialog-actions">
+    <button class="btn" type="button" data-unsaved-stay>Keep editing</button>
+    <button class="btn btn-danger" type="button" data-unsaved-leave>Leave without saving</button>
+  </div>
+</dialog>
+
+<dialog class="game-action-dialog session-dialog" id="session-day-dialog" aria-labelledby="session-day-dialog-title">
+  <h2 id="session-day-dialog-title">Unsaved session changes</h2>
+  <p class="muted">Save this session before switching days, or discard the changes.</p>
+  <div class="dialog-actions">
+    <button class="btn" type="button" data-session-stay>Keep editing</button>
+    <button class="btn btn-danger" type="button" data-session-discard>Discard changes</button>
+    <button class="btn btn-primary" type="button" data-session-save-switch>Save &amp; switch</button>
+  </div>
+</dialog>
 {{end}}

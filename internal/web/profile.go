@@ -77,6 +77,7 @@ type overviewWidget struct {
 
 type calendarDay struct {
 	Day     int
+	Date    string
 	InMonth bool
 	Played  bool
 }
@@ -109,6 +110,7 @@ func buildJournalCalendar(days []store.PlayDay, at time.Time) *journalCalendar {
 			day := start.AddDate(0, 0, w*7+d)
 			row = append(row, calendarDay{
 				Day:     day.Day(),
+				Date:    day.Format("2006-01-02"),
 				InMonth: day.Month() == first.Month(),
 				Played:  played[day.Format("2006-01-02")],
 			})

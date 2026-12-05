@@ -705,6 +705,7 @@ type exportLog struct {
 	StartedAt     string          `json:"started_at"`
 	FinishedAt    string          `json:"finished_at"`
 	TimeToFinish  float64         `json:"time_to_finish"`
+	TimeToExtras  float64         `json:"time_to_extras"`
 	TimeToMaster  float64         `json:"time_to_master"`
 	Playtime      float64         `json:"playtime"`
 	SyncSessions  bool            `json:"sync_sessions"`
@@ -757,7 +758,7 @@ func (s *Server) exportData(w http.ResponseWriter, r *http.Request) {
 			Spoiler: l.Spoiler, Status: l.Status, Replay: l.Replay, Mastered: l.Mastered, Difficulty: l.Difficulty,
 			Platform: l.PlatformName, PlayedOn: l.PlayedOnName, Ownership: l.Ownership, Storefront: l.Storefront,
 			Edition: l.EditionName, StartedAt: l.StartedAt, FinishedAt: l.FinishedAt, TimeToFinish: l.TimeToFinish,
-			TimeToMaster: l.TimeToMaster, Playtime: l.Playtime, SyncSessions: l.SyncSessions,
+			TimeToExtras: l.TimeToExtras, TimeToMaster: l.TimeToMaster, Playtime: l.Playtime, SyncSessions: l.SyncSessions,
 			PrimaryRating: l.PrimaryRating, Language: l.Language, Draft: l.Draft, CreatedAt: l.CreatedAt,
 		}
 		sessions, _ := s.st.SessionsFor(r.Context(), l.ID)
@@ -893,7 +894,7 @@ func (s *Server) importLuduslogExport(r *http.Request, u *models.User, payload l
 			Mastered: e.Mastered, Difficulty: e.Difficulty, PlatformID: s.platformIDByName(ctx, e.Platform),
 			PlayedOnID: s.platformIDByName(ctx, e.PlayedOn), Ownership: e.Ownership, Storefront: e.Storefront,
 			StartedAt: e.StartedAt, FinishedAt: e.FinishedAt, TimeToFinish: e.TimeToFinish,
-			TimeToMaster: e.TimeToMaster, Playtime: e.Playtime, SyncSessions: e.SyncSessions,
+			TimeToExtras: e.TimeToExtras, TimeToMaster: e.TimeToMaster, Playtime: e.Playtime, SyncSessions: e.SyncSessions,
 			Language: e.Language, Draft: e.Draft,
 		}
 		logs, ok := existing[g.ID]

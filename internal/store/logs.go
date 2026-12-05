@@ -11,7 +11,7 @@ import (
 
 const logCols = `l.id,l.user_id,l.game_id,l.name,l.review_title,l.rating,l.review,l.spoiler,l.status,l.replay,l.mastered,
 l.difficulty,l.platform_id,l.played_on_id,l.ownership,l.storefront,l.edition_game_id,COALESCE(l.started_at,''),
-COALESCE(l.finished_at,''),l.time_to_finish,l.time_to_master,l.playtime,l.sync_sessions,l.primary_rating,
+COALESCE(l.finished_at,''),l.time_to_finish,l.time_to_extras,l.time_to_master,l.playtime,l.sync_sessions,l.primary_rating,
 l.language,l.draft,l.auto_created,l.created_at,l.updated_at`
 
 func scanLog(row scanner) (*models.Log, error) {
@@ -21,7 +21,7 @@ func scanLog(row scanner) (*models.Log, error) {
 	var created, updated string
 	err := row.Scan(&l.ID, &l.UserID, &l.GameID, &l.Name, &l.ReviewTitle, &l.Rating, &l.Review, &spoiler, &l.Status, &replay,
 		&mastered, &l.Difficulty, &platform, &playedOn, &l.Ownership, &l.Storefront, &edition, &l.StartedAt,
-		&l.FinishedAt, &l.TimeToFinish, &l.TimeToMaster, &l.Playtime, &sync, &primary, &l.Language, &draft,
+		&l.FinishedAt, &l.TimeToFinish, &l.TimeToExtras, &l.TimeToMaster, &l.Playtime, &sync, &primary, &l.Language, &draft,
 		&autoCreated, &created, &updated)
 	if err != nil {
 		return nil, err
@@ -115,6 +115,7 @@ type LogInput struct {
 	StartedAt     string
 	FinishedAt    string
 	TimeToFinish  float64
+	TimeToExtras  float64
 	TimeToMaster  float64
 	Playtime      float64
 	SyncSessions  bool
@@ -202,11 +203,11 @@ func (s *Store) CreateLog(ctx context.Context, in LogInput) (*models.Log, error)
 	rating, primary := logRatingInput(in)
 	res, err := s.DB.ExecContext(ctx, `INSERT INTO logs(user_id,game_id,name,review_title,rating,review,spoiler,status,replay,mastered,
 		difficulty,platform_id,played_on_id,ownership,storefront,edition_game_id,started_at,finished_at,time_to_finish,
-		time_to_master,playtime,sync_sessions,primary_rating,language,draft,auto_created,created_at,updated_at)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		time_to_extras,time_to_master,playtime,sync_sessions,primary_rating,language,draft,auto_created,created_at,updated_at)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		in.UserID, in.GameID, in.Name, in.ReviewTitle, rating, in.Review, b2i(in.Spoiler), NormalizePlayedStatus(in.statusOr()), b2i(in.Replay),
 		b2i(in.Mastered), in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Storefront, in.EditionGameID,
-		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToMaster, in.Playtime,
+		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToExtras, in.TimeToMaster, in.Playtime,
 		b2i(in.SyncSessions), b2i(primary), in.Language, b2i(in.Draft), b2i(in.AutoCreated), now, now)
 	if err != nil {
 		return nil, err
@@ -228,10 +229,10 @@ func (s *Store) UpdateLog(ctx context.Context, id int64, in LogInput) (*models.L
 	rating, primary := logRatingInput(in)
 	_, err := s.DB.ExecContext(ctx, `UPDATE logs SET name=?,review_title=?,rating=?,review=?,spoiler=?,status=?,replay=?,mastered=?,
 		difficulty=?,platform_id=?,played_on_id=?,ownership=?,storefront=?,edition_game_id=?,started_at=?,finished_at=?,
-		time_to_finish=?,time_to_master=?,playtime=?,sync_sessions=?,primary_rating=?,language=?,draft=?,updated_at=? WHERE id=? AND user_id=?`,
+		time_to_finish=?,time_to_extras=?,time_to_master=?,playtime=?,sync_sessions=?,primary_rating=?,language=?,draft=?,updated_at=? WHERE id=? AND user_id=?`,
 		in.Name, in.ReviewTitle, rating, in.Review, b2i(in.Spoiler), NormalizePlayedStatus(in.statusOr()), b2i(in.Replay), b2i(in.Mastered),
 		in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Storefront, in.EditionGameID,
-		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToMaster, in.Playtime,
+		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToExtras, in.TimeToMaster, in.Playtime,
 		b2i(in.SyncSessions), b2i(primary), in.Language, b2i(in.Draft), Now(), id, in.UserID)
 	if err != nil {
 		return nil, err

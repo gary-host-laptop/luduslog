@@ -95,6 +95,7 @@ func templateFuncs(s *Server) template.FuncMap {
 		"privacyLabel":      privacyLabel,
 		"notePrivacyLabel":  notePrivacyLabel,
 		"playedStatusLabel": playedStatusLabel,
+		"playedStatusVerb":  playedStatusVerb,
 		"shelfLabel": func(v string) string {
 			switch strings.ToLower(strings.TrimSpace(v)) {
 			case "playing":
@@ -195,6 +196,23 @@ func playedStatusLabel(status string) string {
 		return "Replayed"
 	default:
 		return "Played"
+	}
+}
+
+func playedStatusVerb(status string) string {
+	switch store.NormalizePlayedStatus(status) {
+	case "completed":
+		return "completed"
+	case "abandoned":
+		return "abandoned"
+	case "retired":
+		return "retired"
+	case "shelved":
+		return "shelved"
+	case "replayed":
+		return "replayed"
+	default:
+		return "played"
 	}
 }
 

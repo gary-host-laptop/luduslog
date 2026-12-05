@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"sort"
 	"strconv"
@@ -153,6 +154,13 @@ type logFormData struct {
 	Action            string
 	Tab               string
 	Sessions          []models.Session
+	JournalDays       []string
+	JournalDay        string
+	JournalMonth      int
+	JournalYear       int
+	JournalStartYear  int
+	JournalEndYear    int
+	JournalCalendar   *journalCalendar
 	Library           *models.LibraryEntry
 	Cover             string
 	GameStatus        models.Status
@@ -302,7 +310,58 @@ func (s *Server) logEditorData(r *http.Request, u *models.User, g *models.Game, 
 	if selected != nil {
 		data.Rating = selected.Rating
 	}
+	setJournalCalendar(&data, g.ReleaseYear)
 	return data
+}
+
+// setJournalCalendar prepares the per-log calendar. Only this log's session
+// days are marked, and the year picker reaches back to the game's release.
+func setJournalCalendar(data *logFormData, releaseYear int) {
+	seen := make(map[string]bool)
+	for _, sess := range data.Sessions {
+		for _, day := range sess.Days {
+			if day != "" && !seen[day] {
+				seen[day] = true
+				data.JournalDays = append(data.JournalDays, day)
+			}
+		}
+	}
+	sort.Strings(data.JournalDays)
+
+	now := time.Now().UTC()
+	at := now
+	if len(data.JournalDays) > 0 {
+		initial := data.JournalDays[len(data.JournalDays)-1]
+		if parsed, err := time.Parse("2006-01-02", initial); err == nil {
+			at = parsed
+		} else {
+			initial = now.Format("2006-01-02")
+			data.JournalDay = initial
+		}
+		if data.JournalDay == "" {
+			data.JournalDay = initial
+		}
+	}
+	if data.JournalDay == "" {
+		data.JournalDay = at.Format("2006-01-02")
+	}
+	data.JournalYear = at.Year()
+	data.JournalMonth = int(at.Month())
+
+	data.JournalStartYear = releaseYear
+	if data.JournalStartYear <= 0 {
+		data.JournalStartYear = data.JournalYear
+	}
+	data.JournalEndYear = data.JournalYear
+	if data.JournalEndYear < data.JournalStartYear {
+		data.JournalEndYear = data.JournalStartYear
+	}
+
+	playDays := make([]store.PlayDay, 0, len(data.JournalDays))
+	for _, day := range data.JournalDays {
+		playDays = append(playDays, store.PlayDay{Day: day})
+	}
+	data.JournalCalendar = buildJournalCalendar(playDays, at)
 }
 
 func (s *Server) logForm(w http.ResponseWriter, r *http.Request) {
@@ -381,6 +440,7 @@ func logInputFrom(r *http.Request, u *models.User, gameID int64) store.LogInput 
 		FinishedAt:    r.FormValue("finished_at"),
 		Playtime:      formDuration(r, "playtime"),
 		TimeToFinish:  formDuration(r, "time_to_finish"),
+		TimeToExtras:  formDuration(r, "time_to_extras"),
 		TimeToMaster:  formDuration(r, "time_to_master"),
 		SyncSessions:  r.FormValue("sync_sessions") == "1",
 		Language:      r.FormValue("language"),
@@ -483,6 +543,9 @@ func (s *Server) logEdit(w http.ResponseWriter, r *http.Request) {
 	if !formDurationPresent(r, "time_to_finish") {
 		in.TimeToFinish = l.TimeToFinish
 	}
+	if !formDurationPresent(r, "time_to_extras") {
+		in.TimeToExtras = l.TimeToExtras
+	}
 	if !formDurationPresent(r, "time_to_master") {
 		in.TimeToMaster = l.TimeToMaster
 	}
@@ -537,11 +600,16 @@ func (s *Server) gameSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u := currentUser(r)
+	ajax := strings.EqualFold(r.Header.Get("X-Requested-With"), "fetch")
 	if played, ok := playedCountFrom(r); ok {
 		if err := s.st.SetPlayedCount(r.Context(), u.ID, g.ID, played); err != nil {
 			s.serverError(w, r, err)
 			return
 		}
+	}
+	if ajax {
+		w.WriteHeader(http.StatusNoContent)
+		return
 	}
 	s.flash(w, r, "success", "Game saved.")
 	if back := safeReturnTo(r.FormValue("return_to")); back != "" {
@@ -676,14 +744,40 @@ func (s *Server) sessionList(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "sessions", sessionsData{Page: s.page(r, "Play sessions"), Log: l, Game: g, Sessions: sessions})
 }
 
-func sessionDays(r *http.Request) []string {
+func sessionDays(r *http.Request) ([]string, error) {
 	days := []string{}
-	for _, d := range r.Form["days"] {
-		if _, err := time.Parse("2006-01-02", d); err == nil {
+	seen := make(map[string]bool)
+	for _, raw := range r.Form["days"] {
+		d := strings.TrimSpace(raw)
+		if d == "" {
+			continue
+		}
+		if _, err := time.Parse("2006-01-02", d); err != nil {
+			return nil, errors.New("invalid day")
+		}
+		if !seen[d] {
+			seen[d] = true
 			days = append(days, d)
 		}
 	}
-	return days
+	if len(days) == 0 {
+		return nil, errors.New("a session needs at least one day")
+	}
+	return days, nil
+}
+
+func wantsFetch(r *http.Request) bool {
+	return r.Header.Get("X-Requested-With") == "fetch"
+}
+
+func (s *Server) rejectSessionDays(w http.ResponseWriter, r *http.Request, fallback string) {
+	const message = "Add at least one day for this session."
+	if wantsFetch(r) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": message}, "application/json")
+		return
+	}
+	s.flash(w, r, "error", message)
+	s.redirect(w, r, sessionReturn(r, fallback))
 }
 
 func sessionTags(r *http.Request) []string {
@@ -698,6 +792,16 @@ func sessionTags(r *http.Request) []string {
 	return tags
 }
 
+// sessionPrivacy honors an explicit choice from the older editors and falls
+// back to the account's settings default for the composer, which has no
+// per-session privacy control.
+func sessionPrivacy(r *http.Request, u *models.User) string {
+	if v := r.FormValue("privacy"); v != "" {
+		return store.NormalizeNotePrivacy(v)
+	}
+	return store.NormalizeNotePrivacy(u.NotePrivacy)
+}
+
 // sessionUpdate edits a session after confirming the log belongs to the user.
 func (s *Server) sessionUpdate(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
@@ -707,15 +811,24 @@ func (s *Server) sessionUpdate(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
+	days, err := sessionDays(r)
+	if err != nil {
+		s.rejectSessionDays(w, r, "/logs/"+itoa(sess.LogID)+"/sessions")
+		return
+	}
 	err = s.st.UpdateSessionFor(r.Context(), id, u.ID, store.SessionInput{
 		Note:        strings.TrimSpace(r.FormValue("note")),
-		NotePrivacy: store.NormalizeNotePrivacy(r.FormValue("privacy")),
-		Playtime:    atof(r.FormValue("playtime")),
-		Days:        sessionDays(r),
+		NotePrivacy: sessionPrivacy(r, u),
+		Playtime:    formDuration(r, "playtime"),
+		Days:        days,
 		Tags:        sessionTags(r),
 	})
 	if err != nil {
 		s.notFound(w, r)
+		return
+	}
+	if wantsFetch(r) {
+		writeJSON(w, http.StatusOK, map[string]any{"id": id, "log_id": sess.LogID, "days": days}, "application/json")
 		return
 	}
 	s.flash(w, r, "success", "Session updated.")
@@ -730,16 +843,25 @@ func (s *Server) sessionCreate(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	_, err = s.st.CreateSession(r.Context(), store.SessionInput{
+	days, err := sessionDays(r)
+	if err != nil {
+		s.rejectSessionDays(w, r, "/logs/"+itoa(id)+"/sessions")
+		return
+	}
+	newID, err := s.st.CreateSession(r.Context(), store.SessionInput{
 		LogID:       id,
 		Note:        strings.TrimSpace(r.FormValue("note")),
-		NotePrivacy: store.NormalizeNotePrivacy(r.FormValue("privacy")),
-		Playtime:    atof(r.FormValue("playtime")),
-		Days:        sessionDays(r),
+		NotePrivacy: sessionPrivacy(r, u),
+		Playtime:    formDuration(r, "playtime"),
+		Days:        days,
 		Tags:        sessionTags(r),
 	})
 	if err != nil {
 		s.serverError(w, r, err)
+		return
+	}
+	if wantsFetch(r) {
+		writeJSON(w, http.StatusOK, map[string]any{"id": newID, "log_id": id, "days": days}, "application/json")
 		return
 	}
 	s.flash(w, r, "success", "Session added.")
@@ -760,16 +882,25 @@ func (s *Server) gameSessionCreate(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, r, err)
 		return
 	}
-	_, err = s.st.CreateSession(r.Context(), store.SessionInput{
+	days, err := sessionDays(r)
+	if err != nil {
+		s.rejectSessionDays(w, r, "/logs/"+itoa(l.ID)+"/sessions")
+		return
+	}
+	newID, err := s.st.CreateSession(r.Context(), store.SessionInput{
 		LogID:       l.ID,
 		Note:        strings.TrimSpace(r.FormValue("note")),
-		NotePrivacy: store.NormalizeNotePrivacy(r.FormValue("privacy")),
-		Playtime:    atof(r.FormValue("playtime")),
-		Days:        sessionDays(r),
+		NotePrivacy: sessionPrivacy(r, u),
+		Playtime:    formDuration(r, "playtime"),
+		Days:        days,
 		Tags:        sessionTags(r),
 	})
 	if err != nil {
 		s.serverError(w, r, err)
+		return
+	}
+	if wantsFetch(r) {
+		writeJSON(w, http.StatusOK, map[string]any{"id": newID, "log_id": l.ID, "days": days}, "application/json")
 		return
 	}
 	s.flash(w, r, "success", "Session added.")

@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"context"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"net/url"
@@ -37,14 +38,20 @@ func TestIssue73EditorPage(t *testing.T) {
 		`name="platform_id"`, `name="played_on_id"`, `name="edition_game_id"`, `name="language"`,
 		`name="playtime_hours"`, `name="playtime_minutes"`,
 		`name="time_to_finish_hours"`, `name="time_to_finish_minutes"`,
+		`name="time_to_extras_hours"`, `name="time_to_extras_minutes"`,
 		`name="time_to_master_hours"`, `name="time_to_master_minutes"`, `name="sync_sessions"`,
 		`name="difficulty"`, `name="replay"`, `name="mastered"`,
 		`class="game-strip"`, `action="/games/editor-game/status"`, `action="/games/editor-game/game"`,
 		`name="shelf"`, `name="played"`,
 		`name="cover_url"`, `action="/logs/` + itoa(first.ID) + `/delete-all"`,
-		"Journal", "Add a session", "Custom cover", "Delete all data", ">Nintendo 3DS</option>",
+		">Log</button>", ">Log</h2>", "Edit this particular log",
+		">Review</h2>", `class="log-review-form card"`,
+		"Journal", ">Session</h2>", `data-journal-calendar`, `data-calendar-month`, `data-calendar-year`,
+		`data-calendar-prev`, `data-calendar-next`, `id="session-day-dialog"`, `data-session-save-switch`,
+		"Custom cover", "Delete all data", ">Nintendo 3DS</option>",
 		`action="/logs/` + itoa(first.ID) + `/edit"`,
 		`action="/logs/` + itoa(first.ID) + `/review"`,
+		`formaction="/logs/` + itoa(first.ID) + `/delete"`,
 		`href="/logs/` + itoa(first.ID) + `/edit?tab=logs" aria-current="page"`,
 		`href="/logs/` + itoa(second.ID) + `/edit?tab=logs"`,
 		`class="log-chip log-chip-add"`, "Add log",
@@ -53,7 +60,7 @@ func TestIssue73EditorPage(t *testing.T) {
 			t.Errorf("editor missing %q", want)
 		}
 	}
-	for _, unwanted := range []string{"No logs yet", `data-log-tab="play"`, `data-log-panel="play"`, `name="game_shelf"`, `<option value="playing"`, `<option value="backlog"`, `<option value="wishlist"`, "Game tab"} {
+	for _, unwanted := range []string{"No logs yet", `data-log-tab="play"`, `data-log-panel="play"`, `name="game_shelf"`, `log-chip-more`, `<option value="playing"`, `<option value="backlog"`, `<option value="wishlist"`, "Game tab"} {
 		if strings.Contains(body, unwanted) {
 			t.Errorf("editor still renders old layout: %q", unwanted)
 		}
@@ -69,6 +76,9 @@ func TestIssue73EditorPage(t *testing.T) {
 	}
 	if strings.Index(body, `name="review_title"`) < strings.Index(body, `data-log-panel="review"`) {
 		t.Error("review fields are not in the Review panel")
+	}
+	if strings.Index(body, ">Review</h2>") > strings.Index(body, `class="log-review-form card"`) {
+		t.Error("review heading is inside the card")
 	}
 	if !strings.Contains(body, `value="8" checked`) {
 		t.Error("editor is not showing this playthrough's rating")
@@ -110,7 +120,7 @@ func TestIssue73EditorPage(t *testing.T) {
 
 	// Session tags are capped at eight.
 	if got := postStatus(t, noRedirectClient(client), ts.URL+"/logs/"+itoa(second.ID)+"/sessions", url.Values{
-		"_csrf": {sess.CSRF}, "note": {"Ten tags"}, "tags": {"a,b,c,d,e,f,g,h,i,j"},
+		"_csrf": {sess.CSRF}, "note": {"Ten tags"}, "days": {"2026-06-01"}, "tags": {"a,b,c,d,e,f,g,h,i,j"},
 	}); got != http.StatusSeeOther {
 		t.Fatalf("session create = %d", got)
 	}
@@ -190,13 +200,27 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 		name string
 		html string
 	}{{"logs", logs}, {"library", library}} {
-		for _, want := range []string{`class="log-sheet"`, `class="log-band"`, `class="log-fields"`, `class="log-band-actions"`} {
+		for _, want := range []string{`class="log-sheet`, `class="log-band"`, `log-fields`} {
 			if !strings.Contains(panel.html, want) {
 				t.Errorf("%s panel missing %q", panel.name, want)
 			}
 		}
 	}
-	for _, want := range []string{`class="log-rating-row"`, `class="log-toggle-row"`, `class="log-duration-pair"`, `name="primary_rating"`} {
+	card := strings.Index(logs, `class="log-sheet log-sheet-card"`)
+	button := strings.Index(logs, `class="btn-group"`)
+	if card < 0 || button <= card {
+		t.Error("the Logs content card must not contain the save button")
+	}
+	if strings.Contains(library, `class="log-sheet log-sheet-card"`) {
+		t.Error("the Library panel should not use the Logs content card")
+	}
+	if !strings.Contains(logs, `name="sync_sessions"`) {
+		t.Error("logs panel missing the session playtime option")
+	}
+	if !strings.Contains(library, `class="log-band-actions"`) {
+		t.Error("library panel missing its actions")
+	}
+	for _, want := range []string{`log-title-field`, `class="log-rating-row"`, `class="log-toggle-row"`, `class="log-duration-pair"`, `name="primary_rating"`} {
 		if !strings.Contains(logs, want) {
 			t.Errorf("logs panel missing %q", want)
 		}
@@ -204,12 +228,25 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if strings.Contains(logs, `class="log-band-row"`) {
 		t.Error("the Logs panel still pairs game-level bands with playthrough bands")
 	}
-	rating := strings.Index(logs, `>Rating</h2>`)
-	playthrough := strings.Index(logs, `>This playthrough</h2>`)
-	time := strings.Index(logs, `>Time</h2>`)
-	details := strings.Index(logs, `>Play details</h2>`)
-	if rating < 0 || playthrough <= rating || time <= playthrough || details <= time {
-		t.Error("Logs sections are not ordered Rating, This playthrough, Time, Play details")
+	order := []string{
+		`for="log-name"`, `name="rating"`, `name="replay"`, `name="mastered"`,
+		`for="status"`, `for="edition_game_id"`, `for="started_at"`, `for="finished_at"`,
+		`for="platform_id"`, `for="played_on_id"`, `name="time_to_finish_hours"`, `name="time_to_extras_hours"`,
+		`for="language"`, `for="difficulty"`, `name="time_to_master_hours"`, `name="playtime_hours"`,
+	}
+	prev := -1
+	for _, want := range order {
+		at := strings.Index(logs, want)
+		if at <= prev {
+			t.Errorf("log field %q is missing or out of order", want)
+			break
+		}
+		prev = at
+	}
+	for _, gone := range []string{`>This playthrough</h2>`, `>Time</h2>`, `>Play details</h2>`} {
+		if strings.Contains(logs, gone) {
+			t.Errorf("Logs panel still has separate section %s", gone)
+		}
 	}
 	for _, want := range []string{`class="log-field log-field-wide"`, `class="log-band log-danger"`} {
 		if !strings.Contains(library, want) {
@@ -220,8 +257,100 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if !strings.Contains(strip, `action="/games/`+game.Slug+`/status"`) || !strings.Contains(strip, `action="/games/`+game.Slug+`/game"`) {
 		t.Error("the game strip does not post to the status and game-save routes separately")
 	}
-	if !strings.Contains(strip, `name="shelf"`) || !strings.Contains(strip, `name="played"`) || !strings.Contains(strip, "Save game") {
-		t.Error("the game strip is missing the shelf menu, Times played, or Save game")
+	if !strings.Contains(strip, `name="shelf"`) || !strings.Contains(strip, `name="played"`) {
+		t.Error("the game strip is missing the shelf menu or Times played")
+	}
+	header := body[strings.Index(body, `class="log-editor-head"`):strings.Index(body, `class="log-chipbar"`)]
+	if !strings.Contains(header, `data-game-save`) || !strings.Contains(header, `data-game-save-status`) {
+		t.Error("the Times played form is not set up to save on change")
+	}
+	if strings.Index(header, `class="log-editor-actions"`) > strings.Index(header, `class="game-strip"`) {
+		t.Error("the game strip is not below the header actions")
+	}
+	if strings.Contains(header, "Save review") {
+		t.Error("the header still has a Save review button")
+	}
+	if !strings.Contains(body, `data-unsaved-guard`) || !strings.Contains(body, `id="unsaved-dialog"`) {
+		t.Error("the editor is not set up to warn about unsaved changes")
+	}
+	if strings.Contains(body, `class="dialog-close"`) {
+		t.Error("the unsaved-changes dialog still has a close button")
+	}
+	if !strings.Contains(body, "Use as game rating") || strings.Contains(body, "Use this rating as the game rating") {
+		t.Error("the game rating checkbox label is wrong")
+	}
+}
+
+func TestIssue73JournalCalendarAndSessionDays(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	user, _ := st.CreateUser(ctx, "journaluser", "journaluser@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{IGDBID: -7399, Slug: "journal-game", Title: "Journal Game", Category: "main_game", ReleaseStatus: "released", ReleaseYear: 2024})
+	log, err := st.CreateLog(ctx, store.LogInput{UserID: user.ID, GameID: game.ID, Status: "completed"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.CreateSession(ctx, store.SessionInput{LogID: log.ID, Note: "Boss day", Playtime: 2, Days: []string{"2024-02-02"}}); err != nil {
+		t.Fatal(err)
+	}
+	client, sess := authedClient(t, ts, st, user)
+
+	_, body := getBody(t, client, ts.URL+"/logs/"+itoa(log.ID)+"/edit?tab=journal")
+	for _, want := range []string{
+		`data-journal-calendar`, `data-calendar-month`, `data-calendar-year`,
+		`data-calendar-prev`, `data-calendar-next`, `data-min-year="2024"`,
+		`data-journal-days="2024-02-02"`, `data-day="2024-02-02"`,
+		`data-session-entry`, `data-session-days="2024-02-02"`, `id="session-day-dialog"`,
+		`data-session-save-switch`, `<option value="2024"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("journal editor missing %q", want)
+		}
+	}
+	if strings.Contains(body, "Add a session") {
+		t.Error("journal still has the old Add a session panel")
+	}
+	for _, unwanted := range []string{"Days played", `type="date" name="days"`} {
+		if strings.Contains(body, unwanted) {
+			t.Errorf("journal editor still shows %q", unwanted)
+		}
+	}
+	if !strings.Contains(body, `type="hidden" name="days" value="2024-02-02"`) {
+		t.Error("journal session form does not carry its day as a hidden field")
+	}
+
+	noRedirect := noRedirectClient(client)
+	values := url.Values{"_csrf": {sess.CSRF}, "note": {"No day"}}
+	if got := postStatus(t, noRedirect, ts.URL+"/logs/"+itoa(log.ID)+"/sessions", values); got != http.StatusSeeOther {
+		t.Fatalf("session without a day = %d", got)
+	}
+	sessions, _ := st.SessionsFor(ctx, log.ID)
+	if len(sessions) != 1 {
+		t.Fatalf("session without a day was saved: %+v", sessions)
+	}
+
+	fetchValues := url.Values{"_csrf": {sess.CSRF}, "note": {"Fetch day"}, "days": {"2024-02-03"}}
+	req, _ := http.NewRequest(http.MethodPost, ts.URL+"/logs/"+itoa(log.ID)+"/sessions", strings.NewReader(fetchValues.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("X-Requested-With", "fetch")
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	reply, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(reply), `"id":`) || !strings.Contains(string(reply), "2024-02-03") {
+		t.Fatalf("fetch session create = %d %s", resp.StatusCode, reply)
+	}
+	sessions, _ = st.SessionsFor(ctx, log.ID)
+	var fetched *models.Session
+	for i := range sessions {
+		if sessions[i].Note == "Fetch day" {
+			fetched = &sessions[i]
+		}
+	}
+	if len(sessions) != 2 || fetched == nil || len(fetched.Days) != 1 || fetched.Days[0] != "2024-02-03" {
+		t.Fatalf("fetch session days = %+v", sessions)
 	}
 }
 
@@ -260,6 +389,27 @@ func TestIssue73GameStripSavesShelfAndPlayed(t *testing.T) {
 		t.Fatalf("game save did not keep the shelf or set the count: %+v", status)
 	}
 
+	// The editor's auto-save posts the same form without navigating away.
+	ajaxValues := url.Values{"_csrf": {sess.CSRF}, "played": {"4"}, "return_to": {back}}
+	req, err := http.NewRequest(http.MethodPost, ts.URL+"/games/"+game.Slug+"/game", strings.NewReader(ajaxValues.Encode()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("X-Requested-With", "fetch")
+	resp, err := plain.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("auto-save game = %d", resp.StatusCode)
+	}
+	status, _ = st.StatusFor(ctx, user.ID, game.ID)
+	if status.Played != 4 || status.Shelf != "playing" {
+		t.Fatalf("auto-save did not keep the shelf or set the count: %+v", status)
+	}
+
 	// Saving the playthrough does not change the game-level shelf or count.
 	if got := postStatus(t, plain, ts.URL+"/logs/"+itoa(log.ID)+"/edit", url.Values{
 		"_csrf": {sess.CSRF}, "name": {"First run"}, "status": {"completed"}, "rating": {"8"},
@@ -267,7 +417,7 @@ func TestIssue73GameStripSavesShelfAndPlayed(t *testing.T) {
 		t.Fatalf("save log = %d", got)
 	}
 	status, _ = st.StatusFor(ctx, user.ID, game.ID)
-	if status.Played != 3 || status.Shelf != "playing" {
+	if status.Played != 4 || status.Shelf != "playing" {
 		t.Fatalf("saving a log changed game-level data: %+v", status)
 	}
 
@@ -278,7 +428,7 @@ func TestIssue73GameStripSavesShelfAndPlayed(t *testing.T) {
 		t.Fatalf("clear shelf = %d", got)
 	}
 	status, _ = st.StatusFor(ctx, user.ID, game.ID)
-	if status.Shelf != "" || status.Played != 3 {
+	if status.Shelf != "" || status.Played != 4 {
 		t.Fatalf("shelf was not cleared without changing the play count: %+v", status)
 	}
 }
@@ -297,6 +447,8 @@ func TestIssue73MinutePrecisionDurations(t *testing.T) {
 		"playtime_minutes":       {"30"},
 		"time_to_finish_hours":   {"12"},
 		"time_to_finish_minutes": {"15"},
+		"time_to_extras_hours":   {"20"},
+		"time_to_extras_minutes": {"45"},
 		"time_to_master_hours":   {"30"},
 		"time_to_master_minutes": {"45"},
 	}
@@ -307,14 +459,15 @@ func TestIssue73MinutePrecisionDurations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if log.Playtime != 1.5 || log.TimeToFinish != 12.25 || log.TimeToMaster != 30.75 {
-		t.Fatalf("durations = %v / %v / %v, want 1.5 / 12.25 / 30.75", log.Playtime, log.TimeToFinish, log.TimeToMaster)
+	if log.Playtime != 1.5 || log.TimeToFinish != 12.25 || log.TimeToExtras != 20.75 || log.TimeToMaster != 30.75 {
+		t.Fatalf("durations = %v / %v / %v / %v, want 1.5 / 12.25 / 20.75 / 30.75", log.Playtime, log.TimeToFinish, log.TimeToExtras, log.TimeToMaster)
 	}
 
 	_, body := getBody(t, client, ts.URL+"/logs/"+itoa(log.ID)+"/edit?tab=logs")
 	for _, want := range []string{
 		`name="playtime_hours" value="1"`, `name="playtime_minutes" value="30"`,
 		`name="time_to_finish_hours" value="12"`, `name="time_to_finish_minutes" value="15"`,
+		`name="time_to_extras_hours" value="20"`, `name="time_to_extras_minutes" value="45"`,
 		`name="time_to_master_hours" value="30"`, `name="time_to_master_minutes" value="45"`,
 	} {
 		if !strings.Contains(body, want) {
