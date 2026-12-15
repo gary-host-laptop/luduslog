@@ -11,10 +11,10 @@ import (
 	"luduslog/internal/models"
 )
 
-const userCols = `id,username,email,email_verified,approved,password_hash,bio,avatar,header,role,created_at,
-deactivated_at,last_username_change,private_profile,hide_activity,manually_approves,hide_social_graph,adult_optin,
+const userCols = `id,username,display_name,email,email_verified,approved,password_hash,bio,avatar,header,role,created_at,
+deactivated_at,private_profile,manually_approves,hide_social_graph,adult_optin,
 star_scale,cover_mode,time_display,infinite_scroll,theme,high_contrast,timezone,fade_played,journal_view,
-comment_privacy,note_privacy,catalog_editor,featured_badge,federation,fed_statuses,fed_reviews,fed_lists,remote_actor,
+comment_privacy,note_privacy,catalog_editor,featured_badge,remote_actor,
 overview_widget_1,overview_widget_2,featured_review_id,featured_list_id,social_links,yearly_goal,default_played_status`
 
 type scanner interface{ Scan(dest ...any) error }
@@ -22,13 +22,13 @@ type scanner interface{ Scan(dest ...any) error }
 func scanUser(row scanner) (*models.User, error) {
 	var u models.User
 	var createdAt, social string
-	var deact, lastChange sql.NullString
+	var deact sql.NullString
 	var featuredReview, featuredList sql.NullInt64
-	var emailVerified, approved, private, hideAct, manual, hideGraph, adult, scroll, hc, fade, catalog, fed, fedS, fedR, fedL int
-	err := row.Scan(&u.ID, &u.Username, &u.Email, &emailVerified, &approved, &u.PasswordHash, &u.Bio, &u.Avatar, &u.Header,
-		&u.Role, &createdAt, &deact, &lastChange, &private, &hideAct, &manual, &hideGraph, &adult,
+	var emailVerified, approved, private, manual, hideGraph, adult, scroll, hc, fade, catalog int
+	err := row.Scan(&u.ID, &u.Username, &u.DisplayName, &u.Email, &emailVerified, &approved, &u.PasswordHash, &u.Bio, &u.Avatar, &u.Header,
+		&u.Role, &createdAt, &deact, &private, &manual, &hideGraph, &adult,
 		&u.StarScale, &u.CoverMode, &u.TimeDisplay, &scroll, &u.Theme, &hc, &u.Timezone, &fade, &u.JournalView,
-		&u.CommentPrivacy, &u.NotePrivacy, &catalog, &u.FeaturedBadge, &fed, &fedS, &fedR, &fedL, &u.RemoteActor,
+		&u.CommentPrivacy, &u.NotePrivacy, &catalog, &u.FeaturedBadge, &u.RemoteActor,
 		&u.OverviewWidget1, &u.OverviewWidget2, &featuredReview, &featuredList, &social, &u.YearlyGoal, &u.DefaultPlayedStatus)
 	if err != nil {
 		return nil, err
@@ -39,7 +39,6 @@ func scanUser(row scanner) (*models.User, error) {
 		u.Role = "user"
 	}
 	u.PrivateProfile = private == 1
-	u.HideActivity = hideAct == 1
 	u.ManuallyApproves = manual == 1
 	u.HideSocialGraph = hideGraph == 1
 	u.AdultOptIn = adult == 1
@@ -47,10 +46,6 @@ func scanUser(row scanner) (*models.User, error) {
 	u.HighContrast = hc == 1
 	u.FadePlayed = fade == 1
 	u.CatalogEditor = catalog == 1
-	u.Federation = fed == 1
-	u.FedStatuses = fedS == 1
-	u.FedReviews = fedR == 1
-	u.FedLists = fedL == 1
 	if featuredReview.Valid {
 		u.FeaturedReviewID = &featuredReview.Int64
 	}
@@ -59,7 +54,6 @@ func scanUser(row scanner) (*models.User, error) {
 	}
 	u.CreatedAt = parseTime(createdAt)
 	u.DeactivatedAt = parseNullTime(deact)
-	u.LastUsernameChange = parseNullTime(lastChange)
 	if u.StarScale != 10 {
 		u.StarScale = 5
 	}
@@ -136,12 +130,12 @@ func (s *Store) UpdateEmail(ctx context.Context, id int64, email string) error {
 
 // ProfileUpdate carries the editable profile/settings surface.
 type ProfileUpdate struct {
+	DisplayName         string
 	Bio                 string
 	SocialLinks         []models.SocialLink
 	Avatar              string
 	Header              string
 	PrivateProfile      bool
-	HideActivity        bool
 	ManuallyApproves    bool
 	HideSocialGraph     bool
 	AdultOptIn          bool
@@ -157,22 +151,16 @@ type ProfileUpdate struct {
 	DefaultPlayedStatus string
 	CommentPrivacy      string
 	NotePrivacy         string
-	Federation          bool
-	FedStatuses         bool
-	FedReviews          bool
-	FedLists            bool
 }
 
 func (s *Store) UpdateProfile(ctx context.Context, id int64, p ProfileUpdate) error {
 	links, _ := json.Marshal(p.SocialLinks)
-	_, err := s.DB.ExecContext(ctx, `UPDATE users SET bio=?,social_links=?,avatar=?,header=?,private_profile=?,hide_activity=?,
+	_, err := s.DB.ExecContext(ctx, `UPDATE users SET display_name=?,bio=?,social_links=?,avatar=?,header=?,private_profile=?,
 		manually_approves=?,hide_social_graph=?,adult_optin=?,star_scale=?,cover_mode=?,time_display=?,infinite_scroll=?,
-		theme=?,high_contrast=?,timezone=?,fade_played=?,journal_view=?,default_played_status=COALESCE(NULLIF(?,''),default_played_status),comment_privacy=?,note_privacy=?,
-		federation=?,fed_statuses=?,fed_reviews=?,fed_lists=? WHERE id=?`,
-		p.Bio, string(links), p.Avatar, p.Header, b2i(p.PrivateProfile), b2i(p.HideActivity), b2i(p.ManuallyApproves),
+		theme=?,high_contrast=?,timezone=?,fade_played=?,journal_view=?,default_played_status=COALESCE(NULLIF(?,''),default_played_status),comment_privacy=?,note_privacy=? WHERE id=?`,
+		p.DisplayName, p.Bio, string(links), p.Avatar, p.Header, b2i(p.PrivateProfile), b2i(p.ManuallyApproves),
 		b2i(p.HideSocialGraph), b2i(p.AdultOptIn), p.StarScale, p.CoverMode, p.TimeDisplay, b2i(p.InfiniteScroll),
-		p.Theme, b2i(p.HighContrast), p.Timezone, b2i(p.FadePlayed), p.JournalView, p.DefaultPlayedStatus, p.CommentPrivacy, p.NotePrivacy,
-		b2i(p.Federation), b2i(p.FedStatuses), b2i(p.FedReviews), b2i(p.FedLists), id)
+		p.Theme, b2i(p.HighContrast), p.Timezone, b2i(p.FadePlayed), p.JournalView, p.DefaultPlayedStatus, p.CommentPrivacy, p.NotePrivacy, id)
 	return err
 }
 
@@ -197,12 +185,6 @@ func (s *Store) SocialLinksFor(ctx context.Context, id int64) []models.SocialLin
 	var out []models.SocialLink
 	json.Unmarshal([]byte(raw), &out)
 	return out
-}
-
-func (s *Store) ChangeUsername(ctx context.Context, id int64, name string) error {
-	_, err := s.DB.ExecContext(ctx, `UPDATE users SET username=?,username_lower=?,last_username_change=? WHERE id=?`,
-		name, strings.ToLower(name), Now(), id)
-	return err
 }
 
 func (s *Store) SetDeactivated(ctx context.Context, id int64, at *string) error {
@@ -334,31 +316,19 @@ func (s *Store) SearchUsers(ctx context.Context, q string, limit, offset int) ([
 
 func (s *Store) Follow(ctx context.Context, follower, followee int64) error {
 	approved := 1
-	var manual int
-	s.DB.QueryRowContext(ctx, `SELECT manually_approves FROM users WHERE id=?`, followee).Scan(&manual)
-	if manual == 1 {
+	var manual, private int
+	s.DB.QueryRowContext(ctx, `SELECT manually_approves, private_profile FROM users WHERE id=?`, followee).Scan(&manual, &private)
+	if manual == 1 || private == 1 {
 		approved = 0
 	}
-	res, err := s.DB.ExecContext(ctx, `INSERT INTO follows(follower_id,followee_id,approved,created_at) VALUES(?,?,?,?)
+	_, err := s.DB.ExecContext(ctx, `INSERT INTO follows(follower_id,followee_id,approved,created_at) VALUES(?,?,?,?)
 		ON CONFLICT(follower_id,followee_id) DO NOTHING`, follower, followee, approved, Now())
-	if err != nil {
-		return err
-	}
-	if n, _ := res.RowsAffected(); n > 0 && approved == 1 {
-		s.addFollowActivity(ctx, follower, followee)
-	}
-	return nil
+	return err
 }
 
 func (s *Store) ApproveFollow(ctx context.Context, follower, followee int64) error {
-	res, err := s.DB.ExecContext(ctx, `UPDATE follows SET approved=1 WHERE follower_id=? AND followee_id=? AND approved=0`, follower, followee)
-	if err != nil {
-		return err
-	}
-	if n, _ := res.RowsAffected(); n > 0 {
-		s.addFollowActivity(ctx, follower, followee)
-	}
-	return nil
+	_, err := s.DB.ExecContext(ctx, `UPDATE follows SET approved=1 WHERE follower_id=? AND followee_id=? AND approved=0`, follower, followee)
+	return err
 }
 
 func (s *Store) Unfollow(ctx context.Context, follower, followee int64) error {
@@ -450,6 +420,23 @@ func (s *Store) FollowingIDs(ctx context.Context, id int64) []int64 {
 }
 
 // FriendIDs returns approved mutual follows, used by friends-only filters.
+// LocalUserIDs returns active local accounts, for local feed scoping.
+// Remote accounts are excluded; privacy is enforced by the timeline.
+func (s *Store) LocalUserIDs(ctx context.Context) []int64 {
+	rows, err := s.DB.QueryContext(ctx, `SELECT id FROM users WHERE deactivated_at IS NULL AND remote_actor=''`)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var ids []int64
+	for rows.Next() {
+		var x int64
+		rows.Scan(&x)
+		ids = append(ids, x)
+	}
+	return ids
+}
+
 func (s *Store) FriendIDs(ctx context.Context, id int64) []int64 {
 	rows, err := s.DB.QueryContext(ctx, `SELECT f1.followee_id FROM follows f1 JOIN follows f2
 		ON f1.follower_id=f2.followee_id AND f1.followee_id=f2.follower_id
@@ -528,14 +515,6 @@ func (s *Store) FriendsWhoInteracted(ctx context.Context, me, gameID int64, n in
 		}
 	}
 	return out
-}
-
-// UsernameChangedRecently enforces the 30-day username change rule.
-func (s *Store) UsernameChangedRecently(u *models.User) bool {
-	if u.LastUsernameChange == nil {
-		return false
-	}
-	return time.Since(*u.LastUsernameChange) < 30*24*time.Hour
 }
 
 // SetApproved toggles the admin approval flag for registration mode "approval".

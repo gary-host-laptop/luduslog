@@ -77,8 +77,6 @@ func TestTimelineMergesSourcesAndPaginates(t *testing.T) {
 			setCreated("activities", row.id, base.Add(5*time.Hour))
 		case "rated":
 			setCreated("activities", row.id, base.Add(6*time.Hour))
-		case "follow":
-			setCreated("activities", row.id, base.Add(7*time.Hour))
 		}
 	}
 
@@ -96,13 +94,13 @@ func TestTimelineMergesSourcesAndPaginates(t *testing.T) {
 			t.Fatal("timeline included a content log activity duplicate")
 		}
 	}
-	for _, kind := range []string{"review", "log", "session", "shelf", "like", "rating", "follow"} {
+	for _, kind := range []string{"review", "log", "session", "shelf", "like", "rating"} {
 		if !seen[kind] {
 			t.Errorf("timeline missing %s: %+v", kind, seen)
 		}
 	}
-	if len(items) != 7 {
-		t.Fatalf("timeline items = %d, want 7", len(items))
+	if len(items) != 6 {
+		t.Fatalf("timeline items = %d, want 6", len(items))
 	}
 	for i := 1; i < len(items); i++ {
 		if items[i].At.After(items[i-1].At) {
@@ -177,7 +175,11 @@ func TestTimelineVisibilityAndMasterSwitch(t *testing.T) {
 		t.Fatalf("owner should always see their stream: %+v", ownerItems)
 	}
 
-	if err := st.UpdateProfile(ctx, alice.ID, ProfileUpdate{HideActivity: true}); err != nil {
+	allPrivate := map[string]string{}
+	for _, kind := range ActivityKinds {
+		allPrivate[kind] = "private"
+	}
+	if err := st.SetActivityVisibility(ctx, alice.ID, allPrivate); err != nil {
 		t.Fatal(err)
 	}
 	items, _, err = st.Timeline(ctx, bob.ID, []int64{alice.ID}, "all", "", 20)
@@ -185,7 +187,7 @@ func TestTimelineVisibilityAndMasterSwitch(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(items) != 0 {
-		t.Fatalf("hide_activity did not override visibility: %+v", items)
+		t.Fatalf("private activity leaked to a follower: %+v", items)
 	}
 }
 
@@ -240,7 +242,7 @@ func TestSessionAutoLogAndEventHygiene(t *testing.T) {
 		t.Fatalf("deleted log left %d activities", logActivities)
 	}
 
-	// Approved follows produce exactly one follow event.
+	// Follows never produce timeline events, whether approved or pending.
 	if err := st.Follow(ctx, alice.ID, bob.ID); err != nil {
 		t.Fatal(err)
 	}
@@ -249,8 +251,8 @@ func TestSessionAutoLogAndEventHygiene(t *testing.T) {
 	}
 	var follows int
 	st.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM activities WHERE user_id=? AND type='follow' AND target_user=?`, alice.ID, bob.ID).Scan(&follows)
-	if follows != 1 {
-		t.Fatalf("follow events = %d, want 1", follows)
+	if follows != 0 {
+		t.Fatalf("follow events = %d, want 0", follows)
 	}
 }
 

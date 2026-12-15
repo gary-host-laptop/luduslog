@@ -2,7 +2,7 @@
 {{with .Post}}
 <article class="card post-page">
   <div class="log-head">
-    {{with .User}}<a class="review-author byline-author" href="/users/{{.Username}}"><img class="avatar avatar-md" src="{{avatar .}}" alt=""> <strong>{{.Username}}</strong></a>{{end}}
+    {{with .User}}<a class="review-author byline-author" href="/users/{{.Username}}"><img class="avatar avatar-md" src="{{avatar .}}" alt=""> <strong>{{displayName .}}</strong></a>{{end}}
     <span>{{timeago .CreatedAt}}</span>
     <span class="pill">{{.Kind}}</span>
     {{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{end}}
@@ -12,7 +12,7 @@
     <a href="/games/{{.Game.Slug}}" style="flex:none"><img src="{{cover .Game}}" alt="" style="width:110px;border-radius:8px"></a>
     <div>
       <div class="muted"><a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{if .Log}}{{if .Log.PlatformName}} · {{.Log.PlatformName}}{{end}}{{if .Log.Playtime}} · {{hours .Log.Playtime}}{{end}}{{end}}</div>
-      {{if and .Log .Log.Rating}}<div class="mt1">{{stars .Log.Rating 5}} <span class="muted">{{rating .Log.Rating 10}}/10</span></div>{{end}}
+      {{if and .Log .Log.Rating}}<div class="mt1">{{stars .Log.Rating $.StarScale}} <span class="muted">{{rating .Log.Rating $.StarScale}}/{{if eq $.StarScale 10}}10{{else}}5{{end}}</span></div>{{end}}
     </div>
   </div>{{end}}
   {{if .Body}}<div class="prose mt2">{{md .Body}}</div>{{end}}

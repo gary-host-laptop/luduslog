@@ -89,15 +89,16 @@
             <div class="log-rating-row">
               <div class="log-rating">
                 <fieldset class="quick-rate log-rate">
-                  <legend class="sr-only">Rating out of 5 stars</legend>
+                  <legend class="sr-only">Rating {{if eq .StarScale 10}}out of 10 points{{else}}out of 5 stars{{end}}</legend>
                   {{range $star := seq 5 1}}{{$full := add $star $star}}{{$half := sub $full 1}}
                   <input type="radio" id="log-r{{$full}}" name="rating" value="{{$full}}" {{if eq $rating (float64 $full)}}checked{{end}}>
-                  <label class="quick-half right" for="log-r{{$full}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $full) 10}} out of 10</span></label>
+                  <label class="quick-half right" for="log-r{{$full}}" title="{{rating (float64 $full) $.StarScale}} / {{ratingScaleMax $.StarScale}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $full) $.StarScale}} out of {{ratingScaleMax $.StarScale}}</span></label>
                   <input type="radio" id="log-r{{$half}}" name="rating" value="{{$half}}" {{if eq $rating (float64 $half)}}checked{{end}}>
-                  <label class="quick-half" for="log-r{{$half}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $half) 10}} out of 10</span></label>
+                  <label class="quick-half" for="log-r{{$half}}" title="{{rating (float64 $half) $.StarScale}} / {{ratingScaleMax $.StarScale}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $half) $.StarScale}} out of {{ratingScaleMax $.StarScale}}</span></label>
                   {{end}}
                 </fieldset>
                 <label class="log-rating-clear" title="Clear rating"><input type="radio" name="rating" value="0" {{if eq $rating 0.0}}checked{{end}}><i class="ph-light ph-x" aria-hidden="true"></i><span class="sr-only">No rating</span></label>
+                <span class="quick-rate-value" data-quick-rate-value data-scale="{{.StarScale}}">{{if $rating}}{{rating $rating $.StarScale}} / {{ratingScaleMax $.StarScale}}{{else}}—{{end}}</span>
               </div>
             </div>
             <label class="check log-inline-check"><input type="checkbox" name="primary_rating" value="1" {{if and $log $log.PrimaryRating}}checked{{end}}> Use as game rating</label>

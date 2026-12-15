@@ -1,9 +1,9 @@
 {{define "content"}}
 <header class="row between user-log-head">
   <div>
-    <h1 class="mb0">{{.Profile.Username}} · {{.Game.Title}}</h1>
+    <h1 class="mb0">{{displayName .Profile}} · {{.Game.Title}}</h1>
     <div class="muted">
-      <a href="/users/{{.Profile.Username}}">{{.Profile.Username}}</a>
+      <a href="/users/{{.Profile.Username}}">{{displayName .Profile}}</a>
       · <a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>
     </div>
   </div>
@@ -18,7 +18,7 @@
     <div class="row user-log-id">
       <img class="avatar avatar-md" src="{{avatar .Profile}}" alt="">
       <div>
-        <a href="/users/{{.Profile.Username}}"><strong>{{.Profile.Username}}</strong></a>
+        <a href="/users/{{.Profile.Username}}"><strong>{{displayName .Profile}}</strong></a>
         <div class="muted">Log for <a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a></div>
       </div>
       <a href="/games/{{.Game.Slug}}"><img class="game-cover user-log-cover" src="{{userCover .Profile .Game}}" alt="Cover of {{.Game.Title}}"></a>
@@ -28,7 +28,7 @@
   <div class="pill-row">
     {{if gt .Status.Played 0}}<span class="pill"><i class="ph-light ph-check-circle icon" aria-hidden="true"></i> Played {{.Status.Played}}×</span>{{end}}
     {{if .Status.Shelf}}<span class="pill">{{shelfLabel .Status.Shelf}}</span>{{end}}
-    {{if .Rating}}<span class="pill"><i class="ph-fill ph-star icon" aria-hidden="true"></i> {{rating .Rating 10}} / 10</span>{{end}}
+    {{if .Rating}}<span class="pill"><i class="ph-fill ph-star icon" aria-hidden="true"></i> {{rating .Rating $.StarScale}} / {{if eq $.StarScale 10}}10{{else}}5{{end}}</span>{{end}}
     {{if .Playtime}}<span class="pill"><i class="ph-light ph-clock icon" aria-hidden="true"></i> {{hours .Playtime}}</span>{{end}}
   </div>
 </section>
@@ -115,7 +115,7 @@
 {{else}}
 <div class="empty mt2">
   <h3>No log entries match</h3>
-  <p>{{if .IsMe}}<a href="/games/{{.Game.Slug}}/log?new=1">Log this game</a> or clear the filters.{{else}}{{.Profile.Username}} has no matching logs for this game.{{end}}</p>
+  <p>{{if .IsMe}}<a href="/games/{{.Game.Slug}}/log?new=1">Log this game</a> or clear the filters.{{else}}{{displayName .Profile}} has no matching logs for this game.{{end}}</p>
 </div>
 {{end}}
 {{end}}

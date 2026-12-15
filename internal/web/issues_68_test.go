@@ -52,7 +52,6 @@ func TestUnifiedTimelinePagesAndFilters(t *testing.T) {
 		"added <a href=\"/games/timeline-web\">Timeline Web</a> to Backlog",
 		"liked <a href=\"/games/timeline-web\">Timeline Web</a>",
 		"rated <a href=\"/games/timeline-web\">Timeline Web</a>",
-		"started following <a href=\"/users/bob\">@bob</a>",
 		"Timeline review body", "Timeline session body",
 	} {
 		if !strings.Contains(body, want) {
@@ -132,7 +131,7 @@ func TestTimelineFeedVisibilityAndPrivacySettings(t *testing.T) {
 	if !strings.Contains(home, "Bob Private Game") {
 		t.Fatal("feed did not include an approved follow")
 	}
-	if err := st.SetActivityVisibility(ctx, bob.ID, map[string]string{"log": "private", "follow": "followers"}); err != nil {
+	if err := st.SetActivityVisibility(ctx, bob.ID, map[string]string{"log": "private"}); err != nil {
 		t.Fatal(err)
 	}
 	_, home = getBody(t, aliceClient, ts.URL+"/feed")
@@ -140,9 +139,9 @@ func TestTimelineFeedVisibilityAndPrivacySettings(t *testing.T) {
 		t.Fatal("private log leaked into the feed")
 	}
 
-	// Privacy settings save all eight kinds and reject invalid values.
+	// Privacy settings save all seven kinds and reject invalid values.
 	noRedirect := &http.Client{Jar: aliceClient.Jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	values := url.Values{"_csrf": {aliceSess.CSRF}, "activity_review": {"everyone"}, "activity_log": {"followers"}, "activity_session": {"private"}, "activity_list": {"everyone"}, "activity_rating": {"private"}, "activity_like": {"followers"}, "activity_shelf": {"everyone"}, "activity_follow": {"everyone"}}
+	values := url.Values{"_csrf": {aliceSess.CSRF}, "activity_review": {"everyone"}, "activity_log": {"followers"}, "activity_session": {"private"}, "activity_list": {"everyone"}, "activity_rating": {"private"}, "activity_like": {"followers"}, "activity_shelf": {"everyone"}}
 	if got := postStatus(t, noRedirect, ts.URL+"/settings/privacy", values); got != http.StatusSeeOther {
 		t.Fatalf("privacy save = %d", got)
 	}
@@ -150,12 +149,22 @@ func TestTimelineFeedVisibilityAndPrivacySettings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if visibility["log"] != "followers" || visibility["session"] != "private" || visibility["follow"] != "everyone" {
+	if visibility["log"] != "followers" || visibility["session"] != "private" {
 		t.Fatalf("visibility not saved: %+v", visibility)
 	}
+	if _, ok := visibility["follow"]; ok {
+		t.Fatalf("follow visibility should be gone: %+v", visibility)
+	}
 	_, settings := getBody(t, aliceClient, ts.URL+"/settings?tab=privacy")
-	if !strings.Contains(settings, "Activity visibility") || !strings.Contains(settings, `name="activity_follow"`) {
+	if !strings.Contains(settings, "Activity visibility") || !strings.Contains(settings, `name="activity_review"`) {
 		t.Error("privacy settings matrix missing")
+	}
+	if strings.Contains(settings, `name="activity_follow"`) || strings.Contains(settings, `name="hide_activity"`) || strings.Contains(settings, `name="adult_optin"`) {
+		t.Error("privacy settings still contain removed controls")
+	}
+	_, prefs := getBody(t, aliceClient, ts.URL+"/settings?tab=preferences")
+	if !strings.Contains(prefs, `name="adult_optin"`) {
+		t.Error("preferences missing adult content opt-in")
 	}
 	bad := url.Values{"_csrf": {aliceSess.CSRF}}
 	for _, kind := range store.ActivityKinds {
@@ -189,8 +198,8 @@ func TestFeedTabShowsFollowedTimeline(t *testing.T) {
 		t.Fatalf("feed = %d", code)
 	}
 	for _, want := range []string{
-		`href="/feed" class="active"`, "Activity from you and the people you follow",
-		"Feed Tab Game", "completed <a href=\"/games/feed-tab-game\">Feed Tab Game</a>", `href="/feed?kind=sessions"`,
+		`>Home</a>`, "Activity from you and the people you follow",
+		"Feed Tab Game", "completed <a href=\"/games/feed-tab-game\">Feed Tab Game</a>", `kind=sessions`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("feed missing %q", want)

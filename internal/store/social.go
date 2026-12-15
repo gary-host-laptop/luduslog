@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"net/url"
 	"strings"
 	"time"
@@ -266,12 +267,6 @@ func (s *Store) RemoveActivity(ctx context.Context, userID int64, kind string, g
 	return err
 }
 
-func (s *Store) addFollowActivity(ctx context.Context, followerID, followeeID int64) error {
-	_, err := s.DB.ExecContext(ctx, `INSERT INTO activities(user_id,type,target_user,visibility,created_at)
-		VALUES(?,?,?,?,?)`, followerID, "follow", followeeID, "public", Now())
-	return err
-}
-
 // ActivityFeed returns activity from the user and their approved follows.
 func (s *Store) ActivityFeed(ctx context.Context, viewerID int64, profileID int64, limit, offset int, includeFriends bool) ([]models.Activity, error) {
 	var userIDs []int64
@@ -286,19 +281,6 @@ func (s *Store) ActivityFeed(ctx context.Context, viewerID int64, profileID int6
 	}
 	where := `a.user_id IN (` + placeholders(len(userIDs)) + `) AND a.type NOT IN ('log','joined')`
 	args := int64Args(userIDs)
-	if profileID > 0 {
-		// A hidden profile activity feed stays visible to its owner only.
-		if profileID != viewerID {
-			var hidden int
-			s.DB.QueryRowContext(ctx, `SELECT hide_activity FROM users WHERE id=?`, profileID).Scan(&hidden)
-			if hidden == 1 {
-				return nil, nil
-			}
-		}
-	} else {
-		where += ` AND (a.user_id=? OR NOT EXISTS(SELECT 1 FROM users hu WHERE hu.id=a.user_id AND hu.hide_activity=1))`
-		args = append(args, viewerID)
-	}
 	args = append(args, limit, offset)
 	rows, err := s.DB.QueryContext(ctx, `SELECT a.id,a.user_id,a.type,a.game_id,a.log_id,a.list_id,a.target_name,a.visibility,a.created_at
 		FROM activities a WHERE `+where+` ORDER BY a.created_at DESC LIMIT ? OFFSET ?`, args...)
@@ -365,6 +347,25 @@ func (s *Store) UserActivities(ctx context.Context, userID int64, limit, offset 
 
 // ---- stats ----
 
+type StatBucket struct {
+	Key       string
+	Label     string
+	Count     int
+	AvgRating float64
+}
+
+type RatingBucket struct {
+	Value int
+	Count int
+}
+
+type StatSection struct {
+	Title  string
+	Column string
+	Max    int
+	Rows   []StatBucket
+}
+
 type UserStats struct {
 	GamesPlayed   int
 	GamesPlaying  int
@@ -384,16 +385,80 @@ type UserStats struct {
 	RatingCounts  map[int]int
 	MonthlyPlays  map[string]int
 	TopRated      []*models.Log
+
+	Shelf           []StatBucket
+	ShelfTotal      int
+	PlayStatuses    []StatBucket
+	PlayStatusTotal int
+	Valuation       []RatingBucket
+	ValuationMax    int
+	ValuationTotal  int
+	Sections        []StatSection
+}
+
+// playedShelfClause restricts a ratings query to games the user has actually
+// played. It must be joined as statuses st ON st.user_id=gr.user_id AND
+// st.game_id=gr.game_id. Write it as a constant so every breakdown shares the
+// same definition of a played game.
+const playedShelfClause = `st.shelf IN ('played','playing')`
+
+func titleWord(v string) string {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return ""
+	}
+	return strings.ToUpper(v[:1]) + v[1:]
 }
 
 func (s *Store) StatsFor(ctx context.Context, userID int64) (*UserStats, error) {
 	st := &UserStats{RatingCounts: map[int]int{}, MonthlyPlays: map[string]int{}}
-	s.DB.QueryRowContext(ctx, `SELECT
-		COALESCE(SUM(CASE WHEN played>0 THEN 1 ELSE 0 END),0),
-		COALESCE(SUM(CASE WHEN shelf='playing' THEN 1 ELSE 0 END),0),
-		COALESCE(SUM(CASE WHEN shelf='backlog' THEN 1 ELSE 0 END),0),
-		COALESCE(SUM(CASE WHEN shelf='wishlist' THEN 1 ELSE 0 END),0)
-		FROM statuses WHERE user_id=?`, userID).Scan(&st.GamesPlayed, &st.GamesPlaying, &st.GamesBacklog, &st.GamesWishlist)
+	shelfLabels := []struct{ key, label string }{
+		{"played", "Played"}, {"playing", "Playing"}, {"backlog", "Backlog"}, {"wishlist", "Wishlist"},
+	}
+	shelfCounts := map[string]int{}
+	if rows, err := s.DB.QueryContext(ctx, `SELECT COALESCE(shelf,''),COUNT(*) FROM statuses
+		WHERE user_id=? AND shelf IN ('played','playing','backlog','wishlist') GROUP BY 1`, userID); err == nil {
+		for rows.Next() {
+			var key string
+			var n int
+			if rows.Scan(&key, &n) == nil {
+				shelfCounts[key] = n
+			}
+		}
+		rows.Close()
+	}
+	for _, s := range shelfLabels {
+		st.Shelf = append(st.Shelf, StatBucket{Key: s.key, Label: s.label, Count: shelfCounts[s.key]})
+		st.ShelfTotal += shelfCounts[s.key]
+	}
+	st.GamesPlayed = shelfCounts["played"]
+	st.GamesPlaying = shelfCounts["playing"]
+	st.GamesBacklog = shelfCounts["backlog"]
+	st.GamesWishlist = shelfCounts["wishlist"]
+
+	// Play status counts every log, not distinct games: the same game can be
+	// completed once and shelved on another playthrough and both are meaningful.
+	statusCounts := map[string]int{}
+	if rows, err := s.DB.QueryContext(ctx, `SELECT status,COUNT(*) FROM logs
+		WHERE user_id=? AND deleted_at IS NULL GROUP BY status`, userID); err == nil {
+		for rows.Next() {
+			var key string
+			var n int
+			if rows.Scan(&key, &n) == nil {
+				statusCounts[key] = n
+			}
+		}
+		rows.Close()
+	}
+	for _, key := range PlayedStatuses {
+		n := statusCounts[key]
+		if n == 0 {
+			continue
+		}
+		st.PlayStatuses = append(st.PlayStatuses, StatBucket{Key: key, Label: titleWord(key), Count: n})
+		st.PlayStatusTotal += n
+	}
+
 	s.DB.QueryRowContext(ctx, `SELECT COALESCE(SUM(playtime),0) FROM logs WHERE user_id=? AND deleted_at IS NULL`, userID).Scan(&st.TotalHours)
 	s.DB.QueryRowContext(ctx, `SELECT COALESCE(AVG(rating),0) FROM game_ratings WHERE user_id=? AND rating>0`, userID).Scan(&st.AvgRating)
 	s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM logs WHERE user_id=? AND review<>'' AND deleted_at IS NULL`, userID).Scan(&st.Reviews)
@@ -412,15 +477,41 @@ func (s *Store) StatsFor(ctx context.Context, userID int64) (*UserStats, error) 
 		WHERE l.user_id=? AND l.deleted_at IS NULL GROUP BY p.name ORDER BY n DESC LIMIT 1`, userID).Scan(&topPlatform, &topN)
 	st.TopPlatform = topPlatform.String
 	s.DB.QueryRowContext(ctx, `SELECT COUNT(DISTINCT game_id) FROM logs WHERE user_id=? AND deleted_at IS NULL AND substr(COALESCE(finished_at,started_at,created_at),1,4)=?`, userID, time.Now().UTC().Format("2006")).Scan(&st.ThisYear)
-	rows, _ := s.DB.QueryContext(ctx, `SELECT CAST(rating AS INTEGER),COUNT(*) FROM game_ratings WHERE user_id=? AND rating>0 GROUP BY 1`, userID)
-	if rows != nil {
+
+	// Valuation distribution is always ten buckets even if the viewer uses a
+	// five-star scale; ratings are stored 1–10 and labelled by the view.
+	ratingCounts := map[int]int{}
+	if rows, err := s.DB.QueryContext(ctx, `SELECT CAST(ROUND(gr.rating) AS INTEGER) v,COUNT(*)
+		FROM game_ratings gr JOIN statuses st ON st.user_id=gr.user_id AND st.game_id=gr.game_id
+		WHERE gr.user_id=? AND gr.rating>0 AND `+playedShelfClause+` GROUP BY v`, userID); err == nil {
 		for rows.Next() {
-			var r, n int
-			rows.Scan(&r, &n)
-			st.RatingCounts[r] += n
+			var v, n int
+			if rows.Scan(&v, &n) == nil {
+				if v < 1 {
+					v = 1
+				}
+				if v > 10 {
+					v = 10
+				}
+				ratingCounts[v] += n
+			}
 		}
 		rows.Close()
 	}
+	for v := 1; v <= 10; v++ {
+		n := ratingCounts[v]
+		st.Valuation = append(st.Valuation, RatingBucket{Value: v, Count: n})
+		st.RatingCounts[v] = n
+		st.ValuationTotal += n
+		if n > st.ValuationMax {
+			st.ValuationMax = n
+		}
+	}
+
+	st.Sections = append(st.Sections, s.statSection(ctx, userID, "Ratings by year", "Years", "decade"))
+	st.Sections = append(st.Sections, s.statSection(ctx, userID, "Ratings by country", "Country", "country"))
+	st.Sections = append(st.Sections, s.statSection(ctx, userID, "Ratings by genre", "Genre", "genre"))
+
 	mrows, _ := s.DB.QueryContext(ctx, `SELECT substr(COALESCE(l.finished_at,l.started_at,l.created_at),1,7),COUNT(*) FROM logs l WHERE l.user_id=? AND l.deleted_at IS NULL GROUP BY 1`, userID)
 	if mrows != nil {
 		for mrows.Next() {
@@ -452,6 +543,92 @@ func (s *Store) StatsFor(ctx context.Context, userID int64) (*UserStats, error) 
 		s.hydrateLog(ctx, l)
 	}
 	return st, nil
+}
+
+// statSection builds one Filmaffinity-style breakdown. kind selects the
+// grouping column; every variant counts rated games on the played shelves.
+func (s *Store) statSection(ctx context.Context, userID int64, title, column, kind string) StatSection {
+	section := StatSection{Title: title, Column: column}
+	add := func(label string, count int, avg float64) {
+		if count == 0 || label == "" {
+			return
+		}
+		section.Rows = append(section.Rows, StatBucket{Label: label, Count: count, AvgRating: avg})
+		if count > section.Max {
+			section.Max = count
+		}
+	}
+	switch kind {
+	case "decade":
+		rows, err := s.DB.QueryContext(ctx, `SELECT (g.release_year/10)*10 decade,COUNT(*),AVG(gr.rating)
+			FROM game_ratings gr
+			JOIN statuses st ON st.user_id=gr.user_id AND st.game_id=gr.game_id
+			JOIN games g ON g.id=gr.game_id
+			WHERE gr.user_id=? AND gr.rating>0 AND g.release_year>0 AND `+playedShelfClause+`
+			GROUP BY decade ORDER BY decade DESC`, userID)
+		if err != nil {
+			return section
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var decade, n int
+			var avg float64
+			if rows.Scan(&decade, &n, &avg) == nil {
+				add(fmt.Sprintf("%d – %d", decade, decade+9), n, avg)
+			}
+		}
+	case "country":
+		// Prefer the developer's country; fall back to the publisher only when
+		// the game has no credited developer country.
+		rows, err := s.DB.QueryContext(ctx, `SELECT country,COUNT(*),AVG(rating) FROM (
+				SELECT gr.game_id,gc.country,gr.rating
+				FROM game_ratings gr
+				JOIN statuses st ON st.user_id=gr.user_id AND st.game_id=gr.game_id
+				JOIN game_companies gc ON gc.game_id=gr.game_id AND gc.role='developer' AND gc.country>0
+				WHERE gr.user_id=? AND gr.rating>0 AND `+playedShelfClause+`
+				UNION
+				SELECT gr.game_id,gc.country,gr.rating
+				FROM game_ratings gr
+				JOIN statuses st ON st.user_id=gr.user_id AND st.game_id=gr.game_id
+				JOIN game_companies gc ON gc.game_id=gr.game_id AND gc.role='publisher' AND gc.country>0
+				WHERE gr.user_id=? AND gr.rating>0 AND `+playedShelfClause+`
+					AND NOT EXISTS (SELECT 1 FROM game_companies d WHERE d.game_id=gr.game_id AND d.role='developer' AND d.country>0)
+			) GROUP BY country ORDER BY 2 DESC, country`, userID, userID)
+		if err != nil {
+			return section
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var code, n int
+			var avg float64
+			if rows.Scan(&code, &n, &avg) == nil {
+				add(isoCountryName(code), n, avg)
+			}
+		}
+	case "genre":
+		rows, err := s.DB.QueryContext(ctx, `SELECT gt.tag,COUNT(*),AVG(gr.rating)
+			FROM game_ratings gr
+			JOIN statuses st ON st.user_id=gr.user_id AND st.game_id=gr.game_id
+			JOIN game_tags gt ON gt.game_id=gr.game_id AND gt.kind='genre'
+			WHERE gr.user_id=? AND gr.rating>0 AND `+playedShelfClause+`
+			GROUP BY gt.tag ORDER BY 2 DESC, gt.tag`, userID)
+		if err != nil {
+			return section
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var tag string
+			var n int
+			var avg float64
+			if rows.Scan(&tag, &n, &avg) == nil {
+				add(tag, n, avg)
+			}
+		}
+	}
+	if len(section.Rows) > 40 {
+		section.Rows = section.Rows[:40]
+	}
+	return section
 }
 
 // ---- badges ----
@@ -737,6 +914,12 @@ func (s *Store) HasAnyLogs(ctx context.Context, userID int64) bool {
 	return n > 0
 }
 
+type DomainRule struct {
+	Domain    string
+	Reason    string
+	CreatedAt time.Time
+}
+
 func (s *Store) MentionUsers(ctx context.Context, body string, limit int) []*models.User {
 	var out []*models.User
 	words := strings.Fields(body)
@@ -757,21 +940,74 @@ func (s *Store) MentionUsers(ctx context.Context, body string, limit int) []*mod
 	return out
 }
 
+func normalizeDomain(domain string) string {
+	domain = strings.ToLower(strings.TrimSpace(domain))
+	domain = strings.TrimPrefix(strings.TrimPrefix(domain, "https://"), "http://")
+	domain = strings.Trim(domain, "/")
+	return domain
+}
+
 // BlockDomain adds a server-wide federation block.
 func (s *Store) BlockDomain(ctx context.Context, domain, reason string) error {
+	domain = normalizeDomain(domain)
 	_, err := s.DB.ExecContext(ctx, `INSERT INTO domain_blocks(domain,reason,created_at) VALUES(?,?,?) ON CONFLICT(domain) DO UPDATE SET reason=excluded.reason`, domain, reason, Now())
 	return err
 }
 
 // UnblockDomain removes a federation block.
 func (s *Store) UnblockDomain(ctx context.Context, domain string) error {
-	_, err := s.DB.ExecContext(ctx, `DELETE FROM domain_blocks WHERE domain=?`, domain)
+	_, err := s.DB.ExecContext(ctx, `DELETE FROM domain_blocks WHERE domain=?`, normalizeDomain(domain))
 	return err
 }
 
 // IsDomainBlocked reports whether federation with a host is disabled.
 func (s *Store) IsDomainBlocked(ctx context.Context, domain string) bool {
 	var n int
-	s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM domain_blocks WHERE domain=?`, domain).Scan(&n)
+	s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM domain_blocks WHERE domain=?`, normalizeDomain(domain)).Scan(&n)
 	return n > 0
+}
+
+// AllowDomain adds a domain to the federation allowlist.
+func (s *Store) AllowDomain(ctx context.Context, domain, reason string) error {
+	domain = normalizeDomain(domain)
+	_, err := s.DB.ExecContext(ctx, `INSERT INTO domain_allows(domain,reason,created_at) VALUES(?,?,?) ON CONFLICT(domain) DO UPDATE SET reason=excluded.reason`, domain, reason, Now())
+	return err
+}
+
+func (s *Store) UnallowDomain(ctx context.Context, domain string) error {
+	_, err := s.DB.ExecContext(ctx, `DELETE FROM domain_allows WHERE domain=?`, normalizeDomain(domain))
+	return err
+}
+
+func (s *Store) IsDomainAllowed(ctx context.Context, domain string) bool {
+	var n int
+	s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM domain_allows WHERE domain=?`, normalizeDomain(domain)).Scan(&n)
+	return n > 0
+}
+
+func (s *Store) ListDomainBlocks(ctx context.Context) ([]DomainRule, error) {
+	return s.listDomainRules(ctx, `SELECT domain,reason,created_at FROM domain_blocks ORDER BY created_at DESC`)
+}
+
+func (s *Store) ListDomainAllows(ctx context.Context) ([]DomainRule, error) {
+	return s.listDomainRules(ctx, `SELECT domain,reason,created_at FROM domain_allows ORDER BY created_at DESC`)
+}
+
+func (s *Store) listDomainRules(ctx context.Context, q string) ([]DomainRule, error) {
+	rows, err := s.DB.QueryContext(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []DomainRule
+	for rows.Next() {
+		var d DomainRule
+		var created string
+		if err := rows.Scan(&d.Domain, &d.Reason, &created); err != nil {
+			return nil, err
+		}
+		d.CreatedAt = parseTime(created)
+		out = append(out, d)
+	}
+	return out, rows.Err()
 }

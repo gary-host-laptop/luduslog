@@ -679,20 +679,22 @@ func TestMentionLinksAndPrivacy(t *testing.T) {
 		t.Fatalf("friend comment refused: %d", n)
 	}
 
-	// Hidden activity stays out of the public feed.
-	st.UpdateProfile(ctx, bob.ID, store.ProfileUpdate{HideActivity: true})
+	// Private activity stays out of another user's timeline.
+	if err := st.SetActivityVisibility(ctx, bob.ID, map[string]string{"like": "private"}); err != nil {
+		t.Fatal(err)
+	}
 	st.AddActivity(ctx, bob.ID, "liked", &game.ID, nil, nil, "", "public")
-	feed, err := st.ActivityFeed(ctx, alice.ID, 0, 30, 0, true)
+	items, _, err := st.Timeline(ctx, alice.ID, []int64{bob.ID}, "all", "", 30)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, a := range feed {
-		if a.UserID == bob.ID {
-			t.Fatal("hidden activity leaked into the feed")
+	for _, item := range items {
+		if item.UserID == bob.ID && item.Kind == "like" {
+			t.Fatal("private activity leaked into another user's timeline")
 		}
 	}
-	if got, _ := st.ActivityFeed(ctx, bob.ID, bob.ID, 30, 0, false); len(got) == 0 {
-		t.Fatal("hidden activity disappeared for its owner")
+	if got, _, _ := st.Timeline(ctx, bob.ID, []int64{bob.ID}, "all", "", 30); len(got) == 0 {
+		t.Fatal("private activity disappeared for its owner")
 	}
 }
 
@@ -809,7 +811,7 @@ func outboxItems(t *testing.T, ts string, username string) int {
 	return len(out.OrderedItems)
 }
 
-func TestFederationToggles(t *testing.T) {
+func TestFederationOutboxRespectsPrivacy(t *testing.T) {
 	ts, st := testServer(t)
 	ctx := context.Background()
 	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
@@ -819,41 +821,12 @@ func TestFederationToggles(t *testing.T) {
 	}
 	st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Status: "played"})
 
-	st.UpdateProfile(ctx, alice.ID, store.ProfileUpdate{Federation: true})
-	if got := outboxItems(t, ts.URL, "alice"); got != 0 {
-		t.Fatalf("outbox published %d reviews with FedReviews off", got)
-	}
-	st.UpdateProfile(ctx, alice.ID, store.ProfileUpdate{Federation: true, FedReviews: true})
 	if got := outboxItems(t, ts.URL, "alice"); got != 1 {
 		t.Fatalf("outbox published %d reviews, want the one public review", got)
 	}
-	st.UpdateProfile(ctx, alice.ID, store.ProfileUpdate{Federation: true, FedReviews: true, PrivateProfile: true})
+	st.UpdateProfile(ctx, alice.ID, store.ProfileUpdate{PrivateProfile: true})
 	if got := outboxItems(t, ts.URL, "alice"); got != 0 {
 		t.Fatalf("private profile outbox published %d items", got)
-	}
-
-	client, _ := authedClient(t, ts, st, alice)
-	_, settings := getBody(t, client, ts.URL+"/settings?tab=federation")
-	for _, want := range []string{`name="fed_statuses"`, `name="fed_reviews"`, `name="fed_lists"`} {
-		if !strings.Contains(settings, want) {
-			t.Errorf("settings missing implemented federation toggle %q", want)
-		}
-	}
-
-	st.UpdateProfile(ctx, alice.ID, store.ProfileUpdate{Federation: true, HideSocialGraph: true})
-	req, _ := http.NewRequest(http.MethodGet, ts.URL+"/users/alice/followers", nil)
-	req.Header.Set("Accept", "application/activity+json")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer resp.Body.Close()
-	var followers struct {
-		OrderedItems []any `json:"orderedItems"`
-	}
-	json.NewDecoder(resp.Body).Decode(&followers)
-	if len(followers.OrderedItems) != 0 {
-		t.Fatal("followers collection leaked a hidden social graph")
 	}
 }
 
@@ -1038,17 +1011,17 @@ func TestFriendsActivityCard(t *testing.T) {
 		return page[start : i+end]
 	}
 	if bobRow := row(">bob<"); !strings.Contains(bobRow, "ph-play") || strings.Contains(bobRow, "ph-check-circle") ||
-		!strings.Contains(bobRow, "8.0") || strings.Count(bobRow, "ph-star") != 1 ||
+		!strings.Contains(bobRow, "4") || strings.Count(bobRow, "ph-star") != 1 ||
 		!strings.Contains(bobRow, `href="/users/bob/logs/friends-game"`) ||
-		!strings.Contains(bobRow, `aria-label="Rated 8.0 out of 10"`) ||
-		!strings.Contains(bobRow, `data-description="bob rated it 8/10, is playing it"`) {
+		!strings.Contains(bobRow, `aria-label="Rated 4 out of 5"`) ||
+		!strings.Contains(bobRow, `data-description="bob rated it 4/5, is playing it"`) {
 		t.Errorf("bob row = %s", bobRow)
 	}
 	if carolRow := row(">carol<"); !strings.Contains(carolRow, "ph-stack") || strings.Contains(carolRow, "ph-heart") || strings.Contains(carolRow, "ph-star") ||
 		!strings.Contains(carolRow, `data-description="carol has it in their backlog"`) {
 		t.Errorf("carol row = %s", carolRow)
 	}
-	if daveRow := row(">dave<"); !strings.Contains(daveRow, "7.0") || strings.Count(daveRow, "ph-star") != 1 ||
+	if daveRow := row(">dave<"); !strings.Contains(daveRow, "3.5") || strings.Count(daveRow, "ph-star") != 1 ||
 		strings.Contains(daveRow, "ph-check-circle") || strings.Contains(daveRow, "ph-play") {
 		t.Errorf("dave row = %s", daveRow)
 	}

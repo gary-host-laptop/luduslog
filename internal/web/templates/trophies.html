@@ -1,7 +1,7 @@
 {{define "content"}}
 <div class="section-head">
   <div>
-    <h1 class="mb0">{{.Profile.Username}}'s trophies</h1>
+    <h1 class="mb0">{{displayName .Profile}}'s trophies</h1>
     <div class="muted">{{.Earned}} of {{len .Trophies}} earned</div>
   </div>
   <a class="btn btn-sm" href="/users/{{.Profile.Username}}">← Profile</a>

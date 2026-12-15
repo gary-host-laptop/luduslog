@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -63,7 +64,7 @@ func (s *Server) actorDocument(r *http.Request, u *models.User) (map[string]any,
 		"id":                        actor,
 		"type":                      "Person",
 		"preferredUsername":         u.Username,
-		"name":                      u.Username,
+		"name":                      u.DisplayNameOrUsername(),
 		"summary":                   markdownHTML(u.Bio),
 		"url":                       actor,
 		"inbox":                     actor + "/inbox",
@@ -71,7 +72,7 @@ func (s *Server) actorDocument(r *http.Request, u *models.User) (map[string]any,
 		"followers":                 actor + "/followers",
 		"following":                 actor + "/following",
 		"manuallyApprovesFollowers": u.ManuallyApproves,
-		"discoverable":              u.Federation,
+		"discoverable":              true,
 		"published":                 u.CreatedAt.UTC().Format(time.RFC3339),
 		"publicKey": map[string]any{
 			"id": actor + "#main-key", "owner": actor, "publicKeyPem": key,
@@ -156,10 +157,41 @@ func (s *Server) nodeinfo(w http.ResponseWriter, r *http.Request) {
 	}, "application/json")
 }
 
+// activityAudience resolves a user's per-kind visibility for outbound
+// federation. A private kind must not leave the instance.
+func (s *Server) activityAudience(ctx context.Context, userID int64, kind string) (string, bool) {
+	m, err := s.st.ActivityVisibility(ctx, userID)
+	if err != nil {
+		return "public", true
+	}
+	switch m[kind] {
+	case "private":
+		return "", false
+	case "followers":
+		return "followers", true
+	default:
+		return "public", true
+	}
+}
+
+// applyActivityAudience narrows an activity addressed to the public so that
+// followers-only content is not discoverable.
+func applyActivityAudience(activity map[string]any, audience, followersURL string) {
+	if audience != "followers" {
+		return
+	}
+	activity["to"] = []string{followersURL}
+	activity["cc"] = []string{}
+	if obj, ok := activity["object"].(map[string]any); ok {
+		obj["to"] = []string{followersURL}
+		obj["cc"] = []string{}
+	}
+}
+
 func (s *Server) outboxCollection(r *http.Request, u *models.User) (map[string]any, error) {
 	items := []any{}
 	// Journal-only entries, drafts and private profiles stay off the outbox.
-	if u.Federation && u.FedReviews && !u.PrivateProfile {
+	if !u.PrivateProfile {
 		logs, _, err := s.st.UserLogs(r.Context(), u.ID, false, 40, 0)
 		if err != nil {
 			return nil, err
@@ -168,7 +200,13 @@ func (s *Server) outboxCollection(r *http.Request, u *models.User) (map[string]a
 			if l.Draft || l.Review == "" {
 				continue
 			}
-			items = append(items, s.reviewActivity(u, l))
+			audience, ok := s.activityAudience(r.Context(), u.ID, "review")
+			if !ok {
+				continue
+			}
+			activity := s.reviewActivity(u, l)
+			applyActivityAudience(activity, audience, s.actorURL(u)+"/followers")
+			items = append(items, activity)
 		}
 	}
 	return s.collection(s.actorURL(u)+"/outbox", items), nil
@@ -193,7 +231,7 @@ func (s *Server) apFollowers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	items := []any{}
-	if !u.HideSocialGraph {
+	if !u.HideSocialGraph && !u.PrivateProfile {
 		for _, f := range s.st.LocalFollowers(r.Context(), u.ID) {
 			items = append(items, s.actorURL(f))
 		}
@@ -209,10 +247,12 @@ func (s *Server) apFollowing(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	users, _ := s.st.Following(r.Context(), u.ID, 1000, 0)
 	items := []any{}
-	for _, f := range users {
-		items = append(items, s.actorURL(f))
+	if !u.HideSocialGraph && !u.PrivateProfile {
+		users, _ := s.st.Following(r.Context(), u.ID, 1000, 0)
+		for _, f := range users {
+			items = append(items, s.actorURL(f))
+		}
 	}
 	writeJSON(w, 200, s.collection(s.actorURL(u)+"/following", items), activityJSON)
 }
@@ -300,14 +340,25 @@ func (s *Server) apGameActivity(w http.ResponseWriter, r *http.Request) {
 	}
 	items := []any{}
 	for _, l := range logs {
-		if l.User != nil && l.User.Federation && l.User.FedReviews && !l.User.PrivateProfile && !l.Draft && l.Review != "" {
-			items = append(items, s.reviewActivity(l.User, l))
+		if l.User == nil || l.User.PrivateProfile || l.Draft || l.Review == "" {
+			continue
 		}
+		audience, ok := s.activityAudience(r.Context(), l.User.ID, "review")
+		if !ok {
+			continue
+		}
+		activity := s.reviewActivity(l.User, l)
+		applyActivityAudience(activity, audience, s.actorURL(l.User)+"/followers")
+		items = append(items, activity)
 	}
 	writeJSON(w, 200, s.collection(s.absolute("/games/"+url.PathEscape(g.Slug)+"/activity"), items), activityJSON)
 }
 
 func (s *Server) apInbox(w http.ResponseWriter, r *http.Request) {
+	if !s.instanceConfig(r.Context()).FederationEnabled {
+		http.NotFound(w, r)
+		return
+	}
 	target, err := s.st.UserByUsername(r.Context(), r.PathValue("name"))
 	if err != nil {
 		http.NotFound(w, r)
@@ -317,6 +368,7 @@ func (s *Server) apInbox(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "account deactivated", http.StatusGone)
 		return
 	}
+	// Private profiles still need their inbox for signed Follow requests.
 	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
 		http.Error(w, "bad body", 400)
@@ -330,8 +382,8 @@ func (s *Server) apInbox(w http.ResponseWriter, r *http.Request) {
 	}}
 	err = federation.VerifyRequest(r, body, func(keyID string) (string, error) {
 		host := hostOf(keyID)
-		if host != "" && s.st.IsDomainBlocked(r.Context(), host) {
-			return "", fmt.Errorf("domain blocked")
+		if !s.federationAllowed(r.Context(), host) {
+			return "", fmt.Errorf("federation denied")
 		}
 		return federation.FetchPublicKey(client, keyID)
 	})
@@ -614,7 +666,7 @@ func (s *Server) remoteActor(r *http.Request, client *http.Client, uri string) (
 // deliverToFollowers fans one activity out to every remote follower inbox.
 // Private profiles never leave the instance.
 func (s *Server) deliverToFollowers(r *http.Request, u *models.User, activity map[string]any) {
-	if u == nil || !u.Federation || u.PrivateProfile {
+	if u == nil || u.PrivateProfile {
 		return
 	}
 	seen := map[string]bool{}
@@ -665,33 +717,51 @@ func (s *Server) statusActivity(u *models.User, g *models.Game, label string) ma
 // deliverStatusActivity covers game shelf toggles and played-status changes.
 // It is a no-op unless the user enabled federation and status delivery.
 func (s *Server) deliverStatusActivity(r *http.Request, u *models.User, g *models.Game, label string) {
-	if u == nil || !u.FedStatuses {
+	if u == nil || u.PrivateProfile {
 		return
 	}
-	s.deliverToFollowers(r, u, s.statusActivity(u, g, label))
+	audience, ok := s.activityAudience(r.Context(), u.ID, "shelf")
+	if !ok {
+		return
+	}
+	activity := s.statusActivity(u, g, label)
+	applyActivityAudience(activity, audience, s.actorURL(u)+"/followers")
+	s.deliverToFollowers(r, u, activity)
 }
 
 func (s *Server) deliverLogActivity(r *http.Request, u *models.User, l *models.Log) {
-	if u == nil || l == nil || l.Draft {
+	if u == nil || u.PrivateProfile || l == nil || l.Draft {
 		return
 	}
-	if u.FedReviews && l.Review != "" {
-		s.deliverToFollowers(r, u, s.reviewActivity(u, l))
+	if l.Review != "" {
+		if audience, ok := s.activityAudience(r.Context(), u.ID, "review"); ok {
+			activity := s.reviewActivity(u, l)
+			applyActivityAudience(activity, audience, s.actorURL(u)+"/followers")
+			s.deliverToFollowers(r, u, activity)
+		}
 	}
-	if u.FedStatuses {
-		s.deliverToFollowers(r, u, s.statusActivity(u, l.Game, "Marked "+store.NormalizePlayedStatus(l.Status)))
+	if l.Status != "" && l.Status != "played" {
+		if audience, ok := s.activityAudience(r.Context(), u.ID, "shelf"); ok {
+			activity := s.statusActivity(u, l.Game, "Marked "+store.NormalizePlayedStatus(l.Status))
+			applyActivityAudience(activity, audience, s.actorURL(u)+"/followers")
+			s.deliverToFollowers(r, u, activity)
+		}
 	}
 }
 
 // deliverListActivity publishes public list creates and updates to followers.
 func (s *Server) deliverListActivity(r *http.Request, u *models.User, l *models.List) {
-	if u == nil || l == nil || !u.FedLists || l.Privacy == "private" || l.Privacy == "unlisted" {
+	if u == nil || l == nil || l.Privacy == "private" || l.Privacy == "unlisted" {
+		return
+	}
+	audience, ok := s.activityAudience(r.Context(), u.ID, "list")
+	if !ok {
 		return
 	}
 	actor := s.actorURL(u)
 	page := s.absolute("/users/" + url.PathEscape(u.Username) + "/lists/" + url.PathEscape(l.Slug))
 	id := actor + "#lists/" + fmt.Sprint(l.ID) + "/" + fmt.Sprint(time.Now().UnixNano())
-	s.deliverToFollowers(r, u, map[string]any{
+	activity := map[string]any{
 		"@context":  "https://www.w3.org/ns/activitystreams",
 		"id":        id,
 		"type":      "Create",
@@ -708,7 +778,9 @@ func (s *Server) deliverListActivity(r *http.Request, u *models.User, l *models.
 			"to":           []string{"https://www.w3.org/ns/activitystreams#Public"},
 			"cc":           []string{actor + "/followers"},
 		},
-	})
+	}
+	applyActivityAudience(activity, audience, actor+"/followers")
+	s.deliverToFollowers(r, u, activity)
 }
 
 // postInboxes returns the actor's remote follower inboxes plus the post
@@ -739,7 +811,7 @@ func (s *Server) postInboxes(r *http.Request, u *models.User, p *models.Post) []
 }
 
 func (s *Server) deliverPostActivity(r *http.Request, u *models.User, p *models.Post, activity map[string]any) {
-	if u == nil || !u.Federation || u.PrivateProfile {
+	if u == nil || u.PrivateProfile {
 		return
 	}
 	for _, inbox := range s.postInboxes(r, u, p) {
@@ -756,7 +828,7 @@ func (s *Server) ensurePostAPID(r *http.Request, p *models.Post) string {
 }
 
 func (s *Server) federatePostLike(r *http.Request, u *models.User, p *models.Post, liked bool) {
-	if u == nil || p == nil || !u.Federation || u.PrivateProfile {
+	if u == nil || p == nil || u.PrivateProfile {
 		return
 	}
 	object := s.ensurePostAPID(r, p)
@@ -780,7 +852,7 @@ func (s *Server) federatePostLike(r *http.Request, u *models.User, p *models.Pos
 }
 
 func (s *Server) federatePostBoost(r *http.Request, u *models.User, p *models.Post, boosted bool) {
-	if u == nil || p == nil || !u.Federation || u.PrivateProfile {
+	if u == nil || p == nil || u.PrivateProfile {
 		return
 	}
 	object := s.ensurePostAPID(r, p)
@@ -804,7 +876,7 @@ func (s *Server) federatePostBoost(r *http.Request, u *models.User, p *models.Po
 }
 
 func (s *Server) deliverCommentActivity(r *http.Request, u *models.User, p *models.Post, commentID int64, body, inReplyTo, apID string) {
-	if u == nil || p == nil || !u.Federation || u.PrivateProfile {
+	if u == nil || p == nil || u.PrivateProfile {
 		return
 	}
 	actor := s.actorURL(u)
@@ -827,7 +899,7 @@ func (s *Server) deliverCommentActivity(r *http.Request, u *models.User, p *mode
 }
 
 func (s *Server) deliverCommentDelete(r *http.Request, u *models.User, c *models.Comment) {
-	if u == nil || c == nil || c.APID == "" || !u.Federation || u.PrivateProfile {
+	if u == nil || c == nil || c.APID == "" || u.PrivateProfile {
 		return
 	}
 	actor := s.actorURL(u)
@@ -843,7 +915,7 @@ func (s *Server) deliverCommentDelete(r *http.Request, u *models.User, c *models
 }
 
 func (s *Server) federatePostDelete(r *http.Request, u *models.User, p *models.Post) {
-	if u == nil || p == nil || !u.Federation || u.PrivateProfile || p.APID == "" {
+	if u == nil || p == nil || u.PrivateProfile || p.APID == "" {
 		return
 	}
 	actor := s.actorURL(u)
@@ -899,6 +971,23 @@ func hostOf(raw string) string {
 		return ""
 	}
 	return strings.ToLower(u.Hostname())
+}
+
+func (s *Server) federationAllowed(ctx context.Context, domain string) bool {
+	cfg := s.instanceConfig(ctx)
+	if !cfg.FederationEnabled {
+		return false
+	}
+	if domain == "" {
+		return false
+	}
+	if s.st.IsDomainBlocked(ctx, domain) {
+		return false
+	}
+	if cfg.FederationAllowlistOnly && !s.st.IsDomainAllowed(ctx, domain) {
+		return false
+	}
+	return true
 }
 
 func absoluteURL(base, path string) string {

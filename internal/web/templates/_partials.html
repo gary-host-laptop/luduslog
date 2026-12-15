@@ -85,8 +85,8 @@
   {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
   <div class="log-body">
     <div class="log-head">
-      {{if .User}}<a class="byline-author" href="/users/{{.User.Username}}"><img class="avatar avatar-sm" src="{{avatar .User}}" alt=""> {{.User.Username}}</a>{{end}}
-      {{if .Rating}}<span>{{stars .Rating 5}}</span>{{end}}
+      {{if .User}}<a class="byline-author" href="/users/{{.User.Username}}"><img class="avatar avatar-sm" src="{{avatar .User}}" alt=""> {{displayName .User}}</a>{{end}}
+      {{if .Rating}}<span>{{stars .Rating $.StarScale}}</span>{{end}}
       <span>{{timeago .CreatedAt}}</span>
       {{if .Draft}}<span class="draft-badge">Draft</span>{{end}}
       {{if .Spoiler}}<span class="pill">Spoilers</span>{{end}}
@@ -103,10 +103,10 @@
 {{define "feed_byline"}}
 <div class="timeline-byline{{if .compact}} timeline-byline-compact{{end}}">
   {{with .user}}
-  <a class="timeline-avatar" href="/users/{{.Username}}"><img class="avatar {{if $.compact}}avatar-xs{{else}}avatar-sm{{end}}" src="{{avatar .}}" alt=""></a>
+  <a class="timeline-avatar" href="/users/{{.Username}}">{{if $.compact}}{{uiAvatar . "xs"}}{{else}}{{uiAvatar . "sm"}}{{end}}</a>
   <div class="timeline-author">
-    <a href="/users/{{.Username}}"><strong>{{.Username}}</strong></a>
-    {{if not $.compact}}<span class="muted">@{{.Username}}</span>{{end}}
+    <a href="/users/{{.Username}}"><strong>{{displayName .}}</strong></a>
+    {{if not $.compact}}<span class="muted">{{handle .}}</span>{{end}}
   </div>
   {{else}}<span class="muted">Someone</span>{{end}}
   <span class="feed-time">{{timeago .at}}</span>
@@ -115,6 +115,7 @@
 
 {{define "feed_post"}}
 {{$kind := .kind}}
+{{$scale := .scale}}
 {{$timelineClass := "timeline-head"}}
 {{if or (eq $kind "shelf") (eq $kind "like") (eq $kind "rating") (eq $kind "list")}}{{$timelineClass = "timeline-copy"}}{{end}}
 <div class="{{$timelineClass}}{{if eq $kind "shelf"}} timeline-shelf{{end}}">
@@ -123,7 +124,7 @@
   {{else if eq $kind "session"}}played a session
   {{else if eq $kind "shelf"}}{{$action := shelfAction .target}}{{$action.Verb}} {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}} {{$action.Detail}}
   {{else if eq $kind "like"}}liked {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}}
-  {{else if eq $kind "rating"}}{{$score := atof .target}}rated {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}}{{if $score}} {{stars $score 5}}{{end}}
+  {{else if eq $kind "rating"}}{{$score := atof .target}}rated {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}}{{if $score}} {{stars $score $scale}}{{end}}
   {{else if eq $kind "list"}}added {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{end}}{{if .list}} to <a href="/users/{{.list.User.Username}}/lists/{{.list.Slug}}">{{.list.Title}}</a>{{end}}
   {{end}}
 </div>
@@ -133,7 +134,7 @@
   <div class="timeline-card-body">
     <div class="timeline-review-title">
       <h3><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
-      {{if .Rating}}<span class="timeline-review-rating">{{stars .Rating 5}}</span>{{end}}
+      {{if .Rating}}<span class="timeline-review-rating">{{uiStars .Rating $scale}}</span>{{end}}
     </div>
     {{if .Spoiler}}<div class="log-head"><span class="pill">Spoilers</span></div>{{end}}
     {{template "review_preview" .}}
@@ -146,7 +147,7 @@
   <div class="timeline-card-body">
     <div class="timeline-review-title">
       <h3>{{if and .User .Game}}<a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">{{if .Name}}{{.Name}}{{else}}{{.Game.Title}}{{end}}</a>{{else if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{else}}Log{{end}}</h3>
-      <div class="timeline-review-rating log-head">{{if .Rating}}{{stars .Rating 5}}{{end}}{{if .Playtime}}<span>{{hours .Playtime}}</span>{{end}}</div>
+      <div class="timeline-review-rating log-head">{{if .Rating}}{{uiStars .Rating $scale}}{{end}}{{if .Playtime}}<span>{{hours .Playtime}}</span>{{end}}</div>
     </div>
     {{if and .Game .Game.Summary}}<div class="timeline-activity-summary">{{plain .Game.Summary}}</div>{{end}}
     {{if and .User .Game}}<div class="log-actions"><a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">View log →</a></div>{{end}}
@@ -184,24 +185,21 @@
   {{if eq .Kind "boost"}}
   {{template "feed_byline" (dict "user" .User "at" .At)}}
   <div class="timeline-body">
+    <div class="timeline-kind">{{uiKindBadge .Kind}}</div>
     <div class="timeline-head">boosted a post</div>
     {{with .Post}}
     <div class="timeline-boost-card">
       {{template "feed_byline" (dict "user" .User "at" .CreatedAt "compact" true)}}
-      {{template "feed_post" (dict "kind" .Kind "game" .Game "log" .Log "session" .Session "list" .List "target" .Body)}}
+      {{template "feed_post" (dict "kind" .Kind "game" .Game "log" .Log "session" .Session "list" .List "target" .Body "scale" $.StarScale)}}
     </div>
     {{end}}
     {{if .Post}}{{template "post_interactions" .}}{{end}}
   </div>
-  {{else if eq .Kind "follow"}}
-  {{template "feed_byline" (dict "user" .User "at" .At)}}
-  <div class="timeline-body">
-    <div class="timeline-copy">started following {{with .TargetUser}}<a href="/users/{{.Username}}">@{{.Username}}</a>{{end}}</div>
-  </div>
   {{else}}
   {{template "feed_byline" (dict "user" .User "at" .At)}}
   <div class="timeline-body">
-    {{template "feed_post" (dict "kind" .Kind "game" .Game "log" .Log "session" .Session "list" .List "target" .TargetName)}}
+    <div class="timeline-kind">{{uiKindBadge .Kind}}</div>
+    {{template "feed_post" (dict "kind" .Kind "game" .Game "log" .Log "session" .Session "list" .List "target" .TargetName "scale" .StarScale)}}
     {{if .Post}}{{template "post_interactions" .}}{{end}}
   </div>
   {{end}}
@@ -261,7 +259,7 @@
   <img class="avatar avatar-sm" src="{{if .User}}{{avatar .User}}{{else}}/static/avatar.svg{{end}}" alt="">
   <div class="grow">
     <div class="log-head">
-      {{if .User}}<a href="/users/{{.User.Username}}">{{.User.Username}}</a>{{else}}<span>{{.RemoteName}}</span>{{end}}
+      {{if .User}}<a href="/users/{{.User.Username}}">{{displayName .User}}</a>{{else}}<span>{{.RemoteName}}</span>{{end}}
       <span>{{timeago .CreatedAt}}</span>
     </div>
     <div class="prose">{{md .Body}}</div>
@@ -287,16 +285,35 @@
 
 {{define "timeline_stream"}}
 <div class="activity-toolbar">
-  <nav class="timeline-filters" aria-label="Activity filters">
-    <a href="{{.BasePath}}" class="{{if eq .Kind "all"}}on{{end}}">All</a>
-    <a href="{{.BasePath}}?kind=reviews" class="{{if eq .Kind "reviews"}}on{{end}}">Reviews</a>
-    <a href="{{.BasePath}}?kind=logs" class="{{if eq .Kind "logs"}}on{{end}}">Logs</a>
-    <a href="{{.BasePath}}?kind=sessions" class="{{if eq .Kind "sessions"}}on{{end}}">Sessions</a>
-    <a href="{{.BasePath}}?kind=shelves" class="{{if eq .Kind "shelves"}}on{{end}}">Shelves</a>
-    <a href="{{.BasePath}}?kind=lists" class="{{if eq .Kind "lists"}}on{{end}}">Lists</a>
-    <a href="{{.BasePath}}?kind=social" class="{{if eq .Kind "social"}}on{{end}}">Social</a>
-  </nav>
-  {{if .ShowCalendar}}{{if .CalendarView}}<a class="btn btn-sm" href="{{.BasePath}}?kind={{.Kind}}">Stream</a>{{else}}<a class="btn btn-sm" href="{{.BasePath}}?view=calendar">Calendar</a>{{end}}{{end}}
+  <div class="activity-toolbar-left">
+    {{if .Scope}}
+    {{$kindq := ""}}{{if and (ne .Kind "") (ne .Kind "all")}}{{$kindq = printf "kind=%s" .Kind}}{{end}}
+    <nav class="tabs feed-scope-tabs" aria-label="Feed scope">
+      <a href="{{.BasePath}}{{if $kindq}}?{{$kindq}}{{end}}" class="{{if eq .Scope "subscribed"}}on{{end}}">Home</a>
+      <a href="{{.BasePath}}?scope=local{{if $kindq}}&{{$kindq}}{{end}}" class="{{if eq .Scope "local"}}on{{end}}">Local</a>
+    </nav>
+    {{end}}
+  </div>
+  <div class="activity-toolbar-right">
+    {{if .ShowCalendar}}{{if .CalendarView}}<a class="btn btn-sm" href="{{.BasePath}}?kind={{.Kind}}">Stream</a>{{else}}<a class="btn btn-sm" href="{{.BasePath}}?view=calendar">Calendar</a>{{end}}{{end}}
+    <details class="sort-picker" data-sort-picker>
+      <summary class="sort-picker-trigger">
+        <span class="sort-picker-sizer" aria-hidden="true"><span>All</span><span>Reviews</span><span>Sessions</span><span>Shelves</span><span>Social</span></span>
+        <span class="sort-picker-current">{{if eq .Kind "reviews"}}Reviews{{else if eq .Kind "logs"}}Logs{{else if eq .Kind "sessions"}}Sessions{{else if eq .Kind "shelves"}}Shelves{{else if eq .Kind "lists"}}Lists{{else if eq .Kind "social"}}Social{{else}}All{{end}}</span>
+        <i class="ph-light ph-caret-down" aria-hidden="true"></i>
+      </summary>
+      <div class="sort-picker-menu">
+        {{$base := .BasePath}}{{$scope := .Scope}}{{$scopeq := ""}}{{if and $scope (ne $scope "subscribed")}}{{$scopeq = printf "scope=%s" $scope}}{{end}}
+        <a href="{{$base}}{{if $scopeq}}?{{$scopeq}}{{end}}" class="sort-picker-option{{if or (eq .Kind "") (eq .Kind "all")}} on{{end}}"{{if or (eq .Kind "") (eq .Kind "all")}} aria-current="true"{{end}}>All</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=reviews" class="sort-picker-option{{if eq .Kind "reviews"}} on{{end}}"{{if eq .Kind "reviews"}} aria-current="true"{{end}}>Reviews</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=logs" class="sort-picker-option{{if eq .Kind "logs"}} on{{end}}"{{if eq .Kind "logs"}} aria-current="true"{{end}}>Logs</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=sessions" class="sort-picker-option{{if eq .Kind "sessions"}} on{{end}}"{{if eq .Kind "sessions"}} aria-current="true"{{end}}>Sessions</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=shelves" class="sort-picker-option{{if eq .Kind "shelves"}} on{{end}}"{{if eq .Kind "shelves"}} aria-current="true"{{end}}>Shelves</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=lists" class="sort-picker-option{{if eq .Kind "lists"}} on{{end}}"{{if eq .Kind "lists"}} aria-current="true"{{end}}>Lists</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=social" class="sort-picker-option{{if eq .Kind "social"}} on{{end}}"{{if eq .Kind "social"}} aria-current="true"{{end}}>Social</a>
+      </div>
+    </details>
+  </div>
 </div>
 {{if .CalendarView}}
 <div class="card journal-calendar mb2">
@@ -311,7 +328,7 @@
 </div>
 {{else}}
 <div class="timeline">
-  {{range .Items}}{{template "timeline_item" .}}{{else}}<div class="empty">No activity to show.</div>{{end}}
+  {{range .Items}}{{template "timeline_item" .}}{{else}}{{uiEmpty "No activity to show" "Follow people or log a session to start your feed."}}{{end}}
 </div>
 {{if .Next}}<nav class="pager"><a href="{{.BasePath}}?kind={{.Kind}}&cursor={{query .Next}}">Older →</a></nav>{{end}}
 {{end}}
@@ -356,7 +373,8 @@
 <div class="feed-item">
   <img class="avatar avatar-md" src="{{avatar .}}" alt="">
   <div class="grow">
-    <a href="/users/{{.Username}}"><strong>{{.Username}}</strong></a>
+    <a href="/users/{{.Username}}"><strong>{{displayName .}}</strong></a>
+    <div class="muted">{{handle .}}</div>
     {{if .Bio}}<div class="muted">{{truncate .Bio 140}}</div>{{end}}
   </div>
 </div>
@@ -396,7 +414,7 @@
   </a>
   <div class="list-card-meta muted">
     {{if eq $meta "profile"}}{{$l.EntryCount}} {{plural $l.EntryCount "game" "games"}} · {{privacyLabel $l.Privacy}}
-    {{else}}{{with $l.User}}<a class="list-card-author" href="/users/{{.Username}}"><img class="list-card-avatar" src="{{avatar .}}" alt="" width="20" height="20" loading="lazy"><span>{{.Username}}</span></a>{{end}} <span class="list-card-dot" aria-hidden="true">·</span> <span class="list-card-count">{{$l.EntryCount}} {{plural $l.EntryCount "game" "games"}}</span>{{end}}
+    {{else}}{{with $l.User}}<a class="list-card-author" href="/users/{{.Username}}"><img class="list-card-avatar" src="{{avatar .}}" alt="" width="20" height="20" loading="lazy"><span>{{displayName .}}</span></a>{{end}} <span class="list-card-dot" aria-hidden="true">·</span> <span class="list-card-count">{{$l.EntryCount}} {{plural $l.EntryCount "game" "games"}}</span>{{end}}
   </div>
   <div class="list-card-tags pill-row">{{range tagPreview $l.Tags}}<span class="pill">{{.}}</span>{{end}}</div>
 </div>
@@ -415,17 +433,12 @@
 {{end}}
 
 {{define "feed_composer"}}
+<div class="feed-composer-wrap" data-feed-composer data-today="{{.Today}}" data-default-game-id="{{.DefaultGameID}}" data-default-slug="{{.DefaultSlug}}" data-default-log="{{.DefaultLogID}}" data-default-log-label="{{.DefaultLogLabel}}" data-max-chars="{{.MaxChars}}" aria-label="Create a post">{{feedComposer .}}</div>
+{{end}}
+
+{{define "feed_composer_form"}}
 {{$hasGame := ne .DefaultGameID 0}}
 {{$hasLog := ne .DefaultLogID 0}}
-<aside class="card feed-composer" data-feed-composer data-today="{{.Today}}" data-default-game-id="{{.DefaultGameID}}" data-default-slug="{{.DefaultSlug}}" data-default-log="{{.DefaultLogID}}" data-default-log-label="{{.DefaultLogLabel}}" data-max-chars="{{.MaxChars}}" aria-label="Create a post">
-  <div class="composer-identity">
-    <img class="avatar avatar-md" src="{{avatar .User}}" alt="">
-    <div>
-      <strong>{{.User.Username}}</strong>
-      <div class="muted">@{{.User.Username}}</div>
-    </div>
-  </div>
-
   <form class="composer-form" data-composer-form method="post" action="{{if $hasLog}}/logs/{{.DefaultLogID}}/sessions{{else if $hasGame}}/games/{{.DefaultSlug}}/sessions{{else}}#{{end}}">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <input type="hidden" name="return_to" value="/feed">
@@ -486,7 +499,7 @@
       <input type="hidden" name="subject_id" value="" data-composer-subject-id>
     </fieldset>
 
-    <button class="btn btn-primary btn-block composer-submit" type="submit" data-composer-submit{{if not $hasGame}} disabled{{end}}>Post session</button>
+    {{if $hasGame}}{{uiButton "Post session" "solid" "primary" (dict "type" "submit" "data-composer-submit" "" "class" "composer-submit btn-block")}}{{else}}{{uiButton "Post session" "solid" "primary" (dict "type" "submit" "data-composer-submit" "" "class" "composer-submit btn-block" "disabled" "disabled")}}{{end}}
   </form>
 
   <dialog class="game-action-dialog composer-search-dialog" id="composer-search-dialog" aria-labelledby="composer-search-title">
@@ -508,7 +521,6 @@
       <button class="btn btn-danger" type="button" data-composer-discard>Discard draft and reply</button>
     </div>
   </dialog>
-</aside>
 {{end}}
 
 {{define "sort_menu"}}
@@ -528,7 +540,7 @@
 {{if .Results}}
 <div class="game-pick-results">
   {{range .Results}}
-  <button type="button" class="game-pick-result" data-game-pick data-game-id="0" data-game-slug="{{.Slug}}" data-game-title="{{.Title}}" data-game-cover="{{.Cover}}" data-game-year="{{.Year}}">
+  <button type="button" class="game-pick-result" data-game-pick data-game-id="{{.ID}}" data-game-slug="{{.Slug}}" data-game-title="{{.Title}}" data-game-cover="{{.Cover}}" data-game-year="{{.Year}}">
     <img class="game-pick-cover" src="{{.Cover}}" alt="">
     <span class="game-pick-meta">
       <strong>{{.Title}}</strong>

@@ -297,10 +297,14 @@ type friendInteraction struct {
 	Description string
 }
 
-func friendInteractionDescription(username string, rating float64, st models.Status) string {
+func friendInteractionDescription(username string, rating float64, scale int, st models.Status) string {
 	parts := make([]string, 0, 3)
 	if rating > 0 {
-		parts = append(parts, "rated it "+strconv.FormatFloat(rating, 'f', -1, 64)+"/10")
+		outOf := "5"
+		if scale == 10 {
+			outOf = "10"
+		}
+		parts = append(parts, "rated it "+ratingText(rating, scale)+"/"+outOf)
 	}
 	switch st.Shelf {
 	case "playing":
@@ -377,7 +381,7 @@ func (s *Server) gamePage(w http.ResponseWriter, r *http.Request) {
 				User:        fi.User,
 				Rating:      fi.Rating,
 				Status:      fi.Status,
-				Description: friendInteractionDescription(fi.User.Username, fi.Rating, fi.Status),
+				Description: friendInteractionDescription(fi.User.Username, fi.Rating, data.StarScale, fi.Status),
 			})
 		}
 	}

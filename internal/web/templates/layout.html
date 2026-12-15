@@ -8,7 +8,8 @@
 <meta name="description" content="{{if .Desc}}{{.Desc}}{{else}}Track the games you play, rate and review them, build lists, and share your backlog across the fediverse.{{end}}">
 <link rel="stylesheet" href="/static/phosphor/light.css">
 <link rel="stylesheet" href="/static/phosphor/fill.css">
-<link rel="stylesheet" href="/static/style.css?v=141">
+{{if eq .Path "/feed"}}<link rel="stylesheet" href="/assets/styles.css">{{end}}
+<link rel="stylesheet" href="/static/style.css?v=147">
 <link rel="icon" href="/static/avatar.svg" type="image/svg+xml">
 {{block "head" .}}{{end}}
 </head>
@@ -37,7 +38,12 @@
         <details class="user-menu">
           <summary aria-label="Account menu"><img class="avatar avatar-sm" src="{{avatar .User}}" alt=""></summary>
           <div class="menu-panel">
-            <div class="menu-id"><strong>{{.User.Username}}</strong>{{if ne .User.Role "user"}}<span class="pill">{{.User.RoleLabel}}</span>{{end}}</div>
+            <div class="menu-id">
+              <div class="menu-id-main">
+                <strong>{{displayName .User}}</strong>{{if ne .User.Role "user"}} <span class="pill">{{.User.RoleLabel}}</span>{{end}}
+              </div>
+              <div class="muted menu-id-handle">{{handle .User}}</div>
+            </div>
             <a href="/users/{{.User.Username}}"><i class="ph-light ph-user icon" aria-hidden="true"></i>Profile</a>
             <a href="/library"><i class="ph-light ph-books icon" aria-hidden="true"></i>Library</a>
             <a href="/users/{{.User.Username}}?tab=lists"><i class="ph-light ph-list icon" aria-hidden="true"></i>Your lists</a>
@@ -73,7 +79,7 @@
 </footer>
 <script src="/static/htmx.min.js" defer></script>
 <script src="/static/hyperscript.min.js" defer></script>
-<script src="/static/app.js?v=37" defer></script>
+<script src="/static/app.js?v=38" defer></script>
 </body>
 </html>
 {{end}}

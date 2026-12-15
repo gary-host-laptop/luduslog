@@ -130,7 +130,8 @@ type apiGame struct {
 		Developer bool `json:"developer"`
 		Publisher bool `json:"publisher"`
 		Company   struct {
-			Name string `json:"name"`
+			Name    string `json:"name"`
+			Country int    `json:"country"`
 		} `json:"company"`
 	} `json:"involved_companies"`
 	AggregatedRating float64 `json:"aggregated_rating"`
@@ -143,7 +144,7 @@ release_dates.region,release_dates.human,release_dates.status,themes.name,game_m
 videos.video_id,alternative_names.name,collections.name,game_type.id,game_type.type,
 remakes.id,remakes.name,remakes.slug,ports.id,ports.name,ports.slug,bundles.id,bundles.name,bundles.slug,
 expanded_games.id,expanded_games.name,expanded_games.slug,involved_companies.developer,
-involved_companies.publisher,involved_companies.company.name,aggregated_rating,rating_count;`
+involved_companies.publisher,involved_companies.company.name,involved_companies.company.country,aggregated_rating,rating_count;`
 
 // Games fetches up to limit games ordered by rating count.
 func (c *Client) Games(ctx context.Context, limit int) ([]models.Game, error) {
@@ -393,6 +394,7 @@ func mapGame(r apiGame) models.Game {
 		g.CoverURL = imageURL(r.Cover.URL, "t_cover_big_2x")
 	}
 	for _, gen := range r.Genres {
+		g.Genres = appendUnique(g.Genres, gen.Name)
 		g.Tags = appendUnique(g.Tags, gen.Name)
 	}
 	for _, p := range r.Platforms {
@@ -460,7 +462,7 @@ func mapGame(r apiGame) models.Game {
 			role = "publisher"
 		}
 		if role != "" {
-			g.Companies = appendUniqueCompany(g.Companies, models.CompanyRole{Name: ic.Company.Name, Role: role})
+			g.Companies = appendUniqueCompany(g.Companies, models.CompanyRole{Name: ic.Company.Name, Role: role, Country: ic.Company.Country})
 		}
 	}
 	return g

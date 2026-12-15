@@ -15,7 +15,7 @@ func webReleaseDate(days int) string {
 
 func homeSection(t *testing.T, body, heading string) string {
 	t.Helper()
-	start := strings.Index(body, "<h2>"+heading+"</h2>")
+	start := strings.Index(body, ">"+heading+"</h2>")
 	if start < 0 {
 		t.Fatalf("section %q not found", heading)
 	}

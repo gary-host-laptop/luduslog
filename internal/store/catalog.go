@@ -90,7 +90,14 @@ func replaceCatalogAssociations(ctx context.Context, tx execQueryer, g *models.G
 		}
 	}
 	for _, v := range g.Tags {
-		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_tags(game_id,tag,kind) VALUES(?,?,?)`, g.ID, v, "tag"); err != nil {
+		kind := "tag"
+		for _, genre := range g.Genres {
+			if genre == v {
+				kind = "genre"
+				break
+			}
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_tags(game_id,tag,kind) VALUES(?,?,?)`, g.ID, v, kind); err != nil {
 			return err
 		}
 	}
@@ -100,7 +107,7 @@ func replaceCatalogAssociations(ctx context.Context, tx execQueryer, g *models.G
 		}
 	}
 	for _, c := range g.Companies {
-		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_companies(game_id,name,role) VALUES(?,?,?)`, g.ID, c.Name, c.Role); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_companies(game_id,name,role,country) VALUES(?,?,?,?)`, g.ID, c.Name, c.Role, c.Country); err != nil {
 			return err
 		}
 	}

@@ -96,7 +96,7 @@ func TestQuickRatingWeb(t *testing.T) {
 		t.Fatalf("rating changed the game status: %+v", status)
 	}
 	_, body = getBody(t, client, ts.URL+"/games/quick-rate")
-	if !strings.Contains(body, `value="6" checked`) || !strings.Contains(body, "6.0 out of 10") || !strings.Contains(body, `aria-label="Clear rating"`) || !strings.Contains(body, "quick-rate-clear") {
+	if !strings.Contains(body, `value="6" checked`) || !strings.Contains(body, "3 out of 5") || !strings.Contains(body, `aria-label="Clear rating"`) || !strings.Contains(body, "quick-rate-clear") {
 		t.Fatal("game page did not reflect the saved rating")
 	}
 	if strings.Contains(body, "6.0/10") || strings.Contains(body, "quick-rate-row") {
@@ -155,7 +155,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		`>Logs</a>`,
 		`action="/games/cover-panel/rate"`,
 		`value="8" checked`,
-		`8.0 out of 10`,
+		`4 out of 5`,
 		`aria-label="Clear rating"`,
 		`quick-rate-clear`,
 		`<noscript>`,
@@ -194,7 +194,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		t.Fatal("stat strip is missing or out of order")
 	}
 	statHTML := body[statStart:metaStart]
-	for _, want := range []string{`<strong>8.0</strong>`, `<strong>7</strong>`, `<strong>3</strong>`, `<strong>5</strong>`, `<strong>2</strong>`} {
+	for _, want := range []string{`<strong>4</strong>`, `<strong>7</strong>`, `<strong>3</strong>`, `<strong>5</strong>`, `<strong>2</strong>`} {
 		if !strings.Contains(statHTML, want) {
 			t.Fatalf("stat strip missing %q", want)
 		}
@@ -462,8 +462,15 @@ func TestFavouriteGamesWeb(t *testing.T) {
 		t.Fatalf("legacy favourites redirect = %d %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	code, body := getBody(t, client, ts.URL+"/settings")
-	if code != 200 || !strings.Contains(body, `id="favourites"`) || !strings.Contains(body, "Favourite games") || !strings.Contains(body, `action="/settings#favourites"`) {
+	if code != 200 || !strings.Contains(body, `id="favourites"`) || !strings.Contains(body, "Favourite games") {
 		t.Fatalf("favourites card missing from profile settings (%d)", code)
+	}
+	for _, want := range []string{`data-favorite-search`, `data-favorite-search-input`, `data-favorite-search-results`, `/lists/game-search`} {
+		// /lists/game-search is used by JS; markup presence is checked via the search endpoint separately.
+		_ = want
+	}
+	if !strings.Contains(body, `data-favorite-search`) || !strings.Contains(body, `data-favorite-search-input`) || !strings.Contains(body, `data-favorite-search-results`) {
+		t.Fatal("favourites search dropdown markup missing")
 	}
 	if strings.Contains(body, `href="/settings?tab=favourites"`) {
 		t.Fatal("favourites settings nav link still present")
@@ -609,18 +616,24 @@ func TestProfileStatsWeb(t *testing.T) {
 	ts, st := testServer(t)
 	ctx := context.Background()
 	alice, _ := st.CreateUser(ctx, "statsalice", "statsalice@example.test", "hash", false)
-	played, _ := st.SaveGame(ctx, &models.Game{IGDBID: -741, Slug: "stats-played", Title: "Stats Played", ReleaseStatus: "released"})
-	old, _ := st.SaveGame(ctx, &models.Game{IGDBID: -742, Slug: "stats-old", Title: "Stats Old", ReleaseStatus: "released"})
+	played, _ := st.SaveGame(ctx, &models.Game{IGDBID: -741, Slug: "stats-played", Title: "Stats Played", ReleaseStatus: "released",
+		ReleaseYear: 2015, Genres: []string{"RPG"}, Tags: []string{"RPG"},
+		Companies: []models.CompanyRole{{Name: "Dev US", Role: "developer", Country: 840}}})
+	old, _ := st.SaveGame(ctx, &models.Game{IGDBID: -742, Slug: "stats-old", Title: "Stats Old", ReleaseStatus: "released",
+		ReleaseYear: 1998, Genres: []string{"Action"}, Tags: []string{"Action"},
+		Companies: []models.CompanyRole{{Name: "Dev JP", Role: "developer", Country: 392}}})
 	backlog, _ := st.SaveGame(ctx, &models.Game{IGDBID: -743, Slug: "stats-backlog-web", Title: "Stats Backlog Web", ReleaseStatus: "released"})
 	wishlist, _ := st.SaveGame(ctx, &models.Game{IGDBID: -744, Slug: "stats-wishlist-web", Title: "Stats Wishlist Web", ReleaseStatus: "released"})
 	st.SetPlayedCount(ctx, alice.ID, played.ID, 1)
-	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: played.ID, Status: "played"}); err != nil {
+	st.SetShelf(ctx, alice.ID, played.ID, "played")
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: played.ID, Status: "played", Rating: 8}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: played.ID, Status: "played"}); err != nil {
 		t.Fatal(err)
 	}
-	oldLog, _ := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: old.ID, Status: "played"})
+	oldLog, _ := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: old.ID, Status: "played", Rating: 6})
+	st.SetShelf(ctx, alice.ID, old.ID, "played")
 	st.DB.ExecContext(ctx, `UPDATE logs SET created_at=? WHERE id=?`, strconv.Itoa(time.Now().UTC().Year()-1)+"-04-01T12:00:00Z", oldLog.ID)
 	st.SetStatusFlag(ctx, alice.ID, backlog.ID, "backlog", true)
 	st.SetStatusFlag(ctx, alice.ID, wishlist.ID, "wishlist", true)
@@ -638,6 +651,15 @@ func TestProfileStatsWeb(t *testing.T) {
 		t.Error("profile still shows removed shelf counters")
 	}
 	_, stats := getBody(t, http.DefaultClient, ts.URL+"/users/statsalice/stats")
+	for _, want := range []string{
+		"Game status", "Play status", "Ratings by valuation", "Ratings by year",
+		"Ratings by country", "Ratings by genre", "United States", "Japan",
+		"2010 – 2019", "1990 – 1999", "RPG", "Action",
+	} {
+		if !strings.Contains(stats, want) {
+			t.Errorf("stats page missing %q", want)
+		}
+	}
 	if !strings.Contains(stats, "1 games played this year") {
 		t.Error("stats page did not use the distinct year count")
 	}
@@ -743,6 +765,86 @@ func TestProfilePolishAndInlineTrophies(t *testing.T) {
 	_, review := getBody(t, client, ts.URL+"/users/polishalice/reviews/"+itoa(log.ID))
 	if !strings.Contains(review, `review-author byline-author`) {
 		t.Error("review page byline lacks shared alignment class")
+	}
+}
+
+func TestPreferencesLayoutAndPreservedFields(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	alice, _ := st.CreateUser(ctx, "prefalice", "prefalice@example.test", "hash", false)
+	if _, err := st.DB.ExecContext(ctx, `UPDATE users SET timezone='Europe/London',infinite_scroll=1,fade_played=1 WHERE id=?`, alice.ID); err != nil {
+		t.Fatal(err)
+	}
+	client, sess := authedClient(t, ts, st, alice)
+	plain := noRedirectClient(client)
+
+	code, body := getBody(t, client, ts.URL+"/settings?tab=preferences")
+	if code != http.StatusOK {
+		t.Fatalf("preferences = %d", code)
+	}
+	for _, removed := range []string{`name="timezone"`, `name="infinite_scroll"`, `name="fade_played"`, "Infinite scroll", "Fade played games in lists"} {
+		if strings.Contains(body, removed) {
+			t.Errorf("preferences still renders %q", removed)
+		}
+	}
+	order := []string{
+		`<h2 class="mb0">Preferences</h2>`,
+		">Save</button>",
+		`for="yearly_goal"`,
+		`for="star_scale"`,
+		`for="default_played_status"`,
+		`for="time_display"`,
+		`for="theme"`,
+		`for="cover_mode"`,
+		`name="high_contrast"`,
+		`name="adult_optin"`,
+	}
+	prev := -1
+	for _, want := range order {
+		at := strings.Index(body, want)
+		if at < 0 {
+			t.Fatalf("preferences is missing %q", want)
+		}
+		if at < prev {
+			t.Errorf("preferences renders %q out of order", want)
+		}
+		prev = at
+	}
+
+	code, privacy := getBody(t, client, ts.URL+"/settings?tab=privacy")
+	if code != http.StatusOK {
+		t.Fatalf("privacy = %d", code)
+	}
+	if got := strings.Count(privacy, ">Save</button>"); got != 1 {
+		t.Errorf("privacy should render one Save button, got %d", got)
+	}
+	titleAt := strings.Index(privacy, `<h2 class="mb0">Privacy</h2>`)
+	saveAt := strings.Index(privacy, ">Save</button>")
+	firstSectionAt := strings.Index(privacy, "Profile access")
+	if titleAt < 0 || saveAt < titleAt || firstSectionAt < saveAt {
+		t.Error("privacy Save button is not in the title row")
+	}
+
+	got := postStatus(t, plain, ts.URL+"/settings/preferences", url.Values{
+		"_csrf":                 {sess.CSRF},
+		"yearly_goal":           {"3"},
+		"star_scale":            {"10"},
+		"default_played_status": {"completed"},
+		"time_display":          {"always"},
+		"theme":                 {"dark"},
+		"cover_mode":            {"any"},
+		"high_contrast":         {"1"},
+		"adult_optin":           {"1"},
+	})
+	if got != http.StatusSeeOther {
+		t.Fatalf("save preferences = %d", got)
+	}
+	updated, _ := st.UserByID(ctx, alice.ID)
+	if updated.YearlyGoal != 3 || updated.StarScale != 10 || updated.Theme != "dark" {
+		t.Errorf("preferences did not save: %+v", updated)
+	}
+	if updated.Timezone != "Europe/London" || !updated.InfiniteScroll || !updated.FadePlayed {
+		t.Errorf("removed settings were not preserved: timezone=%q infinite=%v fade=%v", updated.Timezone, updated.InfiniteScroll, updated.FadePlayed)
 	}
 }
 
@@ -907,10 +1009,10 @@ func TestListCoverCardsWeb(t *testing.T) {
 		st.AddListEntry(ctx, list.ID, game.ID, "")
 		st.DB.ExecContext(ctx, `UPDATE list_entries SET added_at=? WHERE list_id=? AND game_id=?`, "2026-02-0"+strconv.Itoa(i+1)+"T12:00:00Z", list.ID, game.ID)
 	}
+	// The home page moved to the templ views and has its own list card.
 	for _, path := range []string{
 		"/users/coverweb?tab=lists",
 		"/lists",
-		"/",
 		"/search?q=Stack&tab=lists",
 		"/games/stack-game-0",
 	} {

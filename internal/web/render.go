@@ -18,7 +18,7 @@ import (
 )
 
 func templateFuncs(s *Server) template.FuncMap {
-	return template.FuncMap{
+	funcs := template.FuncMap{
 		"safe":            safeHTML,
 		"safeURL":         func(s string) template.URL { return template.URL(s) },
 		"md":              md,
@@ -73,6 +73,12 @@ func templateFuncs(s *Server) template.FuncMap {
 				return 0
 			}
 			return int(math.Round(float64(n) * 100 / float64(total)))
+		},
+		"pctFloat": func(n, total float64) int {
+			if total <= 0 {
+				return 0
+			}
+			return int(math.Round(n * 100 / total))
 		},
 		"plural":       plural,
 		"truncate":     truncate,
@@ -152,9 +158,23 @@ func templateFuncs(s *Server) template.FuncMap {
 			}
 			return total % 60
 		},
-		"siteName":  func() string { return s.cfg.Name },
-		"instance":  func() string { return s.cfg.BaseURL },
-		"abs":       func(p string) string { return s.cfg.BaseURL + p },
+		"siteName": func() string { return s.cfg.Name },
+		"instance": func() string { return s.cfg.BaseURL },
+		"abs":      func(p string) string { return s.cfg.BaseURL + p },
+		"displayName": func(u *models.User) string {
+			if u == nil {
+				return ""
+			}
+			return u.DisplayNameOrUsername()
+		},
+		"handle": func(u *models.User) string {
+			if u == nil {
+				return ""
+			}
+			host := strings.TrimPrefix(strings.TrimPrefix(s.cfg.BaseURL, "https://"), "http://")
+			host = strings.TrimRight(host, "/")
+			return u.Username + "@" + host
+		},
 		"hasPrefix": strings.HasPrefix,
 		"lower":     strings.ToLower,
 		"join":      strings.Join,
@@ -174,6 +194,10 @@ func templateFuncs(s *Server) template.FuncMap {
 		},
 		"agoYear": func(t time.Time) int { return t.Year() },
 	}
+	for name, fn := range s.goshtosoFuncs() {
+		funcs[name] = fn
+	}
+	return funcs
 }
 
 func playedStatusLabel(status string) string {
@@ -287,16 +311,14 @@ func creditNames(companies []models.CompanyRole) string {
 }
 
 func starsHTML(rating float64, scale int) template.HTML {
-	max := 5
+	value := rating / 2
+	outOf := "5"
 	if scale == 10 {
-		max = 10
+		outOf = "10"
 	}
-	value := rating
-	if max == 5 {
-		value = rating / 2
-	}
+	label := ratingText(rating, scale)
 	var b strings.Builder
-	b.WriteString(`<span class="stars" aria-label="` + fmt.Sprintf("%.1f", rating) + ` out of ` + strconv.Itoa(max*2) + `">`)
+	b.WriteString(`<span class="stars" aria-label="` + label + " out of " + outOf + `">`)
 	for i := 1; i <= 5; i++ {
 		class := "star"
 		switch {
@@ -307,7 +329,7 @@ func starsHTML(rating float64, scale int) template.HTML {
 		}
 		b.WriteString(`<span class="` + class + `" aria-hidden="true">★</span>`)
 	}
-	b.WriteString("</span>")
+	b.WriteString(`</span>`)
 	return template.HTML(b.String())
 }
 
@@ -316,9 +338,16 @@ func ratingText(r float64, scale int) string {
 		return "Unrated"
 	}
 	if scale == 10 {
+		if r == float64(int64(r)) {
+			return strconv.FormatInt(int64(r), 10)
+		}
 		return strconv.FormatFloat(r, 'f', 1, 64)
 	}
-	return strconv.FormatFloat(r/2, 'f', 1, 64)
+	v := r / 2
+	if v == float64(int64(v)) {
+		return strconv.FormatInt(int64(v), 10)
+	}
+	return strconv.FormatFloat(v, 'f', 1, 64)
 }
 
 // beatDuration splits a time-to-beat duration into display parts.
@@ -605,8 +634,6 @@ func activityKindLabel(kind string) string {
 		return "Likes"
 	case "shelf":
 		return "Shelf changes"
-	case "follow":
-		return "Follows"
 	default:
 		return kind
 	}

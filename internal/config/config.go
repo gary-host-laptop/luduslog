@@ -31,28 +31,31 @@ type Config struct {
 	SMTPUser              string
 	SMTPPass              string
 	SMTPFrom              string
-	Demo                  bool
-	AuthorizedFetch       bool
-	FederateRemoteRatings bool
-	MaxCommentChars       int
-	AdminEmail            string
-	InstanceDesc          string
-	ContactEmail          string
-	Metrics               bool
+	Demo                    bool
+	AuthorizedFetch         bool
+	FederateRemoteRatings   bool
+	FederationEnabled       bool
+	FederationAllowlistOnly bool
+	MaxCommentChars         int
+	AdminEmail              string
+	InstanceDesc            string
+	ContactEmail            string
+	Metrics                 bool
 }
 
 // Load reads optional TOML at path then overlays environment variables.
 func Load(path string) Config {
 	c := Config{
-		Name:            "LudusLog",
-		Software:        "luduslog",
-		BaseURL:         "http://localhost:8080",
-		Listen:          ":8080",
-		DataDir:         "./data",
-		Registration:    "open",
-		SMTPPort:        587,
-		MaxCommentChars: 5000,
-		InstanceDesc:    "A federated place to log the games you play.",
+		Name:              "LudusLog",
+		Software:          "luduslog",
+		BaseURL:           "http://localhost:8080",
+		Listen:            ":8080",
+		DataDir:           "./data",
+		Registration:      "open",
+		SMTPPort:          587,
+		MaxCommentChars:   5000,
+		FederationEnabled: true,
+		InstanceDesc:      "A federated place to log the games you play.",
 	}
 	if path != "" {
 		if f, err := os.Open(path); err == nil {
@@ -100,6 +103,12 @@ func Load(path string) Config {
 	}
 	if v, ok := os.LookupEnv("LUDUSLOG_FEDERATE_REMOTE_RATINGS"); ok {
 		c.FederateRemoteRatings = v == "1" || strings.EqualFold(v, "true")
+	}
+	if v, ok := os.LookupEnv("LUDUSLOG_FEDERATION_ENABLED"); ok {
+		c.FederationEnabled = v == "1" || strings.EqualFold(v, "true")
+	}
+	if v, ok := os.LookupEnv("LUDUSLOG_FEDERATION_ALLOWLIST_ONLY"); ok {
+		c.FederationAllowlistOnly = v == "1" || strings.EqualFold(v, "true")
 	}
 	if v, ok := os.LookupEnv("LUDUSLOG_METRICS"); ok {
 		c.Metrics = v == "1" || strings.EqualFold(v, "true")
@@ -182,6 +191,10 @@ func loadTOML(f *os.File, c *Config) {
 			c.Demo = val == "true" || val == "1"
 		case "authorized_fetch":
 			c.AuthorizedFetch = val == "true" || val == "1"
+		case "federation_enabled":
+			c.FederationEnabled = val == "true" || val == "1"
+		case "federation_allowlist_only":
+			c.FederationAllowlistOnly = val == "true" || val == "1"
 		}
 	}
 }

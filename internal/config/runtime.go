@@ -26,6 +26,8 @@ var EditableSettings = []SettingDef{
 	{Key: "contact_email", Label: "Contact email", Kind: "email", Help: "Public contact address shown on the about page."},
 	{Key: "admin_email", Label: "Admin email", Kind: "email", Help: "Operational contact address for instance administrators."},
 	{Key: "max_comment_chars", Label: "Maximum comment length", Kind: "number", Help: "Between 100 and 20,000 characters."},
+	{Key: "federation_enabled", Label: "Federation enabled", Kind: "bool", Help: "Allow ActivityPub federation with other instances. When off, inbound and outbound federation stops."},
+	{Key: "federation_allowlist_only", Label: "Allowlist-only federation", Kind: "bool", Help: "When enabled, only domains on the allowlist can federate. The blocklist still takes priority."},
 	{Key: "federate_remote_ratings", Label: "Federate remote ratings", Kind: "bool", Help: "Default for federation-related features that consume remote ratings."},
 }
 
@@ -45,6 +47,10 @@ func SettingValue(c Config, key string) string {
 		return c.AdminEmail
 	case "max_comment_chars":
 		return strconv.Itoa(c.MaxCommentChars)
+	case "federation_enabled":
+		return strconv.FormatBool(c.FederationEnabled)
+	case "federation_allowlist_only":
+		return strconv.FormatBool(c.FederationAllowlistOnly)
 	case "federate_remote_ratings":
 		return strconv.FormatBool(c.FederateRemoteRatings)
 	default:
@@ -114,6 +120,18 @@ func (c Config) WithSetting(key, value string) (Config, error) {
 			return c, fmt.Errorf("maximum comment length must be between 100 and 20,000")
 		}
 		c.MaxCommentChars = n
+	case "federation_enabled":
+		b, err := strconv.ParseBool(value)
+		if err != nil {
+			return c, fmt.Errorf("federation enabled must be true or false")
+		}
+		c.FederationEnabled = b
+	case "federation_allowlist_only":
+		b, err := strconv.ParseBool(value)
+		if err != nil {
+			return c, fmt.Errorf("allowlist-only federation must be true or false")
+		}
+		c.FederationAllowlistOnly = b
 	case "federate_remote_ratings":
 		b, err := strconv.ParseBool(value)
 		if err != nil {

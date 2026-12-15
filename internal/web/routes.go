@@ -1,8 +1,11 @@
 package web
 
+import goshtoso "github.com/araihu/goshtoso/assets"
+
 func (s *Server) routes() {
 	m := s.mux
 	m.Handle("GET /static/", s.static)
+	m.Handle("GET /assets/", goshtoso.Handler())
 	m.HandleFunc("GET /uploads/{path...}", s.uploadFile)
 	m.HandleFunc("GET /healthz", s.health)
 	m.HandleFunc("GET /about", s.about)
@@ -119,7 +122,6 @@ func (s *Server) routes() {
 	m.HandleFunc("POST /settings/account", s.requireUser(s.settingsAccount))
 	m.HandleFunc("POST /settings/privacy", s.requireUser(s.settingsPrivacy))
 	m.HandleFunc("POST /settings/preferences", s.requireUser(s.settingsPreferences))
-	m.HandleFunc("POST /settings/federation", s.requireUser(s.settingsFederation))
 	m.HandleFunc("POST /settings/deactivate", s.requireUser(s.settingsDeactivate))
 	m.HandleFunc("POST /settings/delete", s.requireUser(s.settingsDelete))
 	m.HandleFunc("POST /settings/favourites/add", s.requireUser(s.settingsFavoritesAdd))
@@ -141,8 +143,11 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /admin/modlog", s.requireMod(s.adminModLog))
 	m.HandleFunc("POST /admin/content/{type}/{id}/remove", s.requireMod(s.adminRemoveContent))
 	m.HandleFunc("GET /admin/federation", s.requireAdmin(s.adminFederation))
+	m.HandleFunc("POST /admin/federation/settings", s.requireAdmin(s.adminFederationSettings))
 	m.HandleFunc("POST /admin/federation/domain", s.requireAdmin(s.adminDomainBlock))
 	m.HandleFunc("POST /admin/federation/domain/remove", s.requireAdmin(s.adminDomainUnblock))
+	m.HandleFunc("POST /admin/federation/allow", s.requireAdmin(s.adminDomainAllow))
+	m.HandleFunc("POST /admin/federation/allow/remove", s.requireAdmin(s.adminDomainUnallow))
 	m.HandleFunc("GET /admin/jobs", s.requireAdmin(s.adminJobs))
 	m.HandleFunc("GET /admin/news", s.requireAdmin(s.adminNews))
 	m.HandleFunc("POST /admin/news", s.requireAdmin(s.adminNewsCreate))

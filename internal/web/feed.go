@@ -14,6 +14,7 @@ type timelineStream struct {
 	Next         string
 	Kind         string
 	BasePath     string
+	Scope        string
 	ShowCalendar bool
 	CalendarView bool
 	Calendar     *journalCalendar
@@ -38,7 +39,12 @@ func (s *Server) timelineStream(r *http.Request, viewerID int64, owners []int64,
 	stream.Items, stream.Next, _ = s.st.Timeline(r.Context(), viewerID, owners, stream.Kind, r.URL.Query().Get("cursor"), limit)
 	csrf, _ := r.Context().Value(ctxCSRF).(string)
 	path := r.URL.RequestURI()
+	scale := 5
+	if u := currentUser(r); u != nil && u.StarScale == 10 {
+		scale = 10
+	}
 	for i := range stream.Items {
+		stream.Items[i].StarScale = scale
 		s.attachPostInteractions(r, &stream.Items[i], viewerID, csrf, path)
 	}
 	return stream
@@ -78,15 +84,32 @@ type feedData struct {
 	Page
 	Composer feedComposerData
 	Stream   timelineStream
+	Scope    string
 }
 
 func (s *Server) feedPage(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
-	owners := append([]int64{u.ID}, s.st.FollowingIDs(r.Context(), u.ID)...)
+	scope := r.URL.Query().Get("scope")
+	var owners []int64
+	switch scope {
+	case "local":
+		owners = s.st.LocalUserIDs(r.Context())
+	case "all":
+		// Remote journals, reviews and lists are not ingested yet, so "all"
+		// currently matches local content. The tab stays hidden until inbound
+		// timeline federation exists.
+		owners = s.st.LocalUserIDs(r.Context())
+	default:
+		scope = "subscribed"
+		owners = append([]int64{u.ID}, s.st.FollowingIDs(r.Context(), u.ID)...)
+	}
 	targets := s.composerTargets(r.Context(), u)
+	stream := s.timelineStream(r, u.ID, owners, "/feed", false, 30)
+	stream.Scope = scope
 	s.render(w, r, "feed", feedData{
 		Page:     s.page(r, "Feed"),
 		Composer: s.composerData(r, u, targets),
-		Stream:   s.timelineStream(r, u.ID, owners, "/feed", false, 30),
+		Stream:   stream,
+		Scope:    scope,
 	})
 }

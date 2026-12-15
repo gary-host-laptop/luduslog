@@ -3,7 +3,7 @@
   <div class="section-head">
     <div>
       <h2>Feed</h2>
-      <span class="muted">Activity from you and the people you follow</span>
+      <span class="muted">{{if or (eq .Scope "local") (eq .Scope "all")}}Public activity from this instance{{else}}Activity from you and the people you follow{{end}}</span>
     </div>
   </div>
   <div class="feed-layout">

@@ -532,7 +532,7 @@ func TestIssue73LogPageFiltersAndProfileGames(t *testing.T) {
 		t.Fatal("status filter did not isolate the replayed log")
 	}
 	_, listed := getBody(t, client, ts.URL+"/users/filteruser/logs/filter-game")
-	if strings.Count(listed, "4.0 / 10") != 1 || strings.Contains(listed, "9.0 / 10") {
+	if strings.Count(listed, "2 / 5") != 1 || strings.Contains(listed, "4.5 / 5") {
 		t.Fatal("log page should show the central game rating once, not a per-log rating")
 	}
 
@@ -625,9 +625,6 @@ func TestIssue73FederatesStatusChanges(t *testing.T) {
 	ts, st := testServer(t)
 	ctx := context.Background()
 	user, _ := st.CreateUser(ctx, "feduser", "feduser@example.test", "hash", false)
-	if err := st.UpdateProfile(ctx, user.ID, store.ProfileUpdate{Federation: true, FedStatuses: true}); err != nil {
-		t.Fatal(err)
-	}
 	game := mustSaveGame(t, st, &models.Game{IGDBID: -7305, Slug: "fed-status-game", Title: "Fed Status Game", Category: "main_game", ReleaseStatus: "released"})
 	if err := st.SaveRemoteActor(ctx, &store.RemoteActor{
 		ActorURI: "https://remote.example/users/bob", Domain: "remote.example", Username: "bob",

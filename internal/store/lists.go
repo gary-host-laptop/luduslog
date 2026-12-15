@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"strings"
 
 	"luduslog/internal/models"
@@ -229,6 +230,8 @@ func (s *Store) CreatedLists(ctx context.Context, userID, viewerID int64) ([]*mo
 	return out, nil
 }
 
+var ErrListNeedsGame = errors.New("list needs at least one game")
+
 type ListInput struct {
 	UserID      int64
 	Title       string
@@ -251,6 +254,43 @@ func (in ListInput) privacy() string {
 	return in.Privacy
 }
 
+func normalizeListSort(sortKey string) string {
+	switch sortKey {
+	case "user", "title", "popularity", "release", "trending", "user_rating", "game_rating", "playtime":
+		return sortKey
+	default:
+		return "user"
+	}
+}
+
+func normalizeSortDir(sortKey, dir string) string {
+	if sortKey == "user" {
+		return "asc"
+	}
+	if dir == "asc" || dir == "desc" {
+		return dir
+	}
+	switch sortKey {
+	case "title":
+		return "asc"
+	default:
+		return "desc"
+	}
+}
+
+func uniqueInt64s(ids []int64) []int64 {
+	seen := make(map[int64]bool, len(ids))
+	out := make([]int64, 0, len(ids))
+	for _, id := range ids {
+		if id <= 0 || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	return out
+}
+
 func (s *Store) CreateList(ctx context.Context, in ListInput) (*models.List, error) {
 	id, err := s.createList(ctx, in)
 	if err != nil {
@@ -259,8 +299,12 @@ func (s *Store) CreateList(ctx context.Context, in ListInput) (*models.List, err
 	return s.ListByID(ctx, id, false)
 }
 
-// CreateListWithGame creates a list and adds one game as its first entry.
-func (s *Store) CreateListWithGame(ctx context.Context, in ListInput, gameID int64) (*models.List, error) {
+// CreateListWithGames creates a list and adds the given games as entries.
+func (s *Store) CreateListWithGames(ctx context.Context, in ListInput, gameIDs []int64) (*models.List, error) {
+	gameIDs = uniqueInt64s(gameIDs)
+	if len(gameIDs) == 0 {
+		return nil, ErrListNeedsGame
+	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -270,9 +314,12 @@ func (s *Store) CreateListWithGame(ctx context.Context, in ListInput, gameID int
 	if err != nil {
 		return nil, err
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO list_entries(list_id,game_id,position,note,added_at) VALUES(?,?,?,?,?)`,
-		id, gameID, 1, "", Now()); err != nil {
-		return nil, err
+	now := Now()
+	for i, gameID := range gameIDs {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO list_entries(list_id,game_id,position,note,added_at) VALUES(?,?,?,?,?)`,
+			id, gameID, i+1, "", now); err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
@@ -312,12 +359,13 @@ func (s *Store) createListTx(ctx context.Context, tx execer, in ListInput) (int6
 		}
 		slug = base + "-" + itoa(i)
 	}
+	sort := normalizeListSort(in.DefaultSort)
 	tags, _ := json.Marshal(in.Tags)
 	now := Now()
 	res, err := tx.ExecContext(ctx, `INSERT INTO lists(user_id,slug,title,description,tags,privacy,ranked,progress,
 		default_sort,sort_dir,fade_played,display_mode,immersive,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		in.UserID, slug, in.Title, in.Description, string(tags), in.privacy(), b2i(in.Ranked), b2i(in.Progress),
-		defaultOr(in.DefaultSort, "user"), defaultOr(in.SortDir, "asc"), b2i(in.FadePlayed),
+		sort, normalizeSortDir(sort, in.SortDir), b2i(in.FadePlayed),
 		defaultOr(in.DisplayMode, "grid"), b2i(in.Immersive), now, now)
 	if err != nil {
 		return 0, err
@@ -327,24 +375,118 @@ func (s *Store) createListTx(ctx context.Context, tx execer, in ListInput) (int6
 }
 
 func (s *Store) UpdateList(ctx context.Context, id, userID int64, in ListInput) error {
+	_, err := s.updateList(ctx, s.DB, id, userID, in)
+	return err
+}
+
+func (s *Store) updateList(ctx context.Context, tx execer, id, userID int64, in ListInput) (bool, error) {
 	tags, _ := json.Marshal(in.Tags)
 	if in.Title != "" {
 		slug := Slugify(in.Title)
 		var n int
-		s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM lists WHERE user_id=? AND slug=? AND id<>?`, userID, slug, id).Scan(&n)
+		tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM lists WHERE user_id=? AND slug=? AND id<>?`, userID, slug, id).Scan(&n)
 		if n == 0 {
-			_, err := s.DB.ExecContext(ctx, `UPDATE lists SET slug=? WHERE id=?`, slug, id)
-			if err != nil {
-				return err
+			if _, err := tx.ExecContext(ctx, `UPDATE lists SET slug=? WHERE id=?`, slug, id); err != nil {
+				return false, err
 			}
 		}
 	}
-	_, err := s.DB.ExecContext(ctx, `UPDATE lists SET title=?,description=?,tags=?,privacy=?,ranked=?,progress=?,
+	sort := normalizeListSort(in.DefaultSort)
+	res, err := tx.ExecContext(ctx, `UPDATE lists SET title=?,description=?,tags=?,privacy=?,ranked=?,progress=?,
 		default_sort=?,sort_dir=?,fade_played=?,display_mode=?,immersive=?,updated_at=? WHERE id=? AND user_id=?`,
 		in.Title, in.Description, string(tags), in.privacy(), b2i(in.Ranked), b2i(in.Progress),
-		defaultOr(in.DefaultSort, "user"), defaultOr(in.SortDir, "asc"), b2i(in.FadePlayed),
+		sort, normalizeSortDir(sort, in.SortDir), b2i(in.FadePlayed),
 		defaultOr(in.DisplayMode, "grid"), b2i(in.Immersive), Now(), id, userID)
-	return err
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
+// UpdateListWithGames updates list metadata and reconciles its games. The
+// submitted order becomes the list position order (1..n). Existing entries keep
+// their note and added_at. If the final game set is empty, the list is
+// soft-deleted.
+func (s *Store) UpdateListWithGames(ctx context.Context, id, userID int64, in ListInput, gameIDs []int64) (deleted bool, err error) {
+	gameIDs = uniqueInt64s(gameIDs)
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback()
+
+	if _, err := s.updateList(ctx, tx, id, userID, in); err != nil {
+		return false, err
+	}
+
+	rows, err := tx.QueryContext(ctx, `SELECT game_id, note, added_at FROM list_entries WHERE list_id=?`, id)
+	if err != nil {
+		return false, err
+	}
+	type entry struct {
+		note    string
+		addedAt string
+	}
+	existing := map[int64]entry{}
+	for rows.Next() {
+		var gid int64
+		var e entry
+		if err := rows.Scan(&gid, &e.note, &e.addedAt); err != nil {
+			rows.Close()
+			return false, err
+		}
+		existing[gid] = e
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return false, err
+	}
+	rows.Close()
+
+	want := make(map[int64]bool, len(gameIDs))
+	for _, gid := range gameIDs {
+		want[gid] = true
+	}
+	for gid := range existing {
+		if !want[gid] {
+			if _, err := tx.ExecContext(ctx, `DELETE FROM list_entries WHERE list_id=? AND game_id=?`, id, gid); err != nil {
+				return false, err
+			}
+		}
+	}
+	now := Now()
+	for i, gid := range gameIDs {
+		pos := i + 1
+		if e, ok := existing[gid]; ok {
+			if _, err := tx.ExecContext(ctx, `UPDATE list_entries SET position=? WHERE list_id=? AND game_id=?`, pos, id, gid); err != nil {
+				return false, err
+			}
+			_ = e
+			continue
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO list_entries(list_id,game_id,position,note,added_at) VALUES(?,?,?,?,?)`, id, gid, pos, "", now); err != nil {
+			return false, err
+		}
+	}
+
+	var remaining int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM list_entries WHERE list_id=?`, id).Scan(&remaining); err != nil {
+		return false, err
+	}
+	if remaining == 0 {
+		if _, err := tx.ExecContext(ctx, `UPDATE lists SET deleted_at=? WHERE id=? AND user_id=?`, Now(), id, userID); err != nil {
+			return false, err
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM activities WHERE list_id=?`, id); err != nil {
+			return false, err
+		}
+		return true, tx.Commit()
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE lists SET updated_at=? WHERE id=?`, Now(), id); err != nil {
+		return false, err
+	}
+	return false, tx.Commit()
 }
 
 func (s *Store) DeleteList(ctx context.Context, id, userID int64) error {
@@ -435,6 +577,88 @@ func (s *Store) LikeList(ctx context.Context, listID, userID int64, like bool) e
 	}
 	_, err := s.DB.ExecContext(ctx, `DELETE FROM list_likes WHERE list_id=? AND user_id=?`, listID, userID)
 	return err
+}
+
+func listEntryOrder(sortKey, direction string) string {
+	sort := normalizeListSort(sortKey)
+	dir := "DESC"
+	if strings.EqualFold(direction, "asc") {
+		dir = "ASC"
+	}
+	switch sort {
+	case "title":
+		return "COALESCE(g.sort_title, g.title) " + dir + ", g.id ASC"
+	case "popularity", "trending":
+		return "g.popularity " + dir + ", g.title ASC, g.id ASC"
+	case "release":
+		return "COALESCE(g.release_date,'') " + dir + ", g.title ASC, g.id ASC"
+	case "user_rating":
+		return "owner_rating " + dir + ", COALESCE(g.sort_title, g.title) ASC, g.id ASC"
+	case "game_rating":
+		return "g.avg_rating " + dir + ", g.rating_count " + dir + ", COALESCE(g.sort_title, g.title) ASC, g.id ASC"
+	case "playtime":
+		return "owner_playtime " + dir + ", COALESCE(g.sort_title, g.title) ASC, g.id ASC"
+	default:
+		return "le.position ASC, g.id ASC"
+	}
+}
+
+// ListEntriesSorted returns list entries ordered by the requested key. User's
+// rating and time played are scoped to ownerID (the list owner).
+func (s *Store) ListEntriesSorted(ctx context.Context, listID, ownerID int64, sortKey, direction string) ([]models.ListEntry, error) {
+	sort := normalizeListSort(sortKey)
+	dir := normalizeSortDir(sort, direction)
+	order := listEntryOrder(sort, dir)
+	rows, err := s.DB.QueryContext(ctx, `SELECT `+gameCols+`, le.list_id, le.game_id, le.position, le.note, le.added_at,
+		COALESCE((SELECT gr.rating FROM game_ratings gr WHERE gr.user_id=? AND gr.game_id=le.game_id AND gr.rating>0),
+			(SELECT MAX(l.rating) FROM logs l WHERE l.user_id=? AND l.game_id=le.game_id AND l.deleted_at IS NULL AND l.draft=0 AND l.rating>0), 0) AS owner_rating,
+		COALESCE((SELECT SUM(l.playtime) FROM logs l WHERE l.user_id=? AND l.game_id=le.game_id AND l.deleted_at IS NULL), 0) AS owner_playtime
+		FROM list_entries le
+		JOIN games g ON g.id=le.game_id
+		WHERE le.list_id=?
+		ORDER BY `+order, ownerID, ownerID, ownerID, listID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []models.ListEntry
+	for rows.Next() {
+		e := models.ListEntry{}
+		var added string
+		g, err := scanGameWith(rows, &e.ListID, &e.GameID, &e.Position, &e.Note, &added, &e.OwnerRating, &e.OwnerPlaytime)
+		if err != nil {
+			return nil, err
+		}
+		e.Game = g
+		e.AddedAt = parseTime(added)
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
+// ListPlayedGameIDs returns the IDs of games in the list that the viewer has on
+// their played shelf.
+func (s *Store) ListPlayedGameIDs(ctx context.Context, listID, viewerID int64) (map[int64]bool, int, error) {
+	played := map[int64]bool{}
+	if viewerID == 0 {
+		return played, 0, nil
+	}
+	rows, err := s.DB.QueryContext(ctx, `SELECT le.game_id
+		FROM list_entries le
+		JOIN statuses st ON st.game_id=le.game_id AND st.user_id=?
+		WHERE le.list_id=? AND st.shelf='played'`, viewerID, listID)
+	if err != nil {
+		return played, 0, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var gid int64
+		if err := rows.Scan(&gid); err != nil {
+			return played, 0, err
+		}
+		played[gid] = true
+	}
+	return played, len(played), rows.Err()
 }
 
 func (s *Store) SearchLists(ctx context.Context, q string, limit, offset int) ([]models.List, int, error) {

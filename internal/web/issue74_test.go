@@ -137,7 +137,7 @@ func TestBoostPreviewShowsRatingContext(t *testing.T) {
 		`class="timeline-item timeline-boost`,
 		`class="timeline-copy"`,
 		`rated <a href="/games/celeste">Celeste</a>`,
-		`aria-label="8.0 out of 10"`,
+		`aria-label="4 out of 5"`,
 		`class="timeline-card timeline-activity"`,
 	} {
 		if !strings.Contains(feed, want) {
@@ -365,11 +365,11 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			if cardStart < 0 {
 				t.Fatal("boost card wrapper not found")
 			}
-			actionsStart := strings.Index(feed[cardStart:], `class="post-actions"`)
-			if actionsStart < 0 {
-				t.Fatal("boost interactions not found after the card wrapper")
-			}
-			card := feed[cardStart : cardStart+actionsStart]
+			// The boosted row also renders post actions below the boost card.
+			rest := feed[cardStart:]
+			boostItemEnd := strings.Index(rest, `</article>`)
+			if boostItemEnd < 0 { boostItemEnd = len(rest) }
+			card := rest[:boostItemEnd]
 			if strings.Contains(card, "@"+author.Username) {
 				t.Error("boosted card shows the author handle; compact byline should omit it")
 			}
@@ -661,8 +661,11 @@ func TestTimelineReviewNamesGameAndUsesDescriptionStyle(t *testing.T) {
 	if !strings.Contains(feed, `class="timeline-review-title"`) {
 		t.Error("review title row missing")
 	}
-	if !strings.Contains(feed, `<span class="timeline-review-rating"><span class="stars"`) {
+	if !strings.Contains(feed, `<span class="timeline-review-rating"><div`) {
 		t.Error("review rating is not in the title row")
+	}
+	if !strings.Contains(feed, `aria-label="4.5 out of 5"`) {
+		t.Error("review rating misses its star label")
 	}
 
 	css, err := os.ReadFile("static/style.css")

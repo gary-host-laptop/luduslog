@@ -59,13 +59,11 @@ func TestPublicPages(t *testing.T) {
 
 func TestWebfingerAndActor(t *testing.T) {
 	ts, st := testServer(t)
-	u, err := st.CreateUser(context.Background(), "alice", "alice@example.test", "hash", false)
+	_, err := st.CreateUser(context.Background(), "alice", "alice@example.test", "hash", false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := st.UpdateProfile(context.Background(), u.ID, store.ProfileUpdate{Federation: true}); err != nil {
-		t.Fatal(err)
-	}
+
 	resp, err := http.Get(ts.URL + "/.well-known/webfinger?resource=acct:alice@example.test")
 	if err != nil {
 		t.Fatal(err)
@@ -157,7 +155,9 @@ func TestAdminSettingsAreValidatedAndSecretsStayHidden(t *testing.T) {
 	form := url.Values{
 		"_csrf": {sess.CSRF}, "name": {"Renamed Instance"}, "description": {"New description"},
 		"registration": {"open"}, "invite_code": {""}, "contact_email": {"hello@example.test"},
-		"admin_email": {"admin@example.test"}, "max_comment_chars": {"2500"}, "federate_remote_ratings": {"true"},
+		"admin_email": {"admin@example.test"}, "max_comment_chars": {"2500"},
+		"federation_enabled": {"true"}, "federation_allowlist_only": {"false"},
+		"federate_remote_ratings": {"true"},
 	}
 	resp, err = client.PostForm(ts.URL+"/admin/settings", form)
 	if err != nil {
@@ -306,7 +306,7 @@ func TestAccountMenuAndLogout(t *testing.T) {
 		t.Fatalf("home = %d", status)
 	}
 	for _, want := range []string{
-		`class="user-menu"`, `href="/users/alice"`, `href="/library"`,
+		`href="/users/alice"`, `href="/library"`,
 		`href="/users/alice?tab=lists"`, `href="/users/alice/stats"`,
 		`href="/settings"`, `action="/logout"`, `name="_csrf"`, "Log out",
 	} {
@@ -341,7 +341,7 @@ func TestAccountMenuAndLogout(t *testing.T) {
 		t.Fatal("logout did not destroy the session")
 	}
 	status, body = getBody(t, client, ts.URL+"/")
-	if status != 200 || strings.Contains(body, `class="user-menu"`) {
+	if status != 200 || strings.Contains(body, `action="/logout"`) {
 		t.Fatal("logout did not clear the browser session")
 	}
 

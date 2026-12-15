@@ -5,7 +5,7 @@
 
 <div class="games-layout">
   <aside class="filters card">
-    <form method="get" action="/games" data-games-filters>
+    <form method="get" action="/games" data-games-filters data-rating-scale="{{.StarScale}}">
       <input type="hidden" name="q" value="{{.Q}}">
       <input type="hidden" name="sort" value="{{.Sort}}">
       <input type="hidden" name="dir" value="{{.Dir}}">
@@ -31,7 +31,7 @@
           <input type="hidden" name="min_rating" value="{{.MinRating}}" data-rating-min>
           <input type="hidden" name="max_rating" value="{{.MaxRating}}" data-rating-max>
         </div>
-        <div class="range-scale muted"><span>0★</span><span>5★</span></div>
+        <div class="range-scale muted"><span>0{{if eq .StarScale 5}}★{{end}}</span><span>{{ratingScaleMax .StarScale}}{{if eq .StarScale 10}} pts{{else}}★{{end}}</span></div>
       </div>
 
       <div class="filter-field">
