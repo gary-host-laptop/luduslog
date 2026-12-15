@@ -29,7 +29,7 @@
       <span class="flex items-center gap-2 w-full bg-secondary border border-border text-foreground rounded-full px-[0.85rem] py-[0.42rem] focus-within:border-primary focus-within:shadow-[0_0_0_3px_rgba(122,162,247,0.14)]">
         <i class="ph-light ph-magnifying-glass flex-none text-muted-foreground text-[0.9rem] pointer-events-none" aria-hidden="true"></i>
         <label class="sr-only" for="nav-q">Search games, reviews, people and lists</label>
-        <input id="nav-q" type="search" name="q" placeholder="Search…" value="{{.SearchQuery}}" class="flex-1 min-w-0 w-auto bg-transparent border-0 rounded-none p-0 text-[0.88rem] text-foreground appearance-none focus:outline-none focus:ring-0">
+        <input id="nav-q" type="search" name="q" placeholder="Search…" value="{{.SearchQuery}}" class="flex-1 min-w-0 w-auto bg-transparent! border-0! rounded-none! p-0! text-[0.88rem]! text-foreground appearance-none focus:outline-none! focus:ring-0! focus:shadow-none! focus:border-0!">
       </span>
       {{if .SearchTab}}<input type="hidden" name="tab" value="{{.SearchTab}}">{{end}}
     </form>

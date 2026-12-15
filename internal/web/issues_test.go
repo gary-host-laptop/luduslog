@@ -856,7 +856,7 @@ func TestShelfViews(t *testing.T) {
 		if code != 200 || !strings.Contains(body, tc.want) || strings.Contains(body, tc.avoid) {
 			t.Errorf("%s shelf view = %d, missing %q or leaking %q", tc.status, code, tc.want, tc.avoid)
 		}
-		if strings.Count(body, `class="game-card"`) != 1 {
+		if strings.Count(body, `data-game-card`) != 1 {
 			t.Errorf("%s shelf view returned the wrong number of cards", tc.status)
 		}
 	}

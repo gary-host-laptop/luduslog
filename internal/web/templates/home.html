@@ -1,58 +1,60 @@
 {{define "content"}}
 {{if .User}}
-<section class="section" style="margin-top:0">
-  <div class="section-head"><h2>Welcome back, {{displayName .User}}</h2><a class="more" href="/library">Your library →</a></div>
+<section class="mb-12 mt-0">
+  <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Welcome back, {{displayName .User}}</h2><a class="text-[0.88rem] text-muted-foreground" href="/library">Your library →</a></div>
 </section>
 {{else}}
-<section class="card" style="margin-top:0;padding:2rem">
-  <h1 style="font-size:2.1rem;max-width:22ch">Every game you play, kept in one place — and shared on your terms.</h1>
-  <p class="muted" style="max-width:60ch">Rate and review games, keep a journal of play sessions, build ranked lists, follow friends, and publish to the fediverse over ActivityPub. No ads, no tracking, no JavaScript required.</p>
-  <div class="btn-group mt1"><a class="btn btn-primary" href="/register">Create an account</a><a class="btn" href="/games">Browse games</a></div>
+<section class="mt-0 rounded-[10px] border border-border bg-card p-8 shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)]">
+  <h1 class="max-w-[22ch] text-[2.1rem]">Every game you play, kept in one place — and shared on your terms.</h1>
+  <p class="max-w-[60ch] text-muted-foreground">Rate and review games, keep a journal of play sessions, build ranked lists, follow friends, and publish to the fediverse over ActivityPub. No ads, no tracking, no JavaScript required.</p>
+  <div class="btn-group mt-[0.6rem]"><a class="btn btn-primary" href="/register">Create an account</a><a class="btn" href="/games">Browse games</a></div>
 </section>
 {{end}}
 
 {{if .News}}
-<section class="section">
-  <div class="section-head"><h2>Instance news</h2></div>
-  {{range .News}}<div class="card mb1"><h3>{{.Title}}</h3><div class="muted">{{timeago .CreatedAt}}</div><div class="prose mt1">{{md .Body}}</div></div>{{end}}
+<section class="my-12">
+  <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Instance news</h2></div>
+  {{range .News}}<div class="mb-[0.6rem] rounded-[10px] border border-border bg-card p-[1.4rem_1.5rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&+&]:mt-4"><h3>{{.Title}}</h3><div class="text-muted-foreground">{{timeago .CreatedAt}}</div><div class="prose mt-[0.6rem]">{{md .Body}}</div></div>{{end}}
 </section>
 {{end}}
 
 {{if .Trending}}
-<section class="section home-rail-trending">
-  <div class="section-head"><h2>Trending this week</h2><a class="more" href="/games?sort=trending">All games →</a></div>
-  {{template "game_grid_plain" .Trending}}
+<section class="my-12">
+  <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Trending this week</h2><a class="text-[0.88rem] text-muted-foreground" href="/games?sort=trending">All games →</a></div>
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-5 min-[861px]:grid-cols-7">
+    {{range .Trending}}{{template "game_card_plain" .}}{{end}}
+  </div>
 </section>
 {{end}}
 
 {{if .ComingSoon}}
-  <section class="section home-rail home-rail-lg">
-    <div class="section-head"><h2>Coming soon</h2><a class="more" href="/games?release=upcoming&amp;sort=release&amp;dir=asc">Upcoming →</a></div>
-  <div class="grid grid-cards">
+  <section class="my-12">
+    <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Coming soon</h2><a class="text-[0.88rem] text-muted-foreground" href="/games?release=upcoming&amp;sort=release&amp;dir=asc">Upcoming →</a></div>
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-5 min-[861px]:grid-cols-8">
     {{range .ComingSoon}}{{template "coming_soon_card" .}}{{end}}
   </div>
 </section>
 {{end}}
 
-<div class="grid grid-2 home-split">
+<div class="grid grid-cols-2 items-start gap-x-0 max-[860px]:grid-cols-1">
   {{if .Sleepers}}
-  <section class="section">
-    <div class="section-head"><h2>Sleeper hits</h2></div>
+  <section class="my-12 min-w-0 pr-6 max-[860px]:pr-0">
+    <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Sleeper hits</h2></div>
     {{template "game_grid_plain" .Sleepers}}
   </section>
   {{end}}
   {{if .Anticipated}}
-  <section class="section">
-    <div class="section-head"><h2>Recently anticipated</h2></div>
+  <section class="my-12 min-w-0 border-l border-border pl-6 max-[860px]:border-l-0 max-[860px]:pl-0">
+    <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Recently anticipated</h2></div>
     {{template "game_grid_plain" .Anticipated}}
   </section>
   {{end}}
 </div>
 
 {{if .Reviews}}
-<section class="section">
-  <div class="section-head"><h2>Latest reviews</h2><a class="more" href="/reviews">All reviews →</a></div>
-  <div class="grid grid-2">
+<section class="my-12">
+  <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Latest reviews</h2><a class="text-[0.88rem] text-muted-foreground" href="/reviews">All reviews →</a></div>
+  <div class="grid grid-cols-2 gap-5 max-[860px]:grid-cols-1">
   {{range .Reviews}}
     <article class="review-card review-card-cover review-card-flat">
       {{if .Game}}<a class="review-cover" href="/games/{{.Game.Slug}}" aria-hidden="true" tabindex="-1"><img src="{{cover .Game}}" alt="" loading="lazy"></a>{{end}}
@@ -70,9 +72,9 @@
 {{end}}
 
 {{if .Lists}}
-<section class="section">
-  <div class="section-head"><h2>Popular lists</h2><a class="more" href="/lists">All lists →</a></div>
-  <div class="grid grid-2">
+<section class="my-12">
+  <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Popular lists</h2><a class="text-[0.88rem] text-muted-foreground" href="/lists">All lists →</a></div>
+  <div class="grid grid-cols-2 gap-5 max-[860px]:grid-cols-1">
   {{range .Lists}}
     {{template "list_card" (dict "l" . "meta" "home")}}
   {{end}}
