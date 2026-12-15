@@ -101,24 +101,23 @@
 {{end}}
 
 {{define "feed_byline"}}
-<div class="timeline-byline{{if .compact}} timeline-byline-compact{{end}}">
+<div class="mb-[0.35rem] flex items-center gap-[0.55rem] max-[640px]:mb-[0.3rem]"{{if .compact}} data-timeline-compact{{end}}>
   {{with .user}}
-  <a class="timeline-avatar" href="/users/{{.Username}}">{{if $.compact}}{{uiAvatar . "xs"}}{{else}}{{uiAvatar . "sm"}}{{end}}</a>
-  <div class="timeline-author">
-    <a href="/users/{{.Username}}"><strong>{{displayName .}}</strong></a>
-    {{if not $.compact}}<span class="muted">{{handle .}}</span>{{end}}
+  <a class="flex flex-none" href="/users/{{.Username}}">{{if $.compact}}{{uiAvatar . "xs"}}{{else}}{{uiAvatar . "sm"}}{{end}}</a>
+  <div class="flex min-w-0 flex-wrap items-baseline gap-x-[0.4rem] leading-[1.25] max-[640px]:gap-x-[0.3rem]">
+    <a href="/users/{{.Username}}"><strong class="text-[0.86rem]{{if $.compact}} text-[0.82rem]{{end}}">{{displayName .}}</strong></a>
+    {{if not $.compact}}<span class="basis-full text-[0.72rem] text-muted-foreground">{{handle .}}</span>{{end}}
   </div>
-  {{else}}<span class="muted">Someone</span>{{end}}
-  <span class="feed-time">{{timeago .at}}</span>
+  {{else}}<span class="text-muted-foreground">Someone</span>{{end}}
+  <span class="ml-auto mt-[0.1rem] self-start whitespace-nowrap text-[0.72rem] text-muted-foreground">{{timeago .at}}</span>
 </div>
 {{end}}
 
 {{define "feed_post"}}
 {{$kind := .kind}}
 {{$scale := .scale}}
-{{$timelineClass := "timeline-head"}}
-{{if or (eq $kind "shelf") (eq $kind "like") (eq $kind "rating") (eq $kind "list")}}{{$timelineClass = "timeline-copy"}}{{end}}
-<div class="{{$timelineClass}}{{if eq $kind "shelf"}} timeline-shelf{{end}}">
+{{$isActivity := or (eq $kind "shelf") (eq $kind "like") (eq $kind "rating") (eq $kind "list")}}
+<div {{if $isActivity}}data-timeline-copy class="mb-[0.4rem] text-[0.92rem] [&_a]:font-semibold"{{else}}class="mb-[0.35rem] flex flex-wrap items-center gap-[0.4rem] text-[0.86rem]"{{end}}>
   {{if eq $kind "review"}}reviewed {{if .game}}<a href="/games/{{.game.Slug}}">{{.game.Title}}</a>{{else}}a game{{end}}
   {{else if eq $kind "log"}}{{with .log}}{{playedStatusVerb .Status}} {{if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{else}}a game{{end}}{{end}}
   {{else if eq $kind "session"}}played a session
@@ -129,40 +128,40 @@
   {{end}}
 </div>
 {{if eq $kind "review"}}{{with .log}}
-<div class="timeline-card timeline-review">
-  {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
-  <div class="timeline-card-body">
-    <div class="timeline-review-title">
-      <h3><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
-      {{if .Rating}}<span class="timeline-review-rating">{{uiStars .Rating $scale}}</span>{{end}}
+<div data-timeline-card="review" class="flex items-stretch gap-[0.9rem]">
+  {{if .Game}}<a href="/games/{{.Game.Slug}}"><img data-timeline-cover class="h-auto min-h-full w-[104px] flex-none self-stretch rounded-[6px] object-cover object-top max-[640px]:w-16" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
+  <div class="flex min-w-0 flex-1 flex-col">
+    <div data-timeline-review-title class="flex items-center justify-between gap-3">
+      <h3 class="m-0 min-w-0 text-base"><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{if .Game}}{{.Game.Title}}{{else}}Review{{end}}{{end}}</a></h3>
+      {{if .Rating}}<span data-timeline-review-rating class="ml-auto flex-none">{{uiStars .Rating $scale}}</span>{{end}}
     </div>
-    {{if .Spoiler}}<div class="log-head"><span class="pill">Spoilers</span></div>{{end}}
-    {{template "review_preview" .}}
-    {{template "review_actions" .}}
+    {{if .Spoiler}}<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground"><span class="pill">Spoilers</span></div>{{end}}
+    <div class="[&_.review-preview]:mt-[0.2rem] [&_.review-preview]:text-[0.82rem] [&_.review-preview]:leading-[1.4] [&_.review-preview]:text-muted-foreground [&_.review-preview:not(.has-spoiler)]:line-clamp-4">{{template "review_preview" .}}</div>
+    <div class="mt-auto pt-[0.55rem]">{{template "review_actions" .}}</div>
   </div>
 </div>
 {{end}}{{else if eq $kind "log"}}{{with .log}}
-<div class="timeline-card timeline-review timeline-log">
-  {{if .Game}}<a href="/games/{{.Game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
-  <div class="timeline-card-body">
-    <div class="timeline-review-title">
-      <h3>{{if and .User .Game}}<a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">{{if .Name}}{{.Name}}{{else}}{{.Game.Title}}{{end}}</a>{{else if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{else}}Log{{end}}</h3>
-      <div class="timeline-review-rating log-head">{{if .Rating}}{{uiStars .Rating $scale}}{{end}}{{if .Playtime}}<span>{{hours .Playtime}}</span>{{end}}</div>
+<div data-timeline-card="log" class="flex items-stretch gap-[0.9rem]">
+  {{if .Game}}<a href="/games/{{.Game.Slug}}"><img data-timeline-cover class="h-auto min-h-full w-[104px] flex-none self-stretch rounded-[6px] object-cover object-top max-[640px]:w-16" loading="lazy" src="{{cover .Game}}" alt=""></a>{{end}}
+  <div class="flex min-w-0 flex-1 flex-col">
+    <div class="flex items-center justify-between gap-3">
+      <h3 class="m-0 min-w-0 text-base">{{if and .User .Game}}<a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">{{if .Name}}{{.Name}}{{else}}{{.Game.Title}}{{end}}</a>{{else if .Game}}<a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{else}}Log{{end}}</h3>
+      <div class="ml-auto flex flex-none flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">{{if .Rating}}{{uiStars .Rating $scale}}{{end}}{{if .Playtime}}<span>{{hours .Playtime}}</span>{{end}}</div>
     </div>
-    {{if and .Game .Game.Summary}}<div class="timeline-activity-summary">{{plain .Game.Summary}}</div>{{end}}
-    {{if and .User .Game}}<div class="log-actions"><a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">View log →</a></div>{{end}}
+    {{if and .Game .Game.Summary}}<div data-timeline-summary class="mt-[0.2rem] line-clamp-4 overflow-hidden text-[0.82rem] leading-[1.4] text-muted-foreground [overflow-wrap:anywhere]">{{plain .Game.Summary}}</div>{{end}}
+    {{if and .User .Game}}<div class="mt-auto flex flex-wrap items-center gap-3 pt-[0.55rem] text-[0.82rem] text-muted-foreground"><a href="/users/{{.User.Username}}/logs/{{.Game.Slug}}">View log →</a></div>{{end}}
   </div>
 </div>
 {{end}}{{else if eq $kind "session"}}{{with .session}}
-<div class="timeline-card timeline-session">
-  {{if $.game}}<a href="/games/{{$.game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover $.game}}" alt=""></a>{{end}}
-  <div class="timeline-card-body">
-    <div class="timeline-session-head">
-      <h3>{{if $.game}}<a href="/games/{{$.game.Slug}}">{{$.game.Title}}</a>{{end}}</h3>
-      {{if .Playtime}}<span class="timeline-session-time">{{hours .Playtime}}</span>{{end}}
+<div data-timeline-card="session" class="flex items-stretch gap-[0.9rem]">
+  {{if $.game}}<a href="/games/{{$.game.Slug}}"><img data-timeline-cover class="h-auto min-h-full w-[104px] flex-none self-stretch rounded-[6px] object-cover object-top max-[640px]:w-16" loading="lazy" src="{{cover $.game}}" alt=""></a>{{end}}
+  <div class="flex min-w-0 flex-1 flex-col">
+    <div class="flex items-baseline justify-between gap-3">
+      <h3 class="m-0 min-w-0 text-base">{{if $.game}}<a href="/games/{{$.game.Slug}}">{{$.game.Title}}</a>{{end}}</h3>
+      {{if .Playtime}}<span class="flex-none text-[0.85rem] text-muted-foreground tabular-nums">{{hours .Playtime}}</span>{{end}}
     </div>
-    {{if .Note}}<div class="prose mt1">{{md .Note}}</div>{{end}}
-    <div class="log-head">
+    {{if .Note}}<div class="prose mt-[0.6rem] text-[0.9rem]">{{md .Note}}</div>{{end}}
+    <div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
       {{if .StartedOn}}<span>{{.StartedOn}}{{if .EndedOn}} → {{.EndedOn}}{{end}}</span>{{end}}
       <span>{{notePrivacyLabel .NotePrivacy}}</span>
     </div>
@@ -170,25 +169,25 @@
     {{if .Tags}}<div class="pill-row">{{range .Tags}}<span class="pill">#{{.}}</span>{{end}}</div>{{end}}
   </div>
 </div>
-{{end}}{{else if or (eq $kind "shelf") (eq $kind "like") (eq $kind "rating") (eq $kind "list")}}
-<div class="timeline-card timeline-activity">
-  {{if .game}}<a href="/games/{{.game.Slug}}"><img class="game-cover" loading="lazy" src="{{cover .game}}" alt=""></a>{{end}}
-  <div class="timeline-card-body">
-    {{if and .game .game.Summary}}<div class="timeline-activity-summary">{{plain .game.Summary}}</div>{{end}}
+{{end}}{{else if $isActivity}}
+<div data-timeline-card="activity" class="flex items-stretch gap-[0.9rem]">
+  {{if .game}}<a href="/games/{{.game.Slug}}"><img data-timeline-cover class="h-auto min-h-full w-[104px] flex-none self-stretch rounded-[6px] object-cover object-top max-[640px]:w-16" loading="lazy" src="{{cover .game}}" alt=""></a>{{end}}
+  <div class="flex min-w-0 flex-1 flex-col">
+    {{if and .game .game.Summary}}<div data-timeline-summary class="mt-[0.2rem] line-clamp-4 overflow-hidden text-[0.82rem] leading-[1.4] text-muted-foreground [overflow-wrap:anywhere]">{{plain .game.Summary}}</div>{{end}}
   </div>
 </div>
 {{end}}
 {{end}}
 
 {{define "timeline_item"}}
-<article class="timeline-item timeline-{{.Kind}}{{if .Post}} has-post-actions{{end}}">
+<article data-timeline-item="{{.Kind}}" class="block rounded-[10px] border border-border bg-card p-[0.9rem] [--timeline-pad:0.9rem] max-[640px]:p-[0.7rem] max-[640px]:[--timeline-pad:0.7rem]{{if .Post}} pb-0{{end}}">
   {{if eq .Kind "boost"}}
   {{template "feed_byline" (dict "user" .User "at" .At)}}
-  <div class="timeline-body">
-    <div class="timeline-kind">{{uiKindBadge .Kind}}</div>
-    <div class="timeline-head">boosted a post</div>
+  <div class="min-w-0">
+    <div class="mt-[0.35rem]">{{uiKindBadge .Kind}}</div>
+    <div class="mb-[0.35rem] flex flex-wrap items-center gap-[0.4rem] text-[0.86rem]">boosted a post</div>
     {{with .Post}}
-    <div class="timeline-boost-card">
+    <div data-timeline-boost class="rounded-[6px] border-l-[3px] border-primary bg-popover px-3 py-[0.6rem] [&>div:first-child]:mb-[0.45rem] [&_h3]:mb-[0.55rem] [&_h3]:leading-[1.3] [&_h3]:[overflow-wrap:anywhere] [&_.prose]:max-w-full [&_.prose]:[overflow-wrap:anywhere]">
       {{template "feed_byline" (dict "user" .User "at" .CreatedAt "compact" true)}}
       {{template "feed_post" (dict "kind" .Kind "game" .Game "log" .Log "session" .Session "list" .List "target" .Body "scale" $.StarScale)}}
     </div>
@@ -197,8 +196,8 @@
   </div>
   {{else}}
   {{template "feed_byline" (dict "user" .User "at" .At)}}
-  <div class="timeline-body">
-    <div class="timeline-kind">{{uiKindBadge .Kind}}</div>
+  <div class="min-w-0">
+    <div class="mt-[0.35rem]">{{uiKindBadge .Kind}}</div>
     {{template "feed_post" (dict "kind" .Kind "game" .Game "log" .Log "session" .Session "list" .List "target" .TargetName "scale" .StarScale)}}
     {{if .Post}}{{template "post_interactions" .}}{{end}}
   </div>
@@ -208,19 +207,19 @@
 
 {{define "post_interactions"}}
 {{with .Post}}
-<div class="post-actions" data-post="{{.ID}}">
+<div data-post-actions class="mt-[0.7rem] flex flex-wrap items-center gap-3 border-t border-border py-[0.3rem] leading-none [margin-inline:calc(-1*var(--timeline-pad,0px))] [padding-inline:var(--timeline-pad,0px)]" data-post="{{.ID}}">
   <a class="linklike post-reply" href="/posts/{{.ID}}#comments" title="Reply" aria-label="Reply" data-composer-reply data-post-id="{{.ID}}"{{if .User}} data-username="{{.User.Username}}"{{end}}><i class="ph-light ph-arrow-left icon" aria-hidden="true"></i>{{if .Comments}}{{.Comments}}{{end}}</a>
-  <form class="inline-form" method="post" action="/posts/{{.ID}}/like">
+  <form class="m-0 flex items-center" method="post" action="/posts/{{.ID}}/like">
     <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="return_to" value="{{$.Path}}">
     <button class="linklike{{if .Liked}} on{{end}}" type="submit" aria-pressed="{{.Liked}}" title="Like"><i class="ph-light ph-heart icon" aria-hidden="true"></i>{{if .Likes}}{{.Likes}}{{end}}</button>
   </form>
-  <form class="inline-form" method="post" action="/posts/{{.ID}}/boost">
+  <form class="m-0 flex items-center" method="post" action="/posts/{{.ID}}/boost">
     <input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="return_to" value="{{$.Path}}">
     <button class="linklike{{if .Boosted}} on{{end}}" type="submit" aria-pressed="{{.Boosted}}" title="Boost"><i class="ph-light ph-repeat icon" aria-hidden="true"></i>{{if .Boosts}}{{.Boosts}}{{end}}</button>
   </form>
-  <details class="post-more">
-    <summary title="More actions" aria-label="More actions"><i class="ph-light ph-dots-three icon" aria-hidden="true"></i></summary>
-    <div class="menu-panel">
+  <details class="group relative ml-auto flex items-center">
+    <summary class="grid size-6 cursor-pointer list-none place-items-center rounded-full leading-none text-muted-foreground hover:bg-secondary hover:text-card-foreground group-open:bg-secondary group-open:text-card-foreground focus-visible:outline-none [&::-webkit-details-marker]:hidden" title="More actions" aria-label="More actions"><i class="ph-light ph-dots-three icon text-[1.15rem]" aria-hidden="true"></i></summary>
+    <div class="menu-panel top-[calc(100%+0.35rem)]! w-[180px]!">
       <a href="/report?target_type=post&target_id={{.ID}}&return_to={{$.Path}}"><i class="ph-light ph-flag icon" aria-hidden="true"></i>Report</a>
       {{if and $.ViewerID (eq $.ViewerID .UserID)}}
       <form method="post" action="/posts/{{.ID}}/delete" onsubmit="return confirm('Delete this post?')">
@@ -236,12 +235,12 @@
 {{end}}
 
 {{define "post_comments"}}
-<div class="post-comments"{{if not .Open}} hidden{{end}}>
-  <div class="comment-list mt1">
+<div class="post-comments mt-[0.7rem] border-t border-border pt-[0.6rem]"{{if not .Open}} hidden{{end}}>
+  <div class="mt-[0.6rem]">
     {{range .Comments}}{{template "post_comment" (dict "Comment" . "Ctx" $)}}{{end}}
   </div>
   {{if .CanReply}}
-  <form class="stack mt1" method="post" action="/comments">
+  <form class="stack mt-[0.6rem]" method="post" action="/comments">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <input type="hidden" name="subject_type" value="{{.SubjectType}}">
     <input type="hidden" name="subject_id" value="{{.SubjectID}}">
@@ -255,19 +254,19 @@
 
 {{define "post_comment"}}
 {{with .Comment}}{{$ctx := $.Ctx}}
-<div class="feed-item" id="c{{.ID}}">
+<div class="mt-[0.7rem] flex gap-[0.7rem] border-b border-border py-[0.6rem] text-[0.88rem] last:border-b-0" id="c{{.ID}}" data-feed-item>
   <img class="avatar avatar-sm" src="{{if .User}}{{avatar .User}}{{else}}/static/avatar.svg{{end}}" alt="">
-  <div class="grow">
-    <div class="log-head">
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
       {{if .User}}<a href="/users/{{.User.Username}}">{{displayName .User}}</a>{{else}}<span>{{.RemoteName}}</span>{{end}}
       <span>{{timeago .CreatedAt}}</span>
     </div>
     <div class="prose">{{md .Body}}</div>
-    <div class="log-actions">
+    <div class="mt-2 flex flex-wrap items-center gap-3 text-[0.82rem] text-muted-foreground">
       {{if $ctx.CanReply}}<button class="linklike" type="button" onclick="document.getElementById('reply-{{.ID}}').hidden = !document.getElementById('reply-{{.ID}}').hidden">Reply</button>{{end}}
     </div>
     {{if $ctx.CanReply}}
-    <form id="reply-{{.ID}}" hidden class="stack mt1" method="post" action="/comments">
+    <form id="reply-{{.ID}}" hidden class="stack mt-[0.6rem]" method="post" action="/comments">
       <input type="hidden" name="_csrf" value="{{$ctx.CSRF}}">
       <input type="hidden" name="subject_type" value="{{$ctx.SubjectType}}">
       <input type="hidden" name="subject_id" value="{{$ctx.SubjectID}}">
@@ -277,24 +276,24 @@
       <button class="btn btn-sm btn-primary" type="submit">Reply</button>
     </form>
     {{end}}
-    {{range .Replies}}<div class="mt1">{{template "post_comment" (dict "Comment" . "Ctx" $ctx)}}</div>{{end}}
+    {{range .Replies}}<div class="mt-[0.6rem]">{{template "post_comment" (dict "Comment" . "Ctx" $ctx)}}</div>{{end}}
   </div>
 </div>
 {{end}}
 {{end}}
 
 {{define "timeline_stream"}}
-<div class="activity-toolbar">
-  <div class="activity-toolbar-left">
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <div class="flex min-w-0 items-center gap-3">
     {{if .Scope}}
     {{$kindq := ""}}{{if and (ne .Kind "") (ne .Kind "all")}}{{$kindq = printf "kind=%s" .Kind}}{{end}}
-    <nav class="tabs feed-scope-tabs" aria-label="Feed scope">
-      <a href="{{.BasePath}}{{if $kindq}}?{{$kindq}}{{end}}" class="{{if eq .Scope "subscribed"}}on{{end}}">Home</a>
-      <a href="{{.BasePath}}?scope=local{{if $kindq}}&{{$kindq}}{{end}}" class="{{if eq .Scope "local"}}on{{end}}">Local</a>
+    <nav class="flex gap-1 overflow-x-auto border-b border-border" aria-label="Feed scope">
+      <a href="{{.BasePath}}{{if $kindq}}?{{$kindq}}{{end}}" class="whitespace-nowrap border-b-2 px-[0.8rem] py-2 text-[0.9rem] font-semibold hover:no-underline hover:text-foreground {{if eq .Scope "subscribed"}}border-primary text-foreground{{else}}border-transparent text-muted-foreground{{end}}">Home</a>
+      <a href="{{.BasePath}}?scope=local{{if $kindq}}&{{$kindq}}{{end}}" class="whitespace-nowrap border-b-2 px-[0.8rem] py-2 text-[0.9rem] font-semibold hover:no-underline hover:text-foreground {{if eq .Scope "local"}}border-primary text-foreground{{else}}border-transparent text-muted-foreground{{end}}">Local</a>
     </nav>
     {{end}}
   </div>
-  <div class="activity-toolbar-right">
+  <div class="ml-auto flex items-center gap-2">
     {{if .ShowCalendar}}{{if .CalendarView}}<a class="btn btn-sm" href="{{.BasePath}}?kind={{.Kind}}">Stream</a>{{else}}<a class="btn btn-sm" href="{{.BasePath}}?view=calendar">Calendar</a>{{end}}{{end}}
     <details class="sort-picker" data-sort-picker>
       <summary class="sort-picker-trigger">
@@ -327,7 +326,7 @@
   <div class="field-hint">Highlighted days have play sessions.</div>
 </div>
 {{else}}
-<div class="timeline">
+<div class="grid gap-3">
   {{range .Items}}{{template "timeline_item" .}}{{else}}{{uiEmpty "No activity to show" "Follow people or log a session to start your feed."}}{{end}}
 </div>
 {{if .Next}}<nav class="pager"><a href="{{.BasePath}}?kind={{.Kind}}&cursor={{query .Next}}">Older →</a></nav>{{end}}

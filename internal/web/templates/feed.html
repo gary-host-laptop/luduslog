@@ -1,14 +1,14 @@
 {{define "content"}}
-<section class="section feed-page" style="margin-top:0">
-  <div class="section-head">
+<section class="mb-12 mt-0">
+  <div class="mb-[1.35rem] flex items-baseline justify-between gap-4">
     <div>
-      <h2>Feed</h2>
-      <span class="muted">{{if or (eq .Scope "local") (eq .Scope "all")}}Public activity from this instance{{else}}Activity from you and the people you follow{{end}}</span>
+      <h2 class="m-0">Feed</h2>
+      <span class="text-muted-foreground">{{if or (eq .Scope "local") (eq .Scope "all")}}Public activity from this instance{{else}}Activity from you and the people you follow{{end}}</span>
     </div>
   </div>
-  <div class="feed-layout">
+  <div class="grid grid-cols-[minmax(300px,340px)_minmax(0,1fr)] items-start gap-5 max-[900px]:grid-cols-1">
     {{template "feed_composer" .Composer}}
-    <div class="feed-stream" aria-label="Activity stream">{{template "timeline_stream" .Stream}}</div>
+    <div class="min-w-0" aria-label="Activity stream">{{template "timeline_stream" .Stream}}</div>
   </div>
 </section>
 {{end}}

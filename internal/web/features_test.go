@@ -740,7 +740,7 @@ func TestProfilePolishAndInlineTrophies(t *testing.T) {
 	client, _ := authedClient(t, ts, st, alice)
 
 	_, body := getBody(t, client, ts.URL+"/users/polishalice")
-	for _, want := range []string{"Joined " + oldTime.Format("2006/01/02"), `class="profile-trophy-card"`, `class="timeline-item timeline-review`} {
+	for _, want := range []string{"Joined " + oldTime.Format("2006/01/02"), `class="profile-trophy-card"`, `data-timeline-item="review"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("profile missing %q", want)
 		}
