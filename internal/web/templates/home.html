@@ -56,13 +56,13 @@
   <div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Latest reviews</h2><a class="text-[0.88rem] text-muted-foreground" href="/reviews">All reviews →</a></div>
   <div class="grid grid-cols-2 gap-5 max-[860px]:grid-cols-1">
   {{range .Reviews}}
-    <article class="review-card review-card-cover review-card-flat">
-      {{if .Game}}<a class="review-cover" href="/games/{{.Game.Slug}}" aria-hidden="true" tabindex="-1"><img src="{{cover .Game}}" alt="" loading="lazy"></a>{{end}}
-      <div class="review-card-main">
-        <div class="log-head">{{if .User}}<a class="byline-author" href="/users/{{.User.Username}}"><img class="avatar avatar-sm" src="{{avatar .User}}" alt=""> {{displayName .User}}</a>{{end}} {{stars .Rating $.StarScale}} <span>{{timeago .CreatedAt}}</span></div>
-        <h3 class="mt1">{{if .Review}}<a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Game.Title}}{{end}}</a>{{else if .Name}}{{.Name}}{{end}}</h3>
-        {{if and .Game .Name}}<div class="muted"><a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a></div>{{end}}
-        {{template "review_preview" .}}
+    <article class="flex items-stretch gap-4 [&+&]:mt-5 [&+&]:border-t [&+&]:border-border [&+&]:pt-5">
+      {{if .Game}}<a class="block w-[155px] flex-none self-stretch" href="/games/{{.Game.Slug}}" aria-hidden="true" tabindex="-1"><img class="block h-full w-full rounded-[6px] border border-border bg-secondary object-contain hover:border-primary" src="{{cover .Game}}" alt="" loading="lazy"></a>{{end}}
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">{{if .User}}<a class="inline-flex items-center gap-[0.45rem] font-[650]" href="/users/{{.User.Username}}"><img class="avatar avatar-sm" src="{{avatar .User}}" alt=""> {{displayName .User}}</a>{{end}} {{stars .Rating $.StarScale}} <span>{{timeago .CreatedAt}}</span></div>
+        <h3 class="mt-[0.6rem]">{{if .Review}}<a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Game.Title}}{{end}}</a>{{else if .Name}}{{.Name}}{{end}}</h3>
+        {{if and .Game .Name}}<div class="text-muted-foreground"><a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a></div>{{end}}
+        <div class="[&_.prose]:h-[6.6em] [&_.prose]:overflow-hidden [&_.prose>:first-child]:mt-0">{{template "review_preview" .}}</div>
         {{template "review_actions" .}}
       </div>
     </article>
