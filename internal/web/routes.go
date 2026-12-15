@@ -1,11 +1,9 @@
 package web
 
-import goshtoso "github.com/araihu/goshtoso/assets"
-
 func (s *Server) routes() {
 	m := s.mux
 	m.Handle("GET /static/", s.static)
-	m.Handle("GET /assets/", goshtoso.Handler())
+	m.Handle("GET /assets/", s.public)
 	m.HandleFunc("GET /uploads/{path...}", s.uploadFile)
 	m.HandleFunc("GET /healthz", s.health)
 	m.HandleFunc("GET /about", s.about)

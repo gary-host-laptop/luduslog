@@ -368,7 +368,9 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			// The boosted row also renders post actions below the boost card.
 			rest := feed[cardStart:]
 			boostItemEnd := strings.Index(rest, `</article>`)
-			if boostItemEnd < 0 { boostItemEnd = len(rest) }
+			if boostItemEnd < 0 {
+				boostItemEnd = len(rest)
+			}
 			card := rest[:boostItemEnd]
 			if strings.Contains(card, "@"+author.Username) {
 				t.Error("boosted card shows the author handle; compact byline should omit it")
@@ -661,7 +663,7 @@ func TestTimelineReviewNamesGameAndUsesDescriptionStyle(t *testing.T) {
 	if !strings.Contains(feed, `class="timeline-review-title"`) {
 		t.Error("review title row missing")
 	}
-	if !strings.Contains(feed, `<span class="timeline-review-rating"><div`) {
+	if !strings.Contains(feed, `<span class="timeline-review-rating"><span class="stars"`) {
 		t.Error("review rating is not in the title row")
 	}
 	if !strings.Contains(feed, `aria-label="4.5 out of 5"`) {

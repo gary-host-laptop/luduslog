@@ -1,0 +1,49 @@
+package ui
+
+import (
+	"luduslog/components"
+	"luduslog/components/avatar"
+	"luduslog/components/badge"
+	"luduslog/components/button"
+	"luduslog/components/empty"
+)
+
+templ avatarView(src, name string, size avatar.Size) {
+	@avatar.Avatar(avatar.Props{Size: size}) {
+		if src != "" {
+			@avatar.Image(avatar.ImageProps{Src: src, Alt: name})
+		}
+		@avatar.Fallback(avatar.FallbackProps{}) {
+			{ initials(name) }
+		}
+	}
+}
+
+templ kindBadge(label string, variant badge.Variant) {
+	@badge.Badge(badge.Props{Variant: variant}) {
+		{ label }
+	}
+}
+
+templ emptyPanel(title, description string) {
+	@empty.Empty() {
+		@empty.Header() {
+			@empty.Title() {
+				{ title }
+			}
+			@empty.Description() {
+				{ description }
+			}
+		}
+	}
+}
+
+templ actionButton(label string, variant button.Variant, class string, attrs templ.Attributes) {
+	@button.Button(button.Props{Variant: variant, Class: class, Attributes: attrs}) {
+		{ label }
+	}
+}
+
+templ scriptsTag() {
+	@components.Scripts()
+}

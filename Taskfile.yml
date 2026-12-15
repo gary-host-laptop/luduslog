@@ -1,0 +1,31 @@
+version: "3"
+
+# LudusLog build tasks. Run `task build` after changing templates, CSS or
+# components; the binary embeds the generated CSS and JS.
+tasks:
+  css:
+    desc: Build the Tailwind stylesheet from assets/css/globals.css
+    cmds:
+      - npm run build:css
+
+  templ:
+    desc: Generate Go code for the shadcn-templ components
+    cmds:
+      - go tool templ generate ./components ./internal/ui
+
+  build:
+    desc: Build the luduslog binary
+    deps: [css, templ]
+    cmds:
+      - go build -o luduslog ./cmd/luduslog
+
+  test:
+    desc: Run the Go test suite
+    cmds:
+      - go test ./...
+
+  serve:
+    desc: Build and run the local preview on :8099
+    deps: [build]
+    cmds:
+      - ./luduslog serve

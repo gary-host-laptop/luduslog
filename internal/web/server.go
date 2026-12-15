@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	webassets "luduslog/assets"
 	"luduslog/internal/auth"
 	"luduslog/internal/config"
 	"luduslog/internal/igdb"
@@ -38,6 +39,7 @@ type Server struct {
 	pages   map[string]*template.Template
 	mux     *http.ServeMux
 	static  http.Handler
+	public  http.Handler
 	started time.Time
 }
 
@@ -61,6 +63,7 @@ func New(cfg config.Config, st *store.Store, q *queue.Queue, log *slog.Logger) (
 		return nil, err
 	}
 	s.static = http.StripPrefix("/static/", http.FileServer(http.FS(sub)))
+	s.public = http.StripPrefix("/assets/", http.FileServer(http.FS(webassets.FS)))
 	if err := s.parseTemplates(); err != nil {
 		return nil, err
 	}

@@ -8,12 +8,13 @@
 <meta name="description" content="{{if .Desc}}{{.Desc}}{{else}}Track the games you play, rate and review them, build lists, and share your backlog across the fediverse.{{end}}">
 <link rel="stylesheet" href="/static/phosphor/light.css">
 <link rel="stylesheet" href="/static/phosphor/fill.css">
-{{if eq .Path "/feed"}}<link rel="stylesheet" href="/assets/styles.css">{{end}}
+<link rel="stylesheet" href="/assets/css/output.css">
 <link rel="stylesheet" href="/static/style.css?v=147">
 <link rel="icon" href="/static/avatar.svg" type="image/svg+xml">
+{{shadcnScripts}}
 {{block "head" .}}{{end}}
 </head>
-<body>
+<body class="style-nova">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">

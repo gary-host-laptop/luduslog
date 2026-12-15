@@ -1,0 +1,144 @@
+/* Tailwind entry point for shadcn-templ.
+   Preflight is intentionally omitted: the app still loads the hand-written
+   internal/web/static/style.css, and a full CSS reset would fight it. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./tw-animate.css";
+@import "./shadcn-tailwind.css";
+@import "./style-nova.css";
+
+@source "../../components/**/*.templ";
+@source "../../internal/web/templates/**/*.html";
+
+/* The app defaults to Tokyo Night; only the explicit light theme opts out. */
+@custom-variant dark (&:is(html:not([data-theme="light"]) *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 10px;
+  --background: #1a1b26;
+  --foreground: #a9b1d6;
+  --card: #1c1f2e;
+  --card-foreground: #c0caf5;
+  --popover: #13141c;
+  --popover-foreground: #c0caf5;
+  --primary: #7aa2f7;
+  --primary-foreground: #1a1b26;
+  --secondary: #24283b;
+  --secondary-foreground: #c0caf5;
+  --muted: #24283b;
+  --muted-foreground: #8992b5;
+  --accent: #24283b;
+  --accent-foreground: #c0caf5;
+  --destructive: #f7768e;
+  --border: #414868;
+  --input: #414868;
+  --ring: #7aa2f7;
+  --chart-1: #7aa2f7;
+  --chart-2: #9ece6a;
+  --chart-3: #e0af68;
+  --chart-4: #ad8ee6;
+  --chart-5: #449dab;
+  --sidebar: #13141c;
+  --sidebar-foreground: #c0caf5;
+  --sidebar-primary: #7aa2f7;
+  --sidebar-primary-foreground: #1a1b26;
+  --sidebar-accent: #24283b;
+  --sidebar-accent-foreground: #c0caf5;
+  --sidebar-border: #414868;
+  --sidebar-ring: #7aa2f7;
+}
+
+html[data-theme="light"] {
+  --background: #e1e2e7;
+  --foreground: #1f4385;
+  --card: #d5d8e3;
+  --card-foreground: #243b73;
+  --popover: #d5d8e3;
+  --popover-foreground: #243b73;
+  --primary: #2e7de9;
+  --primary-foreground: #13141c;
+  --secondary: #c9cedb;
+  --secondary-foreground: #243b73;
+  --muted: #c9cedb;
+  --muted-foreground: #3a4d83;
+  --accent: #b7c1e3;
+  --accent-foreground: #243b73;
+  --destructive: #f52a65;
+  --border: #a1a6c5;
+  --input: #a1a6c5;
+  --ring: #2e7de9;
+}
+
+html[data-theme="contrast"] {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #000000;
+  --card-foreground: #ffffff;
+  --popover: #000000;
+  --popover-foreground: #ffffff;
+  --primary: #ffe600;
+  --primary-foreground: #000000;
+  --secondary: #111111;
+  --secondary-foreground: #ffffff;
+  --muted: #111111;
+  --muted-foreground: #e6e6e6;
+  --accent: #111111;
+  --accent-foreground: #ffffff;
+  --destructive: #ff5555;
+  --border: #ffffff;
+  --input: #ffffff;
+  --ring: #ffe600;
+  --radius: 0px;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--border);
+  }
+}

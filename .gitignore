@@ -8,3 +8,4 @@
 .DS_Store
 /backloggd-*.json
 /backloggd-*.csv
+/node_modules/

@@ -1,7 +1,8 @@
-// Package ui renders goshtoso components for the html/template pages.
+// Package ui renders shadcn-templ components for the html/template pages.
 //
-// Goshtoso components are templ components. The app pages are html/template, so
-// this package renders a component to a string and returns it as template.HTML.
+// The shadcn components are templ components, while most app pages are still
+// html/template, so this package renders them to strings and returns
+// template.HTML.
 package ui
 
 import (
@@ -12,12 +13,9 @@ import (
 	"strings"
 
 	"github.com/a-h/templ"
-	"github.com/araihu/goshtoso/components/avatar"
-	"github.com/araihu/goshtoso/components/badge"
-	"github.com/araihu/goshtoso/components/button"
-	"github.com/araihu/goshtoso/components/card"
-	"github.com/araihu/goshtoso/components/emptystate"
-	"github.com/araihu/goshtoso/components/rating"
+	"luduslog/components/avatar"
+	"luduslog/components/badge"
+	"luduslog/components/button"
 )
 
 // Render returns the markup of a component, ready to insert in a page.
@@ -46,51 +44,39 @@ func render(c templ.Component, children templ.Component) template.HTML {
 	return template.HTML(b.String())
 }
 
-// Avatar renders an initials avatar. The goshtoso image layer needs Alpine.js to
-// show and hide, so the app passes no image yet.
-func Avatar(name string, size string) template.HTML {
-	return Render(avatar.Avatar(avatar.Config{Name: name, Size: avatar.Size(size)}))
+// Avatar renders a user avatar with an initial fallback.
+func Avatar(src, name, size string) template.HTML {
+	return Render(avatarView(src, name, avatarSize(size)))
 }
 
-// Badge renders a small status pill. Tone is one of default, inverse, primary,
-// secondary, info, success, warning, danger.
+// Badge renders a small status pill. Tone is one of default, primary,
+// secondary, info, success, warning or danger.
 func Badge(label, tone string) template.HTML {
-	return Render(badge.Badge(badge.Config{Label: label, Tone: badge.Tone(tone), Size: badge.SizeSM}))
-}
-
-// Stars renders a read-only star row. Value is the number of filled stars.
-func Stars(value, max int, label string) template.HTML {
-	if value <= 0 {
-		return ""
-	}
-	return Render(rating.RatingDisplay(rating.DisplayConfig{
-		Value: value,
-		Max:   max,
-		Label: label,
-		Size:  rating.SizeSM,
-	}))
+	return Render(kindBadge(label, badgeVariant(tone)))
 }
 
 // Empty renders an empty-state panel.
 func Empty(title, description string) template.HTML {
-	return Render(emptystate.EmptyState(emptystate.Config{Title: title, Description: description}))
+	return Render(emptyPanel(title, description))
 }
 
-// Button renders a button with a label. Variant is solid or plain. Tone is one
-// of primary, secondary, alternate, inverse, info, danger, warning, success.
+// Button renders a button with a label. Variant is solid or plain.
 func Button(label, variant, tone string, attrs map[string]any) template.HTML {
-	toneName := button.Tone(tone)
-	if toneName == "" {
-		toneName = button.TonePrimary
+	// The class belongs on the component prop; spreading it as an attribute
+	// would emit a second class attribute.
+	class, _ := attrs["class"].(string)
+	rest := templ.Attributes{}
+	for k, v := range attrs {
+		if k != "class" {
+			rest[k] = v
+		}
 	}
-	opts := []button.Option{button.WithTone(toneName)}
-	if variant == "plain" {
-		opts = append(opts, button.WithAppearance(button.AppearancePlain))
-	}
-	if len(attrs) > 0 {
-		opts = append(opts, button.WithAttrs(templ.Attributes(attrs)))
-	}
-	return RenderWith(button.Button(opts...), templ.Raw(template.HTMLEscapeString(label)))
+	return Render(actionButton(label, buttonVariant(variant, tone), class, rest))
+}
+
+// Scripts renders the shadcn component script tag.
+func Scripts() template.HTML {
+	return Render(scriptsTag())
 }
 
 // CardProps describes a content card.
@@ -107,13 +93,26 @@ type CardProps struct {
 
 // Card renders a card with arbitrary pre-rendered content.
 func Card(p CardProps) template.HTML {
-	return Render(card.Card(card.Config{
-		RootClass:   p.RootClass,
-		Tag:         p.Meta,
-		Title:       p.Title,
-		Body:        templ.Raw(string(p.Body)),
-		Description: "",
-	}))
+	var b strings.Builder
+	b.WriteString(`<div class="card`)
+	if p.RootClass != "" {
+		b.WriteString(" ")
+		b.WriteString(template.HTMLEscapeString(p.RootClass))
+	}
+	b.WriteString(`">`)
+	if p.Meta != "" {
+		b.WriteString(`<div class="muted">`)
+		b.WriteString(template.HTMLEscapeString(p.Meta))
+		b.WriteString(`</div>`)
+	}
+	if p.Title != "" {
+		b.WriteString(`<h3>`)
+		b.WriteString(template.HTMLEscapeString(p.Title))
+		b.WriteString(`</h3>`)
+	}
+	b.WriteString(string(p.Body))
+	b.WriteString(`</div>`)
+	return template.HTML(b.String())
 }
 
 // Identity is a user row: avatar, name and handle.
@@ -127,4 +126,63 @@ func Identity(avatarHTML template.HTML, name, handle string) template.HTML {
 	b.WriteString(template.HTMLEscapeString(handle))
 	b.WriteString(`</div></div></div>`)
 	return template.HTML(b.String())
+}
+
+func avatarSize(size string) avatar.Size {
+	switch size {
+	case "lg", "md":
+		return avatar.SizeLg
+	case "xs", "sm", "":
+		return avatar.SizeSm
+	default:
+		return avatar.SizeDefault
+	}
+}
+
+func badgeVariant(tone string) badge.Variant {
+	switch tone {
+	case "danger", "destructive":
+		return badge.VariantDestructive
+	case "primary":
+		return badge.VariantDefault
+	case "warning":
+		return badge.VariantOutline
+	default:
+		return badge.VariantSecondary
+	}
+}
+
+func buttonVariant(variant, tone string) button.Variant {
+	if variant == "plain" {
+		return button.VariantGhost
+	}
+	switch tone {
+	case "danger", "destructive":
+		return button.VariantDestructive
+	case "warning":
+		return button.VariantOutline
+	case "secondary", "info":
+		return button.VariantSecondary
+	default:
+		return button.VariantDefault
+	}
+}
+
+// initials returns up to two initials for an avatar fallback.
+func initials(name string) string {
+	fields := strings.Fields(name)
+	var b strings.Builder
+	for _, f := range fields {
+		if b.Len() >= 2 {
+			break
+		}
+		r := []rune(f)
+		if len(r) > 0 {
+			b.WriteRune(r[0])
+		}
+	}
+	if b.Len() == 0 {
+		return "?"
+	}
+	return strings.ToUpper(b.String())
 }

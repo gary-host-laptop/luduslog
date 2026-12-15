@@ -3,27 +3,27 @@ package web
 import (
 	"bytes"
 	"html/template"
-	"math"
 	"strings"
 
 	"luduslog/internal/models"
 	"luduslog/internal/ui"
 )
 
-// goshtosoFuncs exposes the goshtoso components to the html/template pages.
-func (s *Server) goshtosoFuncs() template.FuncMap {
+// componentFuncs exposes the shadcn-templ components to the html/template pages.
+func (s *Server) componentFuncs() template.FuncMap {
 	return template.FuncMap{
 		"uiAvatar": func(u *models.User, size string) template.HTML {
 			if size == "" {
 				size = "sm"
 			}
-			return ui.Avatar(displayNameOf(u), size)
+			return ui.Avatar(avatarURL(u), displayNameOf(u), size)
 		},
-		"uiKindBadge":  uiKindBadge,
-		"uiStars":      uiStars,
-		"uiEmpty":      ui.Empty,
-		"uiButton":     ui.Button,
-		"feedComposer": s.feedComposerCard,
+		"uiKindBadge":   uiKindBadge,
+		"uiStars":       uiStars,
+		"uiEmpty":       ui.Empty,
+		"uiButton":      ui.Button,
+		"feedComposer":  s.feedComposerCard,
+		"shadcnScripts": ui.Scripts,
 	}
 }
 
@@ -58,7 +58,7 @@ var kindBadgeLabels = map[string]string{
 	"follow":  "Follow",
 }
 
-// uiKindBadge renders the activity kind as a goshtoso badge.
+// uiKindBadge renders the activity kind as a shadcn badge.
 func uiKindBadge(kind string) template.HTML {
 	label, ok := kindBadgeLabels[kind]
 	if !ok {
@@ -67,22 +67,15 @@ func uiKindBadge(kind string) template.HTML {
 	return ui.Badge(label, kindTones[kind])
 }
 
-// uiStars renders a rating as a goshtoso star row.
+// uiStars renders a rating with the site's star row.
 func uiStars(value float64, scale int) template.HTML {
 	if value <= 0 {
 		return ""
 	}
-	stars := int(math.Round(value / 2))
-	if scale != 10 {
-		stars = int(math.Round(value))
-	}
-	if stars > 5 {
-		stars = 5
-	}
-	return ui.Stars(stars, 5, ratingText(value, scale)+" out of 5")
+	return starsHTML(value, scale)
 }
 
-// feedComposerCard wraps the feed composer form in a goshtoso card.
+// feedComposerCard wraps the feed composer form in a card.
 func (s *Server) feedComposerCard(data feedComposerData) template.HTML {
 	partials, ok := s.pages["partials"]
 	if !ok {
@@ -94,11 +87,13 @@ func (s *Server) feedComposerCard(data feedComposerData) template.HTML {
 		return ""
 	}
 	name := displayNameOf(data.User)
-	identity := ui.Identity(ui.Avatar(name, "md"), name, s.handleFor(data.User))
-	return ui.Card(ui.CardProps{
-		RootClass: "feed-composer-card",
-		Body:      template.HTML(string(identity) + form.String()),
-	})
+	identity := ui.Identity(ui.Avatar(avatarURL(data.User), name, "md"), name, s.handleFor(data.User))
+	var b strings.Builder
+	b.WriteString(`<div class="card feed-composer-card">`)
+	b.WriteString(string(identity))
+	b.WriteString(form.String())
+	b.WriteString(`</div>`)
+	return template.HTML(b.String())
 }
 
 // handleFor renders the fediverse handle used in the composer identity row.

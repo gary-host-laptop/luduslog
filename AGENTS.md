@@ -1,5 +1,18 @@
 # Agent Guidelines
 
+## Build
+
+- UI components live in `components/` and `internal/ui/` as
+  [shadcn-templ](https://shadcn-templ.com) `.templ` files. The generated
+  `*_templ.go` files and the built CSS/JS under `assets/` are committed so a
+  plain `go build ./...` works.
+- After changing `.templ` files or `assets/css/globals.css`, run `task build`
+  (or `go tool templ generate ./components ./internal/ui && npm run build:css &&
+  go build -o luduslog ./cmd/luduslog`). `task css`, `task templ`, `task test`
+  are available too.
+- `internal/web/static/style.css` is the canonical Tokyo Night stylesheet and
+  the parity reference while the shadcn rewrite is in progress.
+
 ## Local preview server
 
 - The local preview runs on `:8099`. After every code, template, or static asset

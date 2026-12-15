@@ -194,7 +194,7 @@ func templateFuncs(s *Server) template.FuncMap {
 		},
 		"agoYear": func(t time.Time) int { return t.Year() },
 	}
-	for name, fn := range s.goshtosoFuncs() {
+	for name, fn := range s.componentFuncs() {
 		funcs[name] = fn
 	}
 	return funcs
