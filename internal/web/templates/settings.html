@@ -6,197 +6,240 @@
     <a href="/settings?tab=account" class="{{if eq .Tab "account"}}on{{end}}">Account</a>
     <a href="/settings?tab=privacy" class="{{if eq .Tab "privacy"}}on{{end}}">Privacy</a>
     <a href="/settings?tab=preferences" class="{{if eq .Tab "preferences"}}on{{end}}">Preferences</a>
-    <a href="/settings?tab=federation" class="{{if eq .Tab "federation"}}on{{end}}">Federation</a>
     <a href="/settings?tab=blocks" class="{{if eq .Tab "blocks"}}on{{end}}">Blocks</a>
     <a href="/settings?tab=folders" class="{{if eq .Tab "folders"}}on{{end}}">Folders</a>
     <a href="/settings?tab=import" class="{{if eq .Tab "import"}}on{{end}}">Import &amp; export</a>
-    <a href="/users/{{.User.Username}}">View profile →</a>
   </nav>
   <div>
     {{if or (eq .Tab "") (eq .Tab "profile")}}
-    <form class="card stack" method="post" action="/settings/profile" enctype="multipart/form-data">
-      <input type="hidden" name="_csrf" value="{{.CSRF}}">
-      <h2>Profile</h2>
-      <div><label for="bio">Bio <span class="muted">(Markdown)</span></label><textarea id="bio" name="bio" rows="4">{{.User.Bio}}</textarea></div>
-      <div class="form-row">
-        <div>
-          <label for="avatar_upload">Avatar <span class="muted">(PNG, JPEG or WebP, 5 MiB max)</span></label>
-          {{if .User.Avatar}}<div class="row mt1"><img class="avatar avatar-md" src="{{avatar .User}}" alt=""><label class="check"><input type="checkbox" name="remove_avatar" value="1"> Remove</label></div>{{end}}
-          <input id="avatar_upload" type="file" name="avatar_upload" accept="image/png,image/jpeg,image/webp">
+    <div class="card stack">
+      <form class="stack" method="post" action="/settings/profile" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        <div class="section-head">
+          <h2 class="mb0">Profile</h2>
+          <button class="btn btn-primary" type="submit">Save</button>
         </div>
         <div>
-          <label for="header_upload">Header image <span class="muted">(PNG, JPEG or WebP, 5 MiB max)</span></label>
-          {{if .User.Header}}<div class="mt1"><img src="{{header .User}}" alt="" style="max-width:240px;border-radius:6px"><br><label class="check"><input type="checkbox" name="remove_header" value="1"> Remove</label></div>{{end}}
-          <input id="header_upload" type="file" name="header_upload" accept="image/png,image/jpeg,image/webp">
+          <label for="display_name">Display name</label>
+          <input id="display_name" type="text" name="display_name" value="{{.User.DisplayName}}" maxlength="50" placeholder="{{.User.Username}}">
+          <div class="field-hint">Optional. Your handle stays {{.User.Username}}.</div>
         </div>
-      </div>
-      <p class="field-hint">Images are cropped and resized locally (512×512 avatar, 1500×500 header), and metadata such as EXIF is removed. Existing external image URLs remain visible until replaced or removed.</p>
-      <div><label for="links">Links <span class="muted">(one per line, optionally site:url)</span></label><textarea id="links" name="links" rows="3">{{range .Links}}{{.Site}}:{{.URL}}
+        <div><label for="bio">Biography <span class="muted">(Markdown)</span></label><textarea id="bio" name="bio" rows="4">{{.User.Bio}}</textarea></div>
+        <div class="form-row settings-media-row">
+          <div class="settings-media-field">
+            <label for="avatar_upload">Profile picture</label>
+            <div class="settings-media-current">
+              {{if .User.Avatar}}
+              <img class="avatar settings-avatar-preview" src="{{avatar .User}}" alt="">
+              <label class="check"><input type="checkbox" name="remove_avatar" value="1"> Remove</label>
+              {{else}}
+              <div class="settings-media-empty settings-media-empty-avatar">No avatar</div>
+              {{end}}
+            </div>
+            <input id="avatar_upload" type="file" name="avatar_upload" accept="image/png,image/jpeg,image/webp">
+          </div>
+          <div class="settings-media-field">
+            <label for="header_upload">Banner</label>
+            <div class="settings-media-current">
+              {{if .User.Header}}
+              <img class="settings-header-preview" src="{{header .User}}" alt="">
+              <label class="check"><input type="checkbox" name="remove_header" value="1"> Remove</label>
+              {{else}}
+              <div class="settings-media-empty">No banner image</div>
+              {{end}}
+            </div>
+            <input id="header_upload" type="file" name="header_upload" accept="image/png,image/jpeg,image/webp">
+          </div>
+        </div>
+        <p class="field-hint">Images are cropped and resized locally (512×512 profile picture, 1500×500 banner), and metadata such as EXIF is removed. Existing external image URLs remain visible until replaced or removed.</p>
+        <div><label for="links">Links <span class="muted">(one per line, optionally site:url)</span></label><textarea id="links" name="links" rows="3">{{range .Links}}{{.Site}}:{{.URL}}
 {{end}}</textarea></div>
-      <label class="check"><input type="checkbox" name="hide_social_graph" value="1" {{if .User.HideSocialGraph}}checked{{end}}> Hide my followers/following lists</label>
-      <label class="check"><input type="checkbox" name="manually_approves" value="1" {{if .User.ManuallyApproves}}checked{{end}}> Manually approve follow requests</label>
-      <div><button class="btn btn-primary" type="submit">Save profile</button></div>
-    </form>
-    <div class="card stack" id="overview-widgets">
-      <h2>Overview widgets</h2>
-      <p class="muted">Choose up to two widgets for the top of your profile Overview. Empty slots render nothing. Your yearly goal (when set), Played, Playing, Backlog and Recent reviews stay fixed below this row.</p>
-      <form class="stack" method="post" action="/settings/overview-widgets">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}">
-        <div class="form-row">
-          <div>
-            <label for="overview_widget_1">Widget slot 1</label>
-            <select id="overview_widget_1" name="overview_widget_1">
-              <option value="" {{if eq .User.OverviewWidget1 ""}}selected{{end}}>None</option>
-              <option value="favourites" {{if eq .User.OverviewWidget1 "favourites"}}selected{{end}}>Favourite games</option>
-              <option value="review" {{if eq .User.OverviewWidget1 "review"}}selected{{end}}>Highlighted review</option>
-              <option value="list" {{if eq .User.OverviewWidget1 "list"}}selected{{end}}>Highlighted list</option>
-            </select>
-          </div>
-          <div>
-            <label for="overview_widget_2">Widget slot 2</label>
-            <select id="overview_widget_2" name="overview_widget_2">
-              <option value="" {{if eq .User.OverviewWidget2 ""}}selected{{end}}>None</option>
-              <option value="favourites" {{if eq .User.OverviewWidget2 "favourites"}}selected{{end}}>Favourite games</option>
-              <option value="review" {{if eq .User.OverviewWidget2 "review"}}selected{{end}}>Highlighted review</option>
-              <option value="list" {{if eq .User.OverviewWidget2 "list"}}selected{{end}}>Highlighted list</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div>
-            <label for="featured_review_id">Highlighted review</label>
-            <select id="featured_review_id" name="featured_review_id">
-              <option value="">No review</option>
-              {{range .FeaturedReviews}}<option value="{{.ID}}" {{if and $.User.FeaturedReviewID (eq (derefInt $.User.FeaturedReviewID) .ID)}}selected{{end}}>{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Game.Title}}{{end}}{{if and .ReviewTitle .Game}} — {{.Game.Title}}{{end}}</option>{{end}}
-            </select>
-          </div>
-          <div>
-            <label for="featured_list_id">Highlighted list</label>
-            <select id="featured_list_id" name="featured_list_id">
-              <option value="">No list</option>
-              {{range .FeaturedLists}}<option value="{{.ID}}" {{if and $.User.FeaturedListID (eq (derefInt $.User.FeaturedListID) .ID)}}selected{{end}}>{{.Title}}{{if .EntryCount}} ({{.EntryCount}} {{plural .EntryCount "game" "games"}}){{end}}</option>{{end}}
-            </select>
-          </div>
-        </div>
-        <div><button class="btn btn-primary" type="submit">Save widgets</button></div>
       </form>
-    </div>
-    <div class="card stack" id="trophy">
-      <h2>Highlighted trophy</h2>
-      <p class="muted">Choose one earned trophy to show on your profile. Selecting “No trophy” clears it.</p>
-      <form class="row" method="post" action="/settings/trophy">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}">
-        <select id="trophy-badge" name="badge" aria-label="Highlighted trophy">
-          <option value="">No trophy</option>
-          {{range .Badges}}<option value="{{.Key}}"{{if eq $.User.FeaturedBadge .Key}} selected{{end}}>{{.Title}}</option>{{end}}
-        </select>
-        <button class="btn btn-sm" type="submit">Save trophy</button>
-      </form>
-      {{if not .Badges}}<p class="field-hint">Earn your first trophy to highlight it here.</p>{{end}}
-    </div>
-    <div class="card" id="favourites">
-      <h2>Favourite games</h2>
-      <p class="muted">Pick up to five games to show on your profile Overview. Favourites are separate from likes.</p>
-      {{if .Favorites}}
-      <form method="post" action="/settings/favourites/reorder" data-favorite-order>
-        <input type="hidden" name="_csrf" value="{{.CSRF}}">
-        <input type="hidden" name="order" value="" data-favorite-order-input>
-      </form>
-      <ul class="fav-manage" data-favorite-list>
-        {{range .Favorites}}
-        <li draggable="true" data-game-id="{{.ID}}">
-          <img class="fav-manage-cover" src="{{cover .}}" alt="">
-          <span class="fav-manage-title">{{.Title}}</span>
-          <span class="fav-manage-actions">
-            <form method="post" action="/settings/favourites/reorder"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{.ID}}"><input type="hidden" name="direction" value="up"><button class="linklike" type="submit" aria-label="Move {{.Title}} up"><i class="ph-light ph-arrow-up icon" aria-hidden="true"></i></button></form>
-            <form method="post" action="/settings/favourites/reorder"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{.ID}}"><input type="hidden" name="direction" value="down"><button class="linklike" type="submit" aria-label="Move {{.Title}} down"><i class="ph-light ph-arrow-down icon" aria-hidden="true"></i></button></form>
-            <form method="post" action="/settings/favourites/remove"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{.ID}}"><button class="linklike" type="submit" aria-label="Remove {{.Title}}">Remove</button></form>
-          </span>
-        </li>
-        {{end}}
-      </ul>
-      <p class="field-hint">Drag to reorder, or use the arrow buttons.</p>
-      {{else}}<p class="muted">No favourites picked yet.</p>{{end}}
-      {{if lt (len .Favorites) 5}}
+
       <hr>
-      <form class="row" method="get" action="/settings#favourites">
-        <input type="hidden" name="tab" value="profile">
-        <input type="search" name="q" value="{{.FavoriteQuery}}" placeholder="Search the catalog">
-        <button class="btn" type="submit">Search</button>
-      </form>
-      {{if .FavoriteQuery}}
-      <div class="fav-results mt1">
-        {{range .FavoriteSearch}}
-        <div class="row between fav-result">
-          <span class="row"><img class="fav-manage-cover" src="{{cover .}}" alt="">{{.Title}}</span>
-          <form method="post" action="/settings/favourites/add"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{.ID}}"><button class="btn btn-sm" type="submit">Add</button></form>
-        </div>
-        {{else}}<p class="muted">No games found.</p>{{end}}
+      <div class="stack" id="overview-widgets">
+        <h2>Overview widgets</h2>
+        <p class="muted">Choose up to two widgets for the top of your profile Overview. Empty slots render nothing. Your yearly goal (when set), Played, Playing, Backlog and Recent reviews stay fixed below this row.</p>
+        <form class="stack" method="post" action="/settings/overview-widgets">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <div class="form-row">
+            <div>
+              <label for="overview_widget_1">Widget slot 1</label>
+              <select id="overview_widget_1" name="overview_widget_1">
+                <option value="" {{if eq .User.OverviewWidget1 ""}}selected{{end}}>None</option>
+                <option value="favourites" {{if eq .User.OverviewWidget1 "favourites"}}selected{{end}}>Favourite games</option>
+                <option value="review" {{if eq .User.OverviewWidget1 "review"}}selected{{end}}>Highlighted review</option>
+                <option value="list" {{if eq .User.OverviewWidget1 "list"}}selected{{end}}>Highlighted list</option>
+              </select>
+            </div>
+            <div>
+              <label for="overview_widget_2">Widget slot 2</label>
+              <select id="overview_widget_2" name="overview_widget_2">
+                <option value="" {{if eq .User.OverviewWidget2 ""}}selected{{end}}>None</option>
+                <option value="favourites" {{if eq .User.OverviewWidget2 "favourites"}}selected{{end}}>Favourite games</option>
+                <option value="review" {{if eq .User.OverviewWidget2 "review"}}selected{{end}}>Highlighted review</option>
+                <option value="list" {{if eq .User.OverviewWidget2 "list"}}selected{{end}}>Highlighted list</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="featured_review_id">Highlighted review</label>
+              <select id="featured_review_id" name="featured_review_id">
+                <option value="">No review</option>
+                {{range .FeaturedReviews}}<option value="{{.ID}}" {{if and $.User.FeaturedReviewID (eq (derefInt $.User.FeaturedReviewID) .ID)}}selected{{end}}>{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Game.Title}}{{end}}{{if and .ReviewTitle .Game}} — {{.Game.Title}}{{end}}</option>{{end}}
+              </select>
+            </div>
+            <div>
+              <label for="featured_list_id">Highlighted list</label>
+              <select id="featured_list_id" name="featured_list_id">
+                <option value="">No list</option>
+                {{range .FeaturedLists}}<option value="{{.ID}}" {{if and $.User.FeaturedListID (eq (derefInt $.User.FeaturedListID) .ID)}}selected{{end}}>{{.Title}}{{if .EntryCount}} ({{.EntryCount}} {{plural .EntryCount "game" "games"}}){{end}}</option>{{end}}
+              </select>
+            </div>
+          </div>
+          <div><button class="btn btn-primary" type="submit">Save</button></div>
+        </form>
       </div>
-      {{end}}
-      {{else}}<p class="field-hint">You have five favourites. Remove one to add another.</p>{{end}}
+
+      <hr>
+      <div class="stack" id="trophy">
+        <h2>Highlighted trophy</h2>
+        <p class="muted">Choose one earned trophy to show on your profile. Selecting “No trophy” clears it.</p>
+        <form class="row" method="post" action="/settings/trophy">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <select id="trophy-badge" name="badge" aria-label="Highlighted trophy">
+            <option value="">No trophy</option>
+            {{range .Badges}}<option value="{{.Key}}"{{if eq $.User.FeaturedBadge .Key}} selected{{end}}>{{.Title}}</option>{{end}}
+          </select>
+          <button class="btn btn-sm" type="submit">Save</button>
+        </form>
+        {{if not .Badges}}<p class="field-hint">Earn your first trophy to highlight it here.</p>{{end}}
+      </div>
+
+      <hr>
+      <div class="stack" id="favourites">
+        <h2>Favourite games</h2>
+        <p class="muted">Pick up to five games to show on your profile Overview.</p>
+
+        {{if lt (len .Favorites) 5}}
+        <div class="game-manager-search" data-favorite-search>
+          <label for="favorite-game-search">Add a game</label>
+          <input id="favorite-game-search" type="search" class="game-picker-search" data-favorite-search-input placeholder="Search games…" autocomplete="off" value="{{.FavoriteQuery}}">
+          <form method="post" action="/settings/favourites/add" data-favorite-add-form class="hidden">
+            <input type="hidden" name="_csrf" value="{{.CSRF}}">
+            <input type="hidden" name="game_id" value="" data-favorite-add-id>
+          </form>
+          <div class="game-picker-results" data-favorite-search-results></div>
+          <form class="row mt1" method="get" action="/settings#favourites" data-favorite-search-fallback>
+            <input type="hidden" name="tab" value="profile">
+            <input type="search" name="q" value="{{.FavoriteQuery}}" placeholder="Search the catalog" aria-label="Search the catalog">
+            <button class="btn" type="submit">Search</button>
+          </form>
+        </div>
+        {{if .FavoriteQuery}}
+        <div class="fav-results">
+          {{range .FavoriteSearch}}
+          <div class="row between fav-result">
+            <span class="row"><img class="fav-manage-cover" src="{{cover .}}" alt="">{{.Title}}</span>
+            <form method="post" action="/settings/favourites/add"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{.ID}}"><button class="btn btn-sm" type="submit">Add</button></form>
+          </div>
+          {{else}}<p class="muted">No games found.</p>{{end}}
+        </div>
+        {{end}}
+        {{end}}
+
+        {{if .Favorites}}
+        <form method="post" action="/settings/favourites/reorder" data-favorite-order>
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <input type="hidden" name="order" value="" data-favorite-order-input>
+        </form>
+        <div class="fav-manage-grid" data-favorite-list>
+          {{range $i, $g := .Favorites}}
+          <div class="fav-manage-tile" draggable="true" data-game-id="{{$g.ID}}">
+            <img class="game-cover" src="{{cover $g}}" alt="">
+            <div class="fav-manage-tile-title" title="{{$g.Title}}">{{$g.Title}}</div>
+            <div class="fav-manage-tile-actions">
+              <form method="post" action="/settings/favourites/reorder"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{$g.ID}}"><input type="hidden" name="direction" value="up"><button class="linklike" type="submit" aria-label="Move {{$g.Title}} left" {{if eq $i 0}}disabled{{end}}><i class="ph-light ph-caret-left icon" aria-hidden="true"></i></button></form>
+              <form method="post" action="/settings/favourites/remove"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{$g.ID}}"><button class="linklike" type="submit" aria-label="Remove {{$g.Title}}"><i class="ph-light ph-x icon" aria-hidden="true"></i></button></form>
+              <form method="post" action="/settings/favourites/reorder"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{$g.ID}}"><input type="hidden" name="direction" value="down"><button class="linklike" type="submit" aria-label="Move {{$g.Title}} right" {{if eq $i (sub (len $.Favorites) 1)}}disabled{{end}}><i class="ph-light ph-caret-right icon" aria-hidden="true"></i></button></form>
+            </div>
+          </div>
+          {{end}}
+        </div>
+        {{else}}
+        <p class="muted">No favourites picked yet.</p>
+        {{end}}
+      </div>
     </div>
     {{else if eq .Tab "account"}}
-    <div class="card">
-      <h2>Account</h2>
-      <p class="muted">Signed in as <strong>{{.User.Username}}</strong> · {{.User.Email}} {{if .User.EmailVerified}}<span class="pill">verified</span>{{else}}<span class="pill">unverified</span>{{end}}</p>
-      <form class="stack mt2" method="post" action="/settings/account">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="username">
-        <div><label for="username">Change username</label><input id="username" type="text" name="username" value="{{.User.Username}}" pattern="[A-Za-z0-9_]+" minlength="3" maxlength="24"><div class="field-hint">Once every 30 days. Your fediverse handle changes with it.</div></div>
-        <div><button class="btn" type="submit">Update username</button></div>
-      </form>
+    <div class="card stack">
+      <div class="stack">
+        <form class="stack" id="account-form" method="post" action="/settings/account">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <div class="section-head">
+            <h2 class="mb0">Account</h2>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </div>
+          <p class="muted">Signed in as <strong>{{displayName .User}}</strong> <span class="muted">({{handle .User}})</span> · {{.User.Email}} {{if .User.EmailVerified}}<span class="pill">verified</span>{{else}}<span class="pill">unverified</span>{{end}}</p>
+          <div class="form-row">
+            <div><label for="email">Email</label><input id="email" type="email" name="email" value="{{.User.Email}}" required></div>
+            <div><label for="current">Current password</label><input id="current" type="password" name="current" required autocomplete="current-password" placeholder="Required to save account changes"></div>
+          </div>
+          <div class="form-row">
+            <div><label for="new-password">New password</label><input id="new-password" type="password" name="password" minlength="10" autocomplete="new-password" placeholder="Leave blank to keep current password"></div>
+            <div><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" name="confirm_password" minlength="10" autocomplete="new-password" placeholder="Repeat new password"></div>
+          </div>
+        </form>
+      </div>
+
       <hr>
-      <form class="stack" method="post" action="/settings/account">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="email">
-        <div><label for="email">Change email</label><input id="email" type="email" name="email" value="{{.User.Email}}"></div>
-        <div><button class="btn" type="submit">Update email</button></div>
-      </form>
+      <div class="stack">
+        <div class="section-head">
+          <h2 class="mb0">Deactivate account</h2>
+          <button class="btn btn-danger" type="submit" form="deactivate-form">Deactivate</button>
+        </div>
+        <p class="muted">Your profile disappears and sessions are signed out. Data is retained; contact the admin to restore or delete it.</p>
+        <form class="row" id="deactivate-form" method="post" action="/settings/deactivate" onsubmit="return confirm('Deactivate your account?')">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <input type="password" name="password" placeholder="Confirm password" required>
+        </form>
+      </div>
+
       <hr>
-      <form class="stack" method="post" action="/settings/account">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="password">
-        <div><label for="current">Current password</label><input id="current" type="password" name="current" required autocomplete="current-password"></div>
-        <div><label for="new-password">New password</label><input id="new-password" type="password" name="password" required minlength="10" autocomplete="new-password"></div>
-        <div><button class="btn" type="submit">Change password</button></div>
-      </form>
-    </div>
-    <div class="card">
-      <h2>Deactivate account</h2>
-      <p class="muted">Your profile disappears and sessions are signed out. Data is retained; contact the admin to restore or delete it.</p>
-      <form class="row" method="post" action="/settings/deactivate" onsubmit="return confirm('Deactivate your account?')">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}">
-        <input type="password" name="password" placeholder="Confirm password" required>
-        <button class="btn btn-danger" type="submit">Deactivate</button>
-      </form>
-    </div>
-    <div class="card">
-      <h2>Permanently delete account</h2>
-      <p class="muted">This cannot be undone. It removes your logs, reviews, comments, lists, library entries, likes, follows and avatar/header uploads. You can <a href="/settings/export">export your data</a> first. Other servers in the fediverse may keep cached copies of content they received.</p>
-      {{if .SoleAdmin}}<div class="alert alert-warn">You are the last active administrator. Promote another account before deleting this one.</div>{{end}}
-      <form class="stack" method="post" action="/settings/delete" onsubmit="return confirm('Permanently delete your account? This cannot be undone.')">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}">
-        <div><label for="delete-password">Current password</label><input id="delete-password" type="password" name="password" required autocomplete="current-password"></div>
-        <div><label for="delete-username">Type <strong>{{.User.Username}}</strong> to confirm</label><input id="delete-username" type="text" name="username" required autocomplete="off" placeholder="{{.User.Username}}"></div>
-        <div><button class="btn btn-danger" type="submit">Delete account permanently</button></div>
-      </form>
+      <div class="stack">
+        <div class="section-head">
+          <h2 class="mb0">Permanently delete account</h2>
+          <button class="btn btn-danger" type="submit" form="delete-account-form">Delete account permanently</button>
+        </div>
+        <p class="muted">This cannot be undone. It removes your logs, reviews, comments, lists, library entries, likes, follows and avatar/header uploads. You can <a href="/settings/export">export your data</a> first. Other servers in the fediverse may keep cached copies of content they received.</p>
+        {{if .SoleAdmin}}<div class="alert alert-warn">You are the last active administrator. Promote another account before deleting this one.</div>{{end}}
+        <form class="stack" id="delete-account-form" method="post" action="/settings/delete" onsubmit="return confirm('Permanently delete your account? This cannot be undone.')">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <div><label for="delete-password">Current password</label><input id="delete-password" type="password" name="password" required autocomplete="current-password"></div>
+          <div><label for="delete-username">Type <strong>{{.User.Username}}</strong> to confirm</label><input id="delete-username" type="text" name="username" required autocomplete="off" placeholder="{{.User.Username}}"></div>
+        </form>
+      </div>
     </div>
     {{else if eq .Tab "privacy"}}
     <form class="card stack" method="post" action="/settings/privacy">
       <input type="hidden" name="_csrf" value="{{.CSRF}}">
-      <h2>Privacy</h2>
-      <label class="check"><input type="checkbox" name="private_profile" value="1" {{if .User.PrivateProfile}}checked{{end}}> Private profile — only approved followers see your logs and lists</label>
-      <label class="check"><input type="checkbox" name="hide_activity" value="1" {{if .User.HideActivity}}checked{{end}}> Hide my activity from public feeds</label>
-      <label class="check"><input type="checkbox" name="hide_social_graph" value="1" {{if .User.HideSocialGraph}}checked{{end}}> Hide followers/following</label>
-      <label class="check"><input type="checkbox" name="manually_approves" value="1" {{if .User.ManuallyApproves}}checked{{end}}> Manually approve follow requests</label>
-      <label class="check"><input type="checkbox" name="adult_optin" value="1" {{if .User.AdultOptIn}}checked{{end}}> Show adult content</label>
-      <div class="form-row">
-        <div><label for="comment_privacy">Who can comment</label><select id="comment_privacy" name="comment_privacy"><option value="everyone" {{if eq .User.CommentPrivacy "everyone"}}selected{{end}}>Everyone</option><option value="friends" {{if eq .User.CommentPrivacy "friends"}}selected{{end}}>Friends</option><option value="none" {{if eq .User.CommentPrivacy "none"}}selected{{end}}>Nobody</option></select></div>
-        <div><label for="note_privacy">Default session note privacy</label><select id="note_privacy" name="note_privacy"><option value="everyone" {{if eq .User.NotePrivacy "everyone"}}selected{{end}}>Everyone</option><option value="friends" {{if eq .User.NotePrivacy "friends"}}selected{{end}}>Friends</option><option value="none" {{if eq .User.NotePrivacy "none"}}selected{{end}}>Private</option></select></div>
+      <div class="section-head">
+        <h2 class="mb0">Privacy</h2>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </div>
+      <div class="activity-visibility">
+        <h3>Profile access</h3>
+        <label class="check"><input type="checkbox" name="private_profile" value="1" {{if .User.PrivateProfile}}checked{{end}}> Private profile — only approved followers see your logs and lists</label>
+        <label class="check"><input type="checkbox" name="manually_approves" value="1" {{if or .User.PrivateProfile .User.ManuallyApproves}}checked{{end}}> Manually approve follow requests</label>
+        <label class="check"><input type="checkbox" name="hide_social_graph" value="1" {{if or .User.PrivateProfile .User.HideSocialGraph}}checked{{end}}> Hide follower and following lists</label>
+        <p class="field-hint">A private profile enables manual approval and hides your follower and following lists automatically.</p>
       </div>
       <div class="activity-visibility">
         <h3>Activity visibility</h3>
-        <p class="field-hint">These settings only affect the activity stream on your profile and the home feed. Your follower and following lists are still governed by “Hide followers/following” above. Hiding likes does not remove them from game like counts. Profile privacy and “Hide my activity” still override these choices.</p>
+        <p class="field-hint">Private means only you. Followers means approved followers. Everyone means anyone on this instance and federated followers. Hiding likes does not remove them from game like counts.</p>
         <div class="activity-visibility-grid">
-          {{range $kind := slice "review" "log" "session" "list" "rating" "like" "shelf" "follow"}}
+          {{range $kind := slice "review" "log" "session" "list" "rating" "like" "shelf"}}
           <div><label for="activity-{{$kind}}">{{kindLabel $kind}}</label><select id="activity-{{$kind}}" name="activity_{{$kind}}">
             <option value="everyone" {{if eq (index $.ActivityVisibility $kind) "everyone"}}selected{{end}}>Everyone</option>
             <option value="followers" {{if eq (index $.ActivityVisibility $kind) "followers"}}selected{{end}}>Followers</option>
@@ -205,49 +248,42 @@
           {{end}}
         </div>
       </div>
-      <div><button class="btn btn-primary" type="submit">Save privacy</button></div>
+      <div class="form-row">
+        <div><label for="comment_privacy">Who can comment</label><select id="comment_privacy" name="comment_privacy"><option value="everyone" {{if eq .User.CommentPrivacy "everyone"}}selected{{end}}>Everyone</option><option value="friends" {{if eq .User.CommentPrivacy "friends"}}selected{{end}}>Friends</option><option value="none" {{if eq .User.CommentPrivacy "none"}}selected{{end}}>Nobody</option></select></div>
+        <div><label for="note_privacy">Default session note privacy</label><select id="note_privacy" name="note_privacy"><option value="everyone" {{if eq .User.NotePrivacy "everyone"}}selected{{end}}>Everyone</option><option value="friends" {{if eq .User.NotePrivacy "friends"}}selected{{end}}>Friends</option><option value="none" {{if eq .User.NotePrivacy "none"}}selected{{end}}>Private</option></select></div>
+      </div>
     </form>
     {{else if eq .Tab "preferences"}}
     <form class="card stack" method="post" action="/settings/preferences">
       <input type="hidden" name="_csrf" value="{{.CSRF}}">
-      <h2>Preferences</h2>
-      <div>
-        <label for="yearly_goal">Yearly goal <span class="muted">(games played)</span></label>
-        <input id="yearly_goal" type="number" name="yearly_goal" min="0" max="10000" value="{{.User.YearlyGoal}}">
-        <div class="field-hint">Set a target for games played this year. Use 0 to hide the goal from your profile.</div>
+      <div class="section-head">
+        <h2 class="mb0">Preferences</h2>
+        <button class="btn btn-primary" type="submit">Save</button>
       </div>
       <div class="form-row">
+        <div>
+          <label for="yearly_goal">Yearly goal <span class="muted">(games played)</span></label>
+          <input id="yearly_goal" type="number" name="yearly_goal" min="0" max="10000" value="{{.User.YearlyGoal}}">
+          <div class="field-hint">Set a target for games played this year. Use 0 to hide the goal from your profile.</div>
+        </div>
         <div><label for="star_scale">Rating scale</label><select id="star_scale" name="star_scale"><option value="5" {{if eq .User.StarScale 5}}selected{{end}}>5 stars</option><option value="10" {{if eq .User.StarScale 10}}selected{{end}}>10 points</option></select></div>
+      </div>
+      <div class="form-row">
         <div><label for="default_played_status">Default played status</label><select id="default_played_status" name="default_played_status">
           {{range $s := slice "played" "completed" "abandoned" "retired" "shelved" "replayed"}}
           <option value="{{$s}}" {{if eq $.User.DefaultPlayedStatus $s}}selected{{end}}>{{playedStatusLabel $s}}</option>
           {{end}}
         </select><div class="field-hint">Used when you create a new log without choosing a status.</div></div>
-        <div><label for="theme">Theme</label><select id="theme" name="theme"><option value="system" {{if eq .User.Theme "system"}}selected{{end}}>Match system</option><option value="dark" {{if eq .User.Theme "dark"}}selected{{end}}>Dark</option><option value="light" {{if eq .User.Theme "light"}}selected{{end}}>Light</option></select></div>
-      </div>
-      <label class="check"><input type="checkbox" name="high_contrast" value="1" {{if .User.HighContrast}}checked{{end}}> High contrast mode</label>
-      <div class="form-row">
-        <div><label for="cover_mode">Covers show</label><select id="cover_mode" name="cover_mode"><option value="any" {{if eq .User.CoverMode "any"}}selected{{end}}>Community covers</option><option value="mine" {{if eq .User.CoverMode "mine"}}selected{{end}}>My covers only</option><option value="none" {{if eq .User.CoverMode "none"}}selected{{end}}>No covers</option></select></div>
         <div><label for="time_display">Playtime display</label><select id="time_display" name="time_display"><option value="always" {{if eq .User.TimeDisplay "always"}}selected{{end}}>Always</option><option value="played" {{if eq .User.TimeDisplay "played"}}selected{{end}}>Only played</option><option value="click" {{if eq .User.TimeDisplay "click"}}selected{{end}}>On click</option></select></div>
       </div>
       <div class="form-row">
-        <div><label for="timezone">Timezone</label><input id="timezone" type="text" name="timezone" value="{{.User.Timezone}}" placeholder="Europe/London"></div>
+        <div><label for="theme">Theme</label><select id="theme" name="theme"><option value="system" {{if eq .User.Theme "system"}}selected{{end}}>Match system</option><option value="dark" {{if eq .User.Theme "dark"}}selected{{end}}>Dark</option><option value="light" {{if eq .User.Theme "light"}}selected{{end}}>Light</option></select></div>
+        <div><label for="cover_mode">Covers show</label><select id="cover_mode" name="cover_mode"><option value="any" {{if eq .User.CoverMode "any"}}selected{{end}}>Community covers</option><option value="mine" {{if eq .User.CoverMode "mine"}}selected{{end}}>My covers only</option><option value="none" {{if eq .User.CoverMode "none"}}selected{{end}}>No covers</option></select></div>
       </div>
-      <label class="check"><input type="checkbox" name="infinite_scroll" value="1" {{if .User.InfiniteScroll}}checked{{end}}> Infinite scroll (htmx)</label>
-      <label class="check"><input type="checkbox" name="fade_played" value="1" {{if .User.FadePlayed}}checked{{end}}> Fade played games in lists</label>
-      <div><button class="btn btn-primary" type="submit">Save preferences</button></div>
-    </form>
-    {{else if eq .Tab "federation"}}
-    <form class="card stack" method="post" action="/settings/federation">
-      <input type="hidden" name="_csrf" value="{{.CSRF}}">
-      <h2>Federation</h2>
-      <p class="muted">Your actor: <code>{{abs (printf "/users/%s" .User.Username)}}</code></p>
-      <label class="check"><input type="checkbox" name="federation" value="1" {{if .User.Federation}}checked{{end}}> Publish my profile over ActivityPub</label>
-      <label class="check"><input type="checkbox" name="fed_statuses" value="1" {{if .User.FedStatuses}}checked{{end}}> Federate shelf and played-status changes</label>
-      <label class="check"><input type="checkbox" name="fed_reviews" value="1" {{if .User.FedReviews}}checked{{end}}> Federate public reviews</label>
-      <label class="check"><input type="checkbox" name="fed_lists" value="1" {{if .User.FedLists}}checked{{end}}> Federate public lists</label>
-      <p class="field-hint">Followers on other servers receive your public reviews, status changes and lists as ActivityPub objects; drafts, private lists and journal-only entries are never published as reviews. Replies and likes federate back to your inbox.</p>
-      <div><button class="btn btn-primary" type="submit">Save federation</button></div>
+      <div class="form-row form-row-checks">
+        <label class="check"><input type="checkbox" name="high_contrast" value="1" {{if .User.HighContrast}}checked{{end}}> High contrast mode</label>
+        <label class="check"><input type="checkbox" name="adult_optin" value="1" {{if .User.AdultOptIn}}checked{{end}}> Show adult content</label>
+      </div>
     </form>
     {{else if eq .Tab "blocks"}}
     <div class="card">
@@ -256,16 +292,19 @@
     </div>
     {{else if eq .Tab "folders"}}
     <div class="card stack">
-      <h2>List folders</h2>
-      <p class="muted">Group your lists on your profile. Deleting a folder leaves its lists alone.</p>
-      <form class="row" method="post" action="/folders/new">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}">
-        <input type="text" name="name" placeholder="New folder name" required maxlength="60">
-        <button class="btn btn-primary btn-sm" type="submit">Create folder</button>
-      </form>
+      <div class="stack">
+        <h2>List folders</h2>
+        <p class="muted">Group your lists on your profile. Deleting a folder leaves its lists alone.</p>
+        <form class="row" method="post" action="/folders/new">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <input type="text" name="name" placeholder="New folder name" required maxlength="60">
+          <button class="btn btn-primary btn-sm" type="submit">Create folder</button>
+        </form>
+      </div>
       {{range .Folders}}
       {{$folder := .}}
-      <div class="card">
+      <hr>
+      <div class="stack">
         <div class="row between">
           <form class="row" method="post" action="/folders/{{.ID}}/rename">
             <input type="hidden" name="_csrf" value="{{$.CSRF}}">
@@ -279,7 +318,7 @@
         </div>
         {{$lists := index $.FolderLists .ID}}
         {{if $lists}}
-        <ul class="fav-manage mt1">
+        <ul class="fav-manage">
           {{range $lists}}
           <li>
             <a href="/users/{{$.User.Username}}/lists/{{.Slug}}">{{.Title}}</a>
@@ -290,9 +329,9 @@
           </li>
           {{end}}
         </ul>
-        {{else}}<p class="muted mt1">No lists in this folder.</p>{{end}}
+        {{else}}<p class="muted">No lists in this folder.</p>{{end}}
         {{if $.MyLists}}
-        <form class="row mt1" method="post" action="/folders/{{.ID}}/lists">
+        <form class="row" method="post" action="/folders/{{.ID}}/lists">
           <input type="hidden" name="_csrf" value="{{$.CSRF}}">
           <select name="list_id" aria-label="List to add">{{range $.MyLists}}<option value="{{.ID}}">{{.Title}}</option>{{end}}</select>
           <button class="btn btn-sm" type="submit">Add list</button>
@@ -302,19 +341,22 @@
       {{else}}<p class="muted">No folders yet.</p>{{end}}
     </div>
     {{else if eq .Tab "import"}}
-    <div class="card">
-      <h2>Export</h2>
-      <p class="muted">Download every log, review, list and library entry. JSON keeps the full structure; CSV is one flat table with a <code>kind</code> column for logs, lists and library rows.</p>
-      <div class="row"><a class="btn" href="/settings/export">Download JSON</a><a class="btn" href="/settings/export?format=csv">Download CSV</a></div>
-    </div>
-    <div class="card">
-      <h2>Import</h2>
-      <p class="muted">Upload a Backloggd JSON or CSV export. Shelf flags, ratings, reviews, dates and playtime are imported. Games already in the catalog link immediately; for a full library, run <code>luduslog import backloggd</code> from the command line so missing games can be fetched from IGDB.</p>
-      <form class="stack" method="post" action="/settings/import" enctype="multipart/form-data">
-        <input type="hidden" name="_csrf" value="{{.CSRF}}">
-        <input type="file" name="file" accept=".json,.csv,application/json,text/csv" required>
-        <div><button class="btn btn-primary" type="submit">Import Backloggd export</button></div>
-      </form>
+    <div class="card stack">
+      <div class="stack">
+        <h2>Export</h2>
+        <p class="muted">Download every log, review, list and library entry. JSON keeps the full structure; CSV is one flat table with a <code>kind</code> column for logs, lists and library rows.</p>
+        <div class="row"><a class="btn" href="/settings/export">Download JSON</a><a class="btn" href="/settings/export?format=csv">Download CSV</a></div>
+      </div>
+      <hr>
+      <div class="stack">
+        <h2>Import</h2>
+        <p class="muted">Upload a Backloggd JSON or CSV export. Shelf flags, ratings, reviews, dates and playtime are imported. Games already in the catalog link immediately; for a full library, run <code>luduslog import backloggd</code> from the command line so missing games can be fetched from IGDB.</p>
+        <form class="stack" method="post" action="/settings/import" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="{{.CSRF}}">
+          <input type="file" name="file" accept=".json,.csv,application/json,text/csv" required>
+          <div><button class="btn btn-primary" type="submit">Import Backloggd export</button></div>
+        </form>
+      </div>
     </div>
     {{end}}
   </div>

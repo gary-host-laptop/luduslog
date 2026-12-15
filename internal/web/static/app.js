@@ -30,6 +30,8 @@
     var quickRateBusy = false;
     var quickRateInputs = Array.prototype.slice.call(quickRateForm.querySelectorAll('input[name="rating"]'));
     var quickRateLabels = Array.prototype.slice.call(quickRateForm.querySelectorAll(".quick-half"));
+    var quickRateReadout = quickRateForm.querySelector("[data-quick-rate-value]");
+    var quickRateScale = quickRateReadout ? (Number(quickRateReadout.getAttribute("data-scale")) || 5) : 5;
     function quickRateValue(el) {
       return Number(el.htmlFor.slice(3));
     }
@@ -39,8 +41,19 @@
       }
       return 0;
     }
+    function quickRateDisplay(value) {
+      if (!value) return "\u2014";
+      var shown = quickRateScale === 10 ? value : value / 2;
+      var max = quickRateScale === 10 ? 10 : 5;
+      shown = Math.round(shown * 10) / 10;
+      return shown + " / " + max;
+    }
+    function showQuickRate(value) {
+      if (quickRateReadout) quickRateReadout.textContent = quickRateDisplay(value);
+    }
     function clearDropping() {
       quickRateLabels.forEach(function (label) { label.classList.remove("dropping"); });
+      showQuickRate(checkedRating());
     }
     function previewDropped(hovered) {
       var current = checkedRating();
@@ -48,6 +61,7 @@
         var value = quickRateValue(label);
         label.classList.toggle("dropping", current > 0 && hovered < current && value > hovered && value <= current);
       });
+      showQuickRate(hovered);
     }
     var quickRateClearSlot = quickRateForm.querySelector(".rating-clear-slot");
     if (quickRateClearSlot) {
@@ -68,11 +82,13 @@
     });
     quickRateInputs.forEach(function (input) {
       input.addEventListener("change", function () {
+        showQuickRate(Number(input.value));
         if (quickRateBusy) return;
         if (quickRateForm.requestSubmit) quickRateForm.requestSubmit();
         else quickRateForm.submit();
       });
     });
+    showQuickRate(checkedRating());
     window.addEventListener("pageshow", function () { quickRateBusy = false; });
   }
 
@@ -209,9 +225,10 @@
     var orderForm = document.querySelector("[data-favorite-order]");
     var orderInput = document.querySelector("[data-favorite-order-input]");
     var dragged = null;
+    var favItem = function (el) { return el && el.closest ? el.closest("[data-game-id]") : null; };
     favList.addEventListener("dragstart", function (evt) {
-      dragged = evt.target.closest("li[data-game-id]");
-      if (!dragged) return;
+      dragged = favItem(evt.target);
+      if (!dragged || !favList.contains(dragged)) return;
       dragged.classList.add("dragging");
       if (evt.dataTransfer) evt.dataTransfer.effectAllowed = "move";
     });
@@ -221,22 +238,98 @@
     });
     favList.addEventListener("dragover", function (evt) {
       evt.preventDefault();
-      var over = evt.target.closest("li[data-game-id]");
-      if (!dragged || !over || over === dragged) return;
+      var over = favItem(evt.target);
+      if (!dragged || !over || over === dragged || !favList.contains(over)) return;
       var rect = over.getBoundingClientRect();
-      var after = (evt.clientY - rect.top) > rect.height / 2;
+      var horizontal = rect.width > rect.height;
+      var after = horizontal ? ((evt.clientX - rect.left) > rect.width / 2) : ((evt.clientY - rect.top) > rect.height / 2);
       favList.insertBefore(dragged, after ? over.nextSibling : over);
     });
     favList.addEventListener("drop", function (evt) {
       evt.preventDefault();
       if (!orderForm || !orderInput) return;
-      var ids = Array.prototype.map.call(favList.querySelectorAll("li[data-game-id]"), function (li) {
-        return li.getAttribute("data-game-id");
-      });
+      var ids = Array.prototype.map.call(favList.querySelectorAll("[data-game-id]"), function (el) {
+        return el.getAttribute("data-game-id");
+      }).filter(Boolean);
       orderInput.value = ids.join(",");
       orderForm.submit();
     });
   }
+
+  // Favourite search: dropdown with covers, click adds immediately.
+  document.querySelectorAll("[data-favorite-search]").forEach(function (wrap) {
+    var input = wrap.querySelector("[data-favorite-search-input]");
+    var results = wrap.querySelector("[data-favorite-search-results]");
+    var addForm = wrap.querySelector("[data-favorite-add-form]");
+    var addID = wrap.querySelector("[data-favorite-add-id]");
+    var fallback = wrap.querySelector("[data-favorite-search-fallback]");
+    if (!input || !results || !addForm || !addID) return;
+    if (fallback) fallback.hidden = true;
+    var timer = null;
+    var controller = null;
+
+    var clear = function () { results.innerHTML = ""; };
+    var render = function (items) {
+      clear();
+      if (!items || items.length === 0) {
+        if (input.value.trim().length < 2) return;
+        var empty = document.createElement("div");
+        empty.className = "muted";
+        empty.textContent = "No games found.";
+        results.appendChild(empty);
+        return;
+      }
+      items.forEach(function (g) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "game-pick-result";
+        var img = document.createElement("img");
+        img.className = "game-pick-cover";
+        img.src = g.Cover || "";
+        img.alt = "";
+        var meta = document.createElement("span");
+        meta.className = "game-pick-meta";
+        var title = document.createElement("strong");
+        title.textContent = g.Title || "";
+        meta.appendChild(title);
+        if (g.ReleaseYear) {
+          var year = document.createElement("span");
+          year.className = "muted";
+          year.textContent = String(g.ReleaseYear);
+          meta.appendChild(year);
+        }
+        btn.appendChild(img);
+        btn.appendChild(meta);
+        btn.addEventListener("click", function () {
+          addID.value = String(g.ID || "");
+          if (addID.value) addForm.submit();
+        });
+        results.appendChild(btn);
+      });
+    };
+
+    input.addEventListener("input", function () {
+      var q = input.value.trim();
+      if (timer) clearTimeout(timer);
+      if (controller) { controller.abort(); controller = null; }
+      if (q.length < 2) { clear(); return; }
+      timer = setTimeout(function () {
+        controller = new AbortController();
+        fetch("/lists/game-search?q=" + encodeURIComponent(q), {
+          headers: { "Accept": "application/json" },
+          signal: controller.signal
+        }).then(function (res) { return res.ok ? res.json() : []; })
+          .then(render)
+          .catch(function (err) { if (err && err.name !== "AbortError") clear(); });
+      }, 220);
+    });
+    input.addEventListener("keydown", function (evt) {
+      if (evt.key === "Escape") { clear(); input.blur(); }
+    });
+    document.addEventListener("click", function (evt) {
+      if (!wrap.contains(evt.target)) clear();
+    });
+  });
 
   // Related-games tabs: without JS the section lists every group under its
   // heading; with it only the selected tab's group is visible.
@@ -464,8 +557,13 @@
       var hiddenMin = range.querySelector("[data-rating-min]");
       var hiddenMax = range.querySelector("[data-rating-max]");
       var ratingLabel = gamesForm.querySelector("[data-rating-label]");
+      var gamesScale = Number(gamesForm.getAttribute("data-rating-scale")) || 5;
       var lo = parseFloat(rangeMin.min) || 0;
       var hi = parseFloat(rangeMax.max) || 5;
+      var ratingNumber = function (value) {
+        var n = gamesScale === 10 ? value * 2 : value;
+        return Math.round(n * 10) / 10;
+      };
       var syncRange = function (active) {
         var min = parseFloat(rangeMin.value);
         var max = parseFloat(rangeMax.value);
@@ -484,10 +582,11 @@
         if (hiddenMin) hiddenMin.value = min > lo ? String(min * 2) : "";
         if (hiddenMax) hiddenMax.value = max < hi ? String(max * 2) : "";
         if (ratingLabel) {
+          var unit = gamesScale === 10 ? "" : "★";
           if (min === lo && max === hi) ratingLabel.textContent = "";
-          else if (max === hi) ratingLabel.textContent = min + "★+";
-          else if (min === max) ratingLabel.textContent = min + "★";
-          else ratingLabel.textContent = min + "–" + max + "★";
+          else if (max === hi) ratingLabel.textContent = ratingNumber(min) + "+";
+          else if (min === max) ratingLabel.textContent = ratingNumber(min) + unit;
+          else ratingLabel.textContent = ratingNumber(min) + "–" + ratingNumber(max) + unit;
         }
       };
       [rangeMin, rangeMax].forEach(function (input) {
@@ -1201,7 +1300,312 @@
     if (message && !window.confirm(message)) evt.preventDefault();
   }, true);
 
-  // Game picker used by the list forms.
+  // List game manager: staged add/remove of multiple games on list create/edit.
+  document.querySelectorAll("[data-game-manager]").forEach(function (manager) {
+    var rows = manager.querySelector("[data-game-manager-rows]");
+    var input = manager.querySelector("[data-game-manager-input]");
+    var results = manager.querySelector("[data-game-manager-results]");
+    var empty = manager.querySelector("[data-game-manager-empty]");
+    var error = manager.querySelector("[data-game-manager-error]");
+    var form = manager.closest("form");
+    if (!rows || !input || !results) return;
+    var timer = null;
+    var controller = null;
+
+    var ids = function () {
+      return Array.prototype.slice.call(rows.querySelectorAll('input[name="game_id"]')).map(function (el) {
+        return String(el.value || "");
+      }).filter(Boolean);
+    };
+    var sync = function () {
+      var has = ids().length > 0;
+      if (empty) empty.hidden = has;
+      if (error && has) { error.hidden = true; error.textContent = ""; }
+    };
+    var esc = function (s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;");
+    };
+    var addGame = function (game) {
+      var id = String(game.ID || game.id || "");
+      if (!id || ids().indexOf(id) !== -1) {
+        results.innerHTML = "";
+        input.value = "";
+        return;
+      }
+      var title = game.Title || game.title || "";
+      var cover = game.Cover || game.cover_url || game.cover || "";
+      var year = game.ReleaseYear || game.release_year || game.year || "";
+      var row = document.createElement("div");
+      row.className = "game-manager-row";
+      row.setAttribute("data-game-row", "");
+      row.setAttribute("data-game-id", id);
+      row.innerHTML =
+        '<input type="hidden" name="game_id" value="' + esc(id) + '">' +
+        '<img class="game-pick-cover" src="' + esc(cover) + '" alt="">' +
+        '<div class="game-pick-meta">' +
+          '<strong></strong>' +
+          (year ? '<span class="muted"></span>' : '') +
+        '</div>' +
+        '<button type="button" class="linklike" data-game-remove>Remove</button>';
+      row.querySelector("strong").textContent = title;
+      var yearEl = row.querySelector(".muted");
+      if (yearEl) yearEl.textContent = String(year);
+      rows.appendChild(row);
+      results.innerHTML = "";
+      input.value = "";
+      sync();
+      input.focus();
+    };
+
+    var search = function () {
+      var q = input.value.trim();
+      if (q.length < 2) { results.innerHTML = ""; return; }
+      if (controller && controller.abort) controller.abort();
+      controller = window.AbortController ? new AbortController() : null;
+      fetch("/lists/game-search?q=" + encodeURIComponent(q), {
+        credentials: "same-origin",
+        headers: { "Accept": "application/json" },
+        signal: controller ? controller.signal : undefined
+      }).then(function (resp) { return resp.json(); }).then(function (items) {
+        if (!Array.isArray(items) || !items.length) {
+          results.innerHTML = '<p class="muted" style="padding:.5rem .1rem 0">No matching games.</p>';
+          return;
+        }
+        results.innerHTML = '<div class="game-pick-results">' + items.map(function (game) {
+          var year = game.ReleaseYear || "";
+          return '<button type="button" class="game-pick-result" data-game-pick-json="1"' +
+            ' data-game-id="' + esc(game.ID) + '"' +
+            ' data-game-slug="' + esc(game.Slug || "") + '"' +
+            ' data-game-title="' + esc(game.Title || "") + '"' +
+            ' data-game-cover="' + esc(game.Cover || "") + '"' +
+            ' data-game-year="' + esc(year) + '">' +
+            '<img class="game-pick-cover" src="' + esc(game.Cover || "") + '" alt="">' +
+            '<span class="game-pick-meta"><strong>' + esc(game.Title || "") + '</strong>' +
+            (year ? '<span class="muted">' + esc(year) + '</span>' : '') +
+            '</span></button>';
+        }).join("") + '</div>';
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        results.innerHTML = '<p class="muted">Search failed. Try again.</p>';
+      });
+    };
+
+    input.addEventListener("input", function () {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(search, 220);
+    });
+    input.addEventListener("keydown", function (evt) {
+      if (evt.key === "Escape") { results.innerHTML = ""; input.blur(); }
+    });
+    results.addEventListener("click", function (evt) {
+      var button = evt.target.closest("[data-game-pick], [data-game-pick-json]");
+      if (!button) return;
+      addGame({
+        ID: button.getAttribute("data-game-id"),
+        Title: button.getAttribute("data-game-title"),
+        Slug: button.getAttribute("data-game-slug"),
+        Cover: button.getAttribute("data-game-cover"),
+        ReleaseYear: button.getAttribute("data-game-year")
+      });
+    });
+    manager.addEventListener("click", function (evt) {
+      var remove = evt.target.closest("[data-game-remove]");
+      if (!remove) return;
+      var row = remove.closest("[data-game-row]");
+      if (row) row.remove();
+      sync();
+    });
+    document.addEventListener("click", function (evt) {
+      if (!manager.contains(evt.target)) results.innerHTML = "";
+    });
+    if (form) {
+      form.addEventListener("submit", function (evt) {
+        if (ids().length > 0) return;
+        if (form.getAttribute("data-mode") === "edit") {
+          if (window.confirm("This list has no games. Saving will delete the list. Continue?")) return;
+          evt.preventDefault();
+          return;
+        }
+        evt.preventDefault();
+        if (error) {
+          error.textContent = "Add at least one game before saving this list.";
+          error.hidden = false;
+        }
+        input.focus();
+      });
+    }
+    sync();
+  });
+
+  // List page: sort/direction selects navigate to their selected URL.
+  document.querySelectorAll("[data-list-nav]").forEach(function (el) {
+    el.addEventListener("change", function () {
+      if (el.value) window.location.href = el.value;
+    });
+  });
+
+  // List editor: direction doesn't apply to user-order sorting.
+  document.querySelectorAll("[data-sort-select]").forEach(function (sel) {
+    var form = sel.closest("form");
+    var dir = form ? form.querySelector("[data-sort-dir]") : null;
+    if (!dir) return;
+    var sync = function () {
+      var userOrder = sel.value === "user";
+      dir.disabled = userOrder;
+      if (userOrder) dir.value = "asc";
+    };
+    sel.addEventListener("change", sync);
+    sync();
+  });
+
+  // List editor game manager: search, add, remove, drag reorder and submit.
+  document.querySelectorAll("[data-game-manager]").forEach(function (manager) {
+    var form = manager.closest("form");
+    var rows = manager.querySelector("[data-game-manager-rows]");
+    var input = manager.querySelector("[data-game-manager-input]");
+    var results = manager.querySelector("[data-game-manager-results]");
+    var empty = manager.querySelector("[data-game-manager-empty]");
+    var error = manager.querySelector("[data-game-manager-error]");
+    if (!rows || !input || !results) return;
+    var timer = null;
+    var controller = null;
+    var dragged = null;
+
+    var ids = function () {
+      return Array.prototype.map.call(rows.querySelectorAll('input[name="game_id"]'), function (el) { return el.value; })
+        .filter(function (v) { return v && v !== "0"; });
+    };
+    var sync = function () {
+      var count = rows.querySelectorAll("[data-game-row]").length;
+      if (empty) empty.hidden = count > 0;
+      if (error && count > 0) { error.hidden = true; error.textContent = ""; }
+    };
+    var esc = function (v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    };
+    var addGame = function (item) {
+      var id = String(item.ID || item.id || "");
+      if (!id || id === "0") return;
+      if (ids().indexOf(id) !== -1) { input.value = ""; results.innerHTML = ""; return; }
+      var title = item.Title || item.title || "Untitled";
+      var cover = item.Cover || item.cover || item.cover_url || "/static/placeholder.svg";
+      var year = item.ReleaseYear || item.release_year || item.year || "";
+      var row = document.createElement("div");
+      row.className = "list-game-tile";
+      row.setAttribute("data-game-row", "");
+      row.setAttribute("data-game-id", id);
+      row.setAttribute("draggable", "true");
+      row.innerHTML =
+        '<input type="hidden" name="game_id" value="' + esc(id) + '">' +
+        '<div class="list-game-tile-cover"><img class="game-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
+        '<button type="button" class="list-game-tile-remove linklike" data-game-remove aria-label="Remove">Remove</button></div>' +
+        '<div class="list-game-tile-meta"><strong class="list-game-tile-title"></strong><span class="muted"></span></div>';
+      row.querySelector(".list-game-tile-title").textContent = title;
+      row.querySelector("[data-game-remove]").setAttribute("aria-label", "Remove " + title);
+      var yearEl = row.querySelector(".muted");
+      if (year) { yearEl.textContent = String(year); } else { yearEl.remove(); }
+      rows.appendChild(row);
+      input.value = "";
+      results.innerHTML = "";
+      sync();
+    };
+    var search = function () {
+      var q = input.value.trim();
+      if (q.length < 2) { results.innerHTML = ""; return; }
+      if (controller && controller.abort) controller.abort();
+      controller = window.AbortController ? new AbortController() : null;
+      fetch("/lists/game-search?q=" + encodeURIComponent(q), {
+        credentials: "same-origin",
+        headers: { "Accept": "text/html" },
+        signal: controller ? controller.signal : undefined
+      }).then(function (resp) { return resp.text(); }).then(function (html) {
+        results.innerHTML = html;
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        results.innerHTML = '<p class="game-picker-empty muted">Search failed. Try again.</p>';
+      });
+    };
+
+    input.addEventListener("input", function () {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(search, 220);
+    });
+    input.addEventListener("keydown", function (evt) {
+      if (evt.key === "Escape") { results.innerHTML = ""; input.blur(); }
+    });
+    results.addEventListener("click", function (evt) {
+      var button = evt.target.closest("[data-game-pick], [data-game-pick-json]");
+      if (!button) return;
+      addGame({
+        ID: button.getAttribute("data-game-id"),
+        Title: button.getAttribute("data-game-title"),
+        Slug: button.getAttribute("data-game-slug"),
+        Cover: button.getAttribute("data-game-cover"),
+        ReleaseYear: button.getAttribute("data-game-year")
+      });
+    });
+    manager.addEventListener("click", function (evt) {
+      var remove = evt.target.closest("[data-game-remove]");
+      if (!remove) return;
+      var row = remove.closest("[data-game-row]");
+      if (row) row.remove();
+      sync();
+    });
+    rows.addEventListener("dragstart", function (evt) {
+      dragged = evt.target.closest("[data-game-row]");
+      if (!dragged) return;
+      dragged.classList.add("dragging");
+      if (evt.dataTransfer) {
+        evt.dataTransfer.effectAllowed = "move";
+        evt.dataTransfer.setData("text/plain", dragged.getAttribute("data-game-id") || "");
+      }
+    });
+    rows.addEventListener("dragend", function () {
+      if (dragged) dragged.classList.remove("dragging");
+      rows.querySelectorAll(".drag-over").forEach(function (el) { el.classList.remove("drag-over"); });
+      dragged = null;
+    });
+    rows.addEventListener("dragover", function (evt) {
+      if (!dragged) return;
+      evt.preventDefault();
+      var over = evt.target.closest("[data-game-row]");
+      rows.querySelectorAll(".drag-over").forEach(function (el) { if (el !== over) el.classList.remove("drag-over"); });
+      if (!over || over === dragged) return;
+      over.classList.add("drag-over");
+      var rect = over.getBoundingClientRect();
+      var after = (evt.clientX - rect.left) > (rect.width / 2);
+      rows.insertBefore(dragged, after ? over.nextSibling : over);
+    });
+    rows.addEventListener("drop", function (evt) {
+      if (!dragged) return;
+      evt.preventDefault();
+      rows.querySelectorAll(".drag-over").forEach(function (el) { el.classList.remove("drag-over"); });
+    });
+    document.addEventListener("click", function (evt) {
+      if (!manager.contains(evt.target)) results.innerHTML = "";
+    });
+    if (form) {
+      form.addEventListener("submit", function (evt) {
+        if (ids().length > 0) return;
+        if (form.getAttribute("data-mode") === "edit") {
+          if (window.confirm("This list has no games. Saving will delete the list. Continue?")) return;
+          evt.preventDefault();
+          return;
+        }
+        evt.preventDefault();
+        if (error) {
+          error.textContent = "Add at least one game before saving this list.";
+          error.hidden = false;
+        }
+        input.focus();
+      });
+    }
+    sync();
+  });
+
+  // Game picker used by the list page add-game form.
   document.querySelectorAll("[data-game-picker]").forEach(function (picker) {
     var hidden = picker.querySelector("[data-game-picker-id]");
     var input = picker.querySelector("[data-game-picker-input]");

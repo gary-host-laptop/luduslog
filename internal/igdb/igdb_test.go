@@ -31,9 +31,15 @@ func TestMapGameCompleteMetadata(t *testing.T) {
 			Developer bool `json:"developer"`
 			Publisher bool `json:"publisher"`
 			Company   struct {
-				Name string `json:"name"`
+				Name    string `json:"name"`
+				Country int    `json:"country"`
 			} `json:"company"`
-		}{},
+		}{
+			{Developer: true, Company: struct {
+				Name    string `json:"name"`
+				Country int    `json:"country"`
+			}{Name: "Maddy Makes Games", Country: 840}},
+		},
 	}
 	g := mapGame(r)
 	if g.IGDBID != 1029 || g.Slug != "celeste" || g.Category != "main_game" {
@@ -50,6 +56,12 @@ func TestMapGameCompleteMetadata(t *testing.T) {
 	}
 	if g.Franchise != "Celeste Collection" || len(g.Tags) != 2 || len(g.Modes) != 1 {
 		t.Fatalf("collection/tag/mode mapping failed: %+v", g)
+	}
+	if len(g.Genres) != 1 || g.Genres[0] != "Platformer" {
+		t.Fatalf("genres not tracked separately: %+v", g.Genres)
+	}
+	if len(g.Companies) != 1 || g.Companies[0].Country != 840 || g.Companies[0].Role != "developer" {
+		t.Fatalf("company country not mapped: %+v", g.Companies)
 	}
 	if len(g.Screenshots) != 1 || g.Screenshots[0] != "https://images.igdb.com/t_screenshot_big/shot.jpg" {
 		t.Fatalf("screenshot URL: %+v", g.Screenshots)

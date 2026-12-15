@@ -120,6 +120,7 @@ type Page struct {
 	CanEditCatalog bool
 	SearchQuery    string
 	SearchTab      string
+	StarScale      int
 }
 
 type Flash struct {
@@ -133,6 +134,10 @@ func (s *Server) page(r *http.Request, title string) Page {
 	unread := 0
 	if u != nil {
 		unread = s.st.UnreadNotifications(r.Context(), u.ID)
+	}
+	scale := 5
+	if u != nil && u.StarScale == 10 {
+		scale = 10
 	}
 	return Page{
 		Title:          title,
@@ -148,6 +153,8 @@ func (s *Server) page(r *http.Request, title string) Page {
 		CanModerate:    u.CanModerate(),
 		CanEditCatalog: u.CanEditCatalog(),
 		SearchQuery:    r.URL.Query().Get("q"),
+		SearchTab:      r.URL.Query().Get("type"),
+		StarScale:      scale,
 	}
 }
 

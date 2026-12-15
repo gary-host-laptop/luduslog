@@ -1,11 +1,15 @@
 // Package models holds the plain structs shared by the store and the web layer.
 package models
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 type User struct {
 	ID                  int64
 	Username            string
+	DisplayName         string
 	Email               string
 	EmailVerified       bool
 	Approved            bool
@@ -16,9 +20,7 @@ type User struct {
 	Role                string // user | mod | admin
 	CreatedAt           time.Time
 	DeactivatedAt       *time.Time
-	LastUsernameChange  *time.Time
 	PrivateProfile      bool
-	HideActivity        bool
 	ManuallyApproves    bool
 	HideSocialGraph     bool
 	AdultOptIn          bool
@@ -41,11 +43,17 @@ type User struct {
 	OverviewWidget2     string
 	FeaturedReviewID    *int64
 	FeaturedListID      *int64
-	Federation          bool
-	FedStatuses         bool
-	FedReviews          bool
-	FedLists            bool
 	RemoteActor         string
+}
+
+func (u *User) DisplayNameOrUsername() string {
+	if u == nil {
+		return ""
+	}
+	if n := strings.TrimSpace(u.DisplayName); n != "" {
+		return n
+	}
+	return u.Username
 }
 
 func (u *User) IsAdmin() bool { return u != nil && u.Role == "admin" }
@@ -111,6 +119,7 @@ type Game struct {
 	SyncedAt      *time.Time
 	Platforms     []Platform
 	Tags          []string
+	Genres        []string
 	Modes         []string
 	Companies     []CompanyRole
 	Screenshots   []string
@@ -140,8 +149,9 @@ func (t *TimeToBeat) HasData() bool {
 }
 
 type CompanyRole struct {
-	Name string
-	Role string // developer | publisher | porting | supporting
+	Name    string
+	Role    string // developer | publisher | porting | supporting
+	Country int    // ISO 3166-1 numeric code, 0 when unknown
 }
 
 type Platform struct {
@@ -279,12 +289,14 @@ type List struct {
 }
 
 type ListEntry struct {
-	ListID   int64
-	GameID   int64
-	Game     *Game
-	Position int
-	Note     string
-	AddedAt  time.Time
+	ListID        int64
+	GameID        int64
+	Game          *Game
+	Position      int
+	Note          string
+	AddedAt       time.Time
+	OwnerRating   float64
+	OwnerPlaytime float64
 }
 
 type Folder struct {
@@ -376,6 +388,7 @@ type TimelineItem struct {
 	CanModerate     bool
 	CanReply        bool
 	Path            string
+	StarScale       int
 }
 
 // Post is the canonical, interactable feed object. SubjectType/SubjectID

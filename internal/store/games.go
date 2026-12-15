@@ -126,15 +126,32 @@ func (s *Store) GameDetail(ctx context.Context, g *models.Game) (*models.Game, e
 		return out
 	}
 	g.Tags = loadStrings("game_tags", "tag")
+	loadTagKind := func(kind string) []string {
+		r, err := s.DB.QueryContext(ctx, `SELECT tag FROM game_tags WHERE game_id=? AND kind=? ORDER BY 1`, g.ID, kind)
+		if err != nil {
+			return nil
+		}
+		defer r.Close()
+		var out []string
+		for r.Next() {
+			var v string
+			if err := r.Scan(&v); err != nil {
+				continue
+			}
+			out = append(out, v)
+		}
+		return out
+	}
+	g.Genres = loadTagKind("genre")
 	g.Modes = loadStrings("game_modes", "mode")
 	g.AltNames = loadStrings("game_alt_names", "name")
-	crows, err := s.DB.QueryContext(ctx, `SELECT name,role FROM game_companies WHERE game_id=? ORDER BY role,name`, g.ID)
+	crows, err := s.DB.QueryContext(ctx, `SELECT name,role,country FROM game_companies WHERE game_id=? ORDER BY role,name`, g.ID)
 	if err != nil {
 		return g, err
 	}
 	for crows.Next() {
 		var c models.CompanyRole
-		if err := crows.Scan(&c.Name, &c.Role); err != nil {
+		if err := crows.Scan(&c.Name, &c.Role, &c.Country); err != nil {
 			continue
 		}
 		g.Companies = append(g.Companies, c)
@@ -709,6 +726,21 @@ func (s *Store) SaveGame(ctx context.Context, g *models.Game) (*models.Game, err
 		return nil, fmt.Errorf("games: could not resolve id for %q", g.Title)
 	}
 	g.ID = id
+	// Preserve tag provenance (genre/theme) across a refresh. IGDB genres are
+	// explicitly marked below; everything else keeps the kind it already had.
+	tagKinds := map[string]string{}
+	if rows, err := tx.QueryContext(ctx, `SELECT tag,kind FROM game_tags WHERE game_id=?`, id); err == nil {
+		for rows.Next() {
+			var tag, kind string
+			if rows.Scan(&tag, &kind) == nil {
+				tagKinds[tag] = kind
+			}
+		}
+		rows.Close()
+	}
+	for _, v := range g.Genres {
+		tagKinds[v] = "genre"
+	}
 	for _, table := range []string{"game_platforms", "game_tags", "game_modes", "game_companies", "game_alt_names", "game_release_dates"} {
 		tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE game_id=?`, id)
 	}
@@ -724,13 +756,17 @@ func (s *Store) SaveGame(ctx context.Context, g *models.Game) (*models.Game, err
 		}
 	}
 	for _, v := range g.Tags {
-		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_tags(game_id,tag,kind) VALUES(?,?,?)`, id, v, "tag")
+		kind := tagKinds[v]
+		if kind == "" {
+			kind = "tag"
+		}
+		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_tags(game_id,tag,kind) VALUES(?,?,?)`, id, v, kind)
 	}
 	for _, v := range g.Modes {
 		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_modes(game_id,mode) VALUES(?,?)`, id, v)
 	}
 	for _, c := range g.Companies {
-		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_companies(game_id,name,role) VALUES(?,?,?)`, id, c.Name, c.Role)
+		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_companies(game_id,name,role,country) VALUES(?,?,?,?)`, id, c.Name, c.Role, c.Country)
 	}
 	for _, v := range g.AltNames {
 		tx.ExecContext(ctx, `INSERT OR IGNORE INTO game_alt_names(game_id,name) VALUES(?,?)`, id, v)

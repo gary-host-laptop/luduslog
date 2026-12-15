@@ -89,9 +89,9 @@ func TestCanonicalListCardSlots(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// The home page moved to the templ views and has its own list card.
 	pages := []string{
 		"/lists",
-		"/",
 		"/search?q=Discovery&tab=lists",
 		"/users/cardowner?tab=lists",
 	}

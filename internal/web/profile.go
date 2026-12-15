@@ -140,7 +140,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, r, err)
 		return
 	}
-	if acceptsActivityJSON(r) && p.Federation {
+	if acceptsActivityJSON(r) {
 		s.apActor(w, r, p)
 		return
 	}
@@ -631,7 +631,7 @@ func (s *Server) reviewPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	viewer := currentUser(r)
-	if l.User.PrivateProfile && (viewer == nil || (viewer.ID != l.UserID && !(func() bool { ok, _ := s.st.IsFollowing(r.Context(), viewer.ID, l.UserID); return ok })())) {
+	if !s.canViewPrivateProfile(r, l.User, viewer) {
 		s.notFound(w, r)
 		return
 	}
@@ -716,6 +716,22 @@ func (s *Server) followingPage(w http.ResponseWriter, r *http.Request) {
 	s.followList(w, r, false)
 }
 
+// canViewPrivateProfile reports whether viewer may see a private profile's
+// content. Owners and approved followers qualify; pending requests do not.
+func (s *Server) canViewPrivateProfile(r *http.Request, owner *models.User, viewer *models.User) bool {
+	if owner == nil || !owner.PrivateProfile {
+		return true
+	}
+	if viewer == nil {
+		return false
+	}
+	if viewer.ID == owner.ID {
+		return true
+	}
+	ok, approved := s.st.IsFollowing(r.Context(), viewer.ID, owner.ID)
+	return ok && approved
+}
+
 func (s *Server) followList(w http.ResponseWriter, r *http.Request, followers bool) {
 	p, err := s.st.UserByUsername(r.Context(), r.PathValue("name"))
 	if err != nil {
@@ -723,7 +739,12 @@ func (s *Server) followList(w http.ResponseWriter, r *http.Request, followers bo
 		return
 	}
 	viewer := currentUser(r)
-	if p.HideSocialGraph && (viewer == nil || viewer.ID != p.ID) {
+	allowed := viewer != nil && viewer.ID == p.ID
+	if !allowed && p.PrivateProfile && viewer != nil {
+		ok, approved := s.st.IsFollowing(r.Context(), viewer.ID, p.ID)
+		allowed = ok && approved
+	}
+	if (p.HideSocialGraph || p.PrivateProfile) && !allowed {
 		s.render(w, r, "message", struct {
 			Page
 			Message string
@@ -826,7 +847,7 @@ func (s *Server) statsPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	viewer := currentUser(r)
-	if p.PrivateProfile && (viewer == nil || viewer.ID != p.ID) {
+	if !s.canViewPrivateProfile(r, p, viewer) {
 		s.notFound(w, r)
 		return
 	}
@@ -849,7 +870,7 @@ func (s *Server) yearPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	viewer := currentUser(r)
-	if p.PrivateProfile && (viewer == nil || viewer.ID != p.ID) {
+	if !s.canViewPrivateProfile(r, p, viewer) {
 		s.notFound(w, r)
 		return
 	}

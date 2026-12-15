@@ -2,6 +2,7 @@ package web
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -13,18 +14,37 @@ import (
 
 type listData struct {
 	Page
-	List      *models.List
-	Entries   []models.ListEntry
-	IsOwner   bool
-	Liked     bool
-	Games     []models.Game
-	Note      string
-	Error     string
-	Action    string
-	Folders   []models.Folder
-	Query     string
-	Results   []models.Game
-	PublicURL string
+	List        *models.List
+	Entries     []models.ListEntry
+	IsOwner     bool
+	Liked       bool
+	Games       []models.Game
+	Note        string
+	Error       string
+	Action      string
+	Folders     []models.Folder
+	Query       string
+	Results     []models.Game
+	PublicURL   string
+	View        string
+	Sort        string
+	Dir         string
+	SortOptions []sortLink
+	ViewOptions []listViewOption
+	DirOptions  []listViewOption
+	Played      map[int64]bool
+	PlayedCount int
+	ProgressPct int
+	GaugeOffset float64
+	SortDirHref string
+	SortDirAsc  bool
+}
+
+type listViewOption struct {
+	Value  string
+	Label  string
+	Href   string
+	Active bool
 }
 
 type listsData struct {
@@ -110,6 +130,89 @@ func (s *Server) listsDiscover(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "lists_discover", data)
 }
 
+func listViewMode(r *http.Request) string {
+	if c, err := r.Cookie("luduslog_list_view"); err == nil {
+		switch c.Value {
+		case "grid", "list", "table":
+			return c.Value
+		}
+	}
+	return "grid"
+}
+
+func normalizeListPageSort(sort string) string {
+	switch sort {
+	case "user", "title", "popularity", "release", "trending", "user_rating", "game_rating", "playtime":
+		return sort
+	default:
+		return ""
+	}
+}
+
+func normalizeListPageDir(sort, dir string) string {
+	if sort == "user" {
+		return "asc"
+	}
+	if dir == "asc" || dir == "desc" {
+		return dir
+	}
+	switch sort {
+	case "title":
+		return "asc"
+	default:
+		return "desc"
+	}
+}
+
+func listPageSortOptions(base, current, dir string) []sortLink {
+	opts := []struct{ value, label string }{
+		{"user", "User order"},
+		{"title", "Game title"},
+		{"popularity", "Popularity"},
+		{"release", "Release date"},
+		{"trending", "Trending"},
+		{"user_rating", "User's rating"},
+		{"game_rating", "Game rating"},
+		{"playtime", "Time played"},
+	}
+	out := make([]sortLink, 0, len(opts))
+	for _, o := range opts {
+		v := url.Values{}
+		v.Set("sort", o.value)
+		d := dir
+		if o.value == "user" {
+			d = "asc"
+		}
+		v.Set("dir", d)
+		out = append(out, sortLink{Label: o.label, Href: base + "?" + v.Encode(), On: o.value == current})
+	}
+	return out
+}
+
+func listPageDirHref(base, sort, dir string) string {
+	v := url.Values{}
+	v.Set("sort", sort)
+	if dir == "asc" {
+		v.Set("dir", "desc")
+	} else {
+		v.Set("dir", "asc")
+	}
+	return base + "?" + v.Encode()
+}
+
+func listPageViewOptions(base, sort, dir, current string) []listViewOption {
+	opts := []struct{ value, label string }{{"list", "List"}, {"grid", "Grid"}, {"table", "Table"}}
+	out := make([]listViewOption, 0, len(opts))
+	for _, o := range opts {
+		v := url.Values{}
+		v.Set("sort", sort)
+		v.Set("dir", dir)
+		v.Set("view", o.value)
+		out = append(out, listViewOption{Value: o.value, Label: o.label, Href: base + "?" + v.Encode(), Active: o.value == current})
+	}
+	return out
+}
+
 func (s *Server) listPage(w http.ResponseWriter, r *http.Request) {
 	owner, err := s.st.UserByUsername(r.Context(), r.PathValue("name"))
 	if err != nil {
@@ -123,26 +226,80 @@ func (s *Server) listPage(w http.ResponseWriter, r *http.Request) {
 	}
 	viewer := currentUser(r)
 	isOwner := viewer != nil && viewer.ID == owner.ID
+	if !s.canViewPrivateProfile(r, owner, viewer) {
+		s.notFound(w, r)
+		return
+	}
 	if l.Privacy == "private" && !isOwner {
 		s.notFound(w, r)
 		return
 	}
-	if l.Privacy == "personal" && (viewer == nil || (!isOwner && !(func() bool { ok, _ := s.st.IsFollowing(r.Context(), viewer.ID, owner.ID); return ok })())) {
-		s.notFound(w, r)
+	if l.Privacy == "personal" && !isOwner {
+		ok, approved := false, false
+		if viewer != nil {
+			ok, approved = s.st.IsFollowing(r.Context(), viewer.ID, owner.ID)
+		}
+		if !ok || !approved {
+			s.notFound(w, r)
+			return
+		}
+	}
+
+	sort := normalizeListPageSort(r.URL.Query().Get("sort"))
+	if sort == "" {
+		sort = normalizeListPageSort(l.DefaultSort)
+		if sort == "" {
+			sort = "user"
+		}
+	}
+	dir := r.URL.Query().Get("dir")
+	if dir == "" && normalizeListPageSort(r.URL.Query().Get("sort")) == "" {
+		dir = l.SortDir
+	}
+	dir = normalizeListPageDir(sort, dir)
+	view := listViewMode(r)
+	if v := r.URL.Query().Get("view"); v == "grid" || v == "list" || v == "table" {
+		view = v
+		http.SetCookie(w, &http.Cookie{Name: "luduslog_list_view", Value: view, Path: "/", MaxAge: 365 * 24 * 60 * 60, HttpOnly: false, SameSite: http.SameSiteLaxMode})
+	}
+
+	entries, err := s.st.ListEntriesSorted(r.Context(), l.ID, owner.ID, sort, dir)
+	if err != nil {
+		s.serverError(w, r, err)
 		return
 	}
-	entries, _ := s.st.GamesInList(r.Context(), l.ID)
 	liked := false
+	var viewerID int64
 	if viewer != nil {
+		viewerID = viewer.ID
 		liked = s.st.HasLikedList(r.Context(), l.ID, viewer.ID)
 	}
+	played, playedCount, _ := s.st.ListPlayedGameIDs(r.Context(), l.ID, viewerID)
+	progressPct := 0
+	if len(entries) > 0 {
+		progressPct = (playedCount * 100) / len(entries)
+	}
+	// 300-degree speedometer arc length for r=48: 2*pi*r*(300/360).
+	gaugeOffset := 251.33 * (1 - float64(progressPct)/100.0)
+	base := "/users/" + owner.Username + "/lists/" + l.Slug
 	data := listData{
-		Page:      s.page(r, l.Title),
-		List:      l,
-		Entries:   entries,
-		IsOwner:   isOwner,
-		Liked:     liked,
-		PublicURL: s.absolute("/users/" + owner.Username + "/lists/" + l.Slug),
+		Page:        s.page(r, l.Title),
+		List:        l,
+		Entries:     entries,
+		IsOwner:     isOwner,
+		Liked:       liked,
+		PublicURL:   s.absolute(base),
+		View:        view,
+		Sort:        sort,
+		Dir:         dir,
+		SortOptions: listPageSortOptions(base, sort, dir),
+		ViewOptions: listPageViewOptions(base, sort, dir, view),
+		Played:      played,
+		PlayedCount: playedCount,
+		ProgressPct: progressPct,
+		GaugeOffset: gaugeOffset,
+		SortDirHref: listPageDirHref(base, sort, dir),
+		SortDirAsc:  dir == "asc",
 	}
 	if isOwner {
 		data.Folders, _ = s.st.Folders(r.Context(), owner.ID)
@@ -150,25 +307,46 @@ func (s *Server) listPage(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "list", data)
 }
 
+type listGamePick struct {
+	ID    int64
+	Slug  string
+	Title string
+	Cover string
+	Year  int
+}
+
 type listFormData struct {
 	Page
-	List      *models.List
-	Action    string
-	Error     string
-	GameID    int64
-	GameSlug  string
-	GameTitle string
-	GameCover string
-	GameYear  int
+	List        *models.List
+	Action      string
+	Error       string
+	Games       []listGamePick
+	Title       string
+	Description string
+	Tags        string
+	Privacy     string
+	DefaultSort string
+	SortDir     string
+	Ranked      bool
+}
+
+func defaultListFormData(p Page, action string) listFormData {
+	return listFormData{
+		Page:        p,
+		Action:      action,
+		Privacy:     "public",
+		DefaultSort: "user",
+		SortDir:     "asc",
+	}
 }
 
 func (s *Server) listForm(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
-	data := listFormData{Page: s.page(r, "New list"), Action: "/lists/new"}
+	data := defaultListFormData(s.page(r, "New list"), "/lists/new")
 	if slug := strings.TrimSpace(r.URL.Query().Get("game")); slug != "" {
 		if g, err := s.st.GameBySlug(r.Context(), slug); err == nil && g != nil {
 			if !g.Adult || (u != nil && u.AdultOptIn) {
-				s.fillListGame(&data, g)
+				data.Games = []listGamePick{gamePick(g)}
 			}
 		}
 	}
@@ -189,13 +367,13 @@ func listInputFrom(r *http.Request, userID int64) store.ListInput {
 		Tags:        tags,
 		Privacy:     r.FormValue("privacy"),
 		Ranked:      r.FormValue("ranked") == "1",
-		Progress:    r.FormValue("progress") == "1",
 		DefaultSort: r.FormValue("default_sort"),
 		SortDir:     r.FormValue("sort_dir"),
-		FadePlayed:  r.FormValue("fade_played") == "1",
-		DisplayMode: r.FormValue("display_mode"),
-		Immersive:   r.FormValue("immersive") == "1",
 	}
+}
+
+func gamePick(g *models.Game) listGamePick {
+	return listGamePick{ID: g.ID, Slug: g.Slug, Title: g.Title, Cover: coverURL(g), Year: g.ReleaseYear}
 }
 
 func (s *Server) resolveListGame(r *http.Request) (*models.Game, error) {
@@ -225,74 +403,158 @@ func (s *Server) resolveListGame(r *http.Request) (*models.Game, error) {
 	return g, nil
 }
 
-func (s *Server) fillListGame(data *listFormData, g *models.Game) {
-	if data == nil || g == nil {
-		return
+func (s *Server) resolveListGames(r *http.Request) ([]listGamePick, []int64, error) {
+	_ = r.ParseForm()
+	seen := map[int64]bool{}
+	ids := make([]int64, 0, 8)
+	for _, raw := range r.Form["game_id"] {
+		id, _ := strconv.ParseInt(strings.TrimSpace(raw), 10, 64)
+		if id <= 0 || seen[id] {
+			continue
+		}
+		seen[id] = true
+		ids = append(ids, id)
 	}
-	data.GameID = g.ID
-	data.GameSlug = g.Slug
-	data.GameTitle = g.Title
-	data.GameCover = coverURL(g)
-	data.GameYear = g.ReleaseYear
+	u := currentUser(r)
+	games := make([]listGamePick, 0, len(ids))
+	for _, id := range ids {
+		g, err := s.st.GameByID(r.Context(), id)
+		if err != nil {
+			return nil, nil, err
+		}
+		if g.Adult && (u == nil || !u.AdultOptIn) {
+			return nil, nil, store.ErrNotFound
+		}
+		games = append(games, gamePick(g))
+	}
+	return games, ids, nil
+}
+
+func fillListFormDraft(data *listFormData, in store.ListInput, games []listGamePick) {
+	data.Title = in.Title
+	data.Description = in.Description
+	data.Tags = strings.Join(in.Tags, ", ")
+	data.Privacy = in.Privacy
+	data.DefaultSort = in.DefaultSort
+	data.SortDir = in.SortDir
+	data.Ranked = in.Ranked
+	data.Games = games
 }
 
 func (s *Server) listCreate(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
 	in := listInputFrom(r, u.ID)
-	data := listFormData{Page: s.page(r, "New list"), Action: "/lists/new"}
-	g, err := s.resolveListGame(r)
+	data := defaultListFormData(s.page(r, "New list"), "/lists/new")
+	games, ids, err := s.resolveListGames(r)
 	if err != nil {
-		data.Error = "Choose a valid game to start this list."
+		fillListFormDraft(&data, in, games)
+		data.Error = "One of the selected games could not be loaded."
 		w.WriteHeader(http.StatusBadRequest)
 		s.render(w, r, "list_form", data)
 		return
 	}
-	s.fillListGame(&data, g)
+	fillListFormDraft(&data, in, games)
 	if in.Title == "" {
 		data.Error = "Give your list a title."
 		w.WriteHeader(http.StatusBadRequest)
 		s.render(w, r, "list_form", data)
 		return
 	}
-	if g == nil {
-		data.Error = "Choose a game to start this list."
+	if len(ids) == 0 {
+		data.Error = "Add at least one game to this list."
 		w.WriteHeader(http.StatusBadRequest)
 		s.render(w, r, "list_form", data)
 		return
 	}
-	l, err := s.st.CreateListWithGame(r.Context(), in, g.ID)
+	l, err := s.st.CreateListWithGames(r.Context(), in, ids)
 	if err != nil {
+		if errors.Is(err, store.ErrListNeedsGame) {
+			data.Error = "Add at least one game to this list."
+			w.WriteHeader(http.StatusBadRequest)
+			s.render(w, r, "list_form", data)
+			return
+		}
 		s.serverError(w, r, err)
 		return
 	}
-	s.st.AddActivity(r.Context(), u.ID, "list_add", &g.ID, nil, &l.ID, "", "public")
+	for _, id := range ids {
+		gid := id
+		s.st.AddActivity(r.Context(), u.ID, "list_add", &gid, nil, &l.ID, "", "public")
+	}
 	s.deliverListActivity(r, u, l)
 	s.flash(w, r, "success", "List created.")
 	s.redirect(w, r, "/users/"+u.Username+"/lists/"+l.Slug)
 }
 
+func listFormFromList(p Page, l *models.List) listFormData {
+	data := defaultListFormData(p, "/lists/"+itoa(l.ID)+"/edit")
+	data.List = l
+	data.Title = l.Title
+	data.Description = l.Description
+	data.Tags = strings.Join(l.Tags, ", ")
+	data.Privacy = l.Privacy
+	data.DefaultSort = l.DefaultSort
+	data.SortDir = l.SortDir
+	data.Ranked = l.Ranked
+	games := make([]listGamePick, 0, len(l.Entries))
+	for i := range l.Entries {
+		if l.Entries[i].Game.ID == 0 && l.Entries[i].GameID == 0 {
+			continue
+		}
+		g := l.Entries[i].Game
+		if g == nil {
+			g = &models.Game{ID: l.Entries[i].GameID}
+		}
+		games = append(games, gamePick(g))
+	}
+	data.Games = games
+	return data
+}
+
 func (s *Server) listEditForm(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	u := currentUser(r)
-	l, err := s.st.ListByID(r.Context(), id, false)
+	l, err := s.st.ListByID(r.Context(), id, true)
 	if err != nil || l.UserID != u.ID {
 		s.notFound(w, r)
 		return
 	}
-	s.render(w, r, "list_form", listFormData{Page: s.page(r, "Edit "+l.Title), List: l, Action: "/lists/" + itoa(id) + "/edit"})
+	s.render(w, r, "list_form", listFormFromList(s.page(r, "Edit "+l.Title), l))
 }
 
 func (s *Server) listUpdate(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	u := currentUser(r)
-	l, err := s.st.ListByID(r.Context(), id, false)
+	l, err := s.st.ListByID(r.Context(), id, true)
 	if err != nil || l.UserID != u.ID {
 		s.notFound(w, r)
 		return
 	}
 	in := listInputFrom(r, u.ID)
-	if err := s.st.UpdateList(r.Context(), id, u.ID, in); err != nil {
+	games, ids, err := s.resolveListGames(r)
+	data := listFormFromList(s.page(r, "Edit "+l.Title), l)
+	if err != nil {
+		fillListFormDraft(&data, in, games)
+		data.Error = "One of the selected games could not be loaded."
+		w.WriteHeader(http.StatusBadRequest)
+		s.render(w, r, "list_form", data)
+		return
+	}
+	fillListFormDraft(&data, in, games)
+	if in.Title == "" {
+		data.Error = "Give your list a title."
+		w.WriteHeader(http.StatusBadRequest)
+		s.render(w, r, "list_form", data)
+		return
+	}
+	deleted, err := s.st.UpdateListWithGames(r.Context(), id, u.ID, in, ids)
+	if err != nil {
 		s.serverError(w, r, err)
+		return
+	}
+	if deleted {
+		s.flash(w, r, "warn", "List deleted because it needs at least one game.")
+		s.redirect(w, r, "/users/"+u.Username+"?tab=lists")
 		return
 	}
 	updated, _ := s.st.ListByID(r.Context(), id, false)
@@ -529,6 +791,7 @@ func (s *Server) folderRemoveList(w http.ResponseWriter, r *http.Request) {
 }
 
 type listGameOption struct {
+	ID    int64
 	Slug  string
 	Title string
 	Cover string
@@ -561,7 +824,7 @@ func (s *Server) listGameSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	view := make([]listGameOption, 0, len(results))
 	for _, r := range results {
-		view = append(view, listGameOption{Slug: r.Slug, Title: r.Title, Cover: r.Cover, Year: r.ReleaseYear})
+		view = append(view, listGameOption{ID: r.ID, Slug: r.Slug, Title: r.Title, Cover: r.Cover, Year: r.ReleaseYear})
 	}
 	s.renderFragment(w, "partials", "list_game_search_results", map[string]any{"Q": q, "Results": view})
 }

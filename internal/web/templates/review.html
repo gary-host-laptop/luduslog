@@ -2,7 +2,7 @@
 {{with .Log}}
 <article class="card">
   <div class="log-head">
-    <a class="review-author byline-author" href="/users/{{.User.Username}}"><img class="avatar avatar-md" src="{{avatar .User}}" alt=""> <strong>{{.User.Username}}</strong></a>
+    <a class="review-author byline-author" href="/users/{{.User.Username}}"><img class="avatar avatar-md" src="{{avatar .User}}" alt=""> <strong>{{displayName .User}}</strong></a>
     <span>{{timeago .CreatedAt}}</span>
     {{if .Spoiler}}<span class="pill">Spoilers</span>{{end}}
     <span class="review-like">
@@ -17,7 +17,7 @@
     <div>
       <h1 style="margin-bottom:.15rem">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}Review of {{.Game.Title}}{{end}}</h1>
       <div class="muted"><a href="/games/{{.Game.Slug}}">{{.Game.Title}}</a>{{if .PlatformName}} · {{.PlatformName}}{{end}}{{if .Playtime}} · {{hours .Playtime}}{{end}}</div>
-      <div class="mt1">{{stars .Rating 5}} <span class="muted">{{rating .Rating 10}}/10</span> · <span class="pill">{{.Status}}</span></div>
+      <div class="mt1">{{stars .Rating $.StarScale}} <span class="muted">{{rating .Rating $.StarScale}}/{{if eq $.StarScale 10}}10{{else}}5{{end}}</span> · <span class="pill">{{.Status}}</span></div>
     </div>
   </div>
   {{else}}<h1 class="mt2">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Name}}{{end}}</h1>{{end}}
@@ -54,7 +54,7 @@
 
 {{if .MoreBy}}
 <section class="section">
-  <div class="section-head"><h2>More from {{.Log.User.Username}}</h2></div>
+  <div class="section-head"><h2>More from {{displayName .Log.User}}</h2></div>
   {{range .MoreBy}}{{template "log_row" .}}{{end}}
 </section>
 {{end}}

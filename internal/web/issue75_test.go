@@ -15,9 +15,6 @@ func TestIssue75PostInteractionDelivery(t *testing.T) {
 	ctx := context.Background()
 	author, _ := st.CreateUser(ctx, "fedauthor", "fedauthor@example.test", "hash", false)
 	reader, _ := st.CreateUser(ctx, "fedreader", "fedreader@example.test", "hash", false)
-	if _, err := st.DB.ExecContext(ctx, `UPDATE users SET federation=1 WHERE id=?`, reader.ID); err != nil {
-		t.Fatal(err)
-	}
 	remote := &store.RemoteActor{
 		ActorURI: "https://remote.test/users/alice", Domain: "remote.test", Username: "alice", Name: "Alice",
 		Inbox: "https://remote.test/users/alice/inbox", SharedInbox: "https://remote.test/inbox",

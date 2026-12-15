@@ -15,6 +15,16 @@ const (
 )
 
 // Actor builds the ActivityPub actor document for a local user.
+func displayName(u *models.User) string {
+	if u == nil {
+		return ""
+	}
+	if n := strings.TrimSpace(u.DisplayName); n != "" {
+		return n
+	}
+	return u.Username
+}
+
 func Actor(baseURL string, u *models.User, publicPEM string) map[string]any {
 	id := baseURL + "/users/" + u.Username
 	doc := map[string]any{
@@ -33,7 +43,7 @@ func Actor(baseURL string, u *models.User, publicPEM string) map[string]any {
 		"id":                        id,
 		"type":                      ActorType,
 		"preferredUsername":         u.Username,
-		"name":                      u.Username,
+		"name":                      displayName(u),
 		"summary":                   u.Bio,
 		"url":                       id,
 		"inbox":                     id + "/inbox",

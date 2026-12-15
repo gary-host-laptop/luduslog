@@ -6,8 +6,8 @@
     <div class="profile-id">
       <div class="profile-title-row">
         <div class="profile-headline">
-          <h1>{{.Profile.Username}} {{if ne .Profile.Role "user"}}<span class="pill">{{.Profile.RoleLabel}}</span>{{end}}</h1>
-          <div class="muted">Joined {{dateSlash .Profile.CreatedAt}}</div>
+          <h1>{{displayName .Profile}} {{if ne .Profile.Role "user"}}<span class="pill">{{.Profile.RoleLabel}}</span>{{end}}</h1>
+          <div class="muted">{{handle .Profile}} · Joined {{dateSlash .Profile.CreatedAt}}</div>
         </div>
         {{if not .IsMe}}
         <div class="profile-actions">
@@ -65,7 +65,7 @@
 </div>
 
 {{if .Private}}
-<div class="empty"><h3>This profile is private</h3><p>{{.Profile.Username}} only shares their library with followers.</p></div>
+<div class="empty"><h3>This profile is private</h3><p>{{displayName .Profile}} only shares their library with followers.</p></div>
 {{else}}
 <div class="tabs">
   <a href="/users/{{.Profile.Username}}" class="{{if eq .Tab "overview"}}on{{end}}">Overview</a>
@@ -151,7 +151,7 @@
         <img class="game-cover" src="{{cover .Game}}" alt="{{.Game.Title}}">
         <div class="recent-title">{{.Game.Title}}</div>
         <div class="recent-meta"><span>Added {{dateLong .AddedAt}}</span></div>
-        <div class="recent-rating">{{if .Rating}}{{stars .Rating 5}}{{end}}</div>
+        <div class="recent-rating">{{if .Rating}}{{stars .Rating $.StarScale}}{{end}}</div>
       </a>
     {{end}}</div>
     {{else}}<div class="empty">No games on this shelf yet.</div>{{end}}
@@ -159,7 +159,7 @@
   {{end}}
   </div>
   <section class="section">
-    <div class="section-head"><div><h2>Activity</h2><span class="muted">What {{.Profile.Username}} has been doing</span></div></div>
+    <div class="section-head"><div><h2>Activity</h2><span class="muted">What {{displayName .Profile}} has been doing</span></div></div>
     {{template "timeline_stream" .Stream}}
   </section>
 {{else if eq .Tab "games"}}
@@ -188,7 +188,7 @@
         </select></div>
         <div><label for="game-rating">Minimum rating</label><select id="game-rating" name="rating">
           <option value="">Any rating</option>
-          {{range $r := seq 10 1}}<option value="{{$r}}" {{if eq $.GameRating (printf "%d" $r)}}selected{{end}}>{{rating (float64 $r) 10}} / 10</option>{{end}}
+          {{range $r := seq 10 1}}<option value="{{$r}}" {{if eq $.GameRating (printf "%d" $r)}}selected{{end}}>{{rating (float64 $r) $.StarScale}} / {{if eq $.StarScale 10}}10{{else}}5{{end}}</option>{{end}}
         </select></div>
         <div><label for="game-platform">Platform</label><select id="game-platform" name="platform">
           <option value="">Any platform</option>
@@ -239,7 +239,7 @@
           </div>
         </div>
         <div class="game-log-stats">
-          <div>{{if .Rating}}<span class="stars">{{stars .Rating 5}}</span><span>{{rating .Rating 10}} / 10</span>{{else}}<span class="muted">Unrated</span>{{end}}</div>
+          <div>{{if .Rating}}<span class="stars">{{stars .Rating $.StarScale}}</span><span>{{rating .Rating $.StarScale}} / {{if eq $.StarScale 10}}10{{else}}5{{end}}</span>{{else}}<span class="muted">Unrated</span>{{end}}</div>
           <div class="muted">{{if .Playtime}}{{hours .Playtime}}{{else}}No playtime{{end}}</div>
           {{if .LastLogID}}<a class="btn btn-sm" href="/users/{{$.Profile.Username}}/logs/{{.Game.Slug}}">Open log</a>{{else}}<a class="btn btn-sm" href="/games/{{.Game.Slug}}/log?new=1">Log game</a>{{end}}
         </div>

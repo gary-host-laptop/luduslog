@@ -1,61 +1,149 @@
 {{define "content"}}
-{{with .List}}
-<div class="section-head">
-  <div>
-    <h1 class="mb0">{{.Title}}</h1>
-    <div class="muted">by <a href="/users/{{.User.Username}}">{{.User.Username}}</a> · {{len $.Entries}} games · {{.Likes}} likes · {{privacyLabel .Privacy}}</div>
-  </div>
-  <div class="btn-group">
-    {{if $.IsOwner}}
-      <a class="btn btn-sm" href="/lists/{{.ID}}/edit">Edit</a>
-      <form method="post" action="/lists/{{.ID}}/delete" onsubmit="return confirm('Delete this list?')"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
-    {{else if $.Page.User}}
-      <form method="post" action="/lists/{{.ID}}/like"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn btn-sm {{if $.Liked}}btn-primary{{end}}" type="submit"><i class="ph-light ph-heart icon" aria-hidden="true"></i>{{if $.Liked}}Liked{{else}}Like{{end}}</button></form>
+<div class="list-layout">
+  <aside class="list-sidebar card">
+    <div class="list-sidebar-creator">
+      <a href="/users/{{.List.User.Username}}"><img class="avatar" src="{{avatar .List.User}}" alt=""></a>
+      <div class="list-sidebar-creator-meta">
+        <a class="list-sidebar-username" href="/users/{{.List.User.Username}}">{{displayName .List.User}}</a>
+        <div class="muted">{{handle .List.User}}</div>
+      </div>
+      {{if not .IsOwner}}
+        {{if .Page.User}}
+      <form class="list-sidebar-like" method="post" action="/lists/{{.List.ID}}/like"><input type="hidden" name="_csrf" value="{{.CSRF}}"><button class="btn btn-sm {{if .Liked}}btn-primary{{end}}" type="submit" aria-label="{{if .Liked}}Unlike{{else}}Like{{end}}"><i class="ph-light ph-heart icon" aria-hidden="true"></i>{{if .Liked}}Liked{{else}}Like{{end}}</button></form>
+        {{else}}
+      <a class="btn btn-sm list-sidebar-like" href="/login"><i class="ph-light ph-heart icon" aria-hidden="true"></i>Like</a>
+        {{end}}
+      {{end}}
+    </div>
+
+    <div class="filter-field">
+      <div class="filter-field-label">Progress</div>
+      {{if .Page.User}}
+      <div class="list-gauge" aria-label="List progress">
+        <svg class="list-gauge-svg" viewBox="0 0 120 120" width="180" height="180" role="img" aria-label="Played {{.PlayedCount}} of {{len .Entries}} games">
+          <path d="M 36 101.57 A 48 48 0 1 1 84 101.57" fill="none" stroke="var(--border)" stroke-width="12" stroke-linecap="round"/>
+          <path d="M 36 101.57 A 48 48 0 1 1 84 101.57" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="{{printf "%.2f" .GaugeOffset}}"/>
+        </svg>
+        <div class="list-gauge-value">
+          <strong>{{.PlayedCount}} / {{len .Entries}}</strong>
+          <span class="muted">played</span>
+        </div>
+      </div>
+      {{else}}
+      <p class="muted" style="margin:0;font-size:.82rem">Log in to track your progress.</p>
+      {{end}}
+    </div>
+
+    <div class="list-sidebar-stats">
+      <div class="list-sidebar-stat"><strong>{{len .Entries}}</strong><span class="muted">games</span></div>
+      <div class="list-sidebar-stat"><strong>{{.List.Likes}}</strong><span class="muted">likes</span></div>
+    </div>
+  </aside>
+
+  <div class="list-main">
+    <div class="section-head list-main-head">
+      <div>
+        <h1 class="mb0">{{.List.Title}}</h1>
+      </div>
+      <div class="btn-group">
+        {{if .IsOwner}}
+          <a class="btn btn-sm" href="/lists/{{.List.ID}}/edit">Edit</a>
+        {{end}}
+      </div>
+    </div>
+
+    {{if .List.Description}}<div class="prose mb2">{{md .List.Description}}</div>{{end}}
+    {{if .List.Tags}}<div class="pill-row mb2">{{range .List.Tags}}<span class="pill">{{.}}</span>{{end}}</div>{{end}}
+
+    <div class="tabs list-view-tabs" aria-label="List view and sorting">
+      <div class="list-view-options" aria-label="View">
+        {{range .ViewOptions}}<a href="{{.Href}}" data-list-view="{{.Value}}" class="{{if .Active}}on{{end}}">{{.Label}}</a>{{end}}
+      </div>
+      <div class="review-sort" role="group" aria-label="Sort list">
+        <span class="tabs-label">Sort</span>
+        {{template "sort_menu" .}}
+        <span class="sort-dir">{{if eq .Sort "user"}}<span class="sort-btn sort-dir-btn is-disabled" aria-hidden="true">↕</span>{{else}}<a href="{{.SortDirHref}}" class="sort-btn sort-dir-btn" aria-label="Sorting {{if .SortDirAsc}}ascending{{else}}descending{{end}}; click to sort {{if .SortDirAsc}}descending{{else}}ascending{{end}}" title="{{if .SortDirAsc}}Ascending{{else}}Descending{{end}} · click to reverse">{{if .SortDirAsc}}↑{{else}}↓{{end}}</a>{{end}}</span>
+      </div>
+    </div>
+
+    {{if .Entries}}
+      {{if eq .View "table"}}
+      <div class="table-wrap">
+        <table class="list-table">
+          <thead>
+            <tr>{{if .List.Ranked}}<th>#</th>{{end}}<th>Game</th><th>Released</th><th>User's rating</th><th>Game rating</th><th>Time played</th>{{if .IsOwner}}<th></th>{{end}}</tr>
+          </thead>
+          <tbody>
+          {{range $i, $e := .Entries}}
+            <tr class="{{if index $.Played $e.GameID}}is-played{{end}}">
+              {{if $.List.Ranked}}<td class="muted">{{inc $i}}</td>{{end}}
+              <td class="list-table-game">
+                <a class="list-table-game-link" href="/games/{{$e.Game.Slug}}">
+                  <img class="game-cover" src="{{cover $e.Game}}" alt="" loading="lazy">
+                  <span><strong>{{$e.Game.Title}}</strong>{{if $e.Note}}<span class="muted list-table-note">{{plain $e.Note}}</span>{{end}}</span>
+                </a>
+              </td>
+              <td class="muted">{{if $e.Game.ReleaseYear}}{{$e.Game.ReleaseYear}}{{else}}—{{end}}</td>
+              <td>{{if gt $e.OwnerRating 0.0}}{{rating $e.OwnerRating $.StarScale}}{{else}}—{{end}}</td>
+              <td>{{if gt $e.Game.RatingCount 0}}{{rating $e.Game.AvgRating $.StarScale}}{{else}}—{{end}}</td>
+              <td>{{if gt $e.OwnerPlaytime 0.0}}{{printf "%.1f" $e.OwnerPlaytime}} h{{else}}—{{end}}</td>
+              {{if $.IsOwner}}
+              <td>
+                <form method="post" action="/lists/{{$.List.ID}}/remove"{{if eq (len $.Entries) 1}} data-confirm="This is the last game in this list. Removing it will delete the list. Continue?"{{end}}><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{$e.GameID}}"><button class="linklike" type="submit">Remove</button></form>
+              </td>
+              {{end}}
+            </tr>
+          {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{else if eq .View "list"}}
+      <ol class="list-view-list">
+      {{range $i, $e := .Entries}}
+        <li class="log-entry{{if index $.Played $e.GameID}} is-played{{end}}">
+          {{if $.List.Ranked}}<div class="list-rank">{{inc $i}}</div>{{end}}
+          <a href="/games/{{$e.Game.Slug}}"><img class="game-cover" src="{{cover $e.Game}}" alt="" loading="lazy" style="width:74px"></a>
+          <div class="log-body">
+            <h3 class="mt0"><a href="/games/{{$e.Game.Slug}}">{{$e.Game.Title}}</a></h3>
+            {{if $e.Game.ReleaseYear}}<div class="muted">{{$e.Game.ReleaseYear}}</div>{{end}}
+            {{if $e.Note}}<div class="prose mt1">{{md $e.Note}}</div>{{end}}
+            {{if $.IsOwner}}
+            <div class="log-actions">
+              <form method="post" action="/lists/{{$.List.ID}}/remove"{{if eq (len $.Entries) 1}} data-confirm="This is the last game in this list. Removing it will delete the list. Continue?"{{end}}><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{$e.GameID}}"><button class="linklike" type="submit">Remove</button></form>
+            </div>
+            {{end}}
+          </div>
+        </li>
+      {{end}}
+      </ol>
+      {{else}}
+      <div class="game-grid list-view-grid">
+      {{range $i, $e := .Entries}}
+        <article class="game-card list-game-card{{if index $.Played $e.GameID}} is-played{{end}}">
+          <a class="cover-link list-cover-link" href="/games/{{$e.Game.Slug}}">
+            {{if $.List.Ranked}}<span class="list-rank-badge">{{inc $i}}</span>{{end}}
+            <img class="game-cover" src="{{cover $e.Game}}" srcset="{{coverSrcset $e.Game}}" sizes="(max-width: 640px) 33vw, (max-width: 980px) 25vw, 180px" alt="{{$e.Game.Title}} cover" loading="lazy">
+          </a>
+          <h3><a href="/games/{{$e.Game.Slug}}">{{$e.Game.Title}}</a></h3>
+          {{if $e.Game.ReleaseYear}}<div class="muted">{{$e.Game.ReleaseYear}}</div>{{end}}
+        </article>
+      {{end}}
+      </div>
+      {{end}}
+    {{else}}
+    <div class="empty"><h3>This list is empty</h3>{{if .IsOwner}}<p>Add games from any game page.</p>{{end}}</div>
+    {{end}}
+
+    {{if and .IsOwner .Folders}}
+    <section class="card mt2">
+      <div class="card-head"><h2>Add to folder</h2></div>
+      <form class="row" method="post" action="/lists/{{.List.ID}}/folder">
+        <input type="hidden" name="_csrf" value="{{.CSRF}}">
+        <select name="folder_id" class="select-inline">{{range .Folders}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
+        <button class="btn btn-sm" type="submit">Add</button>
+      </form>
+    </section>
     {{end}}
   </div>
 </div>
-{{if .Description}}<div class="prose card mb2">{{md .Description}}</div>{{end}}
-{{if .Tags}}<div class="pill-row mb2">{{range .Tags}}<span class="pill">{{.}}</span>{{end}}</div>{{end}}
-{{end}}
-
-{{if .Entries}}
-<ol style="list-style:none;padding:0;margin:0">
-{{range $i, $e := .Entries}}
-  <li class="log-entry">
-    <div style="width:2rem;color:var(--muted);font-weight:700">{{inc $i}}</div>
-    <a href="/games/{{$e.Game.Slug}}"><img class="game-cover" src="{{cover $e.Game}}" alt="" loading="lazy" style="width:74px"></a>
-    <div class="log-body">
-      <h3 class="mt0"><a href="/games/{{$e.Game.Slug}}">{{$e.Game.Title}}</a></h3>
-      {{if $e.Game.ReleaseYear}}<div class="muted">{{$e.Game.ReleaseYear}}</div>{{end}}
-      {{if $e.Note}}<div class="prose mt1">{{md $e.Note}}</div>{{end}}
-      {{if $.IsOwner}}
-      <div class="log-actions">
-        <form method="post" action="/lists/{{$.List.ID}}/remove"{{if eq (len $.Entries) 1}} data-confirm="This is the last game in this list. Removing it will delete the list. Continue?"{{end}}><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="game_id" value="{{$e.GameID}}"><button class="linklike" type="submit">Remove</button></form>
-      </div>
-      {{end}}
-    </div>
-  </li>
-{{end}}
-</ol>
-{{else}}
-<div class="empty"><h3>This list is empty</h3>{{if .IsOwner}}<p>Add games from any game page.</p>{{end}}</div>
-{{end}}
-
-{{if .IsOwner}}
-<section class="card mt2">
-  <div class="card-head"><h2>Add a game</h2></div>
-  <form class="stack" method="post" action="/lists/{{.List.ID}}/add">
-    <input type="hidden" name="_csrf" value="{{.CSRF}}">
-    {{template "game_picker" (dict "id" "list-add-game" "label" "Game" "required" true "selectedID" 0 "selectedSlug" "" "selectedTitle" "" "selectedCover" "" "selectedYear" 0)}}
-    <div><button class="btn btn-primary" type="submit">Add</button></div>
-  </form>
-  {{if .Folders}}
-  <form class="row mt1" method="post" action="/lists/{{.List.ID}}/folder">
-    <input type="hidden" name="_csrf" value="{{.CSRF}}">
-    <select name="folder_id" class="select-inline">{{range .Folders}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
-    <button class="btn btn-sm" type="submit">Add to folder</button>
-  </form>
-  {{end}}
-</section>
-{{end}}
 {{end}}

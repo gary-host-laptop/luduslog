@@ -13,18 +13,21 @@ import (
 
 type adminData struct {
 	Page
-	Users   []*models.User
-	Total   int
-	Reports []*models.Report
-	Domains []domainRow
-	Jobs    []models.Job
-	News    []models.News
-	Actions []models.ModAction
-	Audit   []store.AuditEntry
-	Query   string
-	Stats   map[string]int
-	Tab     string
-	Error   string
+	Users                   []*models.User
+	Total                   int
+	Reports                 []*models.Report
+	Domains                 []domainRow
+	AllowedDomains          []domainRow
+	FederationEnabled       bool
+	FederationAllowlistOnly bool
+	Jobs                    []models.Job
+	News                    []models.News
+	Actions                 []models.ModAction
+	Audit                   []store.AuditEntry
+	Query                   string
+	Stats                   map[string]int
+	Tab                     string
+	Error                   string
 }
 
 type domainRow struct {
@@ -333,19 +336,22 @@ func (s *Server) adminRemoveContent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) adminFederation(w http.ResponseWriter, r *http.Request) {
-	rows, _ := s.st.DB.QueryContext(r.Context(), `SELECT domain,reason,created_at FROM domain_blocks ORDER BY created_at DESC`)
-	var domains []domainRow
-	if rows != nil {
-		defer rows.Close()
-		for rows.Next() {
-			var d domainRow
-			var created string
-			rows.Scan(&d.Domain, &d.Reason, &created)
-			d.CreatedAt = parseTimeSafe(created)
-			domains = append(domains, d)
+	cfg := s.instanceConfig(r.Context())
+	blocks, _ := s.st.ListDomainBlocks(r.Context())
+	allows, _ := s.st.ListDomainAllows(r.Context())
+	toRows := func(in []store.DomainRule) []domainRow {
+		out := make([]domainRow, 0, len(in))
+		for _, d := range in {
+			out = append(out, domainRow{Domain: d.Domain, Reason: d.Reason, CreatedAt: d.CreatedAt})
 		}
+		return out
 	}
-	s.render(w, r, "admin_federation", adminData{Page: s.page(r, "Federation · Admin"), Domains: domains, Tab: "federation"})
+	s.render(w, r, "admin_federation", adminData{
+		Page:    s.page(r, "Federation · Admin"),
+		Domains: toRows(blocks), AllowedDomains: toRows(allows),
+		FederationEnabled: cfg.FederationEnabled, FederationAllowlistOnly: cfg.FederationAllowlistOnly,
+		Tab: "federation",
+	})
 }
 
 func parseTimeSafe(s string) time.Time {
@@ -357,10 +363,30 @@ func parseTimeSafe(s string) time.Time {
 	return time.Time{}
 }
 
+func (s *Server) adminFederationSettings(w http.ResponseWriter, r *http.Request) {
+	enabled := r.FormValue("federation_enabled") == "1"
+	allowOnly := r.FormValue("federation_allowlist_only") == "1"
+	values := map[string]string{
+		"federation_enabled":        strconv.FormatBool(enabled),
+		"federation_allowlist_only": strconv.FormatBool(allowOnly),
+	}
+	next, err := s.cfg.WithSettings(values)
+	if err != nil {
+		s.flash(w, r, "error", err.Error())
+		s.redirect(w, r, "/admin/federation")
+		return
+	}
+	if err := s.st.SetSettings(r.Context(), values); err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	s.cfg = next
+	s.flash(w, r, "success", "Federation settings saved.")
+	s.redirect(w, r, "/admin/federation")
+}
+
 func (s *Server) adminDomainBlock(w http.ResponseWriter, r *http.Request) {
-	domain := strings.ToLower(strings.TrimSpace(r.FormValue("domain")))
-	domain = strings.TrimPrefix(strings.TrimPrefix(domain, "https://"), "http://")
-	domain = strings.TrimSuffix(domain, "/")
+	domain := strings.TrimSpace(r.FormValue("domain"))
 	if domain != "" {
 		s.st.BlockDomain(r.Context(), domain, strings.TrimSpace(r.FormValue("reason")))
 	}
@@ -369,6 +395,19 @@ func (s *Server) adminDomainBlock(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) adminDomainUnblock(w http.ResponseWriter, r *http.Request) {
 	s.st.UnblockDomain(r.Context(), strings.TrimSpace(r.FormValue("domain")))
+	s.redirect(w, r, "/admin/federation")
+}
+
+func (s *Server) adminDomainAllow(w http.ResponseWriter, r *http.Request) {
+	domain := strings.TrimSpace(r.FormValue("domain"))
+	if domain != "" {
+		s.st.AllowDomain(r.Context(), domain, strings.TrimSpace(r.FormValue("reason")))
+	}
+	s.redirect(w, r, "/admin/federation")
+}
+
+func (s *Server) adminDomainUnallow(w http.ResponseWriter, r *http.Request) {
+	s.st.UnallowDomain(r.Context(), strings.TrimSpace(r.FormValue("domain")))
 	s.redirect(w, r, "/admin/federation")
 }
 

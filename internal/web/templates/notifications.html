@@ -10,7 +10,7 @@
     <div style="flex:1">
       <p>
         <span class="notif-kind" aria-hidden="true"><i class="ph-light {{if eq .Type "follow"}}ph-user-plus{{else if eq .Type "like"}}ph-heart{{else if eq .Type "comment"}}ph-chat-circle{{else if eq .Type "mention"}}ph-at{{else if eq .Type "reply"}}ph-arrow-bend-up-left{{else}}ph-bell{{end}}"></i></span>
-        {{if .Actor}}<a href="/users/{{.Actor.Username}}"><strong>{{.Actor.Username}}</strong></a>{{else if .RemoteActor}}<strong>{{.RemoteActor}}</strong>{{end}}
+        {{if .Actor}}<a href="/users/{{.Actor.Username}}"><strong>{{displayName .Actor}}</strong></a>{{else if .RemoteActor}}<strong>{{.RemoteActor}}</strong>{{end}}
         {{if eq .Type "follow"}}followed you{{else if eq .Type "like"}}liked your {{.ObjectType}}{{else if eq .Type "comment"}}commented on your {{.ObjectType}}{{else if eq .Type "mention"}}mentioned you{{else if eq .Type "reply"}}replied{{else}}sent a notification{{end}}.
         {{.Text}}
       </p>

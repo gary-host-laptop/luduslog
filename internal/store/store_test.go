@@ -790,6 +790,9 @@ func TestStatsAndPrivacy(t *testing.T) {
 	if err := st.EnsurePlayed(ctx, alice.ID, game.ID); err != nil {
 		t.Fatal(err)
 	}
+	if err := st.SetShelf(ctx, alice.ID, game.ID, "played"); err != nil {
+		t.Fatal(err)
+	}
 	_, err = st.CreateLog(ctx, LogInput{UserID: alice.ID, GameID: game.ID, Rating: 8, Status: "played", Playtime: 4})
 	if err != nil {
 		t.Fatal(err)

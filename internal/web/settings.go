@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/mail"
 	"strconv"
 	"strings"
 	"time"
@@ -131,15 +132,26 @@ func (s *Server) settingsProfile(w http.ResponseWriter, r *http.Request) {
 		newHeader = ""
 	}
 	links := parseLinks(r.FormValue("links"))
+	displayName := strings.TrimSpace(r.FormValue("display_name"))
+	if len([]rune(displayName)) > 50 {
+		s.flash(w, r, "error", "Display name must be 50 characters or fewer.")
+		s.redirect(w, r, "/settings")
+		return
+	}
+	if strings.ContainsAny(displayName, "\r\n\t") {
+		s.flash(w, r, "error", "Display name cannot contain line breaks or tabs.")
+		s.redirect(w, r, "/settings")
+		return
+	}
 	err = s.st.UpdateProfile(r.Context(), u.ID, store.ProfileUpdate{
+		DisplayName:         displayName,
 		Bio:                 strings.TrimSpace(r.FormValue("bio")),
 		SocialLinks:         links,
 		Avatar:              newAvatar,
 		Header:              newHeader,
 		PrivateProfile:      u.PrivateProfile,
-		HideActivity:        u.HideActivity,
-		ManuallyApproves:    r.FormValue("manually_approves") == "1",
-		HideSocialGraph:     r.FormValue("hide_social_graph") == "1",
+		ManuallyApproves:    u.ManuallyApproves,
+		HideSocialGraph:     u.HideSocialGraph,
 		AdultOptIn:          u.AdultOptIn,
 		StarScale:           u.StarScale,
 		CoverMode:           u.CoverMode,
@@ -153,10 +165,6 @@ func (s *Server) settingsProfile(w http.ResponseWriter, r *http.Request) {
 		DefaultPlayedStatus: u.DefaultPlayedStatus,
 		CommentPrivacy:      u.CommentPrivacy,
 		NotePrivacy:         u.NotePrivacy,
-		Federation:          u.Federation,
-		FedStatuses:         u.FedStatuses,
-		FedReviews:          u.FedReviews,
-		FedLists:            u.FedLists,
 	})
 	if err != nil {
 		if newAvatar != oldAvatar {
@@ -195,10 +203,11 @@ func (s *Server) settingsOverviewWidgets(w http.ResponseWriter, r *http.Request)
 	}
 
 	var reviewID, listID *int64
-	if w1 == "review" || w2 == "review" {
-		id, err := strconv.ParseInt(strings.TrimSpace(r.FormValue("featured_review_id")), 10, 64)
+	reviewRaw := strings.TrimSpace(r.FormValue("featured_review_id"))
+	if reviewRaw != "" {
+		id, err := strconv.ParseInt(reviewRaw, 10, 64)
 		if err != nil || id <= 0 {
-			s.flash(w, r, "error", "Choose a published review to feature.")
+			s.flash(w, r, "error", "Choose one of your published reviews.")
 			s.redirect(w, r, "/settings#overview-widgets")
 			return
 		}
@@ -209,11 +218,17 @@ func (s *Server) settingsOverviewWidgets(w http.ResponseWriter, r *http.Request)
 			return
 		}
 		reviewID = &id
+	} else if w1 == "review" || w2 == "review" {
+		s.flash(w, r, "error", "Choose a published review to feature.")
+		s.redirect(w, r, "/settings#overview-widgets")
+		return
 	}
-	if w1 == "list" || w2 == "list" {
-		id, err := strconv.ParseInt(strings.TrimSpace(r.FormValue("featured_list_id")), 10, 64)
+
+	listRaw := strings.TrimSpace(r.FormValue("featured_list_id"))
+	if listRaw != "" {
+		id, err := strconv.ParseInt(listRaw, 10, 64)
 		if err != nil || id <= 0 {
-			s.flash(w, r, "error", "Choose a list to feature.")
+			s.flash(w, r, "error", "Choose one of your visible lists.")
 			s.redirect(w, r, "/settings#overview-widgets")
 			return
 		}
@@ -224,6 +239,10 @@ func (s *Server) settingsOverviewWidgets(w http.ResponseWriter, r *http.Request)
 			return
 		}
 		listID = &id
+	} else if w1 == "list" || w2 == "list" {
+		s.flash(w, r, "error", "Choose a list to feature.")
+		s.redirect(w, r, "/settings#overview-widgets")
+		return
 	}
 	if err := s.st.SetOverviewWidgets(r.Context(), u.ID, w1, w2, reviewID, listID); err != nil {
 		s.serverError(w, r, err)
@@ -312,16 +331,16 @@ func (s *Server) settingsPreferences(w http.ResponseWriter, r *http.Request) {
 		yearlyGoal = n
 	}
 	err := s.st.UpdateProfile(r.Context(), u.ID, store.ProfileUpdate{
-		Bio: u.Bio, SocialLinks: s.st.SocialLinksFor(r.Context(), u.ID), Avatar: u.Avatar, Header: u.Header,
-		PrivateProfile: u.PrivateProfile, HideActivity: u.HideActivity,
-		ManuallyApproves: u.ManuallyApproves, HideSocialGraph: u.HideSocialGraph, AdultOptIn: u.AdultOptIn,
-		StarScale: scale, CoverMode: cover, TimeDisplay: r.FormValue("time_display"),
-		InfiniteScroll: r.FormValue("infinite_scroll") == "1", Theme: theme,
-		HighContrast: r.FormValue("high_contrast") == "1", Timezone: r.FormValue("timezone"),
-		FadePlayed: r.FormValue("fade_played") == "1", JournalView: u.JournalView,
+		DisplayName: u.DisplayName, Bio: u.Bio, SocialLinks: s.st.SocialLinksFor(r.Context(), u.ID), Avatar: u.Avatar, Header: u.Header,
+		PrivateProfile:   u.PrivateProfile,
+		ManuallyApproves: u.ManuallyApproves, HideSocialGraph: u.HideSocialGraph,
+		AdultOptIn: r.FormValue("adult_optin") == "1",
+		StarScale:  scale, CoverMode: cover, TimeDisplay: r.FormValue("time_display"),
+		InfiniteScroll: u.InfiniteScroll, Theme: theme,
+		HighContrast: r.FormValue("high_contrast") == "1", Timezone: u.Timezone,
+		FadePlayed: u.FadePlayed, JournalView: u.JournalView,
 		DefaultPlayedStatus: store.NormalizePlayedStatus(r.FormValue("default_played_status")),
 		CommentPrivacy:      u.CommentPrivacy, NotePrivacy: u.NotePrivacy,
-		Federation: u.Federation, FedStatuses: u.FedStatuses, FedReviews: u.FedReviews, FedLists: u.FedLists,
 	})
 	if err != nil {
 		s.serverError(w, r, err)
@@ -337,19 +356,25 @@ func (s *Server) settingsPreferences(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) settingsPrivacy(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
+	private := r.FormValue("private_profile") == "1"
+	manual := r.FormValue("manually_approves") == "1"
+	hideGraph := r.FormValue("hide_social_graph") == "1"
+	if private {
+		// A private profile always gates follows and hides its social graph.
+		manual = true
+		hideGraph = true
+	}
 	err := s.st.UpdateProfile(r.Context(), u.ID, store.ProfileUpdate{
-		Bio: u.Bio, SocialLinks: s.st.SocialLinksFor(r.Context(), u.ID), Avatar: u.Avatar, Header: u.Header,
-		PrivateProfile:   r.FormValue("private_profile") == "1",
-		HideActivity:     r.FormValue("hide_activity") == "1",
-		ManuallyApproves: r.FormValue("manually_approves") == "1",
-		HideSocialGraph:  r.FormValue("hide_social_graph") == "1",
-		AdultOptIn:       r.FormValue("adult_optin") == "1",
+		DisplayName: u.DisplayName, Bio: u.Bio, SocialLinks: s.st.SocialLinksFor(r.Context(), u.ID), Avatar: u.Avatar, Header: u.Header,
+		PrivateProfile:   private,
+		ManuallyApproves: manual,
+		HideSocialGraph:  hideGraph,
+		AdultOptIn:       u.AdultOptIn,
 		StarScale:        u.StarScale, CoverMode: u.CoverMode, TimeDisplay: u.TimeDisplay,
 		InfiniteScroll: u.InfiniteScroll, Theme: u.Theme, HighContrast: u.HighContrast,
 		Timezone: u.Timezone, FadePlayed: u.FadePlayed, JournalView: u.JournalView,
 		DefaultPlayedStatus: u.DefaultPlayedStatus,
 		CommentPrivacy:      r.FormValue("comment_privacy"), NotePrivacy: r.FormValue("note_privacy"),
-		Federation: u.Federation, FedStatuses: u.FedStatuses, FedReviews: u.FedReviews, FedLists: u.FedLists,
 	})
 	if err != nil {
 		s.serverError(w, r, err)
@@ -375,37 +400,53 @@ func (s *Server) settingsPrivacy(w http.ResponseWriter, r *http.Request) {
 	s.redirect(w, r, "/settings?tab=privacy")
 }
 
-func (s *Server) settingsFederation(w http.ResponseWriter, r *http.Request) {
-	u := currentUser(r)
-	err := s.st.UpdateProfile(r.Context(), u.ID, store.ProfileUpdate{
-		Bio: u.Bio, SocialLinks: s.st.SocialLinksFor(r.Context(), u.ID), Avatar: u.Avatar, Header: u.Header,
-		PrivateProfile: u.PrivateProfile, HideActivity: u.HideActivity, ManuallyApproves: u.ManuallyApproves,
-		HideSocialGraph: u.HideSocialGraph, AdultOptIn: u.AdultOptIn, StarScale: u.StarScale,
-		CoverMode: u.CoverMode, TimeDisplay: u.TimeDisplay, InfiniteScroll: u.InfiniteScroll,
-		Theme: u.Theme, HighContrast: u.HighContrast, Timezone: u.Timezone, FadePlayed: u.FadePlayed,
-		JournalView: u.JournalView, DefaultPlayedStatus: u.DefaultPlayedStatus,
-		CommentPrivacy: u.CommentPrivacy, NotePrivacy: u.NotePrivacy,
-		Federation:  r.FormValue("federation") == "1",
-		FedStatuses: r.FormValue("fed_statuses") == "1",
-		FedReviews:  r.FormValue("fed_reviews") == "1",
-		FedLists:    r.FormValue("fed_lists") == "1",
-	})
-	if err != nil {
-		s.serverError(w, r, err)
-		return
-	}
-	s.flash(w, r, "success", "Federation settings saved.")
-	s.redirect(w, r, "/settings?tab=federation")
-}
-
 func (s *Server) settingsAccount(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
-	action := r.FormValue("action")
-	switch action {
-	case "email":
-		email := strings.TrimSpace(r.FormValue("email"))
-		if !strings.Contains(email, "@") {
-			s.flash(w, r, "error", "Enter a valid email address.")
+	if !auth.VerifyPassword(u.PasswordHash, r.FormValue("current")) {
+		s.flash(w, r, "error", "Current password is incorrect.")
+		s.redirect(w, r, "/settings?tab=account")
+		return
+	}
+
+	email := strings.TrimSpace(r.FormValue("email"))
+	if _, err := mail.ParseAddress(email); err != nil || !strings.Contains(email, ".") {
+		s.flash(w, r, "error", "Enter a valid email address.")
+		s.redirect(w, r, "/settings?tab=account")
+		return
+	}
+
+	newPassword := r.FormValue("password")
+	confirmPassword := r.FormValue("confirm_password")
+	wantPassword := newPassword != "" || confirmPassword != ""
+	if wantPassword {
+		if newPassword == "" || confirmPassword == "" {
+			s.flash(w, r, "error", "Enter the new password twice.")
+			s.redirect(w, r, "/settings?tab=account")
+			return
+		}
+		if newPassword != confirmPassword {
+			s.flash(w, r, "error", "New passwords do not match.")
+			s.redirect(w, r, "/settings?tab=account")
+			return
+		}
+		if len(newPassword) < 10 {
+			s.flash(w, r, "error", "New password must be at least 10 characters.")
+			s.redirect(w, r, "/settings?tab=account")
+			return
+		}
+	}
+
+	emailChanged := !strings.EqualFold(email, u.Email)
+	if !emailChanged && !wantPassword {
+		s.flash(w, r, "success", "Nothing to update.")
+		s.redirect(w, r, "/settings?tab=account")
+		return
+	}
+
+	if emailChanged {
+		exists, _ := s.st.UserExists(r.Context(), "x__invalid__", email)
+		if exists {
+			s.flash(w, r, "error", "An account with that email already exists.")
 			s.redirect(w, r, "/settings?tab=account")
 			return
 		}
@@ -417,45 +458,10 @@ func (s *Server) settingsAccount(w http.ResponseWriter, r *http.Request) {
 		} else {
 			s.st.SetEmailVerified(r.Context(), u.ID)
 		}
-		s.flash(w, r, "success", "Email updated.")
-	case "username":
-		name := strings.TrimSpace(r.FormValue("username"))
-		if !usernameRE.MatchString(name) {
-			s.flash(w, r, "error", "Usernames are 3–24 characters: letters, numbers and underscores.")
-			s.redirect(w, r, "/settings?tab=account")
-			return
-		}
-		if s.st.UsernameChangedRecently(u) {
-			s.flash(w, r, "error", "You can change your username once every 30 days.")
-			s.redirect(w, r, "/settings?tab=account")
-			return
-		}
-		exists, _ := s.st.UserExists(r.Context(), name, "x@invalid")
-		if exists {
-			s.flash(w, r, "error", "That username is taken.")
-			s.redirect(w, r, "/settings?tab=account")
-			return
-		}
-		if err := s.st.ChangeUsername(r.Context(), u.ID, name); err != nil {
-			s.serverError(w, r, err)
-			return
-		}
-		s.flash(w, r, "success", "Username changed. Old URLs redirect through your profile.")
-		s.redirect(w, r, "/settings?tab=account")
-		return
-	case "password":
-		if !auth.VerifyPassword(u.PasswordHash, r.FormValue("current")) {
-			s.flash(w, r, "error", "Current password is incorrect.")
-			s.redirect(w, r, "/settings?tab=account")
-			return
-		}
-		next := r.FormValue("password")
-		if len(next) < 10 {
-			s.flash(w, r, "error", "New password must be at least 10 characters.")
-			s.redirect(w, r, "/settings?tab=account")
-			return
-		}
-		hash, err := auth.HashPassword(next)
+	}
+
+	if wantPassword {
+		hash, err := auth.HashPassword(newPassword)
 		if err != nil {
 			s.serverError(w, r, err)
 			return
@@ -463,7 +469,15 @@ func (s *Server) settingsAccount(w http.ResponseWriter, r *http.Request) {
 		s.st.SetUserPassword(r.Context(), u.ID, hash)
 		sess := currentSession(r)
 		s.auth.DestroyUserSessions(r.Context(), u.ID, sess.Token)
+	}
+
+	switch {
+	case emailChanged && wantPassword:
+		s.flash(w, r, "success", "Email and password updated. Other sessions were signed out.")
+	case wantPassword:
 		s.flash(w, r, "success", "Password changed. Other sessions were signed out.")
+	default:
+		s.flash(w, r, "success", "Email updated.")
 	}
 	s.redirect(w, r, "/settings?tab=account")
 }

@@ -12,7 +12,7 @@ import (
 )
 
 // ActivityKinds are the privacy buckets for the unified timeline.
-var ActivityKinds = []string{"review", "log", "session", "list", "rating", "like", "shelf", "follow"}
+var ActivityKinds = []string{"review", "log", "session", "list", "rating", "like", "shelf"}
 
 var DefaultActivityVisibility = map[string]string{
 	"review":  "everyone",
@@ -22,7 +22,6 @@ var DefaultActivityVisibility = map[string]string{
 	"rating":  "everyone",
 	"like":    "everyone",
 	"shelf":   "everyone",
-	"follow":  "followers",
 }
 
 // ActivityVisibility returns every kind, filling unset rows with its default.
@@ -139,8 +138,6 @@ func timelineKindForActivityType(t string) string {
 		return "rating"
 	case "list_add":
 		return "list"
-	case "follow":
-		return "follow"
 	default:
 		return ""
 	}
@@ -161,7 +158,7 @@ func timelineKindWanted(filter, kind string) bool {
 	case "lists":
 		return kind == "list"
 	case "social":
-		return kind == "like" || kind == "rating" || kind == "follow"
+		return kind == "like" || kind == "rating"
 	default:
 		return true
 	}
@@ -204,7 +201,7 @@ func (s *Store) Timeline(ctx context.Context, viewerID int64, ownerIDs []int64, 
 	logsOK := timelineKindWanted(filter, "review") || timelineKindWanted(filter, "log")
 	sessionsOK := timelineKindWanted(filter, "session")
 	socialOK := timelineKindWanted(filter, "shelf") || timelineKindWanted(filter, "list") ||
-		timelineKindWanted(filter, "like") || timelineKindWanted(filter, "rating") || timelineKindWanted(filter, "follow")
+		timelineKindWanted(filter, "like") || timelineKindWanted(filter, "rating")
 
 	if logsOK {
 		conds := []string{
@@ -318,9 +315,6 @@ func (s *Store) Timeline(ctx context.Context, viewerID int64, ownerIDs []int64, 
 		}
 		if timelineKindWanted(filter, "rating") {
 			types = append(types, "rated")
-		}
-		if timelineKindWanted(filter, "follow") {
-			types = append(types, "follow")
 		}
 		if len(types) > 0 {
 			conds := []string{
@@ -447,7 +441,7 @@ func (s *Store) Timeline(ctx context.Context, viewerID int64, ownerIDs []int64, 
 					item.Game = item.Post.Game
 				}
 			}
-		case "shelf", "like", "rating", "list", "follow":
+		case "shelf", "like", "rating", "list":
 			item.User = owners[item.UserID]
 			if item.GameID != nil {
 				g := games[*item.GameID]
@@ -520,11 +514,17 @@ func timelineVisible(ctx context.Context, s *Store, item models.TimelineItem, vi
 	}
 	isOwner := viewer != nil && viewer.ID == owner.ID
 	if !isOwner {
-		if owner.HideActivity {
-			return false
-		}
 		if viewer != nil && s.IsBlocked(ctx, viewer.ID, owner.ID) {
 			return false
+		}
+		if owner.PrivateProfile {
+			if viewer == nil {
+				return false
+			}
+			ok, approved := s.IsFollowing(ctx, viewer.ID, owner.ID)
+			if !ok || !approved {
+				return false
+			}
 		}
 	}
 
@@ -575,9 +575,6 @@ func timelineVisible(ctx context.Context, s *Store, item models.TimelineItem, vi
 		if item.Game == nil {
 			return false
 		}
-	}
-	if item.Kind == "follow" && item.TargetUser == nil {
-		return false
 	}
 	if isOwner {
 		return true

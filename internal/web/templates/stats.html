@@ -1,37 +1,87 @@
 {{define "content"}}
 <div class="section-head">
-  <div><h1 class="mb0">{{.Profile.Username}}'s stats</h1><div class="muted">All time</div></div>
+  <div>
+    <h1 class="mb0">{{displayName .Profile}}'s stats</h1>
+    <div class="muted">All time · {{.Stats.ThisYear}} games played this year</div>
+  </div>
   <a class="btn btn-sm" href="/users/{{.Profile.Username}}/year/{{.Year}}">{{.Year}} in review</a>
 </div>
 
-<div class="kpi-grid">
-  <div class="kpi"><strong>{{.Stats.GamesPlayed}}</strong><span class="muted">games played</span></div>
-  <div class="kpi"><strong>{{.Stats.GamesPlaying}}</strong><span class="muted">playing</span></div>
-  <div class="kpi"><strong>{{.Stats.GamesBacklog}}</strong><span class="muted">backlog</span></div>
-  <div class="kpi"><strong>{{.Stats.GamesWishlist}}</strong><span class="muted">wishlist</span></div>
+<section class="card stats-bars-card">
+  <div class="stats-bar">
+    <div class="stats-bar-head">
+      <h2>Game status</h2>
+      <span class="muted">{{.Stats.ShelfTotal}} games</span>
+    </div>
+    <div class="seg-bar">
+      {{range .Stats.Shelf}}{{if .Count}}<span class="seg seg-{{.Key}}" style="width:{{pct .Count $.Stats.ShelfTotal}}%" title="{{.Label}}: {{.Count}}"></span>{{end}}{{end}}
+    </div>
+    <div class="seg-legend">
+      {{range .Stats.Shelf}}<span><i class="seg-dot seg-{{.Key}}"></i>{{.Label}} <strong>{{.Count}}</strong></span>{{end}}
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="stats-bar-head">
+      <h2>Play status</h2>
+      <span class="muted">{{.Stats.PlayStatusTotal}} logs</span>
+    </div>
+    <div class="seg-bar">
+      {{range .Stats.PlayStatuses}}{{if .Count}}<span class="seg seg-{{.Key}}" style="width:{{pct .Count $.Stats.PlayStatusTotal}}%" title="{{.Label}}: {{.Count}}"></span>{{end}}{{end}}
+    </div>
+    <div class="seg-legend">
+      {{range .Stats.PlayStatuses}}<span><i class="seg-dot seg-{{.Key}}"></i>{{.Label}} <strong>{{.Count}}</strong></span>{{end}}
+    </div>
+  </div>
+</section>
+
+<div class="kpi-grid mt2">
   <div class="kpi"><strong>{{hours .Stats.TotalHours}}</strong><span class="muted">total playtime</span></div>
-  <div class="kpi"><strong>{{if .Stats.AvgRating}}{{rating .Stats.AvgRating 10}}{{else}}—{{end}}</strong><span class="muted">average rating</span></div>
+  <div class="kpi"><strong>{{if .Stats.AvgRating}}{{rating .Stats.AvgRating $.StarScale}}{{else}}—{{end}}</strong><span class="muted">average rating</span></div>
   <div class="kpi"><strong>{{.Stats.Reviews}}</strong><span class="muted">reviews</span></div>
   <div class="kpi"><strong>{{.Stats.PerfectGames}}</strong><span class="muted">perfect scores</span></div>
 </div>
 
-<div class="grid grid-2 mt2">
-  <section class="card">
-    <div class="card-head"><h2>Rating spread</h2></div>
-    <div class="histogram">
-      {{range $k := seq 5 1}}
-        <div class="hist-row"><span>{{$k}}★</span><div class="hist-bar"><i style="width:{{pct (index $.Stats.RatingCounts $k) (len $.Stats.RatingCounts)}}%"></i></div><span>{{index $.Stats.RatingCounts $k}}</span></div>
-      {{end}}
+<section class="section">
+  <div class="section-head"><h2>Ratings by valuation</h2></div>
+  <div class="valuation-chart">
+    {{range .Stats.Valuation}}
+      <div class="valuation-col">
+        <span class="valuation-label">{{rating (float64 .Value) $.StarScale}}</span>
+        <div class="valuation-bar-wrap">
+          <div class="valuation-bar{{if not .Count}} is-empty{{end}}" style="height:{{if $.Stats.ValuationMax}}{{pct .Count $.Stats.ValuationMax}}{{else}}0{{end}}%"></div>
+        </div>
+        <span class="valuation-count">{{.Count}}</span>
+        <span class="valuation-pct muted">{{if $.Stats.ValuationTotal}}{{pct .Count $.Stats.ValuationTotal}}%{{else}}0%{{end}}</span>
+      </div>
+    {{end}}
+  </div>
+</section>
+
+{{range .Stats.Sections}}{{$section := .}}
+{{if .Rows}}
+<section class="section stat-breakdown">
+  <div class="section-head"><h2>{{.Title}}</h2></div>
+  <div class="stat-table">
+    <div class="stat-table-head">
+      <span>Average</span><span class="stat-center">{{.Column}}</span><span>Ratings</span>
     </div>
-  </section>
-  <section class="card">
-    <div class="card-head"><h2>Highlights</h2></div>
-    <p>{{if .Stats.TopTag}}Favourite tag: <strong>{{.Stats.TopTag}}</strong> ({{.Stats.TopTagCount}} games).{{else}}Not enough games for a favourite tag yet.{{end}}</p>
-    {{if .Stats.TopPlatform}}<p>Most played on: <strong>{{.Stats.TopPlatform}}</strong>.</p>{{end}}
-    {{if .Stats.LongestGame}}<p>Longest game: <strong>{{.Stats.LongestGame}}</strong> at {{hours .Stats.LongestHours}}.</p>{{end}}
-    <p>{{.Stats.ThisYear}} games played this year.</p>
-  </section>
-</div>
+    {{range .Rows}}
+      <div class="stat-table-row">
+        <span class="stat-side stat-side-left">
+          <span class="stat-bar"><i style="width:{{pctFloat .AvgRating 10}}%"></i></span>
+          <span class="stat-avg">{{rating .AvgRating $.StarScale}}</span>
+        </span>
+        <span class="stat-label stat-center">{{.Label}}</span>
+        <span class="stat-side stat-side-right">
+          <span class="stat-num">{{.Count}}</span>
+          <span class="stat-bar"><i style="width:{{pct .Count $section.Max}}%"></i></span>
+        </span>
+      </div>
+    {{end}}
+  </div>
+</section>
+{{end}}
+{{end}}
 
 {{if .Stats.TopRated}}
 <section class="section">

@@ -27,16 +27,17 @@
           <input type="hidden" name="_csrf" value="{{.CSRF}}">
           <div class="quick-rate-control">
             <span class="rating-clear-slot">{{if .UserRating}}<button class="quick-rate-clear" type="submit" name="clear" value="1" aria-label="Clear rating"><i class="ph-light ph-x" aria-hidden="true"></i></button>{{end}}</span>
-            <fieldset class="quick-rate" aria-label="Rate this game out of 5 stars">
+            <fieldset class="quick-rate" aria-label="Rate this game {{if eq .StarScale 10}}out of 10 points{{else}}out of 5 stars{{end}}">
               <legend class="sr-only">Rate this game</legend>
               {{range $star := seq 5 1}}{{$full := add $star $star}}{{$half := sub $full 1}}
               <input type="radio" id="qr-{{$full}}" name="rating" value="{{$full}}" {{if eq $.UserRating (float64 $full)}}checked{{end}}>
-              <label class="quick-half right" for="qr-{{$full}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $full) 10}} out of 10</span></label>
+              <label class="quick-half right" for="qr-{{$full}}" title="{{rating (float64 $full) $.StarScale}} / {{ratingScaleMax $.StarScale}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $full) $.StarScale}} out of {{ratingScaleMax $.StarScale}}</span></label>
               <input type="radio" id="qr-{{$half}}" name="rating" value="{{$half}}" {{if eq $.UserRating (float64 $half)}}checked{{end}}>
-              <label class="quick-half" for="qr-{{$half}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $half) 10}} out of 10</span></label>
+              <label class="quick-half" for="qr-{{$half}}" title="{{rating (float64 $half) $.StarScale}} / {{ratingScaleMax $.StarScale}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $half) $.StarScale}} out of {{ratingScaleMax $.StarScale}}</span></label>
               {{end}}
             </fieldset>
           </div>
+          <div class="quick-rate-readout"><span class="quick-rate-value" data-quick-rate-value data-scale="{{.StarScale}}">{{if .UserRating}}{{rating .UserRating .StarScale}} / {{ratingScaleMax .StarScale}}{{else}}—{{end}}</span></div>
           <noscript><button class="btn btn-sm btn-block quick-rate-save" type="submit">Save rating</button></noscript>
         </form>
       </div>
@@ -100,7 +101,7 @@
     </div>
 
     <div class="stat-strip">
-      <div><strong>{{if .Game.RatingCount}}{{rating .Game.AvgRating 10}}{{else}}—{{end}}</strong><span class="stat-label"><i class="ph-light ph-star icon" aria-hidden="true"></i>avg. rating</span></div>
+      <div><strong>{{if .Game.RatingCount}}{{rating .Game.AvgRating $.StarScale}}{{else}}—{{end}}</strong><span class="stat-label"><i class="ph-light ph-star icon" aria-hidden="true"></i>avg. rating</span></div>
       <div><strong>{{.Game.Plays}}</strong><span class="stat-label"><i class="ph-light ph-check-circle icon" aria-hidden="true"></i>played</span></div>
       <div><strong>{{.Game.Playing}}</strong><span class="stat-label"><i class="ph-light ph-play icon" aria-hidden="true"></i>playing</span></div>
       <div><strong>{{.Game.Backlogs}}</strong><span class="stat-label"><i class="ph-light ph-stack icon" aria-hidden="true"></i>backlog</span></div>
@@ -271,7 +272,7 @@
     <li class="friend-activity-row">
       <a href="/users/{{.User.Username}}/logs/{{$.Game.Slug}}" data-description="{{.Description}}" aria-label="{{.Description}}">
         <img class="avatar avatar-sm" src="{{avatar .User}}" alt="">
-        <span class="friend-activity-name">{{.User.Username}}</span>
+        <span class="friend-activity-name">{{displayName .User}}</span>
         <span class="friend-activity-status">
           {{if eq .Status.Shelf "playing"}}<i class="ph-light ph-play" role="img" title="Playing" aria-label="Playing"></i>
           {{else if eq .Status.Shelf "played"}}<i class="ph-light ph-check-circle" role="img" title="Played" aria-label="Played"></i>
@@ -279,7 +280,7 @@
           {{else if eq .Status.Shelf "wishlist"}}<i class="ph-light ph-heart" role="img" title="Wishlist" aria-label="Wishlist"></i>{{end}}
           {{if gt .Status.Played 1}}<span class="muted">×{{.Status.Played}}</span>{{end}}
         </span>
-        {{if .Rating}}<span class="friend-activity-rating" aria-label="Rated {{rating .Rating 10}} out of 10">{{rating .Rating 10}} <i class="ph-fill ph-star" aria-hidden="true"></i></span>{{end}}
+        {{if .Rating}}<span class="friend-activity-rating" aria-label="Rated {{rating .Rating $.StarScale}} out of {{if eq $.StarScale 10}}10{{else}}5{{end}}">{{rating .Rating $.StarScale}} <i class="ph-fill ph-star" aria-hidden="true"></i></span>{{end}}
       </a>
     </li>
     {{end}}
@@ -344,7 +345,7 @@
   <div class="section-head"><h2>Reviews</h2>{{if gt .ReviewTotal 0}}<a class="more" href="/games/{{.Game.Slug}}/reviews">All {{.ReviewTotal}} →</a>{{end}}</div>
   {{if .Reviews}}
     {{range .Reviews}}<div class="review-card mb1">
-      <div class="log-head">{{if .User}}<a href="/users/{{.User.Username}}">{{.User.Username}}</a>{{end}} {{stars .Rating 5}} {{timeago .CreatedAt}}</div>
+      <div class="log-head">{{if .User}}<a href="/users/{{.User.Username}}">{{displayName .User}}</a>{{end}} {{stars .Rating $.StarScale}} {{timeago .CreatedAt}}</div>
       <h3 class="mt1"><a href="{{reviewPath .}}">{{if .ReviewTitle}}{{.ReviewTitle}}{{else}}{{.Game.Title}}{{end}}</a></h3>
       {{template "review_preview" .}}
       {{template "review_actions" .}}
@@ -356,7 +357,7 @@
 <section class="section">
   <div class="section-head"><h2>Appears in lists</h2></div>
   <div class="grid grid-3">
-  {{range .Lists}}<a class="list-card list-card-compact" href="/users/{{.User.Username}}/lists/{{.Slug}}">{{if .CoverGames}}<div class="list-covers">{{range .CoverGames}}<img src="{{cover .}}" alt="" loading="lazy">{{end}}</div>{{end}}<div class="list-card-body"><h3 class="list-card-title">{{.Title}}</h3><div class="list-card-meta muted">{{.User.Username}} · {{.EntryCount}} {{plural .EntryCount "game" "games"}}</div></div></a>{{end}}
+  {{range .Lists}}<a class="list-card list-card-compact" href="/users/{{.User.Username}}/lists/{{.Slug}}">{{if .CoverGames}}<div class="list-covers">{{range .CoverGames}}<img src="{{cover .}}" alt="" loading="lazy">{{end}}</div>{{end}}<div class="list-card-body"><h3 class="list-card-title">{{.Title}}</h3><div class="list-card-meta muted">{{displayName .User}} · {{.EntryCount}} {{plural .EntryCount "game" "games"}}</div></div></a>{{end}}
   </div>
 </section>
 {{end}}

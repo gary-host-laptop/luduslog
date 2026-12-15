@@ -186,6 +186,7 @@ func (s *Service) build(ctx context.Context, in GameInput, current *models.Game)
 	problems = append(problems, errs...)
 	g.Platforms = platforms
 	g.Tags = cleanUnique(in.Tags)
+	g.Genres = retainTags(g.Genres, g.Tags)
 	g.Modes = cleanUnique(in.Modes)
 	g.AltNames = cleanUnique(in.AltNames)
 
@@ -407,6 +408,22 @@ func cleanUnique(values []string) []string {
 		}
 		seen[key] = true
 		out = append(out, v)
+	}
+	return out
+}
+
+// retainTags drops provenance entries the editor removed from the combined
+// tag list, so a removed genre does not come back on the next hydration.
+func retainTags(keep, values []string) []string {
+	present := map[string]bool{}
+	for _, v := range values {
+		present[strings.ToLower(v)] = true
+	}
+	var out []string
+	for _, v := range keep {
+		if present[strings.ToLower(v)] {
+			out = append(out, v)
+		}
 	}
 	return out
 }
