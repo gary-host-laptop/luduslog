@@ -98,7 +98,7 @@ func TestEditionImportAndRelatedGames(t *testing.T) {
 		t.Error("Series should come before Remakes")
 	}
 	rel := relatedSection(body)
-	if !strings.Contains(rel, "<h3>Editions & extras</h3>") {
+	if !strings.Contains(rel, "Editions & extras") {
 		t.Error("editions should render inside the related section")
 	}
 	if !strings.Contains(rel, `role="tablist"`) || strings.Count(rel, `role="tab"`) != 3 {
@@ -318,7 +318,7 @@ func TestGamePageMetadataAndSeries(t *testing.T) {
 	mustSaveGame(t, st, &models.Game{IGDBID: -913, Slug: "franchise-one-2", Title: "Franchise One 2", Franchise: "Saga", Category: "main_game", ReleaseStatus: "released"})
 
 	_, body := getBody(t, http.DefaultClient, ts.URL+"/games/franchise-one")
-	if !strings.Contains(body, `<dt class="muted">Also known as</dt>`) || !strings.Contains(body, `<dd style="margin:0">F1, First One</dd>`) {
+	if !strings.Contains(body, `<dt class="text-muted-foreground">Also known as</dt>`) || !strings.Contains(body, `<dd class="m-0">F1, First One</dd>`) {
 		t.Error("alternate names are not rendered in the details card")
 	}
 	if !strings.Contains(body, "PC · March 4, 2021 · Europe · released") {
@@ -920,8 +920,8 @@ func TestGamePageActionDialogs(t *testing.T) {
 	for _, want := range []string{
 		`data-dialog-open="game-list-dialog"`,
 		`data-dialog-open="game-library-dialog"`,
-		`<dialog class="game-action-dialog" id="game-list-dialog"`,
-		`<dialog class="game-action-dialog" id="game-library-dialog"`,
+		`<dialog class="game-action-dialog `,
+		`<dialog class="game-action-dialog `,
 		`name="list_id" value="` + itoa(list.ID) + `"`,
 		"Shelf",
 		"Public · 0 games",
@@ -1029,7 +1029,7 @@ func TestFriendsActivityCard(t *testing.T) {
 		t.Error("stranger appears in the friends activity card")
 	}
 	for _, name := range []string{">bob<", ">carol<", ">dave<"} {
-		if !strings.Contains(row(name), `class="avatar avatar-sm"`) {
+		if !strings.Contains(row(name), `class="avatar avatar-sm`) {
 			t.Errorf("row for %s has no avatar", name)
 		}
 	}

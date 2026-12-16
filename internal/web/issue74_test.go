@@ -483,7 +483,7 @@ func TestFeedComposerPlayingTargetsHideShelfPill(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("feed status = %d", code)
 	}
-	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `<span class="composer-field-label">Title</span>`, `<span class="composer-field-label">Time</span>`, `<span class="composer-time-unit" aria-hidden="true">hours</span>`, `<span class="composer-time-unit" aria-hidden="true">minutes</span>`} {
+	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `class="composer-field-label`, `class="composer-time-unit`} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}

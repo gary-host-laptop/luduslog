@@ -118,11 +118,11 @@ func Card(p CardProps) template.HTML {
 // Identity is a user row: avatar, name and handle.
 func Identity(avatarHTML template.HTML, name, handle string) template.HTML {
 	var b strings.Builder
-	b.WriteString(`<div class="composer-identity">`)
+	b.WriteString(`<div class="composer-identity mb-[0.8rem] flex items-center gap-[0.65rem] border-b border-border pb-[0.8rem] leading-[1.25]">`)
 	b.WriteString(string(avatarHTML))
 	b.WriteString(`<div><strong>`)
 	b.WriteString(template.HTMLEscapeString(name))
-	b.WriteString(`</strong><div class="muted">`)
+	b.WriteString(`</strong><div class="muted text-[0.78rem] text-muted-foreground">`)
 	b.WriteString(template.HTMLEscapeString(handle))
 	b.WriteString(`</div></div></div>`)
 	return template.HTML(b.String())

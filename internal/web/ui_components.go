@@ -89,7 +89,7 @@ func (s *Server) feedComposerCard(data feedComposerData) template.HTML {
 	name := displayNameOf(data.User)
 	identity := ui.Identity(ui.Avatar(avatarURL(data.User), name, "md"), name, s.handleFor(data.User))
 	var b strings.Builder
-	b.WriteString(`<div class="card feed-composer-card">`)
+	b.WriteString(`<div class="feed-composer-card rounded-[10px] border border-border bg-card p-4 shadow-sm">`)
 	b.WriteString(string(identity))
 	b.WriteString(form.String())
 	b.WriteString(`</div>`)

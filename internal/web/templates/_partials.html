@@ -1,20 +1,16 @@
 {{define "shelf_menu"}}
-<details class="shelf-menu {{if .Current}}shelf-{{.Current}}{{else}}shelf-none{{end}}" data-shelf-menu>
-  <summary class="shelf-trigger">
-    <i class="ph-light ph-x shelf-icon shelf-icon-none" aria-hidden="true"></i>
-    <i class="ph-light ph-play shelf-icon shelf-icon-playing" aria-hidden="true"></i>
-    <i class="ph-light ph-check-circle shelf-icon shelf-icon-played" aria-hidden="true"></i>
-    <i class="ph-light ph-stack shelf-icon shelf-icon-backlog" aria-hidden="true"></i>
-    <i class="ph-light ph-heart shelf-icon shelf-icon-wishlist" aria-hidden="true"></i>
-    <span class="shelf-trigger-label">{{if not .Current}}Not on a shelf{{else if eq .Current "playing"}}Playing{{else if eq .Current "played"}}Played{{else if eq .Current "backlog"}}Backlog{{else if eq .Current "wishlist"}}Wishlist{{end}}</span>
-    <i class="ph-light ph-caret-down shelf-caret" aria-hidden="true"></i>
+<details class="shelf-menu {{if .Current}}shelf-{{.Current}}{{else}}shelf-none{{end}} group relative w-full min-w-0" data-shelf-menu>
+  <summary class="shelf-trigger flex w-full cursor-pointer list-none items-center gap-[0.4rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.38rem] text-[0.78rem] leading-[1.2] text-card-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+    <i class="ph-light {{if not .Current}}ph-x{{else if eq .Current "playing"}}ph-play{{else if eq .Current "played"}}ph-check-circle{{else if eq .Current "backlog"}}ph-stack{{else}}ph-heart{{end}} shelf-icon flex-none text-[0.95rem] text-muted-foreground" aria-hidden="true"></i>
+    <span class="shelf-trigger-label truncate">{{if not .Current}}Not on a shelf{{else if eq .Current "playing"}}Playing{{else if eq .Current "played"}}Played{{else if eq .Current "backlog"}}Backlog{{else if eq .Current "wishlist"}}Wishlist{{end}}</span>
+    <i class="ph-light ph-caret-down shelf-caret ml-auto text-[0.8rem] text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"></i>
   </summary>
-  <ul class="shelf-menu-list">
-    <li><button class="shelf-option{{if not .Current}} on{{end}}" type="submit" name="{{.Name}}" value=""{{if not .Current}} aria-current="true"{{end}}><i class="ph-light ph-x shelf-option-icon" aria-hidden="true"></i><span>Not on a shelf</span>{{if not .Current}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
-    <li><button class="shelf-option{{if eq .Current "playing"}} on{{end}}" type="submit" name="{{.Name}}" value="playing"{{if eq .Current "playing"}} aria-current="true"{{end}}><i class="ph-light ph-play shelf-option-icon" aria-hidden="true"></i><span>Playing</span>{{if eq .Current "playing"}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
-    <li><button class="shelf-option{{if eq .Current "played"}} on{{end}}" type="submit" name="{{.Name}}" value="played"{{if eq .Current "played"}} aria-current="true"{{end}}><i class="ph-light ph-check-circle shelf-option-icon" aria-hidden="true"></i><span>Played</span>{{if eq .Current "played"}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
-    <li><button class="shelf-option{{if eq .Current "backlog"}} on{{end}}" type="submit" name="{{.Name}}" value="backlog"{{if eq .Current "backlog"}} aria-current="true"{{end}}><i class="ph-light ph-stack shelf-option-icon" aria-hidden="true"></i><span>Backlog</span>{{if eq .Current "backlog"}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
-    <li><button class="shelf-option{{if eq .Current "wishlist"}} on{{end}}" type="submit" name="{{.Name}}" value="wishlist"{{if eq .Current "wishlist"}} aria-current="true"{{end}}><i class="ph-light ph-heart shelf-option-icon" aria-hidden="true"></i><span>Wishlist</span>{{if eq .Current "wishlist"}}<i class="ph-light ph-check shelf-option-check" aria-hidden="true"></i>{{end}}</button></li>
+  <ul class="shelf-menu-list absolute left-0 right-0 top-[calc(100%+0.3rem)] z-20 m-0 grid list-none gap-[2px] rounded-[6px] border border-border bg-card p-[0.3rem] shadow-lg">
+    <li><button class="shelf-option{{if not .Current}} on{{end}} flex w-full cursor-pointer items-center gap-2 rounded-[6px] border-0 bg-transparent px-[0.55rem] py-[0.45rem] text-left text-[0.8rem] leading-[1.2] text-card-foreground hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary{{if not .Current}} bg-primary/15 font-semibold{{end}}" type="submit" name="{{.Name}}" value=""{{if not .Current}} aria-current="true"{{end}}><i class="ph-light ph-x shelf-option-icon w-4 flex-none text-center text-[0.95rem] {{if not .Current}}text-primary{{else}}text-muted-foreground{{end}}" aria-hidden="true"></i><span>Not on a shelf</span>{{if not .Current}}<i class="ph-light ph-check shelf-option-check ml-auto text-primary" aria-hidden="true"></i>{{end}}</button></li>
+    <li><button class="shelf-option{{if eq .Current "playing"}} on{{end}} flex w-full cursor-pointer items-center gap-2 rounded-[6px] border-0 bg-transparent px-[0.55rem] py-[0.45rem] text-left text-[0.8rem] leading-[1.2] text-card-foreground hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary{{if eq .Current "playing"}} bg-primary/15 font-semibold{{end}}" type="submit" name="{{.Name}}" value="playing"{{if eq .Current "playing"}} aria-current="true"{{end}}><i class="ph-light ph-play shelf-option-icon w-4 flex-none text-center text-[0.95rem] {{if eq .Current "playing"}}text-primary{{else}}text-muted-foreground{{end}}" aria-hidden="true"></i><span>Playing</span>{{if eq .Current "playing"}}<i class="ph-light ph-check shelf-option-check ml-auto text-primary" aria-hidden="true"></i>{{end}}</button></li>
+    <li><button class="shelf-option{{if eq .Current "played"}} on{{end}} flex w-full cursor-pointer items-center gap-2 rounded-[6px] border-0 bg-transparent px-[0.55rem] py-[0.45rem] text-left text-[0.8rem] leading-[1.2] text-card-foreground hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary{{if eq .Current "played"}} bg-primary/15 font-semibold{{end}}" type="submit" name="{{.Name}}" value="played"{{if eq .Current "played"}} aria-current="true"{{end}}><i class="ph-light ph-check-circle shelf-option-icon w-4 flex-none text-center text-[0.95rem] {{if eq .Current "played"}}text-primary{{else}}text-muted-foreground{{end}}" aria-hidden="true"></i><span>Played</span>{{if eq .Current "played"}}<i class="ph-light ph-check shelf-option-check ml-auto text-primary" aria-hidden="true"></i>{{end}}</button></li>
+    <li><button class="shelf-option{{if eq .Current "backlog"}} on{{end}} flex w-full cursor-pointer items-center gap-2 rounded-[6px] border-0 bg-transparent px-[0.55rem] py-[0.45rem] text-left text-[0.8rem] leading-[1.2] text-card-foreground hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary{{if eq .Current "backlog"}} bg-primary/15 font-semibold{{end}}" type="submit" name="{{.Name}}" value="backlog"{{if eq .Current "backlog"}} aria-current="true"{{end}}><i class="ph-light ph-stack shelf-option-icon w-4 flex-none text-center text-[0.95rem] {{if eq .Current "backlog"}}text-primary{{else}}text-muted-foreground{{end}}" aria-hidden="true"></i><span>Backlog</span>{{if eq .Current "backlog"}}<i class="ph-light ph-check shelf-option-check ml-auto text-primary" aria-hidden="true"></i>{{end}}</button></li>
+    <li><button class="shelf-option{{if eq .Current "wishlist"}} on{{end}} flex w-full cursor-pointer items-center gap-2 rounded-[6px] border-0 bg-transparent px-[0.55rem] py-[0.45rem] text-left text-[0.8rem] leading-[1.2] text-card-foreground hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary{{if eq .Current "wishlist"}} bg-primary/15 font-semibold{{end}}" type="submit" name="{{.Name}}" value="wishlist"{{if eq .Current "wishlist"}} aria-current="true"{{end}}><i class="ph-light ph-heart shelf-option-icon w-4 flex-none text-center text-[0.95rem] {{if eq .Current "wishlist"}}text-primary{{else}}text-muted-foreground{{end}}" aria-hidden="true"></i><span>Wishlist</span>{{if eq .Current "wishlist"}}<i class="ph-light ph-check shelf-option-check ml-auto text-primary" aria-hidden="true"></i>{{end}}</button></li>
   </ul>
 </details>
 {{end}}
@@ -295,21 +291,21 @@
   </div>
   <div class="ml-auto flex items-center gap-2">
     {{if .ShowCalendar}}{{if .CalendarView}}<a class="btn btn-sm" href="{{.BasePath}}?kind={{.Kind}}">Stream</a>{{else}}<a class="btn btn-sm" href="{{.BasePath}}?view=calendar">Calendar</a>{{end}}{{end}}
-    <details class="sort-picker" data-sort-picker>
-      <summary class="sort-picker-trigger">
-        <span class="sort-picker-sizer" aria-hidden="true"><span>All</span><span>Reviews</span><span>Sessions</span><span>Shelves</span><span>Social</span></span>
-        <span class="sort-picker-current">{{if eq .Kind "reviews"}}Reviews{{else if eq .Kind "logs"}}Logs{{else if eq .Kind "sessions"}}Sessions{{else if eq .Kind "shelves"}}Shelves{{else if eq .Kind "lists"}}Lists{{else if eq .Kind "social"}}Social{{else}}All{{end}}</span>
-        <i class="ph-light ph-caret-down" aria-hidden="true"></i>
+    <details class="sort-picker relative inline-block" data-sort-picker>
+      <summary class="sort-picker-trigger inline-grid h-[2.1rem] cursor-pointer list-none grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground open:border-primary [&::-webkit-details-marker]:hidden [&::marker]:content-['']">
+        <span class="sort-picker-sizer invisible col-start-1 row-start-1 grid" aria-hidden="true"><span>All</span><span>Reviews</span><span>Sessions</span><span>Shelves</span><span>Social</span></span>
+        <span class="sort-picker-current col-start-1 row-start-1 truncate text-left">{{if eq .Kind "reviews"}}Reviews{{else if eq .Kind "logs"}}Logs{{else if eq .Kind "sessions"}}Sessions{{else if eq .Kind "shelves"}}Shelves{{else if eq .Kind "lists"}}Lists{{else if eq .Kind "social"}}Social{{else}}All{{end}}</span>
+        <i class="ph-light ph-caret-down col-start-2 row-start-1 text-[0.9rem]" aria-hidden="true"></i>
       </summary>
-      <div class="sort-picker-menu">
+      <div class="sort-picker-menu absolute left-0 top-[calc(100%+0.25rem)] z-30 flex w-full flex-col rounded-[6px] border border-border bg-secondary p-[0.2rem] shadow-lg">
         {{$base := .BasePath}}{{$scope := .Scope}}{{$scopeq := ""}}{{if and $scope (ne $scope "subscribed")}}{{$scopeq = printf "scope=%s" $scope}}{{end}}
-        <a href="{{$base}}{{if $scopeq}}?{{$scopeq}}{{end}}" class="sort-picker-option{{if or (eq .Kind "") (eq .Kind "all")}} on{{end}}"{{if or (eq .Kind "") (eq .Kind "all")}} aria-current="true"{{end}}>All</a>
-        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=reviews" class="sort-picker-option{{if eq .Kind "reviews"}} on{{end}}"{{if eq .Kind "reviews"}} aria-current="true"{{end}}>Reviews</a>
-        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=logs" class="sort-picker-option{{if eq .Kind "logs"}} on{{end}}"{{if eq .Kind "logs"}} aria-current="true"{{end}}>Logs</a>
-        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=sessions" class="sort-picker-option{{if eq .Kind "sessions"}} on{{end}}"{{if eq .Kind "sessions"}} aria-current="true"{{end}}>Sessions</a>
-        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=shelves" class="sort-picker-option{{if eq .Kind "shelves"}} on{{end}}"{{if eq .Kind "shelves"}} aria-current="true"{{end}}>Shelves</a>
-        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=lists" class="sort-picker-option{{if eq .Kind "lists"}} on{{end}}"{{if eq .Kind "lists"}} aria-current="true"{{end}}>Lists</a>
-        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=social" class="sort-picker-option{{if eq .Kind "social"}} on{{end}}"{{if eq .Kind "social"}} aria-current="true"{{end}}>Social</a>
+        <a href="{{$base}}{{if $scopeq}}?{{$scopeq}}{{end}}" class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline{{if or (eq .Kind "") (eq .Kind "all")}} bg-card!{{end}}"{{if or (eq .Kind "") (eq .Kind "all")}} aria-current="true"{{end}}>All</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=reviews" class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline{{if eq .Kind "reviews"}} bg-card!{{end}}"{{if eq .Kind "reviews"}} aria-current="true"{{end}}>Reviews</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=logs" class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline{{if eq .Kind "logs"}} bg-card!{{end}}"{{if eq .Kind "logs"}} aria-current="true"{{end}}>Logs</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=sessions" class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline{{if eq .Kind "sessions"}} bg-card!{{end}}"{{if eq .Kind "sessions"}} aria-current="true"{{end}}>Sessions</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=shelves" class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline{{if eq .Kind "shelves"}} bg-card!{{end}}"{{if eq .Kind "shelves"}} aria-current="true"{{end}}>Shelves</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=lists" class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline{{if eq .Kind "lists"}} bg-card!{{end}}"{{if eq .Kind "lists"}} aria-current="true"{{end}}>Lists</a>
+        <a href="{{$base}}?{{if $scopeq}}{{$scopeq}}&{{end}}kind=social" class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline{{if eq .Kind "social"}} bg-card!{{end}}"{{if eq .Kind "social"}} aria-current="true"{{end}}>Social</a>
       </div>
     </details>
   </div>
@@ -421,94 +417,94 @@
 
 {{define "feed_composer_targets"}}
 {{range $index, $target := .Targets}}
-<button class="composer-target{{if eq $index 0}} selected{{end}}" type="button" data-composer-target data-game-id="{{.Game.ID}}" data-game-slug="{{.Game.Slug}}" data-game-title="{{.Game.Title}}" data-log-id="{{if .Logs}}{{(index .Logs 0).ID}}{{end}}" data-log-label="{{.LogLabel}}" aria-pressed="{{if eq $index 0}}true{{else}}false{{end}}">
-  <img class="composer-target-cover" src="{{cover .Game}}" alt="">
-  <span class="composer-target-copy">
-    <strong>{{.Game.Title}}</strong>
-    <span class="muted">{{if .LogLabel}}{{.LogLabel}}{{else}}{{.Game.Title}} log{{end}}</span>
+<button class="composer-target flex w-full cursor-pointer items-center gap-[0.55rem] rounded-[6px] border border-transparent bg-transparent px-[0.45rem] py-[0.35rem] text-left text-card-foreground hover:bg-secondary{{if eq $index 0}} selected border-primary! bg-primary/15!{{end}}" type="button" data-composer-target data-game-id="{{.Game.ID}}" data-game-slug="{{.Game.Slug}}" data-game-title="{{.Game.Title}}" data-log-id="{{if .Logs}}{{(index .Logs 0).ID}}{{end}}" data-log-label="{{.LogLabel}}" aria-pressed="{{if eq $index 0}}true{{else}}false{{end}}">
+  <img class="composer-target-cover h-[38px] w-[28px] flex-none rounded-[4px] border border-border bg-secondary object-cover" src="{{cover .Game}}" alt="">
+  <span class="composer-target-copy grid min-w-0 leading-[1.25]">
+    <strong class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.82rem]">{{.Game.Title}}</strong>
+    <span class="muted overflow-hidden text-ellipsis whitespace-nowrap text-[0.7rem] text-muted-foreground">{{if .LogLabel}}{{.LogLabel}}{{else}}{{.Game.Title}} log{{end}}</span>
   </span>
 </button>
 {{end}}
 {{end}}
 
 {{define "feed_composer"}}
-<div class="feed-composer-wrap" data-feed-composer data-today="{{.Today}}" data-default-game-id="{{.DefaultGameID}}" data-default-slug="{{.DefaultSlug}}" data-default-log="{{.DefaultLogID}}" data-default-log-label="{{.DefaultLogLabel}}" data-max-chars="{{.MaxChars}}" aria-label="Create a post">{{feedComposer .}}</div>
+<div class="feed-composer-wrap sticky top-[5.5rem] max-[900px]:static" data-feed-composer data-today="{{.Today}}" data-default-game-id="{{.DefaultGameID}}" data-default-slug="{{.DefaultSlug}}" data-default-log="{{.DefaultLogID}}" data-default-log-label="{{.DefaultLogLabel}}" data-max-chars="{{.MaxChars}}" aria-label="Create a post">{{feedComposer .}}</div>
 {{end}}
 
 {{define "feed_composer_form"}}
 {{$hasGame := ne .DefaultGameID 0}}
 {{$hasLog := ne .DefaultLogID 0}}
-  <form class="composer-form" data-composer-form method="post" action="{{if $hasLog}}/logs/{{.DefaultLogID}}/sessions{{else if $hasGame}}/games/{{.DefaultSlug}}/sessions{{else}}#{{end}}">
+  <form class="composer-form m-0" data-composer-form method="post" action="{{if $hasLog}}/logs/{{.DefaultLogID}}/sessions{{else if $hasGame}}/games/{{.DefaultSlug}}/sessions{{else}}#{{end}}">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <input type="hidden" name="return_to" value="/feed">
 
     <div class="composer-compose-ui" data-composer-compose>
-      <div class="composer-section-head">
-        <h3>Playing now</h3>
-        <div class="composer-section-links">
-          <a class="linklike composer-editor-link" data-composer-editor href="{{if $hasGame}}/games/{{.DefaultSlug}}/log{{if $hasLog}}?log={{.DefaultLogID}}&amp;tab=logs{{end}}{{else}}#{{end}}">Open full editor</a>
+      <div class="composer-section-head mb-[0.45rem] flex flex-nowrap items-center justify-between gap-[0.6rem]">
+        <h3 class="m-0 whitespace-nowrap text-[0.9rem]">Playing now</h3>
+        <div class="composer-section-links flex items-center gap-[0.7rem] text-[0.72rem] [&_.linklike]:whitespace-nowrap">
+          <a class="linklike composer-editor-link whitespace-nowrap text-[0.72rem]" data-composer-editor href="{{if $hasGame}}/games/{{.DefaultSlug}}/log{{if $hasLog}}?log={{.DefaultLogID}}&amp;tab=logs{{end}}{{else}}#{{end}}">Open full editor</a>
           <button class="linklike" type="button" data-composer-search-open>Find another game</button>
         </div>
       </div>
-      <div class="composer-targets" data-composer-target-list>{{template "feed_composer_targets" .}}</div>
+      <div class="composer-targets grid max-h-[calc(3*(38px+0.7rem+2px)+2*0.35rem)] gap-[0.35rem] overflow-auto pr-[0.15rem] max-[900px]:max-h-none max-[900px]:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] max-[560px]:grid-cols-1" data-composer-target-list>{{template "feed_composer_targets" .}}</div>
     </div>
 
-    <div class="composer-reply-banner" data-composer-reply-banner role="status" hidden>
+    <div class="composer-reply-banner mb-[0.7rem] flex flex-wrap items-center gap-[0.45rem] rounded-[6px] border border-primary bg-primary/15 px-[0.65rem] py-[0.55rem] text-[0.82rem] [&_.linklike]:ml-auto [&_.linklike]:text-[0.75rem]" data-composer-reply-banner role="status" hidden>
       <i class="ph-light ph-arrow-left icon" aria-hidden="true"></i>
       <span>Replying to <strong data-composer-reply-name></strong></span>
       <button class="linklike" type="button" data-composer-cancel>Cancel reply</button>
     </div>
 
-    <div class="composer-actions" data-composer-actions role="group" aria-label="What are you posting?">
-      <button class="composer-action" type="button" data-composer-action="session" aria-pressed="true"{{if not $hasGame}} disabled{{end}}><i class="ph-light ph-play icon" aria-hidden="true"></i> Session</button>
-      <button class="composer-action" type="button" data-composer-action="review" aria-pressed="false"{{if not $hasGame}} disabled{{end}}><i class="ph-light ph-star icon" aria-hidden="true"></i> Review</button>
+    <div class="composer-actions mb-[0.7rem] mt-[0.85rem] flex flex-wrap gap-[0.3rem]" data-composer-actions role="group" aria-label="What are you posting?">
+      <button class="composer-action inline-flex cursor-pointer items-center gap-[0.3rem] rounded-full border border-border bg-secondary px-[0.55rem] py-[0.3rem] text-[0.75rem] font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary disabled:cursor-not-allowed disabled:opacity-50" type="button" data-composer-action="session" aria-pressed="true"{{if not $hasGame}} disabled{{end}}><i class="ph-light ph-play icon" aria-hidden="true"></i> Session</button>
+      <button class="composer-action inline-flex cursor-pointer items-center gap-[0.3rem] rounded-full border border-border bg-secondary px-[0.55rem] py-[0.3rem] text-[0.75rem] font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary disabled:cursor-not-allowed disabled:opacity-50" type="button" data-composer-action="review" aria-pressed="false"{{if not $hasGame}} disabled{{end}}><i class="ph-light ph-star icon" aria-hidden="true"></i> Review</button>
     </div>
 
-    <fieldset class="composer-fieldset" data-composer-fields="review" hidden disabled>
-      <span class="composer-field-label">Title</span>
-      <input type="text" name="review_title" maxlength="200" aria-label="Title" placeholder="{{with .Targets}}{{with index . 0}}{{.Game.Title}}{{end}}{{end}}">
+    <fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="review" hidden disabled>
+      <span class="composer-field-label mb-[0.3rem] block text-[0.78rem] font-semibold">Title</span>
+      <input class="block w-full px-[0.45rem]! py-[0.3rem]! text-[0.78rem]!" type="text" name="review_title" maxlength="200" aria-label="Title" placeholder="{{with .Targets}}{{with index . 0}}{{.Game.Title}}{{end}}{{end}}">
     </fieldset>
 
-    <fieldset class="composer-fieldset" data-composer-fields="session"{{if not $hasGame}} hidden disabled{{end}}>
-      <span class="composer-field-label">Time</span>
-      <div class="composer-time-pair">
-        <label class="composer-time-part">
-          <input type="number" name="playtime_hours" min="0" max="9999" step="1" placeholder="0" aria-label="Hours">
-          <span class="composer-time-unit" aria-hidden="true">hours</span>
+    <fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="session"{{if not $hasGame}} hidden disabled{{end}}>
+      <span class="composer-field-label mb-[0.3rem] block text-[0.78rem] font-semibold">Time</span>
+      <div class="composer-time-pair grid grid-cols-2 gap-[0.45rem]">
+        <label class="composer-time-part m-0! flex! min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+          <input class="w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none border-0! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! shadow-none! focus:border-transparent! focus:shadow-none! focus:outline-none! [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" type="number" name="playtime_hours" min="0" max="9999" step="1" placeholder="0" aria-label="Hours">
+          <span class="composer-time-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground" aria-hidden="true">hours</span>
         </label>
-        <label class="composer-time-part">
-          <input type="number" name="playtime_minutes" min="0" max="59" step="1" placeholder="0" aria-label="Minutes">
-          <span class="composer-time-unit" aria-hidden="true">minutes</span>
+        <label class="composer-time-part m-0! flex! min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+          <input class="w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none border-0! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! shadow-none! focus:border-transparent! focus:shadow-none! focus:outline-none! [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" type="number" name="playtime_minutes" min="0" max="59" step="1" placeholder="0" aria-label="Minutes">
+          <span class="composer-time-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground" aria-hidden="true">minutes</span>
         </label>
       </div>
       <input type="hidden" name="days" value="{{.Today}}" data-composer-day>
     </fieldset>
 
-    <div class="composer-text-head">
-      <label class="composer-text-label" for="composer-text" data-composer-label-text>What happened?</label>
-      <fieldset class="composer-fieldset composer-spoiler" data-composer-fields="review" hidden disabled>
-        <label class="check"><input type="checkbox" name="spoiler" value="1"> Contains spoilers</label>
+    <div class="composer-text-head mb-[0.3rem] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <label class="composer-text-label m-0 text-[0.82rem]" for="composer-text" data-composer-label-text>What happened?</label>
+      <fieldset class="composer-fieldset composer-spoiler m-0 min-w-0 border-0 p-0" data-composer-fields="review" hidden disabled>
+        <label class="m-0! flex! items-center gap-[0.55rem] whitespace-nowrap text-[0.7rem]! font-normal!"><input class="mt-0!" type="checkbox" name="spoiler" value="1"> Contains spoilers</label>
       </fieldset>
     </div>
-    <textarea id="composer-text" class="composer-text" name="note" rows="4" maxlength="{{.MaxChars}}" data-composer-text placeholder="Beat the third boss, found the hidden path…" required{{if not $hasGame}} disabled{{end}}></textarea>
-    <div class="field-hint composer-hint" data-composer-hint>Markdown is supported. {{.MaxChars}} characters maximum.</div>
+    <textarea id="composer-text" class="composer-text block min-h-[88px] w-full resize-y text-[0.88rem]" name="note" rows="4" maxlength="{{.MaxChars}}" data-composer-text placeholder="Beat the third boss, found the hidden path…" required{{if not $hasGame}} disabled{{end}}></textarea>
+    <div class="field-hint composer-hint mb-[0.6rem] mt-[0.3rem] text-[0.7rem] text-muted-foreground" data-composer-hint>Markdown is supported. {{.MaxChars}} characters maximum.</div>
 
-    <fieldset class="composer-fieldset" data-composer-fields="reply" hidden disabled>
+    <fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="reply" hidden disabled>
       <input type="hidden" name="subject_type" value="post">
       <input type="hidden" name="subject_id" value="" data-composer-subject-id>
     </fieldset>
 
-    {{if $hasGame}}{{uiButton "Post session" "solid" "primary" (dict "type" "submit" "data-composer-submit" "" "class" "composer-submit btn-block")}}{{else}}{{uiButton "Post session" "solid" "primary" (dict "type" "submit" "data-composer-submit" "" "class" "composer-submit btn-block" "disabled" "disabled")}}{{end}}
+    {{if $hasGame}}{{uiButton "Post session" "solid" "primary" (dict "type" "submit" "data-composer-submit" "" "class" "composer-submit mt-[0.2rem] w-full")}}{{else}}{{uiButton "Post session" "solid" "primary" (dict "type" "submit" "data-composer-submit" "" "class" "composer-submit mt-[0.2rem] w-full" "disabled" "disabled")}}{{end}}
   </form>
 
-  <dialog class="game-action-dialog composer-search-dialog" id="composer-search-dialog" aria-labelledby="composer-search-title">
+  <dialog class="game-action-dialog composer-search-dialog w-[min(420px,calc(100vw-2rem))]" id="composer-search-dialog" aria-labelledby="composer-search-title">
     <h2 id="composer-search-title">Find a game</h2>
-    <div class="composer-search-row">
+    <div class="composer-search-row mb-[0.7rem] flex gap-[0.4rem] [&_input]:min-w-0 [&_input]:flex-1">
       <label class="sr-only" for="composer-search-input">Search games</label>
       <input id="composer-search-input" type="search" data-composer-search-input placeholder="Search your games…" minlength="2">
       <button class="btn btn-sm btn-primary" type="button" data-composer-search-submit>Search</button>
     </div>
-    <div class="composer-search-results" data-composer-search-results><p class="muted">Search for a game to post about it.</p></div>
+    <div class="composer-search-results grid max-h-[320px] gap-[0.35rem] overflow-auto" data-composer-search-results><p class="muted">Search for a game to post about it.</p></div>
     <div class="dialog-actions"><button class="btn" type="button" data-composer-search-close>Close</button></div>
   </dialog>
 
@@ -523,14 +519,14 @@
 {{end}}
 
 {{define "sort_menu"}}
-<details class="sort-picker" data-sort-picker>
-  <summary class="sort-picker-trigger">
-    <span class="sort-picker-sizer" aria-hidden="true">{{range .SortOptions}}<span>{{.Label}}</span>{{end}}</span>
-    <span class="sort-picker-current">{{range .SortOptions}}{{if .On}}{{.Label}}{{end}}{{end}}</span>
+<details class="sort-picker relative inline-block" data-sort-picker>
+  <summary class="sort-picker-trigger inline-grid h-[2.1rem] cursor-pointer list-none grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground open:border-primary [&::-webkit-details-marker]:hidden [&::marker]:content-['']">
+    <span class="sort-picker-sizer invisible col-start-1 row-start-1 grid" aria-hidden="true">{{range .SortOptions}}<span>{{.Label}}</span>{{end}}</span>
+    <span class="sort-picker-current col-start-1 row-start-1 truncate text-left">{{range .SortOptions}}{{if .On}}{{.Label}}{{end}}{{end}}</span>
     <i class="ph-light ph-caret-down" aria-hidden="true"></i>
   </summary>
-  <div class="sort-picker-menu">
-    {{range .SortOptions}}<a href="{{.Href}}" class="sort-picker-option{{if .On}} on{{end}}"{{if .On}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}
+  <div class="sort-picker-menu absolute left-0 top-[calc(100%+0.25rem)] z-30 flex w-full flex-col rounded-[6px] border border-border bg-secondary p-[0.2rem] shadow-lg">
+    {{range .SortOptions}}<a href="{{.Href}}" class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline{{if .On}} bg-card!{{end}}"{{if .On}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}
   </div>
 </details>
 {{end}}

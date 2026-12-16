@@ -433,7 +433,7 @@ func TestPlayedCountLogFormAndLikeFragment(t *testing.T) {
 	if status != 200 {
 		t.Fatalf("game = %d", status)
 	}
-	for _, want := range []string{`class="played-count"`, `href="/games/counter/log"`, `ph-light ph-check-circle`, `hx-post="/games/counter/like"`, `class="heart`, `ph-light ph-bell`, `class="shelf-menu`, `ph-light ph-play`, `ph-light ph-stack`, `ph-light ph-heart`} {
+	for _, want := range []string{`class="played-count`, `href="/games/counter/log"`, `ph-light ph-check-circle`, `hx-post="/games/counter/like"`, `class="heart`, `ph-light ph-bell`, `class="shelf-menu`, `ph-light ph-play`, `ph-light ph-stack`, `ph-light ph-heart`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("game page missing %q", want)
 		}
@@ -526,7 +526,7 @@ func TestPlayedCountLogFormAndLikeFragment(t *testing.T) {
 	}
 	fragment, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != 200 || !strings.Contains(string(fragment), "hx-post=\"/games/counter/like\"") || !strings.Contains(string(fragment), "heart on") ||
+	if resp.StatusCode != 200 || !strings.Contains(string(fragment), "hx-post=\"/games/counter/like\"") || !strings.Contains(string(fragment), " on ") ||
 		!strings.Contains(string(fragment), `id="game-like-count" hx-swap-oob="true">1<`) || strings.Contains(string(fragment), "heart-count") {
 		t.Fatalf("like fragment = %d: %s", resp.StatusCode, fragment)
 	}

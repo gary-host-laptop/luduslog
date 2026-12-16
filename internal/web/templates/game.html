@@ -1,54 +1,54 @@
 {{define "content"}}
 <article>
-<header class="game-title-row">
-  <div class="game-title-main">
-    <h1>{{.Game.Title}}</h1>
+<header class="game-title-row mb-5 flex items-start justify-between gap-4">
+  <div class="game-title-main min-w-0">
+    <h1 class="m-0">{{.Game.Title}}</h1>
     {{if .Game.Companies}}
-    <div class="game-credits">
-      <span><span class="role">By</span> {{creditNames .Game.Companies}}</span>
+    <div class="game-credits mt-[0.3rem] flex flex-wrap gap-x-4 gap-y-[0.2rem] text-[0.9rem]">
+      <span><span class="role text-muted-foreground capitalize">By</span> {{creditNames .Game.Companies}}</span>
     </div>
     {{end}}
   </div>
-  {{if .CanEditCatalog}}<a class="icon-btn game-edit-link" href="/games/{{.Game.Slug}}/edit" aria-label="Edit game" title="Edit game"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i></a>{{end}}
+  {{if .CanEditCatalog}}<a class="icon-btn game-edit-link mt-[0.1rem] flex-none" href="/games/{{.Game.Slug}}/edit" aria-label="Edit game" title="Edit game"><i class="ph-light ph-pencil-simple" aria-hidden="true"></i></a>{{end}}
 </header>
-<div class="game-hero">
-  <div class="game-cover-panel">
-    <div class="game-cover-pane">
-      <img class="cover" src="{{cover2x .Game}}" alt="Cover of {{.Game.Title}}">
+<div class="game-hero grid grid-cols-[minmax(0,9fr)_minmax(0,11fr)] items-stretch gap-8 max-[1120px]:grid-cols-1 max-[1120px]:gap-5">
+  <div class="game-cover-panel grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] self-start overflow-visible rounded-[10px] border border-border bg-card shadow-sm max-[1120px]:max-w-[560px] max-[640px]:max-w-[420px] max-[640px]:grid-cols-1">
+    <div class="game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-l-[10px] bg-secondary max-[640px]:h-[360px] max-[640px]:aspect-auto max-[640px]:rounded-l-none max-[640px]:rounded-t-[10px]">
+      <img class="cover absolute inset-0 m-0 block h-full w-full max-w-none rounded-none border-0 object-cover p-0 max-[640px]:object-contain" src="{{cover2x .Game}}" alt="Cover of {{.Game.Title}}">
     </div>
     {{if .LoggedIn}}
-    <div class="game-library-card">
-      <div class="library-card-top">
-        <span class="played-count" aria-label="Played {{.Status.Played}} times" title="Played {{.Status.Played}} times"><i class="ph-light ph-check-circle icon" aria-hidden="true"></i><span>Played</span><strong>{{.Status.Played}}</strong></span>
+    <div class="game-library-card relative flex min-w-0 flex-col justify-center gap-[0.6rem] px-4 py-[0.9rem] has-[.game-user-rating]:pt-[3.2rem]">
+      <div class="library-card-top absolute left-2 right-2 top-2 z-[1] flex items-center justify-between gap-2">
+        <span class="played-count inline-flex items-center gap-[0.3rem] whitespace-nowrap text-[0.76rem] leading-none text-muted-foreground [&_.icon]:text-[0.95em] [&_strong]:text-[0.82rem] [&_strong]:text-card-foreground" aria-label="Played {{.Status.Played}} times" title="Played {{.Status.Played}} times"><i class="ph-light ph-check-circle icon" aria-hidden="true"></i><span>Played</span><strong>{{.Status.Played}}</strong></span>
         {{template "game_like" dict "Slug" .Game.Slug "Liked" .Status.Liked "Likes" .Game.Likes "CSRF" .CSRF}}
       </div>
-      <div class="game-user-rating">
-        <form class="quick-rate-form" method="post" action="/games/{{.Game.Slug}}/rate">
+      <div class="game-user-rating text-[0.82rem]">
+        <form class="quick-rate-form m-0" method="post" action="/games/{{.Game.Slug}}/rate">
           <input type="hidden" name="_csrf" value="{{.CSRF}}">
-          <div class="quick-rate-control">
-            <span class="rating-clear-slot">{{if .UserRating}}<button class="quick-rate-clear" type="submit" name="clear" value="1" aria-label="Clear rating"><i class="ph-light ph-x" aria-hidden="true"></i></button>{{end}}</span>
-            <fieldset class="quick-rate" aria-label="Rate this game {{if eq .StarScale 10}}out of 10 points{{else}}out of 5 stars{{end}}">
+          <div class="quick-rate-control relative flex items-center justify-center">
+            <span class="rating-clear-slot absolute bottom-0 left-[-12px] top-0 grid w-[calc(50%-59px)] place-items-center">{{if .UserRating}}<button class="quick-rate-clear inline-grid size-[18px] cursor-pointer place-items-center rounded-full border border-border bg-secondary p-0 text-[0.72rem] leading-none text-muted-foreground opacity-0 transition-opacity duration-100 pointer-events-none hover:border-muted-foreground hover:text-card-foreground [.rating-clear-slot:focus-within_&]:pointer-events-auto [.rating-clear-slot:focus-within_&]:opacity-100 [.rating-clear-slot:hover_&]:pointer-events-auto [.rating-clear-slot:hover_&]:opacity-100" type="submit" name="clear" value="1" aria-label="Clear rating"><i class="ph-light ph-x" aria-hidden="true"></i></button>{{end}}</span>
+            <fieldset class="quick-rate m-0 flex w-[140px] max-w-full min-w-0 flex-[0_0_140px] flex-row-reverse justify-end border-0 p-0 [container-type:inline-size]" aria-label="Rate this game {{if eq .StarScale 10}}out of 10 points{{else}}out of 5 stars{{end}}">
               <legend class="sr-only">Rate this game</legend>
               {{range $star := seq 5 1}}{{$full := add $star $star}}{{$half := sub $full 1}}
-              <input type="radio" id="qr-{{$full}}" name="rating" value="{{$full}}" {{if eq $.UserRating (float64 $full)}}checked{{end}}>
-              <label class="quick-half right" for="qr-{{$full}}" title="{{rating (float64 $full) $.StarScale}} / {{ratingScaleMax $.StarScale}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $full) $.StarScale}} out of {{ratingScaleMax $.StarScale}}</span></label>
-              <input type="radio" id="qr-{{$half}}" name="rating" value="{{$half}}" {{if eq $.UserRating (float64 $half)}}checked{{end}}>
-              <label class="quick-half" for="qr-{{$half}}" title="{{rating (float64 $half) $.StarScale}} / {{ratingScaleMax $.StarScale}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $half) $.StarScale}} out of {{ratingScaleMax $.StarScale}}</span></label>
+              <input class="absolute h-0 w-0 opacity-0" type="radio" id="qr-{{$full}}" name="rating" value="{{$full}}" {{if eq $.UserRating (float64 $full)}}checked{{end}}>
+              <label class="quick-half right block h-[20cqw] flex-1 cursor-pointer overflow-hidden text-border [&_.ph-star]:-ml-[10cqw] [&_.ph-star]:block [&_.ph-star]:h-[20cqw] [&_.ph-star]:w-[20cqw] [&_.ph-star]:text-[20cqw] [&_.ph-star]:leading-none [&:hover_.ph-star]:text-[var(--warn)] [&:hover~&_.ph-star]:text-[var(--warn)] [input:checked~&_.ph-star]:text-[var(--warn)] [input:focus-visible+&]:rounded-[2px] [input:focus-visible+&]:outline [input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-1 [input:focus-visible+&]:outline-primary" for="qr-{{$full}}" title="{{rating (float64 $full) $.StarScale}} / {{ratingScaleMax $.StarScale}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $full) $.StarScale}} out of {{ratingScaleMax $.StarScale}}</span></label>
+              <input class="absolute h-0 w-0 opacity-0" type="radio" id="qr-{{$half}}" name="rating" value="{{$half}}" {{if eq $.UserRating (float64 $half)}}checked{{end}}>
+              <label class="quick-half block h-[20cqw] flex-1 cursor-pointer overflow-hidden text-border [&_.ph-star]:block [&_.ph-star]:h-[20cqw] [&_.ph-star]:w-[20cqw] [&_.ph-star]:text-[20cqw] [&_.ph-star]:leading-none [&:hover_.ph-star]:text-[var(--warn)] [&:hover~&_.ph-star]:text-[var(--warn)] [input:checked~&_.ph-star]:text-[var(--warn)] [input:focus-visible+&]:rounded-[2px] [input:focus-visible+&]:outline [input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-1 [input:focus-visible+&]:outline-primary" for="qr-{{$half}}" title="{{rating (float64 $half) $.StarScale}} / {{ratingScaleMax $.StarScale}}"><i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{{rating (float64 $half) $.StarScale}} out of {{ratingScaleMax $.StarScale}}</span></label>
               {{end}}
             </fieldset>
           </div>
-          <div class="quick-rate-readout"><span class="quick-rate-value" data-quick-rate-value data-scale="{{.StarScale}}">{{if .UserRating}}{{rating .UserRating .StarScale}} / {{ratingScaleMax .StarScale}}{{else}}—{{end}}</span></div>
-          <noscript><button class="btn btn-sm btn-block quick-rate-save" type="submit">Save rating</button></noscript>
+          <div class="quick-rate-readout mt-[0.1rem] flex justify-center"><span class="quick-rate-value whitespace-nowrap text-[0.72rem] tabular-nums text-muted-foreground" data-quick-rate-value data-scale="{{.StarScale}}">{{if .UserRating}}{{rating .UserRating .StarScale}} / {{ratingScaleMax .StarScale}}{{else}}—{{end}}</span></div>
+          <noscript><button class="btn btn-sm btn-block quick-rate-save mt-2" type="submit">Save rating</button></noscript>
         </form>
       </div>
-      <div class="game-log-actions">
+      <div class="game-log-actions grid gap-[0.4rem]">
         <a class="btn btn-primary btn-block" href="/games/{{.Game.Slug}}/log"><i class="ph-light ph-notebook icon" aria-hidden="true"></i>{{if .UserLog}}Logs{{else}}Log this game{{end}}</a>
       </div>
-      <div class="game-library-actions">
+      <div class="game-library-actions flex flex-col gap-[0.35rem] [&_.btn]:w-full [&_.btn]:text-[0.8rem]">
         <button class="btn btn-sm btn-block game-action-open" type="button" data-dialog-open="game-list-dialog"><i class="ph-light ph-list-plus icon" aria-hidden="true"></i>Add to a list</button>
         <button class="btn btn-sm btn-block game-action-open" type="button" data-dialog-open="game-library-dialog"><i class="ph-light ph-books icon" aria-hidden="true"></i>{{if .Owned}}Edit library entry{{else}}Add to library{{end}}</button>
       </div>
-      <div class="status-bar">
+      <div class="status-bar m-0 block [&>form]:w-full [&>form]:min-w-0">
         <form method="post" action="/games/{{.Game.Slug}}/status">
           <input type="hidden" name="_csrf" value="{{.CSRF}}">
           {{template "shelf_menu" dict "Name" "shelf" "Current" .Status.Shelf}}
@@ -56,21 +56,21 @@
       </div>
       <noscript>
         <style>.game-library-actions .game-action-open{display:none}</style>
-        <details class="game-library-actions game-library-actions-fallback mt1">
+        <details class="game-library-actions game-library-actions-fallback mt-[0.6rem] flex flex-col gap-[0.35rem] [&>summary]:list-none [&>summary::-webkit-details-marker]:hidden [&_.btn]:w-full [&_.btn]:text-[0.8rem]">
           <summary class="btn btn-sm btn-block">Add to a list</summary>
-          <form class="stack mt1" method="post" action="/games/{{.Game.Slug}}/lists">
+          <form class="mt-[0.6rem] grid gap-[0.9rem]" method="post" action="/games/{{.Game.Slug}}/lists">
             <input type="hidden" name="_csrf" value="{{.CSRF}}">
             {{if .MyLists}}
             <select name="list_id" aria-label="Choose a list">{{range .MyLists}}<option value="{{.ID}}">{{.Title}}</option>{{end}}</select>
             <button class="btn btn-sm" type="submit">Add</button>
             {{else}}
-            <p class="muted">You don't have any lists yet. <a href="/lists/new">Create list</a></p>
+            <p class="text-muted-foreground">You don't have any lists yet. <a href="/lists/new">Create list</a></p>
             {{end}}
           </form>
         </details>
-        <details class="game-library-actions game-library-actions-fallback mt1">
+        <details class="game-library-actions game-library-actions-fallback mt-[0.6rem] flex flex-col gap-[0.35rem] [&>summary]:list-none [&>summary::-webkit-details-marker]:hidden [&_.btn]:w-full [&_.btn]:text-[0.8rem]">
           <summary class="btn btn-sm btn-block">{{if .Owned}}Edit library entry{{else}}Add to library{{end}}</summary>
-          <form class="stack mt1" method="post" action="/library">
+          <form class="mt-[0.6rem] grid gap-[0.9rem]" method="post" action="/library">
             <input type="hidden" name="_csrf" value="{{.CSRF}}">
             <input type="hidden" name="game_id" value="{{.Game.ID}}">
             <input type="hidden" name="return_to" value="/games/{{.Game.Slug}}">
@@ -83,73 +83,73 @@
             <input type="text" name="edition" placeholder="Edition" value="{{if .Owned}}{{.Owned.Edition}}{{end}}" aria-label="Edition">
             <button class="btn btn-sm btn-primary" type="submit">Save library entry</button>
           </form>
-          {{if .Owned}}<form class="mt1" method="post" action="/library/remove"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="game_id" value="{{.Game.ID}}"><input type="hidden" name="return_to" value="/games/{{.Game.Slug}}"><button class="linklike" type="submit">Remove from library</button></form>{{end}}
+          {{if .Owned}}<form class="mt-[0.6rem]" method="post" action="/library/remove"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="game_id" value="{{.Game.ID}}"><input type="hidden" name="return_to" value="/games/{{.Game.Slug}}"><button class="linklike" type="submit">Remove from library</button></form>{{end}}
         </details>
       </noscript>
     </div>
     {{else}}
-    <div class="game-library-card">
-      <div class="library-card-top"><span class="game-like like-count-only" aria-label="{{.Game.Likes}} likes" title="{{.Game.Likes}} likes"><i class="ph-light ph-heart icon" aria-hidden="true"></i></span></div>
+    <div class="game-library-card relative flex min-w-0 flex-col justify-center gap-[0.6rem] px-4 py-[0.9rem]">
+      <div class="library-card-top absolute left-2 right-2 top-2 z-[1] flex items-center justify-between gap-2"><span class="game-like like-count-only inline-grid size-[2.4rem] place-items-center self-center rounded-full border border-border bg-secondary text-[0.9rem] leading-none text-muted-foreground [&_.icon]:text-[1.1rem]" aria-label="{{.Game.Likes}} likes" title="{{.Game.Likes}} likes"><i class="ph-light ph-heart icon" aria-hidden="true"></i></span></div>
       <a class="btn btn-primary btn-block" href="/login">Log in to track this game</a>
     </div>
     {{end}}
   </div>
-  <div class="game-info">
-    <div class="release">
+  <div class="game-info flex min-w-0 flex-col">
+    <div class="release mb-[0.55rem] text-muted-foreground">
       {{if .Game.ReleaseDate}}Released on {{releaseDate .Game.ReleaseDate}}{{else if .Game.ReleaseYear}}Released on {{.Game.ReleaseYear}}{{end}}
       {{if .Game.Adult}}<span class="pill">18+</span>{{end}}
     </div>
 
-    <div class="stat-strip">
-      <div><strong>{{if .Game.RatingCount}}{{rating .Game.AvgRating $.StarScale}}{{else}}—{{end}}</strong><span class="stat-label"><i class="ph-light ph-star icon" aria-hidden="true"></i>avg. rating</span></div>
-      <div><strong>{{.Game.Plays}}</strong><span class="stat-label"><i class="ph-light ph-check-circle icon" aria-hidden="true"></i>played</span></div>
-      <div><strong>{{.Game.Playing}}</strong><span class="stat-label"><i class="ph-light ph-play icon" aria-hidden="true"></i>playing</span></div>
-      <div><strong>{{.Game.Backlogs}}</strong><span class="stat-label"><i class="ph-light ph-stack icon" aria-hidden="true"></i>backlog</span></div>
-      <div><strong>{{.Game.Wishlists}}</strong><span class="stat-label"><i class="ph-light ph-heart icon" aria-hidden="true"></i>wishlist</span></div>
-      <div><strong id="game-like-count">{{.Game.Likes}}</strong><span class="stat-label"><i class="ph-light ph-heart icon" aria-hidden="true"></i>likes</span></div>
+    <div class="stat-strip my-4 mt-[0.65rem] flex flex-wrap gap-6 text-[0.8rem] text-muted-foreground [&>div]:text-[0.8rem] [&>div]:text-muted-foreground [&_strong]:block [&_strong]:text-[1.25rem] [&_strong]:text-card-foreground">
+      <div><strong>{{if .Game.RatingCount}}{{rating .Game.AvgRating $.StarScale}}{{else}}—{{end}}</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em]"><i class="ph-light ph-star icon" aria-hidden="true"></i>avg. rating</span></div>
+      <div><strong>{{.Game.Plays}}</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em]"><i class="ph-light ph-check-circle icon" aria-hidden="true"></i>played</span></div>
+      <div><strong>{{.Game.Playing}}</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em]"><i class="ph-light ph-play icon" aria-hidden="true"></i>playing</span></div>
+      <div><strong>{{.Game.Backlogs}}</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em]"><i class="ph-light ph-stack icon" aria-hidden="true"></i>backlog</span></div>
+      <div><strong>{{.Game.Wishlists}}</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em]"><i class="ph-light ph-heart icon" aria-hidden="true"></i>wishlist</span></div>
+      <div><strong id="game-like-count">{{.Game.Likes}}</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em]"><i class="ph-light ph-heart icon" aria-hidden="true"></i>likes</span></div>
     </div>
 
-    {{if .Game.Tags}}<div class="genre-row">{{range .Game.Tags}}<a href="/games?tag={{.}}">{{.}}</a>{{end}}</div>{{end}}
+    {{if .Game.Tags}}<div class="genre-row my-2 flex flex-wrap gap-x-[0.8rem] gap-y-[0.15rem] [&_a]:text-card-foreground [&_a]:underline [&_a]:decoration-border [&_a]:decoration-1 [&_a]:underline-offset-2 hover:[&_a]:decoration-current">{{range .Game.Tags}}<a href="/games?tag={{.}}">{{.}}</a>{{end}}</div>{{end}}
     {{if .Game.Platforms}}<div class="pill-row">{{range .Game.Platforms}}<span class="pill">{{.Name}}</span>{{end}}</div>{{end}}
 
-    <div class="game-meta-cards">
-      <section class="card game-ratings">
+    <div class="game-meta-cards mt-auto flex min-h-[150px] items-stretch gap-3 max-[600px]:min-h-0 max-[600px]:flex-wrap">
+      <section class="card game-ratings flex min-h-[150px] max-w-[240px] flex-[0_0_240px] flex-col px-[1.1rem]! py-4! max-[600px]:min-h-0">
         <div class="card-head"><h2>Ratings</h2><span class="muted">{{.Game.RatingCount}} total</span></div>
         {{if .HistogramMax}}
-        <div class="rating-chart">
+        <div class="rating-chart my-[0.8rem] flex h-16 items-stretch gap-[0.1rem]">
           {{range $k := seq 1 10}}{{$n := index $.Histogram $k}}
-          <div class="rating-col" tabindex="0" aria-label="{{halfStarLabel $k}} stars, {{$n}} {{plural $n "rating" "ratings"}}" data-tip="{{halfStarLabel $k}}★ · {{$n}} {{plural $n "rating" "ratings"}}">
-            <div class="rating-bar"><i style="height:{{pct $n $.HistogramMax}}%"></i></div>
+          <div class="rating-col relative flex h-full min-w-0 flex-1 flex-col items-center justify-end after:invisible after:pointer-events-none after:absolute after:bottom-[calc(100%+0.4rem)] after:left-1/2 after:z-10 after:whitespace-nowrap after:rounded-[4px] after:bg-card-foreground after:px-[0.45rem] after:py-[0.28rem] after:text-[0.68rem] after:leading-[1.2] after:text-background after:opacity-0 after:transition-all after:content-[attr(data-tip)] after:[transform:translate(-50%,0.2rem)] focus-visible:after:visible focus-visible:after:opacity-100 focus-visible:after:[transform:translate(-50%,0)] hover:after:visible hover:after:opacity-100 hover:after:[transform:translate(-50%,0)]" tabindex="0" aria-label="{{halfStarLabel $k}} stars, {{$n}} {{plural $n "rating" "ratings"}}" data-tip="{{halfStarLabel $k}}★ · {{$n}} {{plural $n "rating" "ratings"}}">
+            <div class="rating-bar flex min-h-0 w-[55%] flex-1 items-end overflow-hidden rounded-t-[4px] bg-secondary"><i class="block w-full rounded-t-[4px] bg-primary" style="height:{{pct $n $.HistogramMax}}%"></i></div>
           </div>
           {{end}}
         </div>
-        {{else}}<div class="muted">No ratings yet. Be the first.</div>{{end}}
+        {{else}}<div class="text-muted-foreground">No ratings yet. Be the first.</div>{{end}}
       </section>
       {{if .Game.TimeToBeat.HasData}}
-      <div class="time-blocks">
+      <div class="time-blocks grid min-h-[150px] flex-1 grid-cols-3 gap-3 max-[600px]:min-h-0 max-[600px]:basis-full">
         {{$main := beatParts .Game.TimeToBeat.Hastily}}
-        <div class="time-block">
+        <div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
           <span class="sr-only">{{beatTime .Game.TimeToBeat.Hastily}}</span>
           <i class="ph-light ph-flag-checkered icon" aria-hidden="true"></i>
-          {{if $main.Hours}}<span class="time-part" aria-hidden="true"><strong>{{$main.Hours}}H</strong></span>{{end}}
-          {{if $main.Minutes}}<span class="time-part" aria-hidden="true"><strong>{{$main.Minutes}}M</strong></span>{{end}}
-          <span class="time-label">Main story</span>
+          {{if $main.Hours}}<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{{$main.Hours}}H</strong></span>{{end}}
+          {{if $main.Minutes}}<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{{$main.Minutes}}M</strong></span>{{end}}
+          <span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main story</span>
         </div>
         {{$extras := beatParts .Game.TimeToBeat.Normally}}
-        <div class="time-block">
+        <div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
           <span class="sr-only">{{beatTime .Game.TimeToBeat.Normally}}</span>
           <i class="ph-light ph-compass icon" aria-hidden="true"></i>
-          {{if $extras.Hours}}<span class="time-part" aria-hidden="true"><strong>{{$extras.Hours}}H</strong></span>{{end}}
-          {{if $extras.Minutes}}<span class="time-part" aria-hidden="true"><strong>{{$extras.Minutes}}M</strong></span>{{end}}
-          <span class="time-label">Main + extras</span>
+          {{if $extras.Hours}}<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{{$extras.Hours}}H</strong></span>{{end}}
+          {{if $extras.Minutes}}<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{{$extras.Minutes}}M</strong></span>{{end}}
+          <span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main + extras</span>
         </div>
         {{$complete := beatParts .Game.TimeToBeat.Completely}}
-        <div class="time-block">
+        <div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
           <span class="sr-only">{{beatTime .Game.TimeToBeat.Completely}}</span>
           <i class="ph-light ph-trophy icon" aria-hidden="true"></i>
-          {{if $complete.Hours}}<span class="time-part" aria-hidden="true"><strong>{{$complete.Hours}}H</strong></span>{{end}}
-          {{if $complete.Minutes}}<span class="time-part" aria-hidden="true"><strong>{{$complete.Minutes}}M</strong></span>{{end}}
-          <span class="time-label">Completionist</span>
+          {{if $complete.Hours}}<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{{$complete.Hours}}H</strong></span>{{end}}
+          {{if $complete.Minutes}}<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{{$complete.Minutes}}M</strong></span>{{end}}
+          <span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Completionist</span>
         </div>
       </div>
       {{end}}
@@ -158,9 +158,9 @@
 </div>
 
 {{if .LoggedIn}}
-<dialog class="game-action-dialog" id="game-list-dialog" aria-labelledby="game-list-dialog-title">
-  <form method="dialog"><button class="dialog-close" aria-label="Close add to list dialog">×</button></form>
-  <h2 id="game-list-dialog-title">Add to a list</h2>
+<dialog class="game-action-dialog relative w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-card-foreground shadow-lg backdrop:bg-black/60 max-[400px]:p-[0.9rem]" id="game-list-dialog" aria-labelledby="game-list-dialog-title">
+  <form class="m-0" method="dialog"><button class="dialog-close absolute right-2 top-2 size-8 cursor-pointer rounded-full border border-border bg-secondary text-[1.15rem] leading-none text-muted-foreground hover:text-card-foreground" aria-label="Close add to list dialog">×</button></form>
+  <h2 class="mb-[0.85rem] mt-0 pr-8 text-[1.1rem]" id="game-list-dialog-title">Add to a list</h2>
   {{if .MyLists}}
   <form method="post" action="/games/{{.Game.Slug}}/lists">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
@@ -178,17 +178,17 @@
     </div>
   </form>
   {{else}}
-  <p class="muted">You don't have any lists yet.</p>
+  <p class="text-muted-foreground">You don't have any lists yet.</p>
   <div class="dialog-actions">
     <a class="btn btn-sm btn-primary" href="/lists/new?game={{.Game.Slug}}">Create list</a>
   </div>
   {{end}}
 </dialog>
 
-<dialog class="game-action-dialog" id="game-library-dialog" aria-labelledby="game-library-dialog-title">
-  <form method="dialog"><button class="dialog-close" aria-label="Close library dialog">×</button></form>
-  <h2 id="game-library-dialog-title">{{if .Owned}}Edit library entry{{else}}Add to library{{end}}</h2>
-  <form class="stack" method="post" action="/library">
+<dialog class="game-action-dialog relative w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-card-foreground shadow-lg backdrop:bg-black/60 max-[400px]:p-[0.9rem]" id="game-library-dialog" aria-labelledby="game-library-dialog-title">
+  <form class="m-0" method="dialog"><button class="dialog-close absolute right-2 top-2 size-8 cursor-pointer rounded-full border border-border bg-secondary text-[1.15rem] leading-none text-muted-foreground hover:text-card-foreground" aria-label="Close library dialog">×</button></form>
+  <h2 class="mb-[0.85rem] mt-0 pr-8 text-[1.1rem]" id="game-library-dialog-title">{{if .Owned}}Edit library entry{{else}}Add to library{{end}}</h2>
+  <form class="grid gap-[0.9rem]" method="post" action="/library">
     <input type="hidden" name="_csrf" value="{{.CSRF}}">
     <input type="hidden" name="game_id" value="{{.Game.ID}}">
     <input type="hidden" name="return_to" value="/games/{{.Game.Slug}}">
@@ -201,64 +201,64 @@
     <input type="text" name="edition" placeholder="Edition" value="{{if .Owned}}{{.Owned.Edition}}{{end}}" aria-label="Edition">
     <button class="btn btn-sm btn-primary" type="submit">Save library entry</button>
   </form>
-  {{if .Owned}}<form class="mt1" method="post" action="/library/remove"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="game_id" value="{{.Game.ID}}"><input type="hidden" name="return_to" value="/games/{{.Game.Slug}}"><button class="linklike" type="submit">Remove from library</button></form>{{end}}
+  {{if .Owned}}<form class="mt-[0.6rem]" method="post" action="/library/remove"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="game_id" value="{{.Game.ID}}"><input type="hidden" name="return_to" value="/games/{{.Game.Slug}}"><button class="linklike" type="submit">Remove from library</button></form>{{end}}
 </dialog>
 {{end}}
 
-{{if .Game.Summary}}<div class="prose game-summary mt2">{{md .Game.Summary}}</div>{{end}}
+{{if .Game.Summary}}<div class="prose game-summary mt-[1.2rem]">{{md .Game.Summary}}</div>{{end}}
 
 {{if or .Game.Parents .Game.Remakes .Game.Updates .Game.Ports .Game.Editions .Game.Series .Game.Bundles}}
 {{$selected := true}}{{$seeAll := ""}}
-<section class="section related-games" id="related" data-related-tabs>
+<section class="section related-games group" id="related" data-related-tabs>
   <div class="section-head"><h2>Related games</h2></div>
-  <div class="related-tabbar">
-    <div class="related-tabs" role="tablist" aria-label="Related games">
-      {{if .Game.Parents}}<button type="button" class="related-tab" role="tab" id="related-tab-parents" aria-controls="related-parents" data-see-all="/games/{{.Game.Slug}}/related/parents" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>{{ancestorTab .Game.Category}}</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/parents" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
-      {{if .Game.Series}}<button type="button" class="related-tab" role="tab" id="related-tab-series" aria-controls="related-series" data-see-all="/games/{{.Game.Slug}}/related/series" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Series</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/series" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
-      {{if .Game.Remakes}}<button type="button" class="related-tab" role="tab" id="related-tab-remakes" aria-controls="related-remakes" data-see-all="/games/{{.Game.Slug}}/related/remakes" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Remakes</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/remakes" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
-      {{if .Game.Updates}}<button type="button" class="related-tab" role="tab" id="related-tab-updates" aria-controls="related-updates" data-see-all="/games/{{.Game.Slug}}/related/updates" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Updates</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/updates" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
-      {{if .Game.Ports}}<button type="button" class="related-tab" role="tab" id="related-tab-ports" aria-controls="related-ports" data-see-all="/games/{{.Game.Slug}}/related/ports" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Ports</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/ports" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
-      {{if .Game.Editions}}<button type="button" class="related-tab" role="tab" id="related-tab-editions" aria-controls="related-editions" data-see-all="/games/{{.Game.Slug}}/related/editions" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Editions & extras</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/editions" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
-      {{if .Game.Bundles}}<button type="button" class="related-tab" role="tab" id="related-tab-bundles" aria-controls="related-bundles" data-see-all="/games/{{.Game.Slug}}/related/bundles" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Bundles</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/bundles" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
+  <div class="related-tabbar mb-3 hidden items-center gap-3 group-data-[enhanced]:flex">
+    <div class="related-tabs m-0 flex min-w-0 flex-1 flex-wrap gap-[0.35rem]" role="tablist" aria-label="Related games">
+      {{if .Game.Parents}}<button type="button" class="related-tab cursor-pointer rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground" role="tab" id="related-tab-parents" aria-controls="related-parents" data-see-all="/games/{{.Game.Slug}}/related/parents" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>{{ancestorTab .Game.Category}}</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/parents" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
+      {{if .Game.Series}}<button type="button" class="related-tab cursor-pointer rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground" role="tab" id="related-tab-series" aria-controls="related-series" data-see-all="/games/{{.Game.Slug}}/related/series" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Series</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/series" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
+      {{if .Game.Remakes}}<button type="button" class="related-tab cursor-pointer rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground" role="tab" id="related-tab-remakes" aria-controls="related-remakes" data-see-all="/games/{{.Game.Slug}}/related/remakes" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Remakes</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/remakes" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
+      {{if .Game.Updates}}<button type="button" class="related-tab cursor-pointer rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground" role="tab" id="related-tab-updates" aria-controls="related-updates" data-see-all="/games/{{.Game.Slug}}/related/updates" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Updates</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/updates" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
+      {{if .Game.Ports}}<button type="button" class="related-tab cursor-pointer rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground" role="tab" id="related-tab-ports" aria-controls="related-ports" data-see-all="/games/{{.Game.Slug}}/related/ports" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Ports</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/ports" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
+      {{if .Game.Editions}}<button type="button" class="related-tab cursor-pointer rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground" role="tab" id="related-tab-editions" aria-controls="related-editions" data-see-all="/games/{{.Game.Slug}}/related/editions" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Editions & extras</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/editions" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
+      {{if .Game.Bundles}}<button type="button" class="related-tab cursor-pointer rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground" role="tab" id="related-tab-bundles" aria-controls="related-bundles" data-see-all="/games/{{.Game.Slug}}/related/bundles" {{if $selected}}aria-selected="true"{{else}}aria-selected="false" tabindex="-1"{{end}}>Bundles</button>{{if $selected}}{{$seeAll = printf "/games/%s/related/bundles" .Game.Slug}}{{end}}{{$selected = false}}{{end}}
     </div>
-    <a class="more related-see-all" data-related-see-all href="{{$seeAll}}">See all</a>
+    <a class="more related-see-all ml-auto flex-none text-[0.88rem] text-muted-foreground hover:text-card-foreground [&[hidden]]:hidden" data-related-see-all href="{{$seeAll}}">See all</a>
   </div>
   {{if .Game.Parents}}
-  <div class="related-group" id="related-parents" role="tabpanel" aria-labelledby="related-tab-parents">
-    <div class="related-group-head"><h3>{{ancestorTab .Game.Category}}</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/parents">See all</a></div>
+  <div class="related-group mt-4" id="related-parents" role="tabpanel" aria-labelledby="related-tab-parents">
+    <div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden"><h3 class="mb-[0.4rem] mt-0 text-[0.9rem] uppercase tracking-[0.04em] text-muted-foreground">{{ancestorTab .Game.Category}}</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/parents">See all</a></div>
     <div class="grid grid-cards">
       {{range .Game.Parents}}{{template "game_card_role" (dict "Game" . "Role" (relationRole .Category))}}{{end}}
     </div>
   </div>
   {{end}}
   {{if .Game.Series}}
-  <div class="related-group" id="related-series" role="tabpanel" aria-labelledby="related-tab-series">
-    <div class="related-group-head"><h3>Series</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/series">See all</a></div>{{template "game_grid" .Game.Series}}
+  <div class="related-group mt-4" id="related-series" role="tabpanel" aria-labelledby="related-tab-series">
+    <div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden"><h3 class="mb-[0.4rem] mt-0 text-[0.9rem] uppercase tracking-[0.04em] text-muted-foreground">Series</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/series">See all</a></div>{{template "game_grid" .Game.Series}}
   </div>
   {{end}}
   {{if .Game.Remakes}}
-  <div class="related-group" id="related-remakes" role="tabpanel" aria-labelledby="related-tab-remakes">
-    <div class="related-group-head"><h3>Remakes</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/remakes">See all</a></div>{{template "game_grid" .Game.Remakes}}
+  <div class="related-group mt-4" id="related-remakes" role="tabpanel" aria-labelledby="related-tab-remakes">
+    <div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden"><h3 class="mb-[0.4rem] mt-0 text-[0.9rem] uppercase tracking-[0.04em] text-muted-foreground">Remakes</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/remakes">See all</a></div>{{template "game_grid" .Game.Remakes}}
   </div>
   {{end}}
   {{if .Game.Updates}}
-  <div class="related-group" id="related-updates" role="tabpanel" aria-labelledby="related-tab-updates">
-    <div class="related-group-head"><h3>Updates</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/updates">See all</a></div>{{template "game_grid" .Game.Updates}}
+  <div class="related-group mt-4" id="related-updates" role="tabpanel" aria-labelledby="related-tab-updates">
+    <div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden"><h3 class="mb-[0.4rem] mt-0 text-[0.9rem] uppercase tracking-[0.04em] text-muted-foreground">Updates</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/updates">See all</a></div>{{template "game_grid" .Game.Updates}}
   </div>
   {{end}}
   {{if .Game.Ports}}
-  <div class="related-group" id="related-ports" role="tabpanel" aria-labelledby="related-tab-ports">
-    <div class="related-group-head"><h3>Ports</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/ports">See all</a></div>{{template "game_grid" .Game.Ports}}
+  <div class="related-group mt-4" id="related-ports" role="tabpanel" aria-labelledby="related-tab-ports">
+    <div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden"><h3 class="mb-[0.4rem] mt-0 text-[0.9rem] uppercase tracking-[0.04em] text-muted-foreground">Ports</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/ports">See all</a></div>{{template "game_grid" .Game.Ports}}
   </div>
   {{end}}
   {{if .Game.Editions}}
-  <div class="related-group" id="related-editions" role="tabpanel" aria-labelledby="related-tab-editions">
-    <div class="related-group-head"><h3>Editions & extras</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/editions">See all</a></div>{{template "game_grid" .Game.Editions}}
+  <div class="related-group mt-4" id="related-editions" role="tabpanel" aria-labelledby="related-tab-editions">
+    <div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden"><h3 class="mb-[0.4rem] mt-0 text-[0.9rem] uppercase tracking-[0.04em] text-muted-foreground">Editions & extras</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/editions">See all</a></div>{{template "game_grid" .Game.Editions}}
   </div>
   {{end}}
   {{if .Game.Bundles}}
-  <div class="related-group" id="related-bundles" role="tabpanel" aria-labelledby="related-tab-bundles">
-    <div class="related-group-head"><h3>Bundles</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/bundles">See all</a></div>{{template "game_grid" .Game.Bundles}}
+  <div class="related-group mt-4" id="related-bundles" role="tabpanel" aria-labelledby="related-tab-bundles">
+    <div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden"><h3 class="mb-[0.4rem] mt-0 text-[0.9rem] uppercase tracking-[0.04em] text-muted-foreground">Bundles</h3><a class="btn btn-sm" href="/games/{{.Game.Slug}}/related/bundles">See all</a></div>{{template "game_grid" .Game.Bundles}}
   </div>
   {{end}}
 </section>
@@ -267,20 +267,20 @@
 {{if .Friends}}
 <section class="section friends-activity" id="friends-activity">
   <div class="section-head"><h2>Friends' activity</h2></div>
-  <ul class="friend-activity-list">
+  <ul class="friend-activity-list m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2 p-0">
     {{range .Friends}}
     <li class="friend-activity-row">
-      <a href="/users/{{.User.Username}}/logs/{{$.Game.Slug}}" data-description="{{.Description}}" aria-label="{{.Description}}">
-        <img class="avatar avatar-sm" src="{{avatar .User}}" alt="">
-        <span class="friend-activity-name">{{displayName .User}}</span>
-        <span class="friend-activity-status">
+      <a class="relative flex min-w-0 items-center gap-[0.6rem] rounded-[6px] border border-border bg-card px-[0.7rem] py-[0.55rem] text-card-foreground no-underline after:invisible after:pointer-events-none after:absolute after:bottom-[calc(100%+0.45rem)] after:left-1/2 after:z-20 after:w-max after:max-w-[min(260px,80vw)] after:whitespace-normal after:rounded-[5px] after:bg-card-foreground after:px-[0.55rem] after:py-[0.35rem] after:text-center after:text-[0.72rem] after:font-medium after:leading-[1.3] after:text-background after:opacity-0 after:transition-all after:content-[attr(data-description)] after:[transform:translate(-50%,0.2rem)] hover:bg-secondary hover:no-underline focus-visible:after:visible focus-visible:after:opacity-100 focus-visible:after:[transform:translate(-50%,0)] hover:after:visible hover:after:opacity-100 hover:after:[transform:translate(-50%,0)]" href="/users/{{.User.Username}}/logs/{{$.Game.Slug}}" data-description="{{.Description}}" aria-label="{{.Description}}">
+        <img class="avatar avatar-sm size-8!" src="{{avatar .User}}" alt="">
+        <span class="friend-activity-name min-w-0 truncate text-[0.95rem] font-semibold">{{displayName .User}}</span>
+        <span class="friend-activity-status ml-auto inline-flex items-center gap-[0.25rem] text-[1rem] text-muted-foreground [&_.icon]:text-[1em]">
           {{if eq .Status.Shelf "playing"}}<i class="ph-light ph-play" role="img" title="Playing" aria-label="Playing"></i>
           {{else if eq .Status.Shelf "played"}}<i class="ph-light ph-check-circle" role="img" title="Played" aria-label="Played"></i>
           {{else if eq .Status.Shelf "backlog"}}<i class="ph-light ph-stack" role="img" title="Backlog" aria-label="Backlog"></i>
           {{else if eq .Status.Shelf "wishlist"}}<i class="ph-light ph-heart" role="img" title="Wishlist" aria-label="Wishlist"></i>{{end}}
-          {{if gt .Status.Played 1}}<span class="muted">×{{.Status.Played}}</span>{{end}}
+          {{if gt .Status.Played 1}}<span class="text-muted-foreground">×{{.Status.Played}}</span>{{end}}
         </span>
-        {{if .Rating}}<span class="friend-activity-rating" aria-label="Rated {{rating .Rating $.StarScale}} out of {{if eq $.StarScale 10}}10{{else}}5{{end}}">{{rating .Rating $.StarScale}} <i class="ph-fill ph-star" aria-hidden="true"></i></span>{{end}}
+        {{if .Rating}}<span class="friend-activity-rating ml-2 inline-flex items-center gap-[0.15rem] whitespace-nowrap text-[0.82rem] text-muted-foreground [&_.icon]:text-[1em]" aria-label="Rated {{rating .Rating $.StarScale}} out of {{if eq $.StarScale 10}}10{{else}}5{{end}}">{{rating .Rating $.StarScale}} <i class="ph-fill ph-star" aria-hidden="true"></i></span>{{end}}
       </a>
     </li>
     {{end}}
@@ -288,49 +288,49 @@
 </section>
 {{end}}
 
-<section class="card mt3">
+<section class="card mt-12">
   <div class="card-head"><h2>Details</h2></div>
-  <dl style="display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;font-size:.9rem;margin:0">
-    {{if .Game.Modes}}<dt class="muted">Modes</dt><dd style="margin:0">{{range .Game.Modes}}{{.}} {{end}}</dd>{{end}}
-    {{if .Game.ReleaseDates}}<dt class="muted">Releases</dt><dd style="margin:0">{{range .Game.ReleaseDates}}{{if .Platform}}{{.Platform}} · {{end}}{{if .Human}}{{.Human}}{{else}}{{releaseDate .Date}}{{end}}{{if .Region}} · {{.Region}}{{end}}{{if .Status}} · {{.Status}}{{end}}<br>{{end}}</dd>{{end}}
-    {{if $names := altNames .Game.AltNames}}<dt class="muted">Also known as</dt><dd style="margin:0">{{join $names ", "}}</dd>{{end}}
+  <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-[0.4rem] text-[0.9rem]">
+    {{if .Game.Modes}}<dt class="text-muted-foreground">Modes</dt><dd class="m-0">{{range .Game.Modes}}{{.}} {{end}}</dd>{{end}}
+    {{if .Game.ReleaseDates}}<dt class="text-muted-foreground">Releases</dt><dd class="m-0">{{range .Game.ReleaseDates}}{{if .Platform}}{{.Platform}} · {{end}}{{if .Human}}{{.Human}}{{else}}{{releaseDate .Date}}{{end}}{{if .Region}} · {{.Region}}{{end}}{{if .Status}} · {{.Status}}{{end}}<br>{{end}}</dd>{{end}}
+    {{if $names := altNames .Game.AltNames}}<dt class="text-muted-foreground">Also known as</dt><dd class="m-0">{{join $names ", "}}</dd>{{end}}
   </dl>
-  {{if .IsAdmin}}<div class="mt1"><form class="inline-form" method="post" action="/admin/games/{{.Game.Slug}}/refresh"><input type="hidden" name="_csrf" value="{{.CSRF}}"><button class="btn btn-sm" type="submit">Refresh from IGDB</button></form></div>{{end}}
+  {{if .IsAdmin}}<div class="mt-[0.6rem]"><form class="inline" method="post" action="/admin/games/{{.Game.Slug}}/refresh"><input type="hidden" name="_csrf" value="{{.CSRF}}"><button class="btn btn-sm" type="submit">Refresh from IGDB</button></form></div>{{end}}
 </section>
 
 {{if or .Game.Screenshots .Game.Videos}}
 <section class="section media-section">
   <div class="section-head"><h2>Media</h2></div>
   {{if .Game.Screenshots}}
-  <div class="screenshot-grid">
+  <div class="screenshot-grid grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-[0.8rem] max-[640px]:grid-cols-2 max-[640px]:gap-[0.45rem]">
     {{range $i, $shot := .Game.Screenshots}}
-    <a href="{{screenshotFull $shot}}" data-lightbox data-full="{{screenshotFull $shot}}" data-alt="Screenshot {{inc $i}} of {{$.Game.Title}}" target="_blank" rel="noopener">
-      <img src="{{screenshotThumb $shot}}" alt="Screenshot {{inc $i}} of {{$.Game.Title}}" loading="lazy">
+    <a class="block aspect-video overflow-hidden rounded-[6px] border border-border bg-secondary hover:border-primary focus-visible:border-primary" href="{{screenshotFull $shot}}" data-lightbox data-full="{{screenshotFull $shot}}" data-alt="Screenshot {{inc $i}} of {{$.Game.Title}}" target="_blank" rel="noopener">
+      <img class="block h-full w-full object-cover" src="{{screenshotThumb $shot}}" alt="Screenshot {{inc $i}} of {{$.Game.Title}}" loading="lazy">
     </a>
     {{end}}
   </div>
   {{end}}
   {{if .Game.Videos}}
-  <div class="video-grid mt2">
+  <div class="video-grid mt-[1.2rem] grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-[0.8rem]">
     {{range $i, $id := .Game.Videos}}
-    <a class="video-card" href="https://www.youtube.com/watch?v={{$id}}" data-video-id="{{$id}}" target="_blank" rel="noopener noreferrer" aria-label="Video {{inc $i}}">
-      <span class="play-icon" aria-hidden="true"></span>
+    <a class="video-card flex aspect-video items-center gap-[0.65rem] rounded-[6px] border border-border bg-gradient-to-br from-secondary to-card p-4 font-[650] text-card-foreground hover:border-primary hover:text-card-foreground hover:no-underline" href="https://www.youtube.com/watch?v={{$id}}" data-video-id="{{$id}}" target="_blank" rel="noopener noreferrer" aria-label="Video {{inc $i}}">
+      <span class="play-icon relative size-[34px] flex-none rounded-full bg-primary after:absolute after:left-[13px] after:top-[10px] after:border-y-[7px] after:border-l-[11px] after:border-y-transparent after:border-l-primary-foreground after:content-['']" aria-hidden="true"></span>
       <span>Video {{inc $i}}</span>
     </a>
     {{end}}
   </div>
   {{end}}
 </section>
-<dialog id="screenshot-lightbox" class="media-dialog" aria-label="Screenshot viewer">
-  <form method="dialog"><button class="dialog-close" aria-label="Close screenshot viewer">×</button></form>
-  <button class="dialog-nav prev" type="button" data-lightbox-prev aria-label="Previous screenshot">‹</button>
-  <img data-lightbox-image alt="">
-  <button class="dialog-nav next" type="button" data-lightbox-next aria-label="Next screenshot">›</button>
-  <div class="dialog-count" data-lightbox-count></div>
+<dialog id="screenshot-lightbox" class="media-dialog w-[min(1100px,calc(100vw-2rem))] overflow-visible rounded-[10px] border border-border bg-black p-0 text-white shadow-lg backdrop:bg-black/80" aria-label="Screenshot viewer">
+  <form class="m-0" method="dialog"><button class="dialog-close absolute right-2 top-2 z-[2] size-[38px] cursor-pointer rounded-full border border-white/40 bg-black/65 text-[1.4rem] leading-none text-white" aria-label="Close screenshot viewer">×</button></form>
+  <button class="dialog-nav prev absolute left-[-1px] top-1/2 z-[2] h-16 w-11 -translate-y-1/2 cursor-pointer rounded-r-[6px] border border-white/35 bg-black/60 text-[2rem] leading-none text-white max-[640px]:h-[52px] max-[640px]:w-9" type="button" data-lightbox-prev aria-label="Previous screenshot">‹</button>
+  <img class="block max-h-[calc(100vh-7rem)] w-full rounded-[10px] object-contain" data-lightbox-image alt="">
+  <button class="dialog-nav next absolute right-[-1px] top-1/2 z-[2] h-16 w-11 -translate-y-1/2 cursor-pointer rounded-l-[6px] border border-white/35 bg-black/60 text-[2rem] leading-none text-white max-[640px]:h-[52px] max-[640px]:w-9" type="button" data-lightbox-next aria-label="Next screenshot">›</button>
+  <div class="dialog-count absolute bottom-[0.6rem] left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-[0.6rem] py-[0.15rem] text-[0.8rem] text-white" data-lightbox-count></div>
 </dialog>
-<dialog id="video-player" class="media-dialog video-dialog" aria-label="Video player">
-  <form method="dialog"><button class="dialog-close" aria-label="Close video player">×</button></form>
-  <div class="video-frame" data-video-frame></div>
+<dialog id="video-player" class="media-dialog video-dialog w-[min(960px,calc(100vw-2rem))] overflow-visible rounded-[10px] border border-border bg-black p-0 text-white shadow-lg backdrop:bg-black/80" aria-label="Video player">
+  <form class="m-0" method="dialog"><button class="dialog-close absolute right-2 top-2 z-[2] size-[38px] cursor-pointer rounded-full border border-white/40 bg-black/65 text-[1.4rem] leading-none text-white" aria-label="Close video player">×</button></form>
+  <div class="video-frame aspect-video" data-video-frame></div>
 </dialog>
 {{end}}
 
@@ -365,9 +365,9 @@
 {{end}}
 
 {{define "game_like"}}
-<form class="game-like" method="post" action="/games/{{.Slug}}/like" hx-post="/games/{{.Slug}}/like" hx-target="this" hx-swap="outerHTML">
+<form class="game-like inline-flex" method="post" action="/games/{{.Slug}}/like" hx-post="/games/{{.Slug}}/like" hx-target="this" hx-swap="outerHTML">
   <input type="hidden" name="_csrf" value="{{.CSRF}}">
-  <button class="heart{{if .Liked}} on{{end}}" type="submit" aria-pressed="{{if .Liked}}true{{else}}false{{end}}" aria-label="{{if .Liked}}Unlike{{else}}Like{{end}} this game" title="{{if .Liked}}Unlike{{else}}Like{{end}} this game"><i class="ph-light ph-heart icon" aria-hidden="true"></i></button>
+  <button class="heart inline-grid size-[2.4rem] cursor-pointer place-items-center rounded-full border border-border bg-secondary p-0 text-[1.1rem] leading-none text-muted-foreground hover:border-muted-foreground hover:text-card-foreground{{if .Liked}} on border-[color-mix(in_srgb,var(--danger)_45%,var(--border))]! bg-[color-mix(in_srgb,var(--danger)_12%,var(--secondary))]! text-[var(--danger)]!{{end}}" type="submit" aria-pressed="{{if .Liked}}true{{else}}false{{end}}" aria-label="{{if .Liked}}Unlike{{else}}Like{{end}} this game" title="{{if .Liked}}Unlike{{else}}Like{{end}} this game"><i class="ph-light ph-heart icon" aria-hidden="true"></i></button>
 </form>
 {{end}}
 

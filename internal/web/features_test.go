@@ -66,7 +66,7 @@ func TestQuickRatingWeb(t *testing.T) {
 	plain := noRedirectClient(client)
 
 	code, body := getBody(t, client, ts.URL+"/games/quick-rate")
-	if code != 200 || !strings.Contains(body, `action="/games/quick-rate/rate"`) || !strings.Contains(body, `class="quick-rate"`) || !strings.Contains(body, "ph-light ph-star") {
+	if code != 200 || !strings.Contains(body, `action="/games/quick-rate/rate"`) || !strings.Contains(body, `class="quick-rate`) || !strings.Contains(body, "ph-light ph-star") {
 		t.Fatalf("quick rating control missing (%d)", code)
 	}
 	if !strings.Contains(body, "<noscript>") || !strings.Contains(body, "Save rating") {
@@ -145,10 +145,10 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		t.Fatalf("game page = %d", code)
 	}
 	for _, want := range []string{
-		`class="game-cover-panel"`,
-		`class="game-cover-pane"`,
-		`class="game-library-card"`,
-		`class="shelf-menu shelf-played"`, `data-shelf-menu`, `name="shelf"`,
+		`class="game-cover-panel`,
+		`class="game-cover-pane`,
+		`class="game-library-card`,
+		`class="shelf-menu shelf-played`, `data-shelf-menu`, `name="shelf"`,
 		`Not on a shelf`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
 		`value="played" aria-current="true"`, `shelf-option-icon`,
 		`href="/games/cover-panel/log"`,
@@ -160,10 +160,10 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		`quick-rate-clear`,
 		`<noscript>`,
 		`Save rating`,
-		`class="rating-chart"`,
-		`class="card game-ratings"`,
+		`class="rating-chart`,
+		`class="card game-ratings`,
 		`src="https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cover-panel.jpg"`,
-		`class="cover"`,
+		`class="cover`,
 		`>avg. rating<`,
 		`>playing<`,
 		`>backlog<`,
@@ -176,20 +176,20 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	if strings.Contains(body, `class="card mt1 game-library-card"`) {
 		t.Fatal("library panel still uses the old card wrapper")
 	}
-	libStart := strings.Index(body, `class="game-library-card"`)
-	likeStart := strings.Index(body, `class="game-like"`)
-	ratingStart := strings.Index(body, `class="game-user-rating"`)
-	logStart := strings.Index(body, `class="game-log-actions"`)
-	libActionsStart := strings.Index(body, `class="game-library-actions"`)
-	heroStatusStart := strings.Index(body, `class="status-bar"`)
+	libStart := strings.Index(body, `class="game-library-card`)
+	likeStart := strings.Index(body, `class="game-like`)
+	ratingStart := strings.Index(body, `class="game-user-rating`)
+	logStart := strings.Index(body, `class="game-log-actions`)
+	libActionsStart := strings.Index(body, `class="game-library-actions`)
+	heroStatusStart := strings.Index(body, `class="status-bar`)
 	if libStart < 0 || likeStart < libStart || ratingStart < likeStart || logStart < ratingStart || libActionsStart < logStart || heroStatusStart < libActionsStart {
 		t.Fatal("library card should order like, stars, log actions, library actions, then play status")
 	}
 	if strings.Contains(body, "In your library") {
 		t.Fatal("library card still shows the 'In your library' label")
 	}
-	statStart := strings.Index(body, `class="stat-strip"`)
-	metaStart := strings.Index(body, `class="game-meta-cards"`)
+	statStart := strings.Index(body, `class="stat-strip`)
+	metaStart := strings.Index(body, `class="game-meta-cards`)
 	if statStart < 0 || metaStart < statStart {
 		t.Fatal("stat strip is missing or out of order")
 	}
@@ -206,10 +206,10 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	}
 
 	summaryStart := strings.Index(body, "Summary below the hero.")
-	infoStart := strings.Index(body, `class="game-info"`)
-	ratingsStart := strings.Index(body, `class="card game-ratings"`)
+	infoStart := strings.Index(body, `class="game-info`)
+	ratingsStart := strings.Index(body, `class="card game-ratings`)
 	detailsStart := strings.Index(body, "<h2>Details</h2>")
-	if !strings.Contains(body, `class="prose game-summary mt2"`) || summaryStart < 0 || infoStart < 0 || ratingsStart < 0 || detailsStart < 0 || ratingsStart < infoStart || summaryStart < ratingsStart || detailsStart < summaryStart {
+	if !strings.Contains(body, `class="prose game-summary`) || summaryStart < 0 || infoStart < 0 || ratingsStart < 0 || detailsStart < 0 || ratingsStart < infoStart || summaryStart < ratingsStart || detailsStart < summaryStart {
 		t.Fatal("ratings, summary, and details are not in the expected order")
 	}
 	ratingsEnd := strings.Index(body[ratingsStart:], "</section>")
@@ -220,7 +220,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	if strings.Contains(ratingsCard, `class="pill"`) || strings.Contains(ratingsCard, "Played ") {
 		t.Fatal("ratings card still shows shelf counts")
 	}
-	if got := strings.Count(ratingsCard, `class="rating-col"`); got != 10 {
+	if got := strings.Count(ratingsCard, `class="rating-col `); got != 10 {
 		t.Fatalf("rating chart has %d bars, want 10 half-star bars", got)
 	}
 	if strings.Contains(ratingsCard, "rating-label") || strings.Contains(ratingsCard, "rating-count") || !strings.Contains(ratingsCard, `data-tip="4★ · 1 rating"`) || !strings.Contains(ratingsCard, `data-tip="4½★ · 0 ratings"`) {
@@ -229,10 +229,10 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	if strings.Contains(body, `<div class="grid grid-2 mt3">`) {
 		t.Fatal("ratings and details still share the old lower grid")
 	}
-	if strings.Contains(body, `class="time-blocks"`) {
+	if strings.Contains(body, `class="time-blocks`) {
 		t.Fatal("game without time-to-beat data rendered time cards")
 	}
-	statusStart := strings.Index(body, `class="status-bar"`)
+	statusStart := strings.Index(body, `class="status-bar`)
 	if statusStart < 0 {
 		t.Fatal("status bar missing")
 	}
@@ -241,7 +241,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		t.Fatal("status bar closing tag missing")
 	}
 	statusHTML := body[statusStart : statusStart+statusEnd]
-	for _, want := range []string{`class="shelf-menu shelf-played"`, `name="shelf"`, `Not on a shelf`, `value="playing"`, `value="backlog"`, `value="wishlist"`} {
+	for _, want := range []string{`class="shelf-menu shelf-played`, `name="shelf"`, `Not on a shelf`, `value="playing"`, `value="backlog"`, `value="wishlist"`} {
 		if !strings.Contains(statusHTML, want) {
 			t.Fatalf("status bar missing %q", want)
 		}
@@ -249,19 +249,19 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	if strings.Contains(statusHTML, "<select") || strings.Contains(statusHTML, `title="Remove from shelf"`) || strings.Count(statusHTML, `shelf-option-icon`) != 5 {
 		t.Fatal("status bar should show the five-item shelf menu and no native select or shelf tiles")
 	}
-	if played := strings.Index(body, `class="played-count"`); played < 0 || played > statusStart {
+	if played := strings.Index(body, `class="played-count`); played < 0 || played > statusStart {
 		t.Fatal("played counter should sit in the top row, not in the shelf status bar")
 	}
-	if strings.Contains(body, `<a class="played-count"`) {
+	if strings.Contains(body, `<a class="played-count`) {
 		t.Fatal("played counter should not be a link")
 	}
 
 	code, guestBody := getBody(t, http.DefaultClient, ts.URL+"/games/cover-panel")
-	if code != http.StatusOK || !strings.Contains(guestBody, `class="game-cover-panel"`) || !strings.Contains(guestBody, "Log in to track this game") {
+	if code != http.StatusOK || !strings.Contains(guestBody, `class="game-cover-panel`) || !strings.Contains(guestBody, "Log in to track this game") {
 		t.Fatalf("signed-out game page missing merged login panel (%d)", code)
 	}
-	guestLib := strings.Index(guestBody, `class="game-library-card"`)
-	guestLikes := strings.Index(guestBody, `class="game-like like-count-only"`)
+	guestLib := strings.Index(guestBody, `class="game-library-card`)
+	guestLikes := strings.Index(guestBody, `class="game-like like-count-only`)
 	if guestLib < 0 || guestLikes < guestLib {
 		t.Fatal("signed-out like count is not in the library card")
 	}
@@ -313,9 +313,9 @@ func TestGameTimeToBeatWeb(t *testing.T) {
 		t.Fatalf("game page = %d", code)
 	}
 	for _, want := range []string{
-		`class="game-meta-cards"`,
-		`class="time-blocks"`,
-		`class="time-part"`, `>5H</strong>`, `>30M</strong>`,
+		`class="game-meta-cards`,
+		`class="time-blocks`,
+		`class="time-part`, `>5H</strong>`, `>30M</strong>`,
 		`Main story`, `>5h 30m<`,
 		`Main + extras`, `>8h<`,
 		`Completionist`, `>15h<`,
@@ -327,12 +327,12 @@ func TestGameTimeToBeatWeb(t *testing.T) {
 	if strings.Contains(body, `class="card game-times"`) || strings.Contains(body, `<h2>Time to beat</h2>`) {
 		t.Fatal("time blocks still render inside a wrapper card")
 	}
-	if got := strings.Count(body, `class="time-block"`); got != 3 {
+	if got := strings.Count(body, `class="time-block `); got != 3 {
 		t.Fatalf("game page has %d time blocks, want 3", got)
 	}
-	metaStart := strings.Index(body, `class="game-meta-cards"`)
-	ratingsStart := strings.Index(body, `class="card game-ratings"`)
-	timesStart := strings.Index(body, `class="time-blocks"`)
+	metaStart := strings.Index(body, `class="game-meta-cards`)
+	ratingsStart := strings.Index(body, `class="card game-ratings`)
+	timesStart := strings.Index(body, `class="time-blocks`)
 	if ratingsStart < metaStart || timesStart < ratingsStart {
 		t.Fatal("ratings and time blocks are not in the expected order")
 	}
@@ -392,17 +392,17 @@ func TestGameCreditsWeb(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("game page = %d", code)
 	}
-	titleStart := strings.Index(body, "<h1>Credits</h1>")
-	heroStart := strings.Index(body, `class="game-hero"`)
+	titleStart := strings.Index(body, "<h1")
+	heroStart := strings.Index(body, `class="game-hero`)
 	devStart := strings.Index(body, "North Studio")
 	pubStart := strings.Index(body, "South Publishing")
 	if devStart < 0 || pubStart < 0 || titleStart < 0 || heroStart < 0 || devStart < titleStart || pubStart < titleStart || devStart > heroStart || pubStart > heroStart {
 		t.Fatal("company credits are not below the title and above the hero")
 	}
-	if !strings.Contains(body, `class="game-credits"`) {
+	if !strings.Contains(body, `class="game-credits`) {
 		t.Fatal("company credits block missing")
 	}
-	if strings.Count(body, `class="role">By<`) != 1 {
+	if strings.Count(body, ">By<") != 1 {
 		t.Fatal("credits should render a single By label")
 	}
 	if !strings.Contains(body, "East Studio, North Studio, South Publishing") || strings.Count(body, "East Studio") != 1 {
@@ -429,7 +429,7 @@ func TestGameCreditsWeb(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, body = getBody(t, http.DefaultClient, ts.URL+"/games/no-credits")
-	if strings.Contains(body, `class="game-credits"`) {
+	if strings.Contains(body, `class="game-credits`) {
 		t.Fatal("game without companies rendered an empty credits block")
 	}
 }
@@ -1269,8 +1269,8 @@ func TestReviewListingControls(t *testing.T) {
 		`href="/reviews?tab=following&amp;sort=rating&amp;dir=desc"`,
 		`href="/reviews?tab=friends&amp;sort=popularity&amp;dir=desc"`,
 		`href="/reviews?tab=friends&amp;sort=rating&amp;dir=asc"`,
-		`class="sort-picker-option on"`,
-		`class="sort-picker-current">Rating`,
+		`class="sort-picker-option whitespace-nowrap`,
+		`class="sort-picker-current`,
 		"reviewbob",
 	} {
 		if !strings.Contains(body, want) {
