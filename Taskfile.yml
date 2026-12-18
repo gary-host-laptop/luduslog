@@ -11,7 +11,7 @@ tasks:
   templ:
     desc: Generate Go code for the shadcn-templ components
     cmds:
-      - go tool templ generate ./components ./internal/ui
+      - go tool templ generate ./components ./internal/web
 
   build:
     desc: Build the luduslog binary

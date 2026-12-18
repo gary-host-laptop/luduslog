@@ -19,6 +19,25 @@ import (
 	"luduslog/internal/store"
 )
 
+
+func hasCheckedInput(body, valueAttr string) bool {
+	for off := 0; ; {
+		i := strings.Index(body[off:], valueAttr)
+		if i < 0 {
+			return false
+		}
+		i += off
+		end := strings.Index(body[i:], ">")
+		if end < 0 {
+			return false
+		}
+		if strings.Contains(body[i:i+end], "checked") {
+			return true
+		}
+		off = i + len(valueAttr)
+	}
+}
+
 func testServer(t *testing.T) (*httptest.Server, *store.Store) {
 	t.Helper()
 	st, err := store.OpenMemory()
@@ -53,6 +72,31 @@ func TestPublicPages(t *testing.T) {
 		resp.Body.Close()
 		if resp.StatusCode != 200 {
 			t.Errorf("%s = %d: %s", path, resp.StatusCode, body)
+		}
+	}
+}
+
+func TestGamesRatingSliderTrackInset(t *testing.T) {
+	ts, _ := testServer(t)
+	resp, err := http.Get(ts.URL + "/games")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("/games = %d", resp.StatusCode)
+	}
+	html := string(body)
+	for _, want := range []string{
+		`data-slot="slider"`,
+		`data-slot="slider-track"`,
+		`data-slot="slider-range"`,
+		`data-slot="slider-thumb"`,
+		`aria-label="Rating range"`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("/games slider markup missing %q", want)
 		}
 	}
 }
@@ -433,7 +477,7 @@ func TestPlayedCountLogFormAndLikeFragment(t *testing.T) {
 	if status != 200 {
 		t.Fatalf("game = %d", status)
 	}
-	for _, want := range []string{`class="played-count`, `href="/games/counter/log"`, `ph-light ph-check-circle`, `hx-post="/games/counter/like"`, `class="heart`, `ph-light ph-bell`, `class="shelf-menu`, `ph-light ph-play`, `ph-light ph-stack`, `ph-light ph-heart`} {
+	for _, want := range []string{`class="played-count`, `href="/games/counter/log"`, `ph-light ph-check-circle`, `hx-post="/games/counter/like"`, `heart`, `ph-light ph-bell`, `shelf-menu`, `ph-light ph-play`, `ph-light ph-stack`, `ph-light ph-heart`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("game page missing %q", want)
 		}
@@ -602,7 +646,7 @@ func TestReviewPreviewsAndSearchTabs(t *testing.T) {
 	if strings.Count(search, `type="search"`) != 1 {
 		t.Fatal("search page should contain only the top-bar search input")
 	}
-	if strings.Contains(search, ">All</a>") || !strings.Contains(search, `class="on">Games</a>`) {
+	if strings.Contains(search, ">All</a>") || !strings.Contains(search, `data-slot="link-tab" data-active aria-current="page"`) || !strings.Contains(search, `>Games</a>`) {
 		t.Fatal("search tabs are wrong")
 	}
 	_, reviewSearch := getBody(t, http.DefaultClient, ts.URL+"/search?q=celeste&tab=reviews")

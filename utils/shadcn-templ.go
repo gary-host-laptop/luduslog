@@ -128,8 +128,20 @@ func CN(classes ...any) string {
 		merged[i] = twMapTokens(twV4Var.ReplaceAllString(c, "-[var($1)]"), twImportantToV3)
 	}
 	input := strings.Join(merged, " ")
-	out := twMapTokens(twReorder(input, twmerge.Merge(merged...)), twImportantToV4)
+	out := twMapTokens(twReorder(input, mergeClasses(merged)), twImportantToV4)
 	return twV3Var.ReplaceAllString(out, "-($1)")
+}
+
+// mergeClasses calls tailwind-merge-go, which panics on some non-Tailwind
+// marker classes (for example "list-card" hits a nil validator in v0.2.3).
+// Fall back to the unmerged input so the marker class still renders.
+func mergeClasses(merged []string) (out string) {
+	defer func() {
+		if recover() != nil {
+			out = strings.Join(merged, " ")
+		}
+	}()
+	return twmerge.Merge(merged...)
 }
 
 // flattenClasses is the clsx flattening: the object form is sorted for a

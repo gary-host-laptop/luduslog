@@ -11,6 +11,40 @@
     return "";
   }
 
+  // Programmatic control of the shadcn dialog component.
+  function openTemplDialog(id) {
+    if (window.templ && window.templ.dialog) window.templ.dialog.open(id);
+  }
+
+  function closeTemplDialog(id) {
+    if (window.templ && window.templ.dialog) window.templ.dialog.close(id);
+  }
+
+  // Shadcn select triggers carry the value in their hidden sibling input.
+  function selectInput(trigger) {
+    if (!trigger) return null;
+    if (trigger.tagName === "SELECT") return trigger;
+    var el = trigger.nextElementSibling;
+    while (el && !(el.matches && el.matches('input[aria-hidden="true"][tabindex="-1"]'))) el = el.nextElementSibling;
+    return el;
+  }
+
+  function selectFieldValue(trigger) {
+    var input = selectInput(trigger);
+    return input ? input.value : "";
+  }
+
+  function setSelectFieldValue(trigger, value) {
+    if (!trigger) return;
+    if (trigger.tagName === "SELECT") { trigger.value = value; return; }
+    if (window.templ && window.templ.select) window.templ.select.setValue(trigger, value);
+    var input = selectInput(trigger);
+    if (input && input.value !== value) {
+      input.value = value;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
   // htmx sends its own requests; attach the CSRF token and ask for fragments.
   document.body.addEventListener("htmx:configRequest", function (evt) {
     var token = cookie("luduslog_csrf");
@@ -20,6 +54,15 @@
   // Keep htmx history entries from breaking scroll restoration.
   document.body.addEventListener("htmx:afterSwap", function () {
     document.querySelectorAll("[data-autofocus]").forEach(function (el) { el.focus(); });
+  });
+
+  // Dropdown menu items that contain a form submit button: a keyboard or
+  // programmatic click on the item itself forwards to the button.
+  document.addEventListener("click", function (evt) {
+    var item = evt.target.closest && evt.target.closest("[data-menu-submit]");
+    if (!item || evt.target !== item) return;
+    var btn = item.querySelector('button[type="submit"], input[type="submit"]');
+    if (btn) btn.click();
   });
 
   // Quick rating: choosing a half star saves through the existing form. The
@@ -92,75 +135,6 @@
     window.addEventListener("pageshow", function () { quickRateBusy = false; });
   }
 
-  // Shelf menus submit the chosen option directly. Keep one menu open at a
-  // time, close on an outside click or Escape, and guard against double saves.
-  document.querySelectorAll("[data-shelf-menu]").forEach(function (menu) {
-    var form = menu.closest("form");
-    if (!form) return;
-    var summary = menu.querySelector("summary");
-    var options = Array.prototype.slice.call(menu.querySelectorAll(".shelf-option"));
-    var busy = false;
-    function focusOption(index) {
-      if (!options.length) return;
-      if (index < 0) index = options.length - 1;
-      if (index >= options.length) index = 0;
-      options[index].focus();
-    }
-    function selectedIndex() {
-      for (var i = 0; i < options.length; i++) {
-        if (options[i].classList.contains("on")) return i;
-      }
-      return 0;
-    }
-    form.addEventListener("submit", function (evt) {
-      if (busy) {
-        evt.preventDefault();
-        return;
-      }
-      busy = true;
-    });
-    menu.addEventListener("toggle", function () {
-      if (!menu.open) return;
-      document.querySelectorAll("[data-shelf-menu][open]").forEach(function (other) {
-        if (other !== menu) other.open = false;
-      });
-    });
-    summary.addEventListener("keydown", function (evt) {
-      if (evt.key !== "ArrowDown" && evt.key !== "ArrowUp") return;
-      evt.preventDefault();
-      menu.open = true;
-      focusOption(selectedIndex());
-    });
-    menu.addEventListener("keydown", function (evt) {
-      if (evt.key !== "ArrowDown" && evt.key !== "ArrowUp" && evt.key !== "Home" && evt.key !== "End") return;
-      var current = options.indexOf(document.activeElement);
-      if (current < 0) return;
-      evt.preventDefault();
-      if (evt.key === "Home") focusOption(0);
-      else if (evt.key === "End") focusOption(options.length - 1);
-      else focusOption(current + (evt.key === "ArrowDown" ? 1 : -1));
-    });
-    menu.addEventListener("focusout", function () {
-      window.setTimeout(function () {
-        if (!menu.contains(document.activeElement)) menu.open = false;
-      }, 0);
-    });
-    window.addEventListener("pageshow", function () { busy = false; });
-  });
-  document.addEventListener("click", function (evt) {
-    document.querySelectorAll("[data-shelf-menu][open]").forEach(function (menu) {
-      if (!menu.contains(evt.target)) menu.open = false;
-    });
-  });
-  document.addEventListener("keydown", function (evt) {
-    if (evt.key !== "Escape") return;
-    var open = document.querySelector("[data-shelf-menu][open]");
-    if (!open) return;
-    open.open = false;
-    var summary = open.querySelector("summary");
-    if (summary) summary.focus();
-  });
-
   // Theme toggle: dark ↔ light. "Match system" stays in Settings.
   var key = "luduslog-theme";
   function storedTheme() {
@@ -194,7 +168,7 @@
     var btn = document.createElement("button");
     btn.id = "theme-toggle";
     btn.type = "button";
-    btn.className = "icon-btn";
+    btn.className = "icon-btn relative grid size-9 cursor-pointer place-items-center rounded-full border border-border bg-transparent p-0 text-foreground no-underline transition-colors hover:border-primary hover:bg-primary/15 hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
     btn.textContent = "◐";
     btn.addEventListener("click", function () {
       var next = currentTheme() === "light" ? "dark" : "light";
@@ -274,7 +248,7 @@
       if (!items || items.length === 0) {
         if (input.value.trim().length < 2) return;
         var empty = document.createElement("div");
-        empty.className = "muted";
+        empty.className = "muted text-muted-foreground";
         empty.textContent = "No games found.";
         results.appendChild(empty);
         return;
@@ -282,19 +256,19 @@
       items.forEach(function (g) {
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "game-pick-result";
+        btn.className = "game-pick-result flex w-full cursor-pointer items-center gap-[0.65rem] rounded-[6px] border border-transparent bg-transparent px-[0.45rem] py-[0.35rem] text-left text-[inherit] text-foreground hover:border-border hover:bg-secondary hover:outline-none focus-visible:border-border focus-visible:bg-secondary focus-visible:outline-none";
         var img = document.createElement("img");
-        img.className = "game-pick-cover";
+        img.className = "game-pick-cover h-[42px] w-8 flex-none rounded-[4px] border border-border bg-background object-cover";
         img.src = g.Cover || "";
         img.alt = "";
         var meta = document.createElement("span");
-        meta.className = "game-pick-meta";
+        meta.className = "game-pick-meta grid min-w-0 leading-[1.25] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap [&_strong]:text-[0.9rem] [&_.muted]:overflow-hidden [&_.muted]:text-ellipsis [&_.muted]:whitespace-nowrap [&_.muted]:text-[0.76rem]";
         var title = document.createElement("strong");
         title.textContent = g.Title || "";
         meta.appendChild(title);
         if (g.ReleaseYear) {
           var year = document.createElement("span");
-          year.className = "muted";
+          year.className = "muted text-muted-foreground";
           year.textContent = String(g.ReleaseYear);
           meta.appendChild(year);
         }
@@ -339,13 +313,8 @@
     if (!tabs.length) return;
     section.setAttribute("data-enhanced", "");
     var seeAll = section.querySelector("[data-related-see-all]");
-    function select(index, focus) {
-      tabs.forEach(function (tab, i) {
-        var on = i === index;
-        tab.setAttribute("aria-selected", on ? "true" : "false");
-        tab.tabIndex = on ? 0 : -1;
-        if (on && focus) tab.focus();
-      });
+    function select(index) {
+      if (index < 0 || index >= tabs.length) return;
       panels.forEach(function (panel, i) { panel.hidden = i !== index; });
       if (seeAll) {
         var href = tabs[index].getAttribute("data-see-all");
@@ -353,18 +322,14 @@
         if (href) seeAll.setAttribute("href", href);
       }
     }
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener("click", function () { select(i, false); });
-      tab.addEventListener("keydown", function (evt) {
-        var next = -1;
-        if (evt.key === "ArrowRight") next = (i + 1) % tabs.length;
-        else if (evt.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
-        else if (evt.key === "Home") next = 0;
-        else if (evt.key === "End") next = tabs.length - 1;
-        if (next >= 0) { evt.preventDefault(); select(next, true); }
-      });
+    section.addEventListener("tabs-value-change", function (evt) {
+      for (var i = 0; i < tabs.length; i++) {
+        if (tabs[i].getAttribute("data-templ-value") === evt.detail.value) { select(i); return; }
+      }
     });
-    select(0, false);
+    var initial = 0;
+    tabs.forEach(function (tab, i) { if (tab.getAttribute("aria-selected") === "true") initial = i; });
+    select(initial);
   });
 
   // Spoiler toggles.
@@ -375,31 +340,11 @@
     if (target) target.hidden = !target.hidden;
   });
 
-  // Account menu: native details handles opening and keyboard use. Close it
-  // when clicking elsewhere or pressing Escape.
-  function closeUserMenus(except) {
-    document.querySelectorAll(".user-menu[open]").forEach(function (menu) {
-      if (menu !== except) menu.removeAttribute("open");
-    });
-  }
-  document.addEventListener("click", function (evt) {
-    var menu = evt.target.closest(".user-menu");
-    closeUserMenus(menu);
-  });
-  document.addEventListener("keydown", function (evt) {
-    if (evt.key !== "Escape") return;
-    var open = document.querySelector(".user-menu[open]");
-    if (!open) return;
-    open.removeAttribute("open");
-    var summary = open.querySelector("summary");
-    if (summary) summary.focus();
-  });
-
   // Screenshot lightbox. Without dialog support the thumbnail links open the
   // full image in a new tab exactly as they do without JavaScript.
   var lightbox = document.getElementById("screenshot-lightbox");
   var shots = Array.prototype.slice.call(document.querySelectorAll("[data-lightbox]"));
-  if (lightbox && lightbox.showModal && shots.length) {
+  if (lightbox && shots.length) {
     var lightboxImg = lightbox.querySelector("[data-lightbox-image]");
     var lightboxCount = lightbox.querySelector("[data-lightbox-count]");
     var shotIndex = 0;
@@ -414,51 +359,27 @@
       link.addEventListener("click", function (evt) {
         evt.preventDefault();
         showShot(index);
-        lightbox.showModal();
+        openTemplDialog("screenshot-lightbox");
       });
     });
     lightbox.querySelector("[data-lightbox-prev]").addEventListener("click", function () { showShot(shotIndex - 1); });
     lightbox.querySelector("[data-lightbox-next]").addEventListener("click", function () { showShot(shotIndex + 1); });
-    lightbox.addEventListener("click", function (evt) {
-      if (evt.target === lightbox) lightbox.close();
-    });
     lightbox.addEventListener("keydown", function (evt) {
       if (evt.key === "ArrowLeft") { evt.preventDefault(); showShot(shotIndex - 1); }
       if (evt.key === "ArrowRight") { evt.preventDefault(); showShot(shotIndex + 1); }
     });
-    lightbox.addEventListener("close", function () {
+    var lightboxClose = lightbox.querySelector("[data-templ-dialog-close]");
+    if (lightboxClose) lightboxClose.addEventListener("click", function () {
       lightboxImg.removeAttribute("src");
       lightboxImg.alt = "";
     });
   }
 
-  // Game-page quick actions. Native dialogs keep the hero card height stable;
-  // the buttons stay hidden without JavaScript and the noscript forms are used.
-  var actionDialogs = document.querySelectorAll("dialog.game-action-dialog");
-  document.querySelectorAll("[data-dialog-open]").forEach(function (trigger) {
-    trigger.addEventListener("click", function () {
-      var dialog = document.getElementById(trigger.getAttribute("data-dialog-open"));
-      if (!dialog || !dialog.showModal) return;
-      dialog.showModal();
-    });
-  });
-  actionDialogs.forEach(function (dialog) {
-    dialog.addEventListener("click", function (evt) {
-      if (evt.target !== dialog) return;
-      // Clicks on the dialog's own padding target the dialog too, so only
-      // close when the pointer landed outside the dialog box (the backdrop).
-      var box = dialog.getBoundingClientRect();
-      if (evt.clientX < box.left || evt.clientX > box.right || evt.clientY < box.top || evt.clientY > box.bottom) {
-        dialog.close();
-      }
-    });
-  });
-
   // No-cookie video player: the iframe is created only after a click, and
   // removed on close so playback stops and no further requests are made.
   var videoDialog = document.getElementById("video-player");
   var videoLinks = document.querySelectorAll("[data-video-id]");
-  if (videoDialog && videoDialog.showModal && videoLinks.length) {
+  if (videoDialog && videoLinks.length) {
     var videoFrame = videoDialog.querySelector("[data-video-frame]");
     videoLinks.forEach(function (link) {
       link.addEventListener("click", function (evt) {
@@ -470,13 +391,11 @@
         frame.setAttribute("allowfullscreen", "");
         frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
         videoFrame.replaceChildren(frame);
-        videoDialog.showModal();
+        openTemplDialog("video-player");
       });
     });
-    videoDialog.addEventListener("click", function (evt) {
-      if (evt.target === videoDialog) videoDialog.close();
-    });
-    videoDialog.addEventListener("close", function () {
+    var videoClose = videoDialog.querySelector("[data-templ-dialog-close]");
+    if (videoClose) videoClose.addEventListener("click", function () {
       videoFrame.replaceChildren();
     });
   }
@@ -489,13 +408,7 @@
     var panels = Array.prototype.slice.call(root.querySelectorAll("[data-log-panel]"));
     if (!tabs.length || !panels.length) return;
     root.setAttribute("data-enhanced", "");
-    function select(key, focus) {
-      tabs.forEach(function (tab) {
-        var on = tab.getAttribute("data-log-tab") === key;
-        tab.setAttribute("aria-selected", on ? "true" : "false");
-        tab.tabIndex = on ? 0 : -1;
-        if (on && focus) tab.focus();
-      });
+    function select(key) {
       panels.forEach(function (panel) {
         panel.hidden = panel.getAttribute("data-log-panel") !== key;
       });
@@ -508,26 +421,15 @@
         history.replaceState(null, "", url.toString().replace(/[?&]tab=logs$/, ""));
       }
     }
+    root.addEventListener("tabs-value-change", function (evt) { select(evt.detail.value); });
     var initial = "logs";
     tabs.forEach(function (tab) {
       if (tab.getAttribute("aria-selected") === "true") initial = tab.getAttribute("data-log-tab");
     });
     var hash = (window.location.hash || "").replace("#", "");
     if (hash && tabs.some(function (tab) { return tab.getAttribute("data-log-tab") === hash; })) initial = hash;
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener("click", function () { select(tab.getAttribute("data-log-tab"), false); });
-      tab.addEventListener("keydown", function (evt) {
-        var next = -1;
-        if (evt.key === "ArrowRight") next = (i + 1) % tabs.length;
-        else if (evt.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
-        else if (evt.key === "Home") next = 0;
-        else if (evt.key === "End") next = tabs.length - 1;
-        if (next < 0) return;
-        evt.preventDefault();
-        select(tabs[next].getAttribute("data-log-tab"), true);
-      });
-    });
-    select(initial, false);
+    if (window.templ && window.templ.tabs) window.templ.tabs.setActive(root, initial);
+    select(initial);
   });
 
   // Journal day chips: fill any empty date inputs in the nearest form with
@@ -545,40 +447,58 @@
 
   // Games page filters. Each control only mirrors what the plain form would
   // submit, so the page keeps working when this file is unavailable.
-  var gamesForm = document.querySelector("[data-games-filters]");
-  if (gamesForm) {
-    // Rating slider: keep the thumbs from crossing, paint the selected span
-    // and mirror the star values into the hidden min/max fields.
+  // htmx replaces the whole filter panel, so this runs again after each swap.
+  var gamesPopovers = function () {
+    var form = document.querySelector("[data-games-filters]");
+    if (!form) return [];
+    return Array.prototype.slice.call(form.querySelectorAll("[data-filter-combo], [data-year-picker]"));
+  };
+  var closeGamesPopover = function (popover) {
+    if (!popover || !popover.hasAttribute("data-open")) return;
+    if (window.templ && window.templ.collapsible) {
+      window.templ.collapsible.setOpen(popover, false);
+    } else {
+      var trigger = popover.querySelector("[data-slot=collapsible-trigger]");
+      if (trigger) trigger.click();
+    }
+  };
+  document.addEventListener("click", function (evt) {
+    gamesPopovers().forEach(function (popover) {
+      if (popover.hasAttribute("data-open") && !popover.contains(evt.target)) closeGamesPopover(popover);
+    });
+  });
+  document.addEventListener("keydown", function (evt) {
+    if (evt.key !== "Escape") return;
+    gamesPopovers().forEach(function (popover) {
+      if (!popover.hasAttribute("data-open")) return;
+      closeGamesPopover(popover);
+      var trigger = popover.querySelector("[data-slot=collapsible-trigger]");
+      if (trigger) trigger.focus();
+    });
+  });
+
+  function initGamesFilters() {
+    var gamesForm = document.querySelector("[data-games-filters]");
+    if (!gamesForm || gamesForm.getAttribute("data-filters-ready") === "1") return;
+    gamesForm.setAttribute("data-filters-ready", "1");
+    // Rating slider: mirror the shadcn slider values into the hidden min/max
+    // fields and the star label.
     var range = gamesForm.querySelector("[data-range-slider]");
     if (range) {
-      var rangeMin = range.querySelector("[data-range-min]");
-      var rangeMax = range.querySelector("[data-range-max]");
-      var rangeFill = range.querySelector("[data-range-fill]");
+      var sliderRoot = range.querySelector('[data-slot="slider"]');
       var hiddenMin = range.querySelector("[data-rating-min]");
       var hiddenMax = range.querySelector("[data-rating-max]");
       var ratingLabel = gamesForm.querySelector("[data-rating-label]");
       var gamesScale = Number(gamesForm.getAttribute("data-rating-scale")) || 5;
-      var lo = parseFloat(rangeMin.min) || 0;
-      var hi = parseFloat(rangeMax.max) || 5;
+      var lo = 0;
+      var hi = 5;
       var ratingNumber = function (value) {
         var n = gamesScale === 10 ? value * 2 : value;
         return Math.round(n * 10) / 10;
       };
-      var syncRange = function (active) {
-        var min = parseFloat(rangeMin.value);
-        var max = parseFloat(rangeMax.value);
-        if (min > max) {
-          if (active === rangeMin) min = max;
-          else max = min;
-          rangeMin.value = min;
-          rangeMax.value = max;
-        }
-        // The most recently touched thumb sits on top so equal thumbs separate.
-        rangeMin.style.zIndex = active === rangeMin ? "5" : "3";
-        rangeMax.style.zIndex = active === rangeMax ? "5" : "4";
-        var span = hi - lo || 1;
-        rangeFill.style.left = ((min - lo) / span * 100) + "%";
-        rangeFill.style.width = ((max - min) / span * 100) + "%";
+      var syncRange = function (values) {
+        var min = Number(values[0] || lo);
+        var max = Number(values[1] || hi);
         if (hiddenMin) hiddenMin.value = min > lo ? String(min * 2) : "";
         if (hiddenMax) hiddenMax.value = max < hi ? String(max * 2) : "";
         if (ratingLabel) {
@@ -589,35 +509,23 @@
           else ratingLabel.textContent = ratingNumber(min) + "–" + ratingNumber(max) + unit;
         }
       };
-      [rangeMin, rangeMax].forEach(function (input) {
-        input.addEventListener("pointerdown", function () { syncRange(input); });
-        input.addEventListener("input", function () { syncRange(input); });
-      });
-      syncRange(null);
+      if (sliderRoot) {
+        sliderRoot.addEventListener("slider-change", function (evt) {
+          syncRange(evt.detail.values);
+        });
+        if (window.templ && window.templ.slider) syncRange(window.templ.slider.values(sliderRoot));
+      }
     }
 
-    // Only one dropdown stays open at a time, and clicking outside closes it.
+    // Only one dropdown stays open at a time. Closing on an outside click or
+    // Escape is handled once above, against the current form.
     var popovers = Array.prototype.slice.call(gamesForm.querySelectorAll("[data-filter-combo], [data-year-picker]"));
     popovers.forEach(function (popover) {
-      popover.addEventListener("toggle", function () {
-        if (!popover.open) return;
+      popover.addEventListener("collapsible-open-change", function (evt) {
+        if (!evt.detail || !evt.detail.open) return;
         popovers.forEach(function (other) {
-          if (other !== popover) other.open = false;
+          if (other !== popover) closeGamesPopover(other);
         });
-      });
-    });
-    document.addEventListener("click", function (evt) {
-      popovers.forEach(function (popover) {
-        if (popover.open && !popover.contains(evt.target)) popover.open = false;
-      });
-    });
-    document.addEventListener("keydown", function (evt) {
-      if (evt.key !== "Escape") return;
-      popovers.forEach(function (popover) {
-        if (!popover.open) return;
-        popover.open = false;
-        var summary = popover.querySelector("summary");
-        if (summary) summary.focus();
       });
     });
 
@@ -685,23 +593,15 @@
       });
     }
 
-    // Release status is a pair of toggle buttons writing one hidden field.
+    // Release status is a shadcn toggle group writing one hidden field.
     var releaseInput = gamesForm.querySelector("[data-release-input]");
-    var releaseButtons = Array.prototype.slice.call(gamesForm.querySelectorAll("[data-release-option]"));
-    releaseButtons.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var on = !btn.classList.contains("on");
-        releaseButtons.forEach(function (other) {
-          other.classList.remove("on");
-          other.setAttribute("aria-pressed", "false");
-        });
-        if (on) {
-          btn.classList.add("on");
-          btn.setAttribute("aria-pressed", "true");
-        }
-        if (releaseInput) releaseInput.value = on ? btn.getAttribute("data-release-option") : "";
+    var releaseGroup = gamesForm.querySelector("[data-release-group]");
+    if (releaseGroup && releaseInput) {
+      releaseGroup.addEventListener("toggle-group-value-change", function (evt) {
+        var value = evt.detail && evt.detail.value;
+        releaseInput.value = value && value.length ? value[0] : "";
       });
-    });
+    }
 
     // Year pickers page through one decade at a time.
     gamesForm.querySelectorAll("[data-year-picker]").forEach(function (picker) {
@@ -739,7 +639,7 @@
           yearInput.value = btn.getAttribute("data-year");
           if (yearLabel) yearLabel.textContent = yearInput.value;
           render();
-          picker.open = false;
+          closeGamesPopover(picker);
         });
       });
       if (prev) prev.addEventListener("click", function () {
@@ -758,6 +658,9 @@
     });
   }
 
+  initGamesFilters();
+  document.body.addEventListener("htmx:afterSwap", initGamesFilters);
+
   // Journal calendar. The server renders the current month; this keeps day
   // selection, month paging and the per-day session forms in sync afterwards.
   var journalCalendar = document.querySelector("[data-journal-calendar]");
@@ -766,6 +669,8 @@
     var journalGrid = journalCalendar.querySelector("[data-calendar-grid]");
     var journalMonth = journalCalendar.querySelector("[data-calendar-month]");
     var journalYear = journalCalendar.querySelector("[data-calendar-year]");
+    var journalMonthInput = selectInput(journalMonth);
+    var journalYearInput = selectInput(journalYear);
     var journalDays = (journalCalendar.getAttribute("data-journal-days") || "").split(",").filter(Boolean);
     var journalSelected = journalCalendar.getAttribute("data-initial-day") || "";
     var journalDayLabel = journalPanel.querySelector("[data-journal-day-label]");
@@ -800,8 +705,8 @@
     };
 
     var paintGrid = function () {
-      var year = parseInt(journalYear.value, 10);
-      var month = parseInt(journalMonth.value, 10);
+      var year = parseInt(selectFieldValue(journalYear), 10);
+      var month = parseInt(selectFieldValue(journalMonth), 10);
       while (journalGrid.children.length > 7) {
         journalGrid.removeChild(journalGrid.lastChild);
       }
@@ -810,14 +715,14 @@
       var total = new Date(year, month, 0).getDate();
       for (var blank = 0; blank < offset; blank++) {
         var spacer = document.createElement("span");
-        spacer.className = "calendar-day out";
+        spacer.className = "calendar-day out flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary";
         journalGrid.appendChild(spacer);
       }
       for (var d = 1; d <= total; d++) {
         var day = isoDay(year, month, d);
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "calendar-day";
+        btn.className = "calendar-day flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary";
         btn.setAttribute("data-day", day);
         btn.textContent = d;
         if (journalDays.indexOf(day) !== -1) {
@@ -850,7 +755,7 @@
       matching.forEach(function (entry) {
         var button = document.createElement("button");
         button.type = "button";
-        button.className = "linklike";
+        button.className = "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary";
         button.setAttribute("data-session-choice", entry.getAttribute("data-session-id") || "");
         button.textContent = entry.getAttribute("data-session-summary") || "Session";
         if (entry === active) button.setAttribute("aria-current", "true");
@@ -889,8 +794,8 @@
       if (remembered && remembered.indexOf("-") > 0) {
         var rememberedParts = remembered.split("-").map(Number);
         journalSelected = remembered;
-        journalMonth.value = String(rememberedParts[1]);
-        journalYear.value = String(rememberedParts[0]);
+        setSelectFieldValue(journalMonth, String(rememberedParts[1]));
+        setSelectFieldValue(journalYear, String(rememberedParts[0]));
       }
     } catch (err) { /* private mode */ }
 
@@ -902,30 +807,30 @@
       if (!btn) return;
       var day = btn.getAttribute("data-day");
       if (!day || day === journalSelected) return;
-      if (journalDirty && journalDialog && journalDialog.showModal) {
+      if (journalDirty && journalDialog) {
         journalPending = day;
-        journalDialog.showModal();
+        openTemplDialog("session-day-dialog");
         return;
       }
       selectJournalDay(day);
     });
 
     var pageJournal = function (step) {
-      var month = parseInt(journalMonth.value, 10) + step;
-      var year = parseInt(journalYear.value, 10);
+      var month = parseInt(selectFieldValue(journalMonth), 10) + step;
+      var year = parseInt(selectFieldValue(journalYear), 10);
       if (month < 1) { month = 12; year -= 1; }
       if (month > 12) { month = 1; year += 1; }
       if (year < journalMinYear || year > journalMaxYear) return;
-      journalMonth.value = String(month);
-      journalYear.value = String(year);
+      setSelectFieldValue(journalMonth, String(month));
+      setSelectFieldValue(journalYear, String(year));
       paintGrid();
     };
     var prev = journalCalendar.querySelector("[data-calendar-prev]");
     var next = journalCalendar.querySelector("[data-calendar-next]");
     if (prev) prev.addEventListener("click", function () { pageJournal(-1); });
     if (next) next.addEventListener("click", function () { pageJournal(1); });
-    journalMonth.addEventListener("change", paintGrid);
-    journalYear.addEventListener("change", paintGrid);
+    if (journalMonthInput) journalMonthInput.addEventListener("change", paintGrid);
+    if (journalYearInput) journalYearInput.addEventListener("change", paintGrid);
 
     if (journalChoiceList) {
       journalChoiceList.addEventListener("click", function (evt) {
@@ -967,17 +872,17 @@
       var sessionSaveSwitch = journalDialog.querySelector("[data-session-save-switch]");
       if (sessionStay) sessionStay.addEventListener("click", function () {
         journalPending = "";
-        journalDialog.close();
+        closeTemplDialog("session-day-dialog");
       });
       if (sessionDiscard) sessionDiscard.addEventListener("click", function () {
         journalDirty = false;
-        journalDialog.close();
+        closeTemplDialog("session-day-dialog");
         if (journalPending) selectJournalDay(journalPending);
         journalPending = "";
       });
       if (sessionSaveSwitch) sessionSaveSwitch.addEventListener("click", function () {
         var form = journalForms.querySelector("[data-session-entry]:not([hidden]) form.journal-session-form");
-        if (!form) { journalDialog.close(); return; }
+        if (!form) { closeTemplDialog("session-day-dialog"); return; }
         var payload = new URLSearchParams(new FormData(form));
         fetch(form.action, {
           method: "POST",
@@ -991,7 +896,7 @@
           window.location.reload();
         }).catch(function () {
           if (journalStatus) journalStatus.textContent = "Could not save this session. Try again.";
-          journalDialog.close();
+          closeTemplDialog("session-day-dialog");
         });
       });
     }
@@ -1022,12 +927,12 @@
       if (evt.defaultPrevented || evt.button !== 0 || evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
       var link = evt.target.closest && evt.target.closest("a[href]");
       if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
-      if (link.closest("[data-unsaved-ignore]") || link.closest("dialog")) return;
+      if (link.closest("[data-unsaved-ignore]") || link.closest('[data-slot="dialog-content"]')) return;
       var href = link.getAttribute("href");
       if (!href || href.charAt(0) === "#" || href.indexOf("javascript:") === 0) return;
       evt.preventDefault();
       unsavedPending = link.href;
-      if (unsavedDialog && unsavedDialog.showModal) unsavedDialog.showModal();
+      if (unsavedDialog) openTemplDialog("unsaved-dialog");
       else if (window.confirm("Leave without saving your changes?")) window.location.assign(unsavedPending);
     });
 
@@ -1036,11 +941,11 @@
       var unsavedLeave = unsavedDialog.querySelector("[data-unsaved-leave]");
       if (unsavedStay) unsavedStay.addEventListener("click", function () {
         unsavedPending = "";
-        unsavedDialog.close();
+        closeTemplDialog("unsaved-dialog");
       });
       if (unsavedLeave) unsavedLeave.addEventListener("click", function () {
         unsavedDirty = false;
-        unsavedDialog.close();
+        closeTemplDialog("unsaved-dialog");
         if (unsavedPending) window.location.assign(unsavedPending);
       });
     }
@@ -1182,26 +1087,26 @@
       if (!composerSearchInput || !composerSearchResults) return;
       var q = composerSearchInput.value.trim();
       if (q.length < 2) {
-        composerSearchResults.innerHTML = '<p class="muted">Type at least two characters.</p>';
+        composerSearchResults.innerHTML = '<p class="muted text-muted-foreground">Type at least two characters.</p>';
         return;
       }
-      composerSearchResults.innerHTML = '<p class="muted">Searching…</p>';
+      composerSearchResults.innerHTML = '<p class="muted text-muted-foreground">Searching…</p>';
       fetch("/feed/composer/targets?q=" + encodeURIComponent(q), { credentials: "same-origin", headers: { "Accept": "text/html" } })
         .then(function (resp) { return resp.text(); })
         .then(function (html) {
-          composerSearchResults.innerHTML = html || '<p class="muted">No matching games.</p>';
+          composerSearchResults.innerHTML = html || '<p class="muted text-muted-foreground">No matching games.</p>';
           composerSearchResults.querySelectorAll(".composer-target").forEach(function (button) {
             button.classList.remove("selected");
           });
         })
         .catch(function () {
-          composerSearchResults.innerHTML = '<p class="muted">Search failed. Try again.</p>';
+          composerSearchResults.innerHTML = '<p class="muted text-muted-foreground">Search failed. Try again.</p>';
         });
     };
     var openSearch = feedComposer.querySelector("[data-composer-search-open]");
     if (openSearch && composerSearch) {
       openSearch.addEventListener("click", function () {
-        if (composerSearch.showModal) composerSearch.showModal();
+        openTemplDialog("composer-search-dialog");
         if (composerSearchInput) composerSearchInput.focus();
       });
     }
@@ -1217,11 +1122,11 @@
         var button = evt.target.closest("[data-composer-target]");
         if (!button) return;
         applyTarget(button);
-        if (composerSearch && composerSearch.close) composerSearch.close();
+        closeTemplDialog("composer-search-dialog");
       });
     }
     var searchClose = feedComposer.querySelector("[data-composer-search-close]");
-    if (searchClose && composerSearch) searchClose.addEventListener("click", function () { composerSearch.close(); });
+    if (searchClose) searchClose.addEventListener("click", function () { closeTemplDialog("composer-search-dialog"); });
 
     var replyDialog = document.getElementById("composer-reply-dialog");
     var enterReply = function (id, username) {
@@ -1232,7 +1137,7 @@
       if (composerReplyBanner) composerReplyBanner.hidden = false;
       syncComposer();
       if (composerText) { composerText.focus(); }
-      if (composerSearch && composerSearch.open) composerSearch.close();
+      closeTemplDialog("composer-search-dialog");
     };
     var exitReply = function () {
       composerMode = "session";
@@ -1246,9 +1151,9 @@
       var replyKeep = replyDialog.querySelector("[data-composer-keep]");
       var replyDiscard = replyDialog.querySelector("[data-composer-discard]");
       var pendingReply = null;
-      if (replyKeep) replyKeep.addEventListener("click", function () { pendingReply = null; replyDialog.close(); });
+      if (replyKeep) replyKeep.addEventListener("click", function () { pendingReply = null; closeTemplDialog("composer-reply-dialog"); });
       if (replyDiscard) replyDiscard.addEventListener("click", function () {
-        replyDialog.close();
+        closeTemplDialog("composer-reply-dialog");
         if (composerText) composerText.value = "";
         if (pendingReply) enterReply(pendingReply.id, pendingReply.username);
         pendingReply = null;
@@ -1256,7 +1161,7 @@
       window.luduslogPendingReply = function (id, username) {
         pendingReply = { id: id, username: username };
       };
-      window.luduslogShowReplyDialog = function () { if (replyDialog.showModal) replyDialog.showModal(); };
+      window.luduslogShowReplyDialog = function () { openTemplDialog("composer-reply-dialog"); };
     }
 
     syncComposer();
@@ -1336,17 +1241,17 @@
       var cover = game.Cover || game.cover_url || game.cover || "";
       var year = game.ReleaseYear || game.release_year || game.year || "";
       var row = document.createElement("div");
-      row.className = "game-manager-row";
+      row.className = "game-manager-row flex items-center gap-[0.7rem] rounded-[6px] border border-border bg-secondary px-[0.6rem] py-[0.45rem] [&.dragging]:opacity-45 [&_.game-pick-cover]:h-[46px] [&_.game-pick-cover]:w-[34px] [&_.game-pick-meta]:flex-1 [&_[data-game-remove]]:ml-auto [&_[data-game-remove]]:whitespace-nowrap [&_[data-game-remove]]:text-[0.8rem]";
       row.setAttribute("data-game-row", "");
       row.setAttribute("data-game-id", id);
       row.innerHTML =
         '<input type="hidden" name="game_id" value="' + esc(id) + '">' +
-        '<img class="game-pick-cover" src="' + esc(cover) + '" alt="">' +
-        '<div class="game-pick-meta">' +
+        '<img class="game-pick-cover h-[42px] w-8 flex-none rounded-[4px] border border-border bg-background object-cover" src="' + esc(cover) + '" alt="">' +
+        '<div class="game-pick-meta grid min-w-0 leading-[1.25] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap [&_strong]:text-[0.9rem] [&_.muted]:overflow-hidden [&_.muted]:text-ellipsis [&_.muted]:whitespace-nowrap [&_.muted]:text-[0.76rem]">' +
           '<strong></strong>' +
-          (year ? '<span class="muted"></span>' : '') +
+          (year ? '<span class="muted text-muted-foreground"></span>' : '') +
         '</div>' +
-        '<button type="button" class="linklike" data-game-remove>Remove</button>';
+        '<button type="button" class="linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" data-game-remove>Remove</button>';
       row.querySelector("strong").textContent = title;
       var yearEl = row.querySelector(".muted");
       if (yearEl) yearEl.textContent = String(year);
@@ -1368,25 +1273,25 @@
         signal: controller ? controller.signal : undefined
       }).then(function (resp) { return resp.json(); }).then(function (items) {
         if (!Array.isArray(items) || !items.length) {
-          results.innerHTML = '<p class="muted" style="padding:.5rem .1rem 0">No matching games.</p>';
+          results.innerHTML = '<p class="muted text-muted-foreground" style="padding:.5rem .1rem 0">No matching games.</p>';
           return;
         }
-        results.innerHTML = '<div class="game-pick-results">' + items.map(function (game) {
+        results.innerHTML = '<div class="game-pick-results grid max-h-[320px] gap-1 overflow-auto rounded-[6px] border border-border bg-card p-1">' + items.map(function (game) {
           var year = game.ReleaseYear || "";
-          return '<button type="button" class="game-pick-result" data-game-pick-json="1"' +
+          return '<button type="button" class="game-pick-result flex w-full cursor-pointer items-center gap-[0.65rem] rounded-[6px] border border-transparent bg-transparent px-[0.45rem] py-[0.35rem] text-left text-[inherit] text-foreground hover:border-border hover:bg-secondary hover:outline-none focus-visible:border-border focus-visible:bg-secondary focus-visible:outline-none" data-game-pick-json="1"' +
             ' data-game-id="' + esc(game.ID) + '"' +
             ' data-game-slug="' + esc(game.Slug || "") + '"' +
             ' data-game-title="' + esc(game.Title || "") + '"' +
             ' data-game-cover="' + esc(game.Cover || "") + '"' +
             ' data-game-year="' + esc(year) + '">' +
-            '<img class="game-pick-cover" src="' + esc(game.Cover || "") + '" alt="">' +
-            '<span class="game-pick-meta"><strong>' + esc(game.Title || "") + '</strong>' +
-            (year ? '<span class="muted">' + esc(year) + '</span>' : '') +
+            '<img class="game-pick-cover h-[42px] w-8 flex-none rounded-[4px] border border-border bg-background object-cover" src="' + esc(game.Cover || "") + '" alt="">' +
+            '<span class="game-pick-meta grid min-w-0 leading-[1.25] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap [&_strong]:text-[0.9rem] [&_.muted]:overflow-hidden [&_.muted]:text-ellipsis [&_.muted]:whitespace-nowrap [&_.muted]:text-[0.76rem]"><strong>' + esc(game.Title || "") + '</strong>' +
+            (year ? '<span class="muted text-muted-foreground">' + esc(year) + '</span>' : '') +
             '</span></button>';
         }).join("") + '</div>';
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;
-        results.innerHTML = '<p class="muted">Search failed. Try again.</p>';
+        results.innerHTML = '<p class="muted text-muted-foreground">Search failed. Try again.</p>';
       });
     };
 
@@ -1439,9 +1344,13 @@
 
   // List page: sort/direction selects navigate to their selected URL.
   document.querySelectorAll("[data-list-nav]").forEach(function (el) {
-    el.addEventListener("change", function () {
-      if (el.value) window.location.href = el.value;
-    });
+    var input = selectInput(el);
+    var onChange = function () {
+      var value = el.tagName === "SELECT" ? el.value : (input ? input.value : "");
+      if (value) window.location.href = value;
+    };
+    if (el.tagName === "SELECT") el.addEventListener("change", onChange);
+    else if (input) input.addEventListener("change", onChange);
   });
 
   // List editor: direction doesn't apply to user-order sorting.
@@ -1449,12 +1358,16 @@
     var form = sel.closest("form");
     var dir = form ? form.querySelector("[data-sort-dir]") : null;
     if (!dir) return;
+    var selInput = selectInput(sel);
+    var dirInput = selectInput(dir);
     var sync = function () {
-      var userOrder = sel.value === "user";
+      var userOrder = selectFieldValue(sel) === "user";
       dir.disabled = userOrder;
-      if (userOrder) dir.value = "asc";
+      if (dirInput) dirInput.disabled = userOrder;
+      if (userOrder && selectFieldValue(dir) !== "asc") setSelectFieldValue(dir, "asc");
     };
-    sel.addEventListener("change", sync);
+    if (selInput) selInput.addEventListener("change", sync);
+    if (dirInput && dirInput !== selInput) dirInput.addEventListener("change", sync);
     sync();
   });
 
@@ -1493,15 +1406,15 @@
       var cover = item.Cover || item.cover || item.cover_url || "/static/placeholder.svg";
       var year = item.ReleaseYear || item.release_year || item.year || "";
       var row = document.createElement("div");
-      row.className = "list-game-tile";
+      row.className = "list-game-tile min-w-0 [&.dragging]:opacity-45 [&.drag-over_.game-cover]:outline [&.drag-over_.game-cover]:outline-2 [&.drag-over_.game-cover]:outline-primary [&.drag-over_.game-cover]:outline-offset-2 [&_.game-cover]:w-full [&_.game-cover]:rounded-lg [&_.muted]:text-[0.74rem]";
       row.setAttribute("data-game-row", "");
       row.setAttribute("data-game-id", id);
       row.setAttribute("draggable", "true");
       row.innerHTML =
         '<input type="hidden" name="game_id" value="' + esc(id) + '">' +
-        '<div class="list-game-tile-cover"><img class="game-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
-        '<button type="button" class="list-game-tile-remove linklike" data-game-remove aria-label="Remove">Remove</button></div>' +
-        '<div class="list-game-tile-meta"><strong class="list-game-tile-title"></strong><span class="muted"></span></div>';
+        '<div class="list-game-tile-cover relative"><img class="game-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" src="' + esc(cover) + '" alt="" loading="lazy">' +
+        '<button type="button" class="list-game-tile-remove linklike absolute right-[0.35rem] top-[0.35rem] cursor-pointer rounded-[4px] border-0 bg-black/72 px-[0.4rem] py-[0.15rem] text-[0.72rem] text-white hover:bg-black/90 hover:text-white hover:no-underline inline-flex items-center gap-[0.3rem] bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" data-game-remove aria-label="Remove">Remove</button></div>' +
+        '<div class="list-game-tile-meta mt-[0.4rem] grid gap-[0.1rem]"><strong class="list-game-tile-title overflow-hidden text-ellipsis whitespace-nowrap text-[0.84rem] leading-[1.3]"></strong><span class="muted text-muted-foreground"></span></div>';
       row.querySelector(".list-game-tile-title").textContent = title;
       row.querySelector("[data-game-remove]").setAttribute("aria-label", "Remove " + title);
       var yearEl = row.querySelector(".muted");
@@ -1524,7 +1437,7 @@
         results.innerHTML = html;
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;
-        results.innerHTML = '<p class="game-picker-empty muted">Search failed. Try again.</p>';
+        results.innerHTML = '<p class="game-picker-empty muted mx-0 mb-0 mt-0 px-[0.1rem] pb-0 pt-2 text-muted-foreground">Search failed. Try again.</p>';
       });
     };
 
@@ -1664,7 +1577,7 @@
         results.innerHTML = html;
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;
-        results.innerHTML = '<p class="muted">Search failed. Try again.</p>';
+        results.innerHTML = '<p class="muted text-muted-foreground">Search failed. Try again.</p>';
       });
     };
     input.addEventListener("input", function () {

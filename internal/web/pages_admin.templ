@@ -1,0 +1,713 @@
+package web
+
+import (
+	"luduslog/components/field"
+	"luduslog/components/alert"
+	"luduslog/components/badge"
+	"luduslog/components/card"
+	"luduslog/components/table"
+	"luduslog/components/buttongroup"
+	"luduslog/components/empty"
+	"luduslog/components/button"
+	"luduslog/components/input"
+	selectcomp "luduslog/components/select"
+	"luduslog/components/textarea"
+	"luduslog/components/checkbox"
+)
+
+templ AdminPage(d adminData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><div><h1 class="mb0 mb-0">Administration</h1><div class="muted text-muted-foreground">{ d.Instance.Name } · { d.Instance.BaseURL }</div></div></div>
+		@adminTabs(d.Tab, d.IsAdmin)
+		<div class="kpi-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[0.8rem]">
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "users") }</strong><span class="muted text-muted-foreground">accounts</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "games") }</strong><span class="muted text-muted-foreground">games</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "logs") }</strong><span class="muted text-muted-foreground">logs</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "reviews") }</strong><span class="muted text-muted-foreground">reviews</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "lists") }</strong><span class="muted text-muted-foreground">lists</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "reports") }</strong><span class="muted text-muted-foreground">open reports</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "remote") }</strong><span class="muted text-muted-foreground">remote actors</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "deliveries") }</strong><span class="muted text-muted-foreground">retried deliveries</span> } }
+		</div>
+		if d.IsAdmin {
+			@card.Card(card.Props{Class: "section card my-12 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+				@card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}) {
+					@card.Title() {<h2>Recent jobs</h2>}
+					@card.Action() {<a href="/admin/jobs">All jobs →</a>}
+				}
+				<div class="table-wrap overflow-x-auto">
+					@table.Table() {
+						@table.Header() {@table.Row() {@table.Head() {ID}@table.Head() {Kind}@table.Head() {Run at}@table.Head() {Attempts}@table.Head() {Last error}}}
+						@table.Body() {
+							if len(d.Jobs) > 0 {
+								for _, j := range d.Jobs {
+									@table.Row() {@table.Cell() {{ itoa(j.ID) }}@table.Cell() {{ j.Kind }}@table.Cell() {{ dateFmt(j.RunAt) }}@table.Cell() {{ itoa(int64(j.Attempts)) }}@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ truncate(j.LastErr, 80) }}}
+								}
+							} else {
+								@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground", Attributes: templ.Attributes{"colspan": "5"}}) {Queue is empty.}}
+							}
+						}
+					}
+				</div>
+			}
+		}
+		if len(d.Audit) > 0 {
+			@card.Card(card.Props{Class: "section card my-12 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+				@card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}) {
+					@card.Title() {<h2>Recent admin changes</h2>}
+				}
+				<div class="table-wrap overflow-x-auto">
+					@table.Table() {
+						@table.Header() {@table.Row() {@table.Head() {When}@table.Head() {Actor}@table.Head() {Action}@table.Head() {Detail}}}
+						@table.Body() {
+							for _, a := range d.Audit {
+								@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ dateFmt(a.CreatedAt) }}@table.Cell() {{ a.Actor }}@table.Cell() {{ a.Action }}@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ truncate(a.Detail, 100) }}}
+							}
+						}
+					}
+				</div>
+			}
+		}
+	}
+}
+
+templ AdminUsersPage(d adminData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h1 class="mb0 mb-0">Users</h1><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } accounts</span></div>
+		@adminTabs(d.Tab, d.IsAdmin)
+		<form class="row mb2 flex flex-wrap items-center gap-[0.6rem] mb-[1.2rem]" method="get" action="/admin/users">@input.Input(input.Props{Name: "q", Type: "search", Value:  d.Query , Placeholder: "Search username or email", Attributes: templ.Attributes{"style": "max-width:320px"}})@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Search}</form>
+		@card.Card(card.Props{Class: "table-wrap card overflow-x-auto flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			@table.Table() {
+				@table.Header() {@table.Row() {@table.Head() {User}
+					if d.IsAdmin {
+						@table.Head() {Email}@table.Head() {Role}
+					}
+					@table.Head() {Status}@table.Head() {Joined}@table.Head() {Actions}}}
+				@table.Body() {
+					if len(d.Users) > 0 {
+						for _, u := range d.Users {
+							{{ meID := int64(0) }}
+							if d.User != nil {
+								{{ meID = d.User.ID }}
+							}
+							@table.Row() {
+								@table.Cell() {<a href={ templ.SafeURL("/users/" + u.Username) }>{ u.Username }</a> @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ u.RoleLabel() }}
+									if u.CatalogEditor {
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {catalog editor}
+									}
+								}
+								if d.IsAdmin {
+									@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ u.Email }
+										if !u.EmailVerified {
+											@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {unverified}
+										}
+									}
+									@table.Cell() {
+										if u.ID != meID {
+											<form class="inline-form inline" method="post" action={ templ.SafeURL("/admin/users/" + itoa(u.ID) + "/role") }>
+												<input type="hidden" name="_csrf" value={ d.CSRF }/>
+																								@selectcomp.Select(selectcomp.Props{Name: "role", DefaultValue: u.Role}) {
+													@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full", Attributes: templ.Attributes{"aria-label":  "Role for " + u.Username }}) {
+														@selectcomp.Value()
+													}
+													@selectcomp.Content() {
+
+													@selectcomp.Item(selectcomp.ItemProps{Value: "user"}) {
+user
+}
+													@selectcomp.Item(selectcomp.ItemProps{Value: "mod"}) {
+mod
+}
+													@selectcomp.Item(selectcomp.ItemProps{Value: "admin"}) {
+admin
+}
+
+													}
+												}
+												@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}
+											</form>
+										} else {
+											<span class="muted text-muted-foreground">you</span>
+										}
+									}
+								}
+								@table.Cell() {
+									if u.DeactivatedAt != nil {
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {suspended}
+									} else if !u.Approved {
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {pending}
+									} else {
+										active
+									}
+								}
+								@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ dateFmt(u.CreatedAt) }}
+								@table.Cell() {
+									<form class="inline-form inline" method="post" action={ templ.SafeURL("/admin/users/" + itoa(u.ID) + "/suspend") }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="reason" value="moderation action"/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {
+										if u.DeactivatedAt != nil {
+											Restore
+										} else {
+											Suspend
+										}
+									}</form>
+									if d.IsAdmin {
+										<form class="inline-form inline" method="post" action={ templ.SafeURL("/admin/users/" + itoa(u.ID) + "/catalog") }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="enabled" value={ map[bool]string{true: "0", false: "1"}[u.CatalogEditor] }/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {
+											if u.CatalogEditor {
+												Revoke catalog editor
+											} else {
+												Grant catalog editor
+											}
+										}</form>
+									}
+									if d.IsAdmin && u.ID != meID {
+										<form class="inline-form inline" method="post" action={ templ.SafeURL("/admin/users/" + itoa(u.ID) + "/delete") } onsubmit={ templ.JSUnsafeFuncCall("return confirm('Permanently delete " + u.Username + " and all their data? This cannot be undone.')") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete}</form>
+									}
+								}
+							}
+						}
+					} else {
+						@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No users found.}}
+					}
+				}
+			}
+			}
+		}
+	}
+}
+
+templ AdminReportsPage(d adminData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h1 class="mb0 mb-0">Reports</h1><a class="more text-[0.88rem] text-muted-foreground" href="/admin/reports?status=resolved">Resolved →</a></div>
+		@adminTabs(d.Tab, d.IsAdmin)
+		if len(d.Reports) > 0 {
+			for _, r := range d.Reports {
+				@card.Card(card.Props{Class: "card mb1 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 mb-[0.6rem]"}) {
+					@card.Content(card.ContentProps{Class: "contents px-0"}) {
+					<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between">
+						<strong>{ r.Reason } @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ r.TargetType }} @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ r.Status }}</strong>
+						<span class="muted text-muted-foreground">{ timeAgo(r.CreatedAt) }</span>
+					</div>
+					<div class="muted text-muted-foreground">
+						Reported by
+						if r.Reporter != "" {
+							{ r.Reporter }
+						} else if r.RemoteReporter != "" {
+							{ r.RemoteReporter }
+						} else {
+							remote actor
+						}
+						if r.SourceInstance != "" {
+							{ "@ " + r.SourceInstance }
+						}
+						if r.TargetAuthor != "" {
+							· author { r.TargetAuthor }
+						}
+						if r.TargetInstance != "" {
+							{ "@ " + r.TargetInstance }
+						}
+						if r.Forwarded {
+							· @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Flag forwarded}
+						}
+					</div>
+					if r.ContentPreview != "" {
+						@proseBlock("mt1 report-preview") {{ truncate(plainText(r.ContentPreview), 400) }}
+					}
+					if r.TargetURL != "" {
+						<div class="mt1 mt-[0.6rem]"><a href={ templ.SafeURL(r.TargetURL) }>{ r.TargetURL }</a></div>
+					}
+					if r.Details != "" {
+						@proseBlock("mt1") {{ r.Details }}
+					}
+					@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group mt1 flex-wrap gap-[0.4rem] mt-[0.6rem]"}) {
+						<form method="post" action={ templ.SafeURL("/admin/reports/" + itoa(r.ID)) }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="status" value="resolved"/><input type="hidden" name="resolution" value="reviewed"/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Resolve}</form>
+						<form method="post" action={ templ.SafeURL("/admin/reports/" + itoa(r.ID)) }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="status" value="dismissed"/><input type="hidden" name="resolution" value="no action needed"/>@button.Button(button.Props{Class: "btn btn-sm btn-ghost", Variant: button.VariantGhost, Size: button.SizeSm, Type: button.TypeSubmit}) {Dismiss}</form>
+						if r.TargetType == "log" || r.TargetType == "comment" || r.TargetType == "list" || r.TargetType == "post" {
+							<form method="post" action={ templ.SafeURL("/admin/content/" + r.TargetType + "/" + itoa(r.TargetID) + "/remove") } onsubmit={ templ.JSUnsafeFuncCall("return confirm('Remove this content?')") }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="reason" value={ "reported: " + r.Reason }/>@button.Button(button.Props{Class: "btn btn-sm btn-danger", Variant: button.VariantDestructive, Size: button.SizeSm, Type: button.TypeSubmit}) {Remove content}</form>
+						}
+					}
+					}
+				}
+			}
+		} else {
+			@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+				@empty.Header() {
+					@empty.Title() {No open reports}
+				}
+			}
+		}
+	}
+}
+
+templ AdminModlogPage(d adminData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><div><h1 class="mb0 mb-0">Moderation log</h1><div class="muted text-muted-foreground">Actions by moderators and administrators</div></div></div>
+		@adminTabs(d.Tab, d.IsAdmin)
+		@card.Card(card.Props{Class: "table-wrap card overflow-x-auto flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			@table.Table() {
+				@table.Header() {@table.Row() {@table.Head() {When}@table.Head() {Moderator}@table.Head() {Action}@table.Head() {Target}@table.Head() {Reason}@table.Head() {Report}}}
+				@table.Body() {
+					if len(d.Actions) > 0 {
+						for _, a := range d.Actions {
+							@table.Row() {
+								@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ dateFmt(a.CreatedAt) }}
+								@table.Cell() {
+									if a.Moderator != "" {
+										{ a.Moderator }
+									} else {
+										system
+									}
+								}
+								@table.Cell() {{ a.Action }}
+								@table.Cell() {
+									if a.TargetName != "" {
+										{ a.TargetName }
+									} else {
+										—
+									}
+								}
+								@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ truncate(a.Reason, 120) }}
+								@table.Cell() {
+									if a.ReportID != nil {
+										#{ itoa(*a.ReportID) }
+									} else {
+										—
+									}
+								}
+							}
+						}
+					} else {
+						@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No moderation actions yet.}}
+					}
+				}
+			}
+			}
+		}
+	}
+}
+
+templ AdminJobsPage(d adminData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h1 class="mb0 mb-0">Job queue</h1><span class="muted text-muted-foreground">Newest runs first</span></div>
+		@adminTabs(d.Tab, d.IsAdmin)
+		@card.Card(card.Props{Class: "table-wrap card overflow-x-auto flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			@table.Table() {
+				@table.Header() {@table.Row() {@table.Head() {ID}@table.Head() {Kind}@table.Head() {Payload}@table.Head() {Run at}@table.Head() {Attempts}@table.Head() {Last error}}}
+				@table.Body() {
+					if len(d.Jobs) > 0 {
+						for _, j := range d.Jobs {
+							@table.Row() {@table.Cell() {{ itoa(j.ID) }}@table.Cell() {{ j.Kind }}@table.Cell(table.CellProps{Class: "mono muted font-mono text-muted-foreground"}) {{ truncate(j.Payload, 60) }}@table.Cell() {{ dateFmt(j.RunAt) }}@table.Cell() {{ itoa(int64(j.Attempts)) }}@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ truncate(j.LastErr, 100) }}}
+						}
+					} else {
+						@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No jobs queued.}}
+					}
+				}
+			}
+			}
+		}
+	}
+}
+
+templ AdminNewsPage(d adminData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h1 class="mb0 mb-0">Instance news</h1><span class="muted text-muted-foreground">Shown on the home page</span></div>
+		@adminTabs(d.Tab, d.IsAdmin)
+		<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
+			@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+				@card.Content(card.ContentProps{Class: "contents px-0"}) {
+				<h2>Post an update</h2>
+				<form class="stack grid gap-[0.9rem]" method="post" action="/admin/news">
+					<input type="hidden" name="_csrf" value={ d.CSRF }/>
+					@field.Field(field.Props{}) {
+						@field.Label(field.LabelProps{For: "title"}) {Title}@input.Input(input.Props{ID: "title", Name: "title", Type: "text", Required: true})
+					}
+					@field.Field(field.Props{}) {
+						@field.Label(field.LabelProps{For: "body"}) {Body <span class="muted text-muted-foreground">(Markdown)</span>}@textarea.Textarea(textarea.Props{ID: "body", Name: "body", Rows: 4, Attributes: templ.Attributes{"required": true}})
+					}
+					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Publish}
+				</form>
+				}
+			}
+			<section>
+				if len(d.News) > 0 {
+					for _, n := range d.News {
+						@card.Card(card.Props{Class: "card mb1 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 mb-[0.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) {<strong>{ n.Title }</strong><div class="muted text-muted-foreground">{ timeAgo(n.CreatedAt) }</div>@proseBlock("mt1") {@mdRaw(n.Body)}} }
+					}
+				} else {
+					@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+						@empty.Header() {
+							@empty.Title() {No news yet.}
+						}
+					}
+				}
+			</section>
+		</div>
+	}
+}
+
+templ AdminSettingsPage(d adminSettingsData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><div><h1 class="mb0 mb-0">Instance settings</h1><div class="muted text-muted-foreground">Non-secret values that can change without editing a file</div></div></div>
+		@adminTabs(d.Tab, d.IsAdmin)
+		if d.Error != "" {
+			@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-destructive/50! text-destructive! *:text-destructive!"}) {
+				{ d.Error }
+			}
+		}
+		@card.Card(card.Props{Class: "card stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-[0.9rem]"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+		<form class="stack grid gap-[0.9rem]" method="post" action="/admin/settings">
+			<input type="hidden" name="_csrf" value={ d.CSRF }/>
+			for _, s := range d.Settings {
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For:  "setting-" + s.Key }) {{ s.Label }}
+					if s.Kind == "textarea" {
+						@textarea.Textarea(textarea.Props{ID:  "setting-" + s.Key , Name:  s.Key , Rows: 3}) {
+{ s.Value }
+}
+					} else if s.Kind == "select" {
+												@selectcomp.Select(selectcomp.Props{ID: ("setting-" + s.Key) + "-select", Name: s.Key, DefaultValue: s.Value}) {
+							@selectcomp.Trigger(selectcomp.TriggerProps{ID: "setting-" + s.Key, Class: "w-full"}) {
+								@selectcomp.Value()
+							}
+							@selectcomp.Content() {
+
+							for _, opt := range s.Options {
+								@selectcomp.Item(selectcomp.ItemProps{Value: opt}) {
+{ opt }
+}
+							}
+
+							}
+						}
+					} else if s.Kind == "bool" {
+						@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{ID: "setting-" + s.Key, Name: s.Key, Value: "true", DefaultChecked: s.Value == "true"}) Enabled}
+					} else if s.Kind == "number" {
+						@input.Input(input.Props{ID:  "setting-" + s.Key , Name:  s.Key , Type: "number", Value:  s.Value , Attributes: templ.Attributes{"min": "100", "max": "20000"}})
+					} else if s.Kind == "email" {
+						@input.Input(input.Props{ID:  "setting-" + s.Key , Name:  s.Key , Type: "email", Value:  s.Value })
+					} else {
+						@input.Input(input.Props{ID:  "setting-" + s.Key , Name:  s.Key , Type: "text", Value:  s.Value })
+					}
+					if s.Help != "" {
+						@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+							{ s.Help }
+						}
+					}
+				}
+			}
+			<div>@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save instance settings}</div>
+		</form>
+			}
+		}
+		@card.Card(card.Props{Class: "card mt2 prose flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 mt-[1.2rem] " + proseBase}) {
+			@card.Header(card.HeaderProps{Class: "px-0"}) {
+				@card.Title() {<h2>File or environment only</h2>}
+			}
+			@card.Content(card.ContentProps{Class: "grid gap-2 px-0"}) {
+				<p>Secrets and infrastructure values are never editable here and are never rendered in this page: session key, SMTP credentials, IGDB client ID/secret, TLS certificate and key paths, listen address, data directory, and database path. Change those in the config file or environment and restart the service.</p>
+				<p>The settings above are read on every request, so they take effect immediately. If registration mode is set to <code>invite</code>, an invite code is required.</p>
+			}
+		}
+	}
+}
+
+templ AdminFederationPage(d adminData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h1 class="mb0 mb-0">Federation</h1><span class="muted text-muted-foreground">
+			if d.FederationEnabled {
+				enabled
+			} else {
+				disabled
+			}
+			if d.FederationAllowlistOnly {
+				· allowlist only
+			}
+		</span></div>
+		@adminTabs(d.Tab, d.IsAdmin)
+		<div class="stack grid gap-[0.9rem]">
+			@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+				@card.Content(card.ContentProps{Class: "contents px-0"}) {
+				<h2>Instance federation</h2>
+				<p class="muted text-muted-foreground">Federation is controlled at the instance level. Per-user federation toggles have been removed.</p>
+				<form class="stack grid gap-[0.9rem]" method="post" action="/admin/federation/settings">
+					<input type="hidden" name="_csrf" value={ d.CSRF }/>
+					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "federation_enabled", Value: "1", DefaultChecked: d.FederationEnabled}) <span>Enable federation</span>}
+					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+						When off, this instance does not accept or send ActivityPub activities.
+					}
+					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "federation_allowlist_only", Value: "1", DefaultChecked: d.FederationAllowlistOnly}) <span>Allowlist-only (restricted) federation</span>}
+					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+						When on, only domains on the allowlist can federate. The blocklist always takes priority.
+					}
+					<div>@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save federation settings}</div>
+				</form>
+				}
+			}
+
+			<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
+				@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+					@card.Content(card.ContentProps{Class: "contents px-0"}) {
+					<h2>Block a domain</h2>
+					<p class="muted text-muted-foreground">Blocked domains cannot federate inbound or outbound. Existing content is retained.</p>
+					<form class="stack grid gap-[0.9rem]" method="post" action="/admin/federation/domain">
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						@field.Field(field.Props{}) {
+							@field.Label(field.LabelProps{For: "block-domain"}) {Domain}@input.Input(input.Props{ID: "block-domain", Name: "domain", Type: "text", Placeholder: "spam.example", Required: true})
+						}
+						@field.Field(field.Props{}) {
+							@field.Label(field.LabelProps{For: "block-reason"}) {Reason}@input.Input(input.Props{ID: "block-reason", Name: "reason", Type: "text", Placeholder: "Spam / abuse"})
+						}
+						@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Block domain}
+					</form>
+					}
+				}
+				@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+					@card.Content(card.ContentProps{Class: "contents px-0"}) {
+					<h2>Blocked domains</h2>
+					if len(d.Domains) > 0 {
+						for _, row := range d.Domains {
+							<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between py-[0.4rem] border-b border-border">
+								<div><strong>{ row.Domain }</strong>
+									if row.Reason != "" {
+										<div class="muted text-muted-foreground">{ row.Reason }</div>
+									}
+								</div>
+								<form method="post" action="/admin/federation/domain/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="domain" value={ row.Domain }/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Unblock}</form>
+							</div>
+						}
+					} else {
+						<p class="muted text-muted-foreground">No domains are blocked.</p>
+					}
+					}
+				}
+
+				@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+					@card.Content(card.ContentProps{Class: "contents px-0"}) {
+					<h2>Allow a domain</h2>
+					<p class="muted text-muted-foreground">Use the allowlist with “Allowlist-only federation” to restrict federation to trusted instances.</p>
+					<form class="stack grid gap-[0.9rem]" method="post" action="/admin/federation/allow">
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						@field.Field(field.Props{}) {
+							@field.Label(field.LabelProps{For: "allow-domain"}) {Domain}@input.Input(input.Props{ID: "allow-domain", Name: "domain", Type: "text", Placeholder: "trusted.example", Required: true})
+						}
+						@field.Field(field.Props{}) {
+							@field.Label(field.LabelProps{For: "allow-reason"}) {Reason}@input.Input(input.Props{ID: "allow-reason", Name: "reason", Type: "text", Placeholder: "Trusted instance"})
+						}
+						@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Allow domain}
+					</form>
+					}
+				}
+				@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+					@card.Content(card.ContentProps{Class: "contents px-0"}) {
+					<h2>Allowed domains</h2>
+					if len(d.AllowedDomains) > 0 {
+						for _, row := range d.AllowedDomains {
+							<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between py-[0.4rem] border-b border-border">
+								<div><strong>{ row.Domain }</strong>
+									if row.Reason != "" {
+										<div class="muted text-muted-foreground">{ row.Reason }</div>
+									}
+								</div>
+								<form method="post" action="/admin/federation/allow/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="domain" value={ row.Domain }/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Remove}</form>
+							</div>
+						}
+					} else {
+						<p class="muted text-muted-foreground">No domains are allowlisted.</p>
+					}
+					}
+				}
+			</div>
+		</div>
+	}
+}
+
+func notificationIcon(t string) string {
+	switch t {
+	case "follow":
+		return "ph-user-plus"
+	case "like":
+		return "ph-heart"
+	case "comment":
+		return "ph-chat-circle"
+	case "mention":
+		return "ph-at"
+	case "reply":
+		return "ph-arrow-bend-up-left"
+	}
+	return "ph-bell"
+}
+
+templ NotificationsPage(d notificationsData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+			<div><h1 class="mb0 mb-0">Notifications</h1><div class="muted text-muted-foreground">{ itoa(int64(d.UnreadCount)) } unread of { itoa(int64(d.Total)) }</div></div>
+			<form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Mark all read}</form>
+		</div>
+		@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			if len(d.Notifications) > 0 {
+				for _, n := range d.Notifications {
+					<div class={ "notif flex items-start gap-[0.9rem] border-b border-border px-0 py-[1.1rem] [&_p]:m-0 [&_p]:text-[0.9rem] [&_time]:text-[0.76rem] [&_time]:text-muted-foreground" + map[bool]string{true: " unread bg-primary/15! -mx-[0.8rem]! px-[0.8rem]!", false: ""}[n.ReadAt == nil] }>
+						@avatarView(n.Actor, "md")
+						<div class="flex-1">
+							<p>
+								<span class="notif-kind mr-[0.2rem] inline-grid size-[1.35rem] place-items-center rounded-full bg-secondary align-[-0.2rem] text-[0.78rem] text-muted-foreground [.notif.unread_&]:bg-primary/15 [.notif.unread_&]:text-primary" aria-hidden="true"><i class={ "ph-light " + notificationIcon(n.Type) }></i></span>
+								if n.Actor != nil {
+									<a href={ templ.SafeURL("/users/" + n.Actor.Username) }><strong>{ displayNameOf(n.Actor) }</strong></a>
+								} else if n.RemoteActor != "" {
+									<strong>{ n.RemoteActor }</strong>
+								}
+								if n.Type == "follow" {
+									followed you
+								} else if n.Type == "like" {
+									liked your { n.ObjectType }
+								} else if n.Type == "comment" {
+									commented on your { n.ObjectType }
+								} else if n.Type == "mention" {
+									mentioned you
+								} else if n.Type == "reply" {
+									replied
+								} else {
+									sent a notification
+								}.
+								{ n.Text }
+							</p>
+							<time>{ timeAgo(n.CreatedAt) }</time>
+						</div>
+						<div class="row flex flex-wrap items-center gap-[0.4rem]">
+							if n.URL != "" {
+								@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: n.URL}) {Open}
+							}
+							if n.ReadAt == nil {
+								<form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="id" value={ itoa(n.ID) }/>@button.Button(button.Props{Class: "btn btn-sm btn-ghost", Variant: button.VariantGhost, Size: button.SizeSm, Type: button.TypeSubmit}) {Read}</form>
+							}
+						</div>
+					</div>
+				}
+			} else {
+				@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+					@empty.Header() {
+						@empty.Media(empty.MediaProps{Variant: empty.MediaVariantIcon}) {
+							<i class="ph-light ph-bell text-[2rem]" aria-hidden="true"></i>
+						}
+						@empty.Title() {All quiet}
+						@empty.Description() {Follow people and post reviews to get notifications.}
+					}
+				}
+			}
+			}
+		}
+		@pager(pagerProps{PageNum: d.PageNum, Pages: d.Pages})
+	}
+}
+
+templ ReportPage(d reportData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h1 class="mb0 mb-0">Report</h1><a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL(d.ReturnTo) }>Back</a></div>
+		@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			<p class="muted text-muted-foreground">Reporting { d.TargetType }
+				if d.TargetName != "" {
+					: <strong>{ d.TargetName }</strong>
+				}
+			</p>
+			<form class="stack grid gap-[0.9rem]" method="post" action="/report">
+				<input type="hidden" name="_csrf" value={ d.CSRF }/>
+				<input type="hidden" name="target_type" value={ d.TargetType }/>
+				<input type="hidden" name="target_id" value={ itoa(d.TargetID) }/>
+				<input type="hidden" name="target_url" value={ d.TargetURL }/>
+				<input type="hidden" name="return_to" value={ d.ReturnTo }/>
+				@field.Label(field.LabelProps{}) {Reason
+										@selectcomp.Select(selectcomp.Props{Name: "reason", DefaultValue: "", Required: true}) {
+						@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full"}) {
+							@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Choose a reason…", DefaultLabel: "Choose a reason…"})
+						}
+						@selectcomp.Content() {
+
+						@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+Choose a reason…
+}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "spam"}) {
+Spam or unwanted content
+}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "harassment"}) {
+Harassment or bullying
+}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "hate"}) {
+Hate speech
+}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "violence"}) {
+Violence or threats
+}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "misinformation"}) {
+Misinformation
+}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "legal"}) {
+Legal issue
+}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "other"}) {
+Something else
+}
+
+						}
+					}
+				}
+				@field.Label(field.LabelProps{}) {Details <span class="muted text-muted-foreground">(optional)</span>
+					@textarea.Textarea(textarea.Props{Name: "details", Placeholder: "Add context for the moderators", Rows: 4, Attributes: templ.Attributes{"maxlength": "2000"}})
+				}
+				if d.CanForward {
+					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "forward", Value: "1"}) Also forward this report to the remote instance ({ d.TargetInstance })}
+					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+						The remote instance only sees the reported link, reason and details. Reports stay private from the reported user.
+					}
+				}
+				@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Submit report}
+			</form>
+			}
+		}
+	}
+}
+
+templ YearPage(d yearData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+			<div><h1 class="mb0 mb-0">{ itoa(int64(d.Year)) } in review</h1><div class="muted text-muted-foreground">{ displayNameOf(d.Profile) }'s year in games</div></div>
+			@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/stats"}) {All-time stats}
+		</div>
+		<div class="kpi-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[0.8rem]">
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ formatAny(d.Recap["games"]) }</strong><span class="muted text-muted-foreground">games played</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ hoursAny(d.Recap["hours"]) }</strong><span class="muted text-muted-foreground">hours played</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ formatAny(d.Recap["reviews"]) }</strong><span class="muted text-muted-foreground">reviews written</span> } }
+		</div>
+		if len(d.Logs) > 0 {
+			<section class="section my-12">
+				<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Games that defined the year</h2></div>
+				for _, l := range d.Logs {
+					@logRow(l, d.StarScale)
+				}
+			</section>
+		} else {
+			@empty.Empty(empty.Props{Class: "empty border border-border mt-[1.2rem]"}) {
+				@empty.Header() {
+					@empty.Title() {Nothing logged in { itoa(int64(d.Year)) }}
+					@empty.Description() {Pick a game and start a journal entry.}
+				}
+			}
+		}
+	}
+}
+
+func formatAny(v any) string {
+	switch n := v.(type) {
+	case int:
+		return itoa(int64(n))
+	case int64:
+		return itoa(n)
+	case float64:
+		return itoa(int64(n))
+	}
+	return ""
+}
+

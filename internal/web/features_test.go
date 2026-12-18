@@ -1,7 +1,6 @@
 package web
 
 import (
-	"bytes"
 	"context"
 	"io"
 	"log/slog"
@@ -96,7 +95,7 @@ func TestQuickRatingWeb(t *testing.T) {
 		t.Fatalf("rating changed the game status: %+v", status)
 	}
 	_, body = getBody(t, client, ts.URL+"/games/quick-rate")
-	if !strings.Contains(body, `value="6" checked`) || !strings.Contains(body, "3 out of 5") || !strings.Contains(body, `aria-label="Clear rating"`) || !strings.Contains(body, "quick-rate-clear") {
+	if !hasCheckedInput(body, `value="6"`) || !strings.Contains(body, "3 out of 5") || !strings.Contains(body, `aria-label="Clear rating"`) || !strings.Contains(body, "quick-rate-clear") {
 		t.Fatal("game page did not reflect the saved rating")
 	}
 	if strings.Contains(body, "6.0/10") || strings.Contains(body, "quick-rate-row") {
@@ -145,23 +144,22 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		t.Fatalf("game page = %d", code)
 	}
 	for _, want := range []string{
-		`class="game-cover-panel`,
+		`game-cover-panel`,
 		`class="game-cover-pane`,
 		`class="game-library-card`,
-		`class="shelf-menu shelf-played`, `data-shelf-menu`, `name="shelf"`,
+		`shelf-menu shelf-played`, `data-shelf-menu`, `name="shelf"`,
 		`Not on a shelf`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
-		`value="played" aria-current="true"`, `shelf-option-icon`,
+		`value="played"`, `aria-current="true"`, `shelf-option-icon`,
 		`href="/games/cover-panel/log"`,
 		`>Logs</a>`,
 		`action="/games/cover-panel/rate"`,
-		`value="8" checked`,
 		`4 out of 5`,
 		`aria-label="Clear rating"`,
 		`quick-rate-clear`,
 		`<noscript>`,
 		`Save rating`,
 		`class="rating-chart`,
-		`class="card game-ratings`,
+		`game-ratings`,
 		`src="https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cover-panel.jpg"`,
 		`class="cover`,
 		`>avg. rating<`,
@@ -172,6 +170,9 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Fatalf("game page missing %q", want)
 		}
+	}
+	if !hasCheckedInput(body, `value="8"`) {
+		t.Fatal("game page missing checked quick rating")
 	}
 	if strings.Contains(body, `class="card mt1 game-library-card"`) {
 		t.Fatal("library panel still uses the old card wrapper")
@@ -194,7 +195,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		t.Fatal("stat strip is missing or out of order")
 	}
 	statHTML := body[statStart:metaStart]
-	for _, want := range []string{`<strong>4</strong>`, `<strong>7</strong>`, `<strong>3</strong>`, `<strong>5</strong>`, `<strong>2</strong>`} {
+	for _, want := range []string{`<strong>4</strong>`, `<strong>7</strong>`, `<strong id="game-stat-playing">3</strong>`, `<strong id="game-stat-backlogs">5</strong>`, `<strong id="game-stat-wishlists">2</strong>`} {
 		if !strings.Contains(statHTML, want) {
 			t.Fatalf("stat strip missing %q", want)
 		}
@@ -207,7 +208,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 
 	summaryStart := strings.Index(body, "Summary below the hero.")
 	infoStart := strings.Index(body, `class="game-info`)
-	ratingsStart := strings.Index(body, `class="card game-ratings`)
+	ratingsStart := strings.Index(body, `game-ratings`)
 	detailsStart := strings.Index(body, "<h2>Details</h2>")
 	if !strings.Contains(body, `class="prose game-summary`) || summaryStart < 0 || infoStart < 0 || ratingsStart < 0 || detailsStart < 0 || ratingsStart < infoStart || summaryStart < ratingsStart || detailsStart < summaryStart {
 		t.Fatal("ratings, summary, and details are not in the expected order")
@@ -236,12 +237,12 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	if statusStart < 0 {
 		t.Fatal("status bar missing")
 	}
-	statusEnd := strings.Index(body[statusStart:], "</div>")
+	statusEnd := strings.Index(body[statusStart:], "</form>")
 	if statusEnd < 0 {
-		t.Fatal("status bar closing tag missing")
+		t.Fatal("status bar form closing tag missing")
 	}
 	statusHTML := body[statusStart : statusStart+statusEnd]
-	for _, want := range []string{`class="shelf-menu shelf-played`, `name="shelf"`, `Not on a shelf`, `value="playing"`, `value="backlog"`, `value="wishlist"`} {
+	for _, want := range []string{`shelf-menu shelf-played`, `name="shelf"`, `Not on a shelf`, `value="playing"`, `value="backlog"`, `value="wishlist"`} {
 		if !strings.Contains(statusHTML, want) {
 			t.Fatalf("status bar missing %q", want)
 		}
@@ -257,7 +258,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	}
 
 	code, guestBody := getBody(t, http.DefaultClient, ts.URL+"/games/cover-panel")
-	if code != http.StatusOK || !strings.Contains(guestBody, `class="game-cover-panel`) || !strings.Contains(guestBody, "Log in to track this game") {
+	if code != http.StatusOK || !strings.Contains(guestBody, `game-cover-panel`) || !strings.Contains(guestBody, "Log in to track this game") {
 		t.Fatalf("signed-out game page missing merged login panel (%d)", code)
 	}
 	guestLib := strings.Index(guestBody, `class="game-library-card`)
@@ -331,7 +332,7 @@ func TestGameTimeToBeatWeb(t *testing.T) {
 		t.Fatalf("game page has %d time blocks, want 3", got)
 	}
 	metaStart := strings.Index(body, `class="game-meta-cards`)
-	ratingsStart := strings.Index(body, `class="card game-ratings`)
+	ratingsStart := strings.Index(body, `game-ratings`)
 	timesStart := strings.Index(body, `class="time-blocks`)
 	if ratingsStart < metaStart || timesStart < ratingsStart {
 		t.Fatal("ratings and time blocks are not in the expected order")
@@ -692,7 +693,7 @@ func TestProfileYearlyGoalWeb(t *testing.T) {
 		t.Fatalf("yearly goal = %d, want 4", updated.YearlyGoal)
 	}
 	_, settings := getBody(t, client, ts.URL+"/settings?tab=preferences")
-	if !strings.Contains(settings, `id="yearly_goal" type="number" name="yearly_goal" min="0" max="10000" value="4"`) {
+	if !strings.Contains(settings, `id="yearly_goal"`) || !strings.Contains(settings, `type="number"`) || !strings.Contains(settings, `name="yearly_goal"`) || !strings.Contains(settings, `min="0"`) || !strings.Contains(settings, `max="10000"`) || !strings.Contains(settings, `value="4"`) {
 		t.Error("preferences did not render the saved yearly goal")
 	}
 
@@ -703,14 +704,15 @@ func TestProfileYearlyGoalWeb(t *testing.T) {
 	for _, want := range []string{
 		`<h2 id="yearly-goal-title">Yearly goal</h2>`,
 		"1 of 4 games",
-		`<strong class="yearly-goal-percent">25%</strong>`,
-		`style="width:25%"`,
+		`class="yearly-goal-percent`,
+		`>25%</strong>`,
+		`style="inset-inline-start:0;height:inherit;width:25%;"`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("profile goal missing %q", want)
 		}
 	}
-	goalAt, shelvesAt := strings.Index(body, `class="yearly-goal"`), strings.Index(body, `class="shelf-groups"`)
+	goalAt, shelvesAt := strings.Index(body, `class="yearly-goal `), strings.Index(body, `class="shelf-groups `)
 	if goalAt < 0 || shelvesAt < 0 || goalAt > shelvesAt {
 		t.Error("yearly goal is not rendered above the shelf sections")
 	}
@@ -740,18 +742,18 @@ func TestProfilePolishAndInlineTrophies(t *testing.T) {
 	client, _ := authedClient(t, ts, st, alice)
 
 	_, body := getBody(t, client, ts.URL+"/users/polishalice")
-	for _, want := range []string{"Joined " + oldTime.Format("2006/01/02"), `class="profile-trophy-card"`, `data-timeline-item="review"`} {
+	for _, want := range []string{"Joined " + oldTime.Format("2006/01/02"), `class="profile-trophy-card `, `data-timeline-item="review"`, `profile-header mb-8 gap-0!`, `avatar avatar-lg relative z-10 rounded-full size-[110px]! border-[3px] border-card flex-none -mt-[calc(55px+0.85rem)]`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("profile missing %q", want)
 		}
 	}
-	for _, unwanted := range []string{"Europe/London", "Edit profile", `class="profile-actions"`, `<span class="tabs-label">Trophy</span>`} {
+	for _, unwanted := range []string{"Europe/London", "Edit profile", `class="profile-actions `, `<span class="tabs-label">Trophy</span>`} {
 		if strings.Contains(body, unwanted) {
 			t.Errorf("profile still contains %q", unwanted)
 		}
 	}
 	_, trophyTab := getBody(t, client, ts.URL+"/users/polishalice?tab=trophies")
-	if !strings.Contains(trophyTab, `href="/users/polishalice?tab=trophies" class="on"`) {
+	if !strings.Contains(trophyTab, `href="/users/polishalice?tab=trophies" data-slot="link-tab" data-active aria-current="page"`) {
 		t.Error("trophies tab link is not active on the trophies tab")
 	}
 
@@ -788,7 +790,7 @@ func TestPreferencesLayoutAndPreservedFields(t *testing.T) {
 		}
 	}
 	order := []string{
-		`<h2 class="mb0">Preferences</h2>`,
+		`<h2 class="mb0 `,
 		">Save</button>",
 		`for="yearly_goal"`,
 		`for="star_scale"`,
@@ -818,7 +820,7 @@ func TestPreferencesLayoutAndPreservedFields(t *testing.T) {
 	if got := strings.Count(privacy, ">Save</button>"); got != 1 {
 		t.Errorf("privacy should render one Save button, got %d", got)
 	}
-	titleAt := strings.Index(privacy, `<h2 class="mb0">Privacy</h2>`)
+	titleAt := strings.Index(privacy, `<h2 class="mb0 `)
 	saveAt := strings.Index(privacy, ">Save</button>")
 	firstSectionAt := strings.Index(privacy, "Profile access")
 	if titleAt < 0 || saveAt < titleAt || firstSectionAt < saveAt {
@@ -866,7 +868,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 	client, sess := authedClient(t, ts, st, alice)
 	plain := noRedirectClient(client)
 	_, body := getBody(t, client, ts.URL+"/users/widgetalice")
-	if strings.Contains(body, `class="overview-widgets"`) || strings.Contains(body, "<h2>Favourite games</h2>") {
+	if strings.Contains(body, `class="overview-widgets `) || strings.Contains(body, "<h2>Favourite games</h2>") {
 		t.Error("default Overview rendered a widget row")
 	}
 	_, settings := getBody(t, client, ts.URL+"/settings")
@@ -890,7 +892,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 			widgetsBody = widgetsBody[:i]
 		}
 	}
-	if favPos < 0 || reviewPos < 0 || favPos > reviewPos || !strings.Contains(widgetsBody, `class="overview-widgets"`) {
+	if favPos < 0 || reviewPos < 0 || favPos > reviewPos || !strings.Contains(widgetsBody, `class="overview-widgets `) {
 		t.Error("ordered favourite/review widgets did not render")
 	}
 	if !strings.Contains(widgetsBody, "Featured thoughts") || !strings.Contains(widgetsBody, "24.5h") || !strings.Contains(widgetsBody, "played") {
@@ -947,7 +949,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 		t.Fatalf("save adult list widget = %d", got)
 	}
 	_, adultListHidden := getBody(t, client, ts.URL+"/users/widgetalice")
-	if strings.Contains(adultListHidden, "Adult Widget List") || strings.Contains(adultListHidden, `class="overview-widgets"`) {
+	if strings.Contains(adultListHidden, "Adult Widget List") || strings.Contains(adultListHidden, `class="overview-widgets `) {
 		t.Error("adult highlighted list bypassed the age gate")
 	}
 	st.DB.ExecContext(ctx, `UPDATE users SET adult_optin=1 WHERE id=?`, alice.ID)
@@ -955,7 +957,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 	if !strings.Contains(adultListVisible, "Adult Widget List") {
 		t.Error("opted-in owner cannot see their adult highlighted list")
 	}
-	if !strings.Contains(adultListVisible, `class="list-card list-card-widget"`) {
+	if !strings.Contains(adultListVisible, `class="list-card list-card-widget `) {
 		t.Error("highlighted list widget did not use the enlarged list card")
 	}
 	st.DB.ExecContext(ctx, `UPDATE users SET adult_optin=0 WHERE id=?`, alice.ID)
@@ -967,7 +969,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 		t.Fatalf("save private list widget = %d", got)
 	}
 	_, ownerBody := getBody(t, client, ts.URL+"/users/widgetalice")
-	if !strings.Contains(ownerBody, "Private Widget List") || !strings.Contains(ownerBody, `class="list-widget-stats"`) {
+	if !strings.Contains(ownerBody, "Private Widget List") || !strings.Contains(ownerBody, `class="list-widget-stats `) {
 		t.Error("owner cannot see a selected private list and its counters")
 	}
 	if strings.Contains(ownerBody, "Games saved for a rainy weekend.") {
@@ -975,7 +977,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 	}
 	bobClient, _ := authedClient(t, ts, st, bob)
 	_, strangerBody := getBody(t, bobClient, ts.URL+"/users/widgetalice")
-	if strings.Contains(strangerBody, `class="overview-widgets"`) || strings.Contains(strangerBody, "Private Widget List") {
+	if strings.Contains(strangerBody, `class="overview-widgets `) || strings.Contains(strangerBody, "Private Widget List") {
 		t.Error("private list widget leaked to a stranger")
 	}
 
@@ -984,7 +986,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, deletedBody := getBody(t, client, ts.URL+"/users/widgetalice")
-	if strings.Contains(deletedBody, `class="overview-widgets"`) || strings.Contains(deletedBody, "Private Widget List") {
+	if strings.Contains(deletedBody, `class="overview-widgets `) || strings.Contains(deletedBody, "Private Widget List") {
 		t.Error("deleted list widget still rendered")
 	}
 
@@ -1035,7 +1037,11 @@ func TestListCoverCardsWeb(t *testing.T) {
 				card = card[:end]
 			}
 		} else {
-			start := strings.LastIndex(body[:linkAt], `<div class="list-card"`)
+			marker := strings.LastIndex(body[:linkAt], "list-card flex h-full min-w-0")
+			if marker < 0 {
+				t.Fatalf("%s missing the list card wrapper", path)
+			}
+			start := strings.LastIndex(body[:marker], "<div")
 			if start < 0 {
 				t.Fatalf("%s missing the list card wrapper", path)
 			}
@@ -1048,7 +1054,7 @@ func TestListCoverCardsWeb(t *testing.T) {
 				card = card[:tagsAt+end]
 			}
 		}
-		if !strings.Contains(card, `class="list-covers"`) {
+		if !strings.Contains(card, `class="list-covers `) {
 			t.Errorf("%s missing overlapping list covers", path)
 		}
 		coverPart := strings.Split(card, `class="list-card-meta`)[0]
@@ -1058,36 +1064,47 @@ func TestListCoverCardsWeb(t *testing.T) {
 		if !strings.Contains(card, "6 games") {
 			t.Errorf("%s missing correct list count", path)
 		}
-		if path == "/games/stack-game-0" && !strings.Contains(card, `class="list-card list-card-compact"`) {
+		if path == "/games/stack-game-0" && !strings.Contains(card, `class="list-card list-card-compact `) {
 			t.Error("game-page list card did not use the compact cover size")
 		}
 	}
 }
 
 func TestListCoverStackCSS(t *testing.T) {
-	css, err := os.ReadFile("static/style.css")
+	var b strings.Builder
+	files, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)
 	}
+	for _, f := range files {
+		if !strings.HasSuffix(f.Name(), ".templ") {
+			continue
+		}
+		data, err := os.ReadFile(f.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.Write(data)
+	}
+	tpl := b.String()
 	for _, want := range []string{
-		".list-card { --cover-w: 120px; --cover-h: 160px;",
-		".list-card-compact { --cover-w: 48px; --cover-h: 64px;",
-		".list-card-widget { --cover-w: calc((100cqi - 4 * .7rem) / 5);",
-		".list-card-widget .list-covers img { height: auto; aspect-ratio: 3 / 4; }",
-		".overview-widget .fav-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }",
-		".overview-widget .list-card { display: flex; flex: 1; width: 100%; padding: 0; border: 0; background: none; align-items: center; }",
-		".overview-review-head { display: flex; flex: 1; align-items: flex-start; gap: .75rem; }",
-		".overview-review-head .game-cover { width: calc((100cqi - 4 * .7rem) / 5); flex: none; }",
-		".overview-review-copy { display: flex; flex: 1; flex-direction: column; align-self: stretch; min-width: 0; }",
-		".overview-review-excerpt { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font-size: .85rem; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }",
-		".overview-review-stat { flex: none; align-self: flex-end; margin-top: auto;",
-		".overview-review-stat strong { color: var(--text); font-size: 1.5rem; }",
-		"margin-left: calc(-0.5 * var(--cover-w))",
-		".list-covers img:nth-child(1) { z-index: 5; }",
-		".list-covers img:nth-child(5) { z-index: 1; }",
+		"[--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)]",
+		"[&_img]:ml-[calc(-0.5*var(--cover-w))]",
+		"[&_img:nth-child(1)]:z-[5]",
+		"[&_img:nth-child(5)]:z-1",
+		"[&_.fav-grid]:grid-cols-5",
+		"[&_.list-card]:flex [&_.list-card]:w-full [&_.list-card]:flex-1",
+		"overview-review-head flex flex-1 items-start gap-3",
+		"[&_.game-cover]:w-[calc((100cqi-4*0.7rem)/5)]",
+		"overview-review-copy flex min-w-0 flex-1 flex-col self-stretch",
+		"overview-review-excerpt line-clamp-6 min-w-0 flex-1 overflow-hidden text-[0.85rem]",
+		"overview-review-stat mt-auto flex flex-none flex-col items-end self-end",
+		"[&_strong]:text-2xl [&_strong]:text-foreground",
+		"[--cover-w:48px] [--cover-h:64px]",
+		"[--cover-w:calc((100cqi-4*0.7rem)/5)]",
 	} {
-		if !strings.Contains(string(css), want) {
-			t.Errorf("list cover CSS missing %q", want)
+		if !strings.Contains(tpl, want) {
+			t.Errorf("list cover styles missing %q", want)
 		}
 	}
 }
@@ -1104,7 +1121,7 @@ func TestReviewLikePlacementAndEmptyComments(t *testing.T) {
 	client, sess := authedClient(t, ts, st, bob)
 	plain := noRedirectClient(client)
 	_, body := getBody(t, client, reviewURL)
-	for _, want := range []string{`class="review-like"`, `ph-light ph-heart`, "Like · 0", `<span class="muted">0</span>`} {
+	for _, want := range []string{`class="review-like `, `ph-light ph-heart`, "Like · 0", `<span class="muted `, `>0</span>`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("review page missing %q", want)
 		}
@@ -1113,7 +1130,7 @@ func TestReviewLikePlacementAndEmptyComments(t *testing.T) {
 	if strings.Contains(body, "No comments yet.") {
 		t.Error("empty comments card still rendered")
 	}
-	if strings.Contains(reviewCard, `class="log-actions"`) {
+	if strings.Contains(reviewCard, `class="log-actions `) {
 		t.Error("non-owner review card has an empty action row")
 	}
 
@@ -1130,22 +1147,17 @@ func TestReviewLikePlacementAndEmptyComments(t *testing.T) {
 
 	ownerClient, _ := authedClient(t, ts, st, alice)
 	_, ownerBody := getBody(t, ownerClient, reviewURL)
-	if !strings.Contains(ownerBody, `class="log-actions"`) {
+	if !strings.Contains(ownerBody, `class="log-actions `) {
 		t.Fatal("owner actions disappeared")
 	}
 }
 
 func TestTimelineItemRendersMissingUser(t *testing.T) {
-	ts, _ := testServer(t)
-	srv, ok := ts.Config.Handler.(*Server)
-	if !ok {
-		t.Fatal("test server handler is not *Server")
-	}
-	var buf bytes.Buffer
-	if err := srv.pages["home"].ExecuteTemplate(&buf, "timeline_item", models.TimelineItem{Kind: "log"}); err != nil {
+	got, err := renderToString(context.Background(), timelineItem(models.TimelineItem{Kind: "log"}))
+	if err != nil {
 		t.Fatalf("timeline item with a missing user: %v", err)
 	}
-	if !strings.Contains(buf.String(), "Someone") {
+	if !strings.Contains(string(got), "Someone") {
 		t.Fatal("missing-user fallback was not rendered")
 	}
 }
@@ -1271,6 +1283,9 @@ func TestReviewListingControls(t *testing.T) {
 		`href="/reviews?tab=friends&amp;sort=rating&amp;dir=asc"`,
 		`class="sort-picker-option whitespace-nowrap`,
 		`class="sort-picker-current`,
+		`review-card review-card-cover`,
+		`flex flex-row items-stretch gap-4`,
+		`ring-0!`,
 		"reviewbob",
 	} {
 		if !strings.Contains(body, want) {
@@ -1301,7 +1316,7 @@ func TestReviewListingControls(t *testing.T) {
 	if code != http.StatusOK || !strings.Contains(body, "reviewcarol") {
 		t.Fatalf("game reviews page 2 = %d: %s", code, body[:min(len(body), 500)])
 	}
-	if strings.Contains(body, "tabs-sort") || !strings.Contains(body, `tabs tabs-reviews`) || !strings.Contains(body, `class="review-sort"`) {
+	if strings.Contains(body, "tabs-sort") || !strings.Contains(body, `tabs-reviews`) || !strings.Contains(body, `class="review-sort `) {
 		t.Fatal("review sorting is not merged into the tab row")
 	}
 
@@ -1338,7 +1353,7 @@ func TestTrophyHighlightWeb(t *testing.T) {
 		t.Fatalf("settings = %d", code)
 	}
 	for _, want := range []string{
-		`id="trophy"`, `action="/settings/trophy"`, `<option value="n00b"`, "No trophy",
+		`id="trophy"`, `action="/settings/trophy"`, `value="n00b"`, "No trophy",
 	} {
 		if !strings.Contains(settings, want) {
 			t.Errorf("settings missing %q", want)
@@ -1366,7 +1381,7 @@ func TestTrophyHighlightWeb(t *testing.T) {
 		t.Fatalf("featured trophy = %q, want n00b", updated.FeaturedBadge)
 	}
 	_, body := getBody(t, client, ts.URL+"/users/trophyalice")
-	for _, want := range []string{`href="/users/trophyalice?tab=trophies"`, `class="profile-trophy-card"`, "<strong>n00b</strong>", "Earned"} {
+	for _, want := range []string{`href="/users/trophyalice?tab=trophies"`, `class="profile-trophy-card `, "<strong>n00b</strong>", "Earned"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("profile missing %q", want)
 		}

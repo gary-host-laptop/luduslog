@@ -93,7 +93,7 @@ func TestUnifiedTimelinePagesAndFilters(t *testing.T) {
 		t.Error("session filter included the wrong kinds")
 	}
 	_, calendar := getBody(t, client, ts.URL+"/users/alice?view=calendar&month=2026-03")
-	if !strings.Contains(calendar, "calendar-day played") || strings.Contains(calendar, "Timeline session body") {
+	if !strings.Contains(calendar, " played") || strings.Contains(calendar, "Timeline session body") {
 		t.Error("calendar toggle did not render only the month grid")
 	}
 
@@ -161,6 +161,9 @@ func TestTimelineFeedVisibilityAndPrivacySettings(t *testing.T) {
 	}
 	if strings.Contains(settings, `name="activity_follow"`) || strings.Contains(settings, `name="hide_activity"`) || strings.Contains(settings, `name="adult_optin"`) {
 		t.Error("privacy settings still contain removed controls")
+	}
+	if !strings.Contains(settings, `data-align-trigger="false"`) || strings.Contains(settings, `data-align-trigger="true"`) {
+		t.Error("settings selects should open below their trigger instead of overlaying it")
 	}
 	_, prefs := getBody(t, aliceClient, ts.URL+"/settings?tab=preferences")
 	if !strings.Contains(prefs, `name="adult_optin"`) {

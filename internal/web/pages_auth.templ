@@ -1,0 +1,321 @@
+package web
+
+import (
+	"luduslog/components/field"
+	"luduslog/components/alert"
+	"luduslog/components/button"
+	"luduslog/components/buttongroup"
+	"luduslog/components/card"
+	"luduslog/components/input"
+	"luduslog/components/pagination"
+)
+
+templ LoginPage(d authPage) {
+	@Layout(d.Page) {
+		@card.Card(card.Props{Class: "card max-w-[420px] mx-auto my-8 px-6"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			<h1>Log in</h1>
+			if d.Error != "" {
+				@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4"}) {
+					@alert.Description() {
+						{ d.Error }
+					}
+				}
+			}
+			<form class="stack grid gap-[0.9rem]" method="post" action="/login">
+				<input type="hidden" name="_csrf" value={ d.CSRF }/>
+				<input type="hidden" name="next" value={ d.Next }/>
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "identifier"}) {
+						Username or email
+					}
+					@input.Input(input.Props{ID: "identifier", Type: "text", Name: "identifier", Value: d.Identifier, Required: true, Attributes: templ.Attributes{"autofocus": "", "autocomplete": "username"}})
+				}
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "password"}) {
+						Password
+					}
+					@input.Input(input.Props{ID: "password", Type: "password", Name: "password", Required: true, Attributes: templ.Attributes{"autocomplete": "current-password"}})
+				}
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
+					Log in
+				}
+				<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between text-[0.85rem]">
+					<a href="/forgot">Forgot password?</a>
+					<a href="/register">Create an account</a>
+				</div>
+			</form>
+			}
+		}
+	}
+}
+
+templ RegisterPage(d authPage) {
+	@Layout(d.Page) {
+		@card.Card(card.Props{Class: "card max-w-[460px] mx-auto my-8 px-6"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			<h1>Create an account</h1>
+			<p class="muted text-muted-foreground">Your profile is yours: choose what is public, what is friends-only, and whether it federates.</p>
+			if d.Error != "" {
+				@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4"}) {
+					@alert.Description() {
+						{ d.Error }
+					}
+				}
+			}
+			<form class="stack grid gap-[0.9rem]" method="post" action="/register">
+				<input type="hidden" name="_csrf" value={ d.CSRF }/>
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "username"}) {
+						Username
+					}
+					@input.Input(input.Props{ID: "username", Type: "text", Name: "username", Value: d.Identifier, Required: true, Attributes: templ.Attributes{"minlength": "3", "maxlength": "24", "pattern": "[A-Za-z0-9_]+", "autocomplete": "username"}})
+					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+						Letters, numbers and underscores. This becomes your fediverse handle.
+					}
+				}
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "email"}) {
+						Email
+					}
+					@input.Input(input.Props{ID: "email", Type: "email", Name: "email", Required: true, Attributes: templ.Attributes{"autocomplete": "email"}})
+				}
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "password"}) {
+						Password
+					}
+					@input.Input(input.Props{ID: "password", Type: "password", Name: "password", Required: true, Attributes: templ.Attributes{"minlength": "10", "autocomplete": "new-password"}})
+					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+						At least 10 characters. Use a password manager.
+					}
+				}
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "confirm"}) {
+						Confirm password
+					}
+					@input.Input(input.Props{ID: "confirm", Type: "password", Name: "confirm", Required: true, Attributes: templ.Attributes{"autocomplete": "new-password"}})
+				}
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "invite_code"}) {
+						Invite code <span class="muted text-muted-foreground">(if required)</span>
+					}
+					@input.Input(input.Props{ID: "invite_code", Type: "text", Name: "invite_code"})
+				}
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
+					Create account
+				}
+				<div class="text-right text-[0.85rem]"><a href="/login">Already have an account?</a></div>
+			</form>
+			}
+		}
+	}
+}
+
+templ ForgotPage(d authPage) {
+	@Layout(d.Page) {
+		@card.Card(card.Props{Class: "card max-w-[420px] mx-auto my-8 px-6"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			<h1>Reset your password</h1>
+			<p class="muted text-muted-foreground">Enter the email on your account and we'll send a reset link if it exists.</p>
+			<form class="stack grid gap-[0.9rem]" method="post" action="/forgot">
+				<input type="hidden" name="_csrf" value={ d.CSRF }/>
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "email"}) {
+						Email
+					}
+					@input.Input(input.Props{ID: "email", Type: "email", Name: "email", Required: true, Attributes: templ.Attributes{"autofocus": "", "autocomplete": "email"}})
+				}
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
+					Send reset link
+				}
+				<div class="text-right text-[0.85rem]"><a href="/login">Back to login</a></div>
+			</form>
+			}
+		}
+	}
+}
+
+templ ResetPage(d authPage) {
+	@Layout(d.Page) {
+		@card.Card(card.Props{Class: "card max-w-[420px] mx-auto my-8 px-6"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			<h1>Choose a new password</h1>
+			if d.Error != "" {
+				@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4"}) {
+					@alert.Description() {
+						{ d.Error }
+					}
+				}
+			}
+			<form class="stack grid gap-[0.9rem]" method="post" action="/reset">
+				<input type="hidden" name="_csrf" value={ d.CSRF }/>
+				<input type="hidden" name="token" value={ d.Query.Get("token") }/>
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "password"}) {
+						New password
+					}
+					@input.Input(input.Props{ID: "password", Type: "password", Name: "password", Required: true, Attributes: templ.Attributes{"minlength": "10", "autocomplete": "new-password"}})
+				}
+				@field.Field(field.Props{}) {
+					@field.Label(field.LabelProps{For: "confirm"}) {
+						Confirm password
+					}
+					@input.Input(input.Props{ID: "confirm", Type: "password", Name: "confirm", Required: true, Attributes: templ.Attributes{"autocomplete": "new-password"}})
+				}
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
+					Change password
+				}
+			</form>
+			}
+		}
+	}
+}
+
+templ MessagePage(d messageData) {
+	@Layout(d.Page) {
+		@card.Card(card.Props{Class: "card max-w-[560px] mx-auto my-12 text-center px-6"}) {
+			@card.Header(card.HeaderProps{Class: "items-center px-0"}) {
+				@card.Title() {<h1>{ d.Title }</h1>}
+				@card.Description() {<p class="muted">{ d.Message }</p>}
+			}
+			@card.Footer(card.FooterProps{Class: "justify-center border-0 bg-transparent px-0 pt-0"}) {
+				@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
+					@button.Button(button.Props{Href: "/", Variant: button.VariantOutline, Class: "btn"}) {
+						Home
+					}
+					@button.Button(button.Props{Href: "/games", Class: "btn btn-primary"}) {
+						Browse games
+					}
+				}
+			}
+		}
+	}
+}
+
+templ ErrorPage(d errorData) {
+	@Layout(d.Page) {
+		@card.Card(card.Props{Class: "card max-w-[560px] mx-auto my-12 text-center px-6"}) {
+			@card.Header(card.HeaderProps{Class: "items-center px-0"}) {
+				<div class="muted text-muted-foreground text-[4rem] font-extrabold leading-none">{ itoa(int64(d.Code)) }</div>
+				if d.Code == 404 {
+					@card.Title() {<h1>Not found</h1>}
+					@card.Description() {<p class="muted">That page doesn't exist, or it isn't yours to see.</p>}
+				} else {
+					@card.Title() {<h1>Something went wrong</h1>}
+					@card.Description() {<p class="muted">The error has been logged. Try again, or head home.</p>}
+				}
+			}
+			@card.Footer(card.FooterProps{Class: "justify-center border-0 bg-transparent px-0 pt-0"}) {
+				@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
+					@button.Button(button.Props{Href: "/", Variant: button.VariantOutline, Class: "btn"}) {
+						Home
+					}
+					@button.Button(button.Props{Href: "/games", Variant: button.VariantOutline, Class: "btn"}) {
+						Browse games
+					}
+				}
+			}
+		}
+	}
+}
+
+templ AdultGatePage(d adultGateData) {
+	@Layout(d.Page) {
+		@card.Card(card.Props{Class: "card max-w-[560px] mx-auto my-12 text-center px-6"}) {
+			@card.Header(card.HeaderProps{Class: "items-center px-0"}) {
+				@card.Title() {<h1>Age-restricted entry</h1>}
+				@card.Description() {
+					<p class="muted">“{ d.Game.Title }” is marked as adult content.
+						if d.User != nil {
+							Enable the adult content opt-in in your privacy settings to view it.
+						} else {
+							Log in with an account that has opted in to adult content to view it.
+						}
+					</p>
+				}
+			}
+			@card.Footer(card.FooterProps{Class: "justify-center border-0 bg-transparent px-0 pt-0"}) {
+				@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
+					if d.User != nil {
+						@button.Button(button.Props{Href: "/settings?tab=privacy", Class: "btn btn-primary"}) {
+							Privacy settings
+						}
+					} else {
+						@button.Button(button.Props{Href: "/login", Class: "btn btn-primary"}) {
+							Log in
+						}
+					}
+					@button.Button(button.Props{Href: "/games", Variant: button.VariantOutline, Class: "btn"}) {
+						Back to games
+					}
+				}
+			}
+		}
+	}
+}
+
+templ AboutPage(p Page) {
+	@Layout(p) {
+		@card.Card(card.Props{Class: "card prose max-w-[760px] mx-auto px-6 " + proseBase}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			<h1>About { p.Instance.Name }</h1>
+			<p>
+				if p.Instance.InstanceDesc != "" {
+					{ p.Instance.InstanceDesc }
+				} else {
+					{ p.Instance.Name } is a self-hostable video game diary: track what you play, rate and review it, keep a journal of sessions, build lists, and follow friends.
+				}
+				It speaks ActivityPub, so your profile and public reviews can be followed from Mastodon and other fediverse servers.
+			</p>
+			if p.Instance.ContactEmail != "" {
+				<p>Contact: <a href={ templ.URL("mailto:" + p.Instance.ContactEmail) }>{ p.Instance.ContactEmail }</a></p>
+			}
+			<h2>Your data</h2>
+			<p>Everything is stored in a single SQLite database on the instance. You can export a full JSON copy of your logs, lists and library at any time from <a href="/settings">Settings → Import &amp; export</a>. There are no analytics, ads or third-party trackers.</p>
+			<h2>Privacy</h2>
+			<p>Profiles, logs, reviews and lists can be public, unlisted, followers-only or private. Federation is opt-in per account, and separately for statuses, reviews and lists. Blocking works in both directions.</p>
+			<h2>Federation</h2>
+			<p>The server publishes an actor at <code>/users/&lt;name&gt;</code>, an outbox, followers collection and a game-aware ActivityPub extension. See <a href="/.well-known/nodeinfo">NodeInfo</a> { "for software details." }</p>
+			if p.Instance.HasIGDB() {
+				<h2>Metadata</h2>
+				<p>Game metadata and cover art come from <a href="https://www.igdb.com" rel="noopener">IGDB</a>. This product uses the IGDB API but is not endorsed or certified by Twitch Interactive.</p>
+			}
+			}
+		}
+	}
+}
+
+templ FollowsPage(d followsData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+			<h1 class="mb0 mb-0">{ d.Title }</h1>
+			<a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/users/" + d.Profile.Username) }>Back to profile →</a>
+		</div>
+		@card.Card(card.Props{Class: "card"}) {
+			@card.Content(card.ContentProps{Class: "contents px-0"}) {
+			if len(d.Users) > 0 {
+				for _, u := range d.Users {
+					@userRow(u)
+				}
+			} else {
+				<div class="muted text-muted-foreground">Nobody here yet.</div>
+			}
+			}
+		}
+		if d.Pages > 1 {
+			@pagination.Pagination(pagination.Props{Class: "pager my-6"}) {
+				@pagination.Content() {
+					@pagination.Item() {
+						@pagination.Previous(pagination.PreviousProps{Href: "?page=" + itoa(int64(d.PageNum-1)), Disabled: d.PageNum <= 1, Text: "Prev"})
+					}
+					@pagination.Item() {
+						<span class="on inline-flex h-8 items-center px-2 text-[0.85rem]">{ itoa(int64(d.PageNum)) } / { itoa(int64(d.Pages)) }</span>
+					}
+					@pagination.Item() {
+						@pagination.Next(pagination.NextProps{Href: "?page=" + itoa(int64(d.PageNum+1)), Disabled: d.PageNum >= d.Pages})
+					}
+				}
+			}
+		}
+	}
+}

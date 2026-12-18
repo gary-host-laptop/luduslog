@@ -1,0 +1,67 @@
+package linktabs
+
+import "luduslog/utils"
+
+type Props struct {
+	ID         string
+	Class      string
+	Attributes templ.Attributes
+}
+
+type LinkProps struct {
+	ID         string
+	Class      string
+	Attributes templ.Attributes
+	Href       string
+	Active     bool
+}
+
+// Root is a navigation bar of links styled as tabs. It is a plain nav landmark
+// rather than a tablist: each link loads its own URL, so the active link gets
+// aria-current="page" instead of a tab role.
+templ Root(props ...Props) {
+	{{ var p Props }}
+	if len(props) > 0 {
+		{{ p = props[0] }}
+	}
+	<nav
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="link-tabs"
+		class={
+			utils.CN(
+				"tabs mb-7 flex flex-wrap items-center gap-1 overflow-x-auto border-b border-border",
+				p.Class,
+			)
+		}
+		{ p.Attributes... }
+	>
+		{ children... }
+	</nav>
+}
+
+const linkClasses = "inline-flex items-center whitespace-nowrap border-b-2 border-transparent px-[0.8rem] py-2 text-[0.9rem] font-semibold text-muted-foreground no-underline hover:text-foreground hover:no-underline data-[active]:border-primary data-[active]:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
+
+// Link is one navigation tab in a Root.
+templ Link(props ...LinkProps) {
+	{{ var p LinkProps }}
+	if len(props) > 0 {
+		{{ p = props[0] }}
+	}
+	<a
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		href={ templ.SafeURL(p.Href) }
+		data-slot="link-tab"
+		data-active?={ p.Active }
+		if p.Active {
+			aria-current="page"
+		}
+		class={ utils.CN(linkClasses, map[bool]string{true: "on", false: ""}[p.Active], p.Class) }
+		{ p.Attributes... }
+	>
+		{ children... }
+	</a>
+}

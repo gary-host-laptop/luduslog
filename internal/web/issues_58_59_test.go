@@ -50,7 +50,7 @@ func TestGamePagePolish(t *testing.T) {
 
 	// The edit control moved from Details to the title row and is permission
 	// gated.
-	if !strings.Contains(body, `class="icon-btn game-edit-link`) || !strings.Contains(body, `href="/games/polished-game/edit"`) {
+	if !strings.Contains(body, `icon-btn game-edit-link`) || !strings.Contains(body, `href="/games/polished-game/edit"`) {
 		t.Error("edit icon missing from the title row")
 	}
 	titleRow := body[strings.Index(body, `class="game-title-row`):strings.Index(body, `class="game-hero`)]

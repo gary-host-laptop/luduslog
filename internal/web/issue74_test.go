@@ -35,12 +35,12 @@ func TestIssue74CanonicalPostInteractions(t *testing.T) {
 		t.Fatalf("post backfill = %+v, %v", post, err)
 	}
 	postPath := "/posts/" + itoa(post.ID)
-	for _, want := range []string{`data-post-actions`, `action="` + postPath + `/like"`, `action="` + postPath + `/boost"`, `href="` + postPath + `#comments"`, "/report?target_type=post&target_id=" + itoa(post.ID)} {
+	for _, want := range []string{`data-post-actions`, `action="` + postPath + `/like"`, `action="` + postPath + `/boost"`, `href="` + postPath + `#comments"`, "/report?target_type=post&amp;target_id=" + itoa(post.ID)} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}
 	}
-	for _, want := range []string{`class="linklike post-reply"`, `<i class="ph-light ph-arrow-left icon"`} {
+	for _, want := range []string{`class="linklike post-reply`, `<i class="ph-light ph-arrow-left icon`} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed reply action missing %q", want)
 		}
@@ -190,7 +190,7 @@ func TestBoostedReviewShowsPreviewNotWholeReview(t *testing.T) {
 	for _, want := range []string{
 		`data-timeline-item="boost"`,
 		`data-timeline-card="review"`,
-		`class="prose review-preview"`,
+		`class="prose review-preview `,
 		"The opening scene sets the tone.",
 	} {
 		if !strings.Contains(feed, want) {
@@ -452,6 +452,18 @@ func TestActivityFeedShowsGameCovers(t *testing.T) {
 	if got := strings.Count(feed, `data-timeline-cover`); got < 4 {
 		t.Errorf("activity covers = %d, want at least 4", got)
 	}
+	if got := strings.Count(feed, `class="aspect-[3/4] h-auto min-h-full w-[104px]`); got < 4 {
+		t.Errorf("activity covers with reserved aspect ratio = %d, want at least 4", got)
+	}
+	if strings.Contains(feed, "after:mix-blend-darken") || strings.Contains(feed, "after:mix-blend-lighten") {
+		t.Error("timeline avatars still emit blend-mode overlays")
+	}
+	if !strings.Contains(feed, `class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border"`) {
+		t.Error("timeline header border does not span the full toolbar row")
+	}
+	if strings.Contains(feed, `class="flex gap-1 overflow-x-auto border-b border-border" aria-label="Feed scope"`) {
+		t.Error("feed scope border is clipped to the tab group instead of spanning the toolbar")
+	}
 	for _, want := range []string{`/games/cover-game`, "Cover Game", "Cover list", `data-timeline-summary`, "A cover-game description for the activity feed."} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
@@ -483,7 +495,7 @@ func TestFeedComposerPlayingTargetsHideShelfPill(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("feed status = %d", code)
 	}
-	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `class="composer-field-label`, `class="composer-time-unit`} {
+	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `data-slot="aspect-ratio"`, `h-auto!`, `data-slot="card"`, `class="composer-field-label`, `class="composer-time-unit`} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}
@@ -656,7 +668,7 @@ func TestTimelineReviewNamesGameAndUsesDescriptionStyle(t *testing.T) {
 	if got := strings.Count(feed, "Review Activity Game"); got != 1 {
 		t.Errorf("game title appears %d times in the feed, want 1", got)
 	}
-	if !strings.Contains(feed, `class="prose review-preview"`) {
+	if !strings.Contains(feed, `class="prose review-preview `) {
 		t.Error("review preview missing")
 	}
 	if !strings.Contains(feed, `data-timeline-review-title`) {

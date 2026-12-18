@@ -1,6 +1,5 @@
-/* Tailwind entry point for shadcn-templ.
-   Preflight is intentionally omitted: the app still loads the hand-written
-   internal/web/static/style.css, and a full CSS reset would fight it. */
+/* Tailwind entry point for shadcn-templ. */
+@import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./tw-animate.css";
@@ -8,7 +7,8 @@
 @import "./style-nova.css";
 
 @source "../../components/**/*.templ";
-@source "../../internal/web/templates/**/*.html";
+@source "../../internal/web/**/*.templ";
+@source "../../internal/web/static/app.js";
 
 /* The app defaults to Tokyo Night; only the explicit light theme opts out. */
 @custom-variant dark (&:is(html:not([data-theme="light"]) *));
@@ -88,6 +88,10 @@
   --sidebar-accent-foreground: #c0caf5;
   --sidebar-border: #414868;
   --sidebar-ring: #7aa2f7;
+  --warn: #e0af68;
+  --green: #9ece6a;
+  --magenta: #ad8ee6;
+  --info: #449dab;
 }
 
 html[data-theme="light"] {
@@ -109,6 +113,10 @@ html[data-theme="light"] {
   --border: #a1a6c5;
   --input: #a1a6c5;
   --ring: #2e7de9;
+  --warn: #8c6c3e;
+  --green: #587539;
+  --magenta: #9854f1;
+  --info: #007197;
 }
 
 html[data-theme="contrast"] {
@@ -131,6 +139,8 @@ html[data-theme="contrast"] {
   --input: #ffffff;
   --ring: #ffe600;
   --radius: 0px;
+  --warn: #ffe600;
+  --info: #66ccff;
 }
 
 @layer base {
@@ -140,5 +150,317 @@ html[data-theme="contrast"] {
     border-width: 0;
     border-style: solid;
     border-color: var(--border);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  html[data-theme="contrast"] {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+
+  ::selection {
+    background: #414868;
+    color: #c0caf5;
+  }
+  html[data-theme="light"] ::selection {
+    background: #b7c1e3;
+    color: #243b73;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0 0 0.65em;
+    color: var(--card-foreground);
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+  }
+  h1 {
+    font-size: 1.9rem;
+  }
+  h2 {
+    font-size: 1.35rem;
+  }
+  h3 {
+    font-size: 1.08rem;
+  }
+
+  p {
+    margin: 0 0 1em;
+  }
+
+  hr {
+    margin: 1.5rem 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  small {
+    color: var(--muted-foreground);
+  }
+
+  code,
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    overflow: auto;
+    padding: 1rem;
+    border-radius: 6px;
+    background: var(--secondary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  input[type="date"],
+  input[type="url"],
+  input[type="file"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.3rem 0.65rem;
+    min-height: 2rem;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    background: transparent;
+    border: 1px solid var(--input);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  textarea {
+    min-height: 4rem;
+    padding: 0.45rem 0.65rem;
+    resize: vertical;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--ring);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+  input[type="file"] {
+    padding: 0.25rem 0.35rem;
+    color: var(--muted-foreground);
+    font-size: 0.85rem;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button,
+  input[type="file"]::-webkit-file-upload-button {
+    padding: 0.25rem 0.55rem;
+    margin-right: 0.55rem;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    display: inline-grid;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin: 0;
+    color: var(--primary-foreground);
+    vertical-align: -0.15em;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--input);
+    border-radius: 4px;
+    appearance: none;
+    -webkit-appearance: none;
+    place-content: center;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 0.58em;
+    height: 0.32em;
+    border: 0.13em solid currentColor;
+    border-top: 0;
+    border-right: 0;
+    opacity: 0;
+    transform: translateY(-0.05em) rotate(-45deg) scale(0.7);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  input[type="checkbox"]:checked,
+  input[type="checkbox"]:indeterminate {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  input[type="checkbox"]:checked::before {
+    opacity: 1;
+    transform: translateY(-0.05em) rotate(-45deg) scale(1);
+  }
+  input[type="checkbox"]:indeterminate::before {
+    width: 0.55em;
+    height: 0;
+    border: 0;
+    border-top: 0.13em solid currentColor;
+    opacity: 1;
+    transform: none;
+  }
+  input[type="radio"]::before {
+    content: "";
+    width: 0.5em;
+    height: 0.5em;
+    background: var(--primary-foreground);
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  input[type="radio"]:checked {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  input[type="radio"]:checked::before {
+    opacity: 1;
+    transform: scale(1);
+  }
+  input[type="checkbox"]:hover,
+  input[type="radio"]:hover {
+    border-color: var(--primary);
+  }
+  input[type="checkbox"]:focus-visible,
+  input[type="radio"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  select {
+    padding-right: 2.25rem;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+      linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+    background-repeat: no-repeat;
+    background-position: calc(100% - 1.05rem) calc(50% - 0.15rem), calc(100% - 0.75rem) calc(50% - 0.15rem);
+    background-size: 0.32rem 0.32rem;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.65;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+
+  table {
+    width: 100%;
+    font-size: 0.875rem;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 0.5rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    height: 2.5rem;
+    padding: 0 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .htmx-indicator {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .htmx-request .htmx-indicator {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none;
+  }
+  body {
+    color: #000;
+    background: #fff;
   }
 }

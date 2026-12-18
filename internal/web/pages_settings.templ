@@ -1,0 +1,691 @@
+package web
+
+import (
+	"luduslog/components/field"
+	"luduslog/components/alert"
+	"luduslog/components/separator"
+	"luduslog/components/badge"
+	"luduslog/components/card"
+	"luduslog/internal/models"
+	"luduslog/components/button"
+	"luduslog/components/input"
+	selectcomp "luduslog/components/select"
+	"luduslog/components/textarea"
+	"luduslog/components/checkbox"
+	"luduslog/components/linktabs"
+)
+
+const settingsNavLinkClass = "block rounded-[6px] border-b-0 px-[0.6rem] py-[0.4rem] text-[0.9rem] font-normal text-muted-foreground hover:bg-secondary hover:text-foreground hover:no-underline aria-[current=page]:bg-secondary aria-[current=page]:text-foreground aria-[current=page]:no-underline"
+
+templ SettingsPage(d settingsData) {
+	@Layout(d.Page) {
+		<h1>Settings</h1>
+		<div class="settings-layout grid grid-cols-[200px_1fr] items-start gap-6 max-[700px]:grid-cols-1 [&_.card]:px-[1.25rem] [&_.card]:py-4 [&_.card+_.card]:mt-3 [&_.card_h2]:mb-2 [&_.card_h2]:text-[1.15rem] [&_.section-head]:mb-0 [&_.card_h3]:mb-[0.45rem] [&_.card_h3]:text-base [&_hr]:my-4 [&_form.stack]:gap-3 [&_label]:mb-[0.2rem] [&_label]:text-[0.8rem] [&_input]:px-[0.55rem] [&_input]:py-[0.3rem] [&_input]:text-[0.84rem] [&_select]:px-[0.55rem] [&_select]:py-[0.3rem] [&_select]:text-[0.84rem] [&_textarea]:px-[0.55rem] [&_textarea]:py-[0.3rem] [&_textarea]:text-[0.84rem] [&_input:not([type=checkbox]):not([type=radio])]:min-h-[2.0625rem] [&_select]:min-h-[2.0625rem] [&_textarea]:min-h-24 [&_textarea]:leading-[1.45] [&_.field-hint]:text-[0.76rem] [&_.check]:text-[0.76rem] [&_.form-row]:gap-[0.7rem] [&_.form-row-checks]:items-center">
+			@linktabs.Root(linktabs.Props{Class: "settings-nav mb-0 flex flex-col items-stretch gap-1 overflow-visible border-b-0", Attributes: templ.Attributes{"aria-label": "Settings sections"}}) {
+				@linktabs.Link(linktabs.LinkProps{Href: "/settings", Active: d.Tab == "" || d.Tab == "profile", Class: settingsNavLinkClass}) {Profile}
+				@linktabs.Link(linktabs.LinkProps{Href: "/settings?tab=account", Active: d.Tab == "account", Class: settingsNavLinkClass}) {Account}
+				@linktabs.Link(linktabs.LinkProps{Href: "/settings?tab=privacy", Active: d.Tab == "privacy", Class: settingsNavLinkClass}) {Privacy}
+				@linktabs.Link(linktabs.LinkProps{Href: "/settings?tab=preferences", Active: d.Tab == "preferences", Class: settingsNavLinkClass}) {Preferences}
+				@linktabs.Link(linktabs.LinkProps{Href: "/settings?tab=blocks", Active: d.Tab == "blocks", Class: settingsNavLinkClass}) {Blocks}
+				@linktabs.Link(linktabs.LinkProps{Href: "/settings?tab=folders", Active: d.Tab == "folders", Class: settingsNavLinkClass}) {Folders}
+				@linktabs.Link(linktabs.LinkProps{Href: "/settings?tab=import", Active: d.Tab == "import", Class: settingsNavLinkClass}) {Import & export}
+			}
+			<div>
+				if d.Tab == "" || d.Tab == "profile" {
+					@card.Card(card.Props{Class: "card stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-[0.9rem]"}) {
+						<form class="stack grid gap-[0.9rem]" method="post" action="/settings/profile" enctype="multipart/form-data">
+							<input type="hidden" name="_csrf" value={ d.CSRF }/>
+							@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {
+								@card.Title() {<h2 class="mb0 mb-0">Profile</h2>}
+								@card.Action() {@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}}
+							}
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "display_name"}) {Display name}
+								@input.Input(input.Props{ID: "display_name", Name: "display_name", Type: "text", Value:  d.User.DisplayName , Placeholder:  d.User.Username , Attributes: templ.Attributes{"maxlength": "50"}})
+								@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+									Optional. Your handle stays { d.User.Username }.
+								}
+							}
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "bio"}) {Biography <span class="muted text-muted-foreground">(Markdown)</span>}@textarea.Textarea(textarea.Props{ID: "bio", Name: "bio", Rows: 4}) {
+{ d.User.Bio }
+}
+							}
+							<div class="form-row settings-media-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1 items-start!">
+								<div class="settings-media-field grid min-w-0 grid-rows-[auto_96px_auto] content-start gap-[0.45rem] [&>label]:m-0 [&>label]:whitespace-nowrap">
+									@field.Label(field.LabelProps{For: "avatar_upload"}) {Profile picture}
+									<div class="settings-media-current flex h-24 min-h-24 items-end gap-3">
+										if d.User.Avatar != "" {
+											@avatarViewClass(d.User, "lg", "avatar settings-avatar-preview rounded-full size-24! flex-none")
+											@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "remove_avatar", Value: "1"}) Remove}
+										} else {
+											<div class="settings-media-empty settings-media-empty-avatar flex h-24 w-full max-w-[288px] items-center justify-center rounded-[6px] border border-dashed border-border bg-popover text-[0.82rem] text-muted-foreground w-24 max-w-24 rounded-full">No avatar</div>
+										}
+									</div>
+									@input.Input(input.Props{ID: "avatar_upload", Name: "avatar_upload", Type: "file", Attributes: templ.Attributes{"accept": "image/png,image/jpeg,image/webp"}})
+								</div>
+								<div class="settings-media-field grid min-w-0 grid-rows-[auto_96px_auto] content-start gap-[0.45rem] [&>label]:m-0 [&>label]:whitespace-nowrap">
+									@field.Label(field.LabelProps{For: "header_upload"}) {Banner}
+									<div class="settings-media-current flex h-24 min-h-24 items-end gap-3">
+										if d.User.Header != "" {
+											<img class="settings-header-preview block h-24 w-full max-w-[288px] flex-none rounded-[6px] object-cover" src={ headerURL(d.User) } alt=""/>
+											@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "remove_header", Value: "1"}) Remove}
+										} else {
+											<div class="settings-media-empty flex h-24 w-full max-w-[288px] items-center justify-center rounded-[6px] border border-dashed border-border bg-popover text-[0.82rem] text-muted-foreground">No banner image</div>
+										}
+									</div>
+									@input.Input(input.Props{ID: "header_upload", Name: "header_upload", Type: "file", Attributes: templ.Attributes{"accept": "image/png,image/jpeg,image/webp"}})
+								</div>
+							</div>
+							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+								Images are cropped and resized locally (512×512 profile picture, 1500×500 banner), and metadata such as EXIF is removed. Existing external image URLs remain visible until replaced or removed.
+							}
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "links"}) {Links <span class="muted text-muted-foreground">(one per line, optionally site:url)</span>}@textarea.Textarea(textarea.Props{ID: "links", Name: "links", Rows: 3}) {
+
+								for _, l := range d.Links {
+									{ l.Site }:{ l.URL }
+								}
+
+}
+							}
+						</form>
+
+						@separator.Separator()
+						<div class="stack grid gap-[0.9rem]" id="overview-widgets">
+							<h2>Overview widgets</h2>
+							<p class="muted text-muted-foreground">Choose up to two widgets for the top of your profile Overview. Empty slots render nothing. Your yearly goal (when set), Played, Playing, Backlog and Recent reviews stay fixed below this row.</p>
+							<form class="stack grid gap-[0.9rem]" method="post" action="/settings/overview-widgets">
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+								<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For: "overview_widget_1"}) {Widget slot 1}
+																				@selectcomp.Select(selectcomp.Props{ID: ("overview_widget_1") + "-select", Name: "overview_widget_1", DefaultValue: d.User.OverviewWidget1}) {
+											@selectcomp.Trigger(selectcomp.TriggerProps{ID: "overview_widget_1", Class: "w-full"}) {
+												@selectcomp.Value(selectcomp.ValueProps{Placeholder: "None"})
+											}
+											@selectcomp.Content() {
+
+											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+None
+}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "favourites"}) {
+Favourite games
+}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "review"}) {
+Highlighted review
+}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "list"}) {
+Highlighted list
+}
+
+											}
+										}
+									}
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For: "overview_widget_2"}) {Widget slot 2}
+																				@selectcomp.Select(selectcomp.Props{ID: ("overview_widget_2") + "-select", Name: "overview_widget_2", DefaultValue: d.User.OverviewWidget2}) {
+											@selectcomp.Trigger(selectcomp.TriggerProps{ID: "overview_widget_2", Class: "w-full"}) {
+												@selectcomp.Value(selectcomp.ValueProps{Placeholder: "None"})
+											}
+											@selectcomp.Content() {
+
+											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+None
+}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "favourites"}) {
+Favourite games
+}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "review"}) {
+Highlighted review
+}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "list"}) {
+Highlighted list
+}
+
+											}
+										}
+									}
+								</div>
+								<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For: "featured_review_id"}) {Highlighted review}
+																				{{ selDefault12 := "" }}
+										if d.User.FeaturedReviewID != nil {
+											{{ selDefault12 = ptrItoa(d.User.FeaturedReviewID) }}
+										}
+										@selectcomp.Select(selectcomp.Props{ID: ("featured_review_id") + "-select", Name: "featured_review_id", DefaultValue: selDefault12}) {
+											@selectcomp.Trigger(selectcomp.TriggerProps{ID: "featured_review_id", Class: "w-full"}) {
+												@selectcomp.Value(selectcomp.ValueProps{Placeholder: "No review"})
+											}
+											@selectcomp.Content() {
+
+											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+No review
+}
+											for _, rv := range d.FeaturedReviews {
+												@selectcomp.Item(selectcomp.ItemProps{Value: itoa(rv.ID)}) {
+@escapedText(featuredReviewLabel(rv))
+}
+											}
+
+											}
+										}
+									}
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For: "featured_list_id"}) {Highlighted list}
+																				{{ selDefault11 := "" }}
+										if d.User.FeaturedListID != nil {
+											{{ selDefault11 = ptrItoa(d.User.FeaturedListID) }}
+										}
+										@selectcomp.Select(selectcomp.Props{ID: ("featured_list_id") + "-select", Name: "featured_list_id", DefaultValue: selDefault11}) {
+											@selectcomp.Trigger(selectcomp.TriggerProps{ID: "featured_list_id", Class: "w-full"}) {
+												@selectcomp.Value(selectcomp.ValueProps{Placeholder: "No list"})
+											}
+											@selectcomp.Content() {
+
+											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+No list
+}
+											for _, l := range d.FeaturedLists {
+												@selectcomp.Item(selectcomp.ItemProps{Value: itoa(l.ID)}) {
+@escapedText(featuredListLabel(l))
+}
+											}
+
+											}
+										}
+									}
+								</div>
+								<div>@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}</div>
+							</form>
+						</div>
+
+						@separator.Separator()
+						<div class="stack grid gap-[0.9rem]" id="trophy">
+							<h2>Highlighted trophy</h2>
+							<p class="muted text-muted-foreground">Choose one earned trophy to show on your profile. Selecting “No trophy” clears it.</p>
+							<form class="row flex flex-wrap items-center gap-[0.6rem]" method="post" action="/settings/trophy">
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+																@selectcomp.Select(selectcomp.Props{ID: ("trophy-badge") + "-select", Name: "badge", DefaultValue: d.User.FeaturedBadge}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "trophy-badge", Class: "w-full", Attributes: templ.Attributes{"aria-label": "Highlighted trophy"}}) {
+										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "No trophy"})
+									}
+									@selectcomp.Content() {
+
+									@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+No trophy
+}
+									for _, b := range d.Badges {
+										@selectcomp.Item(selectcomp.ItemProps{Value: b.Key}) {
+{ b.Title }
+}
+									}
+
+									}
+								}
+								@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Save}
+							</form>
+							if len(d.Badges) == 0 {
+								@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+									Earn your first trophy to highlight it here.
+								}
+							}
+						</div>
+
+						@separator.Separator()
+						<div class="stack grid gap-[0.9rem]" id="favourites">
+							<h2>Favourite games</h2>
+							<p class="muted text-muted-foreground">Pick up to five games to show on your profile Overview.</p>
+
+							if len(d.Favorites) < 5 {
+								<div class="game-manager-search relative" data-favorite-search>
+									@field.Label(field.LabelProps{For: "favorite-game-search"}) {Add a game}
+									@input.Input(input.Props{ID: "favorite-game-search", Type: "search", Value:  d.FavoriteQuery , Placeholder: "Search games…", Class: "game-picker-search w-full", Attributes: templ.Attributes{"data-favorite-search-input": true, "autocomplete": "off"}})
+									<form method="post" action="/settings/favourites/add" data-favorite-add-form class="hidden">
+										<input type="hidden" name="_csrf" value={ d.CSRF }/>
+										<input type="hidden" name="game_id" value="" data-favorite-add-id/>
+									</form>
+									<div class="game-picker-results mt-[0.4rem]" data-favorite-search-results></div>
+									<form class="row mt1 flex flex-wrap items-center gap-[0.6rem] mt-[0.6rem]" method="get" action="/settings#favourites" data-favorite-search-fallback>
+										<input type="hidden" name="tab" value="profile"/>
+										@input.Input(input.Props{Name: "q", Type: "search", Value:  d.FavoriteQuery , Placeholder: "Search the catalog", Attributes: templ.Attributes{"aria-label": "Search the catalog"}})
+										@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Search}
+									</form>
+								</div>
+								if d.FavoriteQuery != "" {
+									<div class="fav-results grid gap-[0.35rem]">
+										if len(d.FavoriteSearch) > 0 {
+											for _, g := range d.FavoriteSearch {
+												<div class="row between fav-result flex flex-wrap items-center gap-[0.6rem] justify-between text-[0.9rem]">
+													<span class="row flex flex-wrap items-center gap-[0.6rem]"><img class="fav-manage-cover h-10 w-[30px] flex-none rounded-[4px] bg-secondary object-cover" src={ coverURL(&g) } alt=""/>{ g.Title }</span>
+													<form method="post" action="/settings/favourites/add"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="game_id" value={ itoa(g.ID) }/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Add}</form>
+												</div>
+											}
+										} else {
+											<p class="muted text-muted-foreground">No games found.</p>
+										}
+									</div>
+								}
+							}
+
+							if len(d.Favorites) > 0 {
+								<form method="post" action="/settings/favourites/reorder" data-favorite-order>
+									<input type="hidden" name="_csrf" value={ d.CSRF }/>
+									<input type="hidden" name="order" value="" data-favorite-order-input/>
+								</form>
+								<div class="fav-manage-grid grid grid-cols-5 items-start gap-4 max-[700px]:grid-cols-3 max-[420px]:grid-cols-2" data-favorite-list>
+									for i, g := range d.Favorites {
+										<div class="fav-manage-tile flex min-w-0 flex-col gap-[0.35rem] [&.dragging]:opacity-45 [&[draggable]]:cursor-grab" draggable="true" data-game-id={ itoa(g.ID) }>
+											<img class="game-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" src={ coverURL(&g) } alt=""/>
+											<div class="fav-manage-tile-title line-clamp-2 min-h-[2.6em] text-[0.86rem] font-[650] leading-[1.3]" title={ g.Title }>{ g.Title }</div>
+											<div class="fav-manage-tile-actions flex items-center justify-center gap-[0.7rem] [&_form]:m-0 [&_.linklike]:text-base [&_.linklike[disabled]]:cursor-default [&_.linklike[disabled]]:opacity-35">
+												<form method="post" action="/settings/favourites/reorder"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="game_id" value={ itoa(g.ID) }/><input type="hidden" name="direction" value="up"/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Disabled:  i == 0 , Attributes: templ.Attributes{"aria-label":  "Move " + g.Title + " left" }}) {<i class="ph-light ph-caret-left icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
+												<form method="post" action="/settings/favourites/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="game_id" value={ itoa(g.ID) }/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-label":  "Remove " + g.Title }}) {<i class="ph-light ph-x icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
+												<form method="post" action="/settings/favourites/reorder"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="game_id" value={ itoa(g.ID) }/><input type="hidden" name="direction" value="down"/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Disabled:  i == len(d.Favorites)-1 , Attributes: templ.Attributes{"aria-label":  "Move " + g.Title + " right" }}) {<i class="ph-light ph-caret-right icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
+											</div>
+										</div>
+									}
+								</div>
+							} else {
+								<p class="muted text-muted-foreground">No favourites picked yet.</p>
+							}
+						</div>
+					}
+				} else if d.Tab == "account" {
+					@card.Card(card.Props{Class: "card stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-[0.9rem]"}) {
+						<div class="stack grid gap-[0.9rem]">
+							<form class="stack grid gap-[0.9rem]" id="account-form" method="post" action="/settings/account">
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+								@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {
+									@card.Title() {<h2 class="mb0 mb-0">Account</h2>}
+									@card.Action() {@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}}
+								}
+								<p class="muted text-muted-foreground">Signed in as <strong>{ displayNameOf(d.User) }</strong> <span class="muted text-muted-foreground">({ handleOf(d.User) })</span> · { d.User.Email }
+									if d.User.EmailVerified {
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {verified}
+									} else {
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {unverified}
+									}
+								</p>
+								<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For: "email"}) {Email}@input.Input(input.Props{ID: "email", Name: "email", Type: "email", Value:  d.User.Email , Required: true})
+									}
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For: "current"}) {Current password}@input.Input(input.Props{ID: "current", Name: "current", Type: "password", Placeholder: "Required to save account changes", Required: true, Attributes: templ.Attributes{"autocomplete": "current-password"}})
+									}
+								</div>
+								<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For: "new-password"}) {New password}@input.Input(input.Props{ID: "new-password", Name: "password", Type: "password", Placeholder: "Leave blank to keep current password", Attributes: templ.Attributes{"minlength": "10", "autocomplete": "new-password"}})
+									}
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For: "confirm-password"}) {Confirm new password}@input.Input(input.Props{ID: "confirm-password", Name: "confirm_password", Type: "password", Placeholder: "Repeat new password", Attributes: templ.Attributes{"minlength": "10", "autocomplete": "new-password"}})
+									}
+								</div>
+							</form>
+						</div>
+
+						@separator.Separator()
+						<div class="stack grid gap-[0.9rem]">
+							@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {
+								@card.Title() {<h2 class="mb0 mb-0">Deactivate account</h2>}
+								@card.Action() {@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "deactivate-form"}) {Deactivate}}
+							}
+							<p class="muted text-muted-foreground">Your profile disappears and sessions are signed out. Data is retained; contact the admin to restore or delete it.</p>
+							<form class="row flex flex-wrap items-center gap-[0.6rem]" id="deactivate-form" method="post" action="/settings/deactivate" onsubmit="return confirm('Deactivate your account?')">
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+								@input.Input(input.Props{Name: "password", Type: "password", Placeholder: "Confirm password", Required: true})
+							</form>
+						</div>
+
+						@separator.Separator()
+						<div class="stack grid gap-[0.9rem]">
+							@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {
+								@card.Title() {<h2 class="mb0 mb-0">Permanently delete account</h2>}
+								@card.Action() {@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "delete-account-form"}) {Delete account permanently}}
+							}
+							<p class="muted text-muted-foreground">This cannot be undone. It removes your logs, reviews, comments, lists, library entries, likes, follows and avatar/header uploads. You can <a href="/settings/export">export your data</a> first. Other servers in the fediverse may keep cached copies of content they received.</p>
+							if d.SoleAdmin {
+								@alert.Alert(alert.Props{Class: "alert alert-warn mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-chart-3/50! text-chart-3!"}) {
+									You are the last active administrator. Promote another account before deleting this one.
+								}
+							}
+							<form class="stack grid gap-[0.9rem]" id="delete-account-form" method="post" action="/settings/delete" onsubmit="return confirm('Permanently delete your account? This cannot be undone.')">
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+								@field.Field(field.Props{}) {
+									@field.Label(field.LabelProps{For: "delete-password"}) {Current password}@input.Input(input.Props{ID: "delete-password", Name: "password", Type: "password", Required: true, Attributes: templ.Attributes{"autocomplete": "current-password"}})
+								}
+								@field.Field(field.Props{}) {
+									@field.Label(field.LabelProps{For: "delete-username"}) {Type <strong>{ d.User.Username }</strong> to confirm}@input.Input(input.Props{ID: "delete-username", Name: "username", Type: "text", Placeholder:  d.User.Username , Required: true, Attributes: templ.Attributes{"autocomplete": "off"}})
+								}
+							</form>
+						</div>
+					}
+				} else if d.Tab == "privacy" {
+					@card.Card(card.Props{Class: "card stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-[0.9rem]"}) {
+					<form class="stack grid gap-[0.9rem]" method="post" action="/settings/privacy">
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {
+							@card.Title() {<h2 class="mb0 mb-0">Privacy</h2>}
+							@card.Action() {@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}}
+						}
+						<div class="activity-visibility border-t-0 pt-0 [&+&]:border-t [&+&]:border-border [&+&]:pt-4">
+							<h3>Profile access</h3>
+							@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "private_profile", Value: "1", DefaultChecked: d.User.PrivateProfile}) Private profile — only approved followers see your logs and lists}
+							@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "manually_approves", Value: "1", DefaultChecked: d.User.PrivateProfile || d.User.ManuallyApproves}) Manually approve follow requests}
+							@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "hide_social_graph", Value: "1", DefaultChecked: d.User.PrivateProfile || d.User.HideSocialGraph}) Hide follower and following lists}
+							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+								A private profile enables manual approval and hides your follower and following lists automatically.
+							}
+						</div>
+						<div class="activity-visibility border-t-0 pt-0 [&+&]:border-t [&+&]:border-border [&+&]:pt-4">
+							<h3>Activity visibility</h3>
+							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+								Private means only you. Followers means approved followers. Everyone means anyone on this instance and federated followers. Hiding likes does not remove them from game like counts.
+							}
+							<div class="activity-visibility-grid grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3">
+								for _, kind := range []string{"review", "log", "session", "list", "rating", "like", "shelf"} {
+									@field.Field(field.Props{}) {
+										@field.Label(field.LabelProps{For:  "activity-" + kind }) {{ activityKindLabel(kind) }}
+										@selectcomp.Select(selectcomp.Props{ID: ("activity-" + kind) + "-select", Name: "activity_" + kind, DefaultValue: d.ActivityVisibility[kind]}) {
+											@selectcomp.Trigger(selectcomp.TriggerProps{ID: "activity-" + kind, Class: "w-full"}) {
+												@selectcomp.Value()
+											}
+											@selectcomp.Content() {
+
+										@selectcomp.Item(selectcomp.ItemProps{Value: "everyone"}) {
+Everyone
+}
+										@selectcomp.Item(selectcomp.ItemProps{Value: "followers"}) {
+Followers
+}
+										@selectcomp.Item(selectcomp.ItemProps{Value: "private"}) {
+Private
+}
+
+											}
+										}
+									}
+								}
+							</div>
+						</div>
+						<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "comment_privacy"}) {Who can comment}
+								@selectcomp.Select(selectcomp.Props{ID: ("comment_privacy") + "-select", Name: "comment_privacy", DefaultValue: d.User.CommentPrivacy}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "comment_privacy", Class: "w-full"}) {
+										@selectcomp.Value()
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: "everyone"}) {
+Everyone
+}@selectcomp.Item(selectcomp.ItemProps{Value: "friends"}) {
+Friends
+}@selectcomp.Item(selectcomp.ItemProps{Value: "none"}) {
+Nobody
+}
+									}
+								}
+							}
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "note_privacy"}) {Default session note privacy}
+								@selectcomp.Select(selectcomp.Props{ID: ("note_privacy") + "-select", Name: "note_privacy", DefaultValue: d.User.NotePrivacy}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "note_privacy", Class: "w-full"}) {
+										@selectcomp.Value()
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: "everyone"}) {
+Everyone
+}@selectcomp.Item(selectcomp.ItemProps{Value: "friends"}) {
+Friends
+}@selectcomp.Item(selectcomp.ItemProps{Value: "none"}) {
+Private
+}
+									}
+								}
+							}
+						</div>
+					</form>
+					}
+				} else if d.Tab == "preferences" {
+					@card.Card(card.Props{Class: "card stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-[0.9rem]"}) {
+					<form class="stack grid gap-[0.9rem]" method="post" action="/settings/preferences">
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {
+							@card.Title() {<h2 class="mb0 mb-0">Preferences</h2>}
+							@card.Action() {@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}}
+						}
+						<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "yearly_goal"}) {Yearly goal <span class="muted text-muted-foreground">(games played)</span>}
+								@input.Input(input.Props{ID: "yearly_goal", Name: "yearly_goal", Type: "number", Value:  itoa(int64(d.User.YearlyGoal)) , Attributes: templ.Attributes{"min": "0", "max": "10000"}})
+								@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+									Set a target for games played this year. Use 0 to hide the goal from your profile.
+								}
+							}
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "star_scale"}) {Rating scale}
+								@selectcomp.Select(selectcomp.Props{ID: ("star_scale") + "-select", Name: "star_scale", DefaultValue: itoa(int64(d.User.StarScale))}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "star_scale", Class: "w-full"}) {
+										@selectcomp.Value()
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: "5"}) {
+5 stars
+}@selectcomp.Item(selectcomp.ItemProps{Value: "10"}) {
+10 points
+}
+									}
+								}
+							}
+						</div>
+						<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "default_played_status"}) {Default played status}
+								@selectcomp.Select(selectcomp.Props{ID: ("default_played_status") + "-select", Name: "default_played_status", DefaultValue: d.User.DefaultPlayedStatus}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "default_played_status", Class: "w-full"}) {
+										@selectcomp.Value(selectcomp.ValueProps{DefaultLabel: playedStatusLabel(d.User.DefaultPlayedStatus)})
+									}
+									@selectcomp.Content() {
+
+								for _, s := range []string{"played", "completed", "abandoned", "retired", "shelved", "replayed"} {
+									@selectcomp.Item(selectcomp.ItemProps{Value: s}) {
+{ playedStatusLabel(s) }
+}
+								}
+
+									}
+								}
+							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+								Used when you create a new log without choosing a status.
+							}
+							}
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "time_display"}) {Playtime display}
+								@selectcomp.Select(selectcomp.Props{ID: ("time_display") + "-select", Name: "time_display", DefaultValue: d.User.TimeDisplay}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "time_display", Class: "w-full"}) {
+										@selectcomp.Value()
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: "always"}) {
+Always
+}@selectcomp.Item(selectcomp.ItemProps{Value: "played"}) {
+Only played
+}@selectcomp.Item(selectcomp.ItemProps{Value: "click"}) {
+On click
+}
+									}
+								}
+							}
+						</div>
+						<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "theme"}) {Theme}
+								@selectcomp.Select(selectcomp.Props{ID: ("theme") + "-select", Name: "theme", DefaultValue: d.User.Theme}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "theme", Class: "w-full"}) {
+										@selectcomp.Value()
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: "system"}) {
+Match system
+}@selectcomp.Item(selectcomp.ItemProps{Value: "dark"}) {
+Dark
+}@selectcomp.Item(selectcomp.ItemProps{Value: "light"}) {
+Light
+}
+									}
+								}
+							}
+							@field.Field(field.Props{}) {
+								@field.Label(field.LabelProps{For: "cover_mode"}) {Covers show}
+								@selectcomp.Select(selectcomp.Props{ID: ("cover_mode") + "-select", Name: "cover_mode", DefaultValue: d.User.CoverMode}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "cover_mode", Class: "w-full"}) {
+										@selectcomp.Value()
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: "any"}) {
+Community covers
+}@selectcomp.Item(selectcomp.ItemProps{Value: "mine"}) {
+My covers only
+}@selectcomp.Item(selectcomp.ItemProps{Value: "none"}) {
+No covers
+}
+									}
+								}
+							}
+						</div>
+						<div class="form-row form-row-checks grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1 items-center">
+							@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "high_contrast", Value: "1", DefaultChecked: d.User.HighContrast}) High contrast mode}
+							@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "adult_optin", Value: "1", DefaultChecked: d.User.AdultOptIn}) Show adult content}
+						</div>
+					</form>
+					}
+				} else if d.Tab == "blocks" {
+					@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+						@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<h2>Blocked accounts</h2>}}
+						@card.Content(card.ContentProps{Class: "px-0"}) {
+						if len(d.Blocks) > 0 {
+							for _, u := range d.Blocks {
+								@userRow(u)
+							}
+						} else {
+							<p class="muted text-muted-foreground">You haven't blocked anyone.</p>
+						}
+						}
+					}
+				} else if d.Tab == "folders" {
+					@card.Card(card.Props{Class: "card stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-[0.9rem]"}) {
+						<div class="stack grid gap-[0.9rem]">
+							@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<h2>List folders</h2>}}
+							<p class="muted text-muted-foreground">Group your lists on your profile. Deleting a folder leaves its lists alone.</p>
+							<form class="row flex flex-wrap items-center gap-[0.6rem]" method="post" action="/folders/new">
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+								@input.Input(input.Props{Name: "name", Type: "text", Placeholder: "New folder name", Required: true, Attributes: templ.Attributes{"maxlength": "60"}})
+								@button.Button(button.Props{Class: "btn btn-primary btn-sm", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Create folder}
+							</form>
+						</div>
+						if len(d.Folders) > 0 {
+							for _, folder := range d.Folders {
+								@separator.Separator()
+								<div class="stack grid gap-[0.9rem]">
+									<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between">
+										<form class="row flex flex-wrap items-center gap-[0.6rem]" method="post" action={ templ.SafeURL("/folders/" + itoa(folder.ID) + "/rename") }>
+											<input type="hidden" name="_csrf" value={ d.CSRF }/>
+											@input.Input(input.Props{Name: "name", Type: "text", Value:  folder.Name , Required: true, Attributes: templ.Attributes{"aria-label": "Folder name", "maxlength": "60"}})
+											@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Rename}
+										</form>
+										<form method="post" action={ templ.SafeURL("/folders/" + itoa(folder.ID) + "/delete") } onsubmit="return confirm('Delete this folder? Its lists stay.')">
+											<input type="hidden" name="_csrf" value={ d.CSRF }/>
+											@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete folder}
+										</form>
+									</div>
+									{{ lists := d.FolderLists[folder.ID] }}
+									if len(lists) > 0 {
+										<ul class="fav-manage">
+											for _, l := range lists {
+												<li>
+													<a href={ templ.SafeURL("/users/" + d.User.Username + "/lists/" + l.Slug) }>{ l.Title }</a>
+													<form method="post" action={ templ.SafeURL("/folders/" + itoa(folder.ID) + "/lists/remove") }>
+														<input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="list_id" value={ itoa(l.ID) }/>
+														@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Remove}
+													</form>
+												</li>
+											}
+										</ul>
+									} else {
+										<p class="muted text-muted-foreground">No lists in this folder.</p>
+									}
+									if len(d.MyLists) > 0 {
+										<form class="row flex flex-wrap items-center gap-[0.6rem]" method="post" action={ templ.SafeURL("/folders/" + itoa(folder.ID) + "/lists") }>
+											<input type="hidden" name="_csrf" value={ d.CSRF }/>
+																						{{ selDefault1 := "" }}
+											if len(d.MyLists) > 0 {
+												{{ selDefault1 = itoa((d.MyLists[0]).ID) }}
+											}
+											@selectcomp.Select(selectcomp.Props{Name: "list_id", DefaultValue: selDefault1}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full", Attributes: templ.Attributes{"aria-label": "List to add"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{DefaultLabel: firstListTitle(d.MyLists)})
+												}
+												@selectcomp.Content() {
+
+												for _, l := range d.MyLists {
+													@selectcomp.Item(selectcomp.ItemProps{Value: itoa(l.ID)}) {
+{ l.Title }
+}
+												}
+
+												}
+											}
+											@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Add list}
+										</form>
+									}
+								</div>
+							}
+						} else {
+							<p class="muted text-muted-foreground">No folders yet.</p>
+						}
+					}
+				} else if d.Tab == "import" {
+					@card.Card(card.Props{Class: "card stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-[0.9rem]"}) {
+						<div class="stack grid gap-[0.9rem]">
+							@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<h2>Export</h2>}}
+							<p class="muted text-muted-foreground">Download every log, review, list and library entry. JSON keeps the full structure; CSV is one flat table with a <code>kind</code> column for logs, lists and library rows.</p>
+							<div class="row flex flex-wrap items-center gap-[0.6rem]">@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/settings/export"}) {Download JSON}@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/settings/export?format=csv"}) {Download CSV}</div>
+						</div>
+						@separator.Separator()
+						<div class="stack grid gap-[0.9rem]">
+							@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<h2>Import</h2>}}
+							<p class="muted text-muted-foreground">Upload a Backloggd JSON or CSV export. Shelf flags, ratings, reviews, dates and playtime are imported. Games already in the catalog link immediately; for a full library, run <code>luduslog import backloggd</code> from the command line so missing games can be fetched from IGDB.</p>
+							<form class="stack grid gap-[0.9rem]" method="post" action="/settings/import" enctype="multipart/form-data">
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+								@input.Input(input.Props{Name: "file", Type: "file", Required: true, Attributes: templ.Attributes{"accept": ".json,.csv,application/json,text/csv"}})
+								<div>@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Import Backloggd export}</div>
+							</form>
+						</div>
+					}
+				}
+			</div>
+		</div>
+	}
+}
+
+func featuredReviewLabel(rv *models.Log) string {
+	title := rv.ReviewTitle
+	if title == "" && rv.Game != nil {
+		title = rv.Game.Title
+	}
+	if rv.ReviewTitle != "" && rv.Game != nil {
+		title += " — " + rv.Game.Title
+	}
+	return title
+}
+
+func featuredListLabel(l *models.List) string {
+	s := l.Title
+	if l.EntryCount > 0 {
+		s += " (" + itoa(int64(l.EntryCount)) + " " + plural(l.EntryCount, "game", "games") + ")"
+	}
+	return s
+}

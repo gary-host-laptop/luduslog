@@ -132,7 +132,7 @@ func TestCatalogEditorControlsVisibility(t *testing.T) {
 		t.Fatal("editor does not see the edit control")
 	}
 	_, index := getBody(t, editorClient, ts.URL+"/games")
-	if !strings.Contains(index, `class="games-search"`) || !strings.Contains(index, `class="btn games-add" href="/games/new"`) {
+	if !strings.Contains(index, `class="games-search `) || !strings.Contains(index, `games-add`) || !strings.Contains(index, `href="/games/new"`) {
 		t.Fatal("editor does not see the new game control beside search")
 	}
 	if code, _ := getBody(t, regularClient, ts.URL+"/games/catalog-control/edit"); code != http.StatusNotFound {

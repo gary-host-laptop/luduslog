@@ -158,10 +158,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 		blocked = s.st.IsBlocked(r.Context(), viewer.ID, p.ID)
 	}
 	if blocked {
-		s.render(w, r, "message", struct {
-			Page
-			Message string
-		}{s.page(r, p.Username), "This profile is unavailable."})
+		s.render(w, r, "message", messageData{Page: s.page(r, p.Username), Message: "This profile is unavailable."})
 		return
 	}
 	following, approved := false, false
@@ -440,10 +437,7 @@ func (s *Server) userGameLogsPage(w http.ResponseWriter, r *http.Request) {
 	}
 	isMe := viewerID != 0 && viewerID == p.ID
 	if viewer != nil && !isMe && s.st.IsBlocked(r.Context(), viewer.ID, p.ID) {
-		s.render(w, r, "message", struct {
-			Page
-			Message string
-		}{s.page(r, p.Username), "This profile is unavailable."})
+		s.render(w, r, "message", messageData{Page: s.page(r, p.Username), Message: "This profile is unavailable."})
 		return
 	}
 	canView := !p.PrivateProfile || isMe
@@ -452,17 +446,11 @@ func (s *Server) userGameLogsPage(w http.ResponseWriter, r *http.Request) {
 		canView = approved
 	}
 	if !canView {
-		s.render(w, r, "message", struct {
-			Page
-			Message string
-		}{s.page(r, p.Username), "This profile is private."})
+		s.render(w, r, "message", messageData{Page: s.page(r, p.Username), Message: "This profile is private."})
 		return
 	}
 	if g.Adult && (viewer == nil || !viewer.AdultOptIn) {
-		s.render(w, r, "adult_gate", struct {
-			Page
-			Game *models.Game
-		}{s.page(r, g.Title), g})
+		s.render(w, r, "adult_gate", adultGateData{Page: s.page(r, g.Title), Game: g})
 		return
 	}
 
@@ -745,10 +733,7 @@ func (s *Server) followList(w http.ResponseWriter, r *http.Request, followers bo
 		allowed = ok && approved
 	}
 	if (p.HideSocialGraph || p.PrivateProfile) && !allowed {
-		s.render(w, r, "message", struct {
-			Page
-			Message string
-		}{s.page(r, p.Username), "This user keeps their social graph private."})
+		s.render(w, r, "message", messageData{Page: s.page(r, p.Username), Message: "This user keeps their social graph private."})
 		return
 	}
 	page := atoi(r.URL.Query().Get("page"))
@@ -768,15 +753,7 @@ func (s *Server) followList(w http.ResponseWriter, r *http.Request, followers bo
 	if !followers {
 		title = "Following"
 	}
-	s.render(w, r, "follows", struct {
-		Page
-		Profile   *models.User
-		Users     []*models.User
-		Title     string
-		Followers bool
-		PageNum   int
-		Pages     int
-	}{s.page(r, title+" of "+p.Username), p, users, title, followers, page, (total + 49) / 50})
+	s.render(w, r, "follows", followsData{Page: s.page(r, title+" of "+p.Username), Profile: p, Users: users, Title: title, Followers: followers, PageNum: page, Pages: (total + 49) / 50})
 }
 
 func (s *Server) followUser(w http.ResponseWriter, r *http.Request) {
@@ -796,6 +773,14 @@ func (s *Server) followUser(w http.ResponseWriter, r *http.Request) {
 	}
 	s.notifyContext(r, target.ID, u.ID, "follow", "user", u.ID, s.absolute("/users/"+u.Username))
 	s.q.Enqueue(r.Context(), "deliver", `{"kind":"follow","actor":`+itoa(u.ID)+`,"target":`+itoa(target.ID)+`}`, 0)
+	if s.isHTMX(r) {
+		csrf, _ := r.Context().Value(ctxCSRF).(string)
+		s.renderFragment(w, "profile", "follow_action_fragment", map[string]any{
+			"Username": target.Username, "CSRF": csrf, "IsFollowing": true,
+			"Pending": target.ManuallyApproves, "CountFollowers": s.st.CountFollowers(r.Context(), target.ID),
+		})
+		return
+	}
 	s.flash(w, r, "success", "Follow request sent to "+target.Username+".")
 	s.redirect(w, r, "/users/"+target.Username)
 }
@@ -808,6 +793,14 @@ func (s *Server) unfollowUser(w http.ResponseWriter, r *http.Request) {
 	}
 	u := currentUser(r)
 	s.st.Unfollow(r.Context(), u.ID, target.ID)
+	if s.isHTMX(r) {
+		csrf, _ := r.Context().Value(ctxCSRF).(string)
+		s.renderFragment(w, "profile", "follow_action_fragment", map[string]any{
+			"Username": target.Username, "CSRF": csrf, "IsFollowing": false,
+			"Pending": false, "CountFollowers": s.st.CountFollowers(r.Context(), target.ID),
+		})
+		return
+	}
 	s.flash(w, r, "success", "Unfollowed "+target.Username+".")
 	s.redirect(w, r, "/users/"+target.Username)
 }
@@ -854,13 +847,7 @@ func (s *Server) statsPage(w http.ResponseWriter, r *http.Request) {
 	st, _ := s.st.StatsFor(r.Context(), p.ID)
 	s.st.CheckBadges(r.Context(), p.ID)
 	badges, _ := s.st.BadgesFor(r.Context(), p.ID)
-	s.render(w, r, "stats", struct {
-		Page
-		Profile *models.User
-		Stats   *store.UserStats
-		Badges  []models.Badge
-		IsMe    bool
-	}{s.page(r, "Stats of "+p.Username), p, st, badges, viewer != nil && viewer.ID == p.ID})
+	s.render(w, r, "stats", statsData{Page: s.page(r, "Stats of "+p.Username), Profile: p, Stats: st, Badges: badges, IsMe: viewer != nil && viewer.ID == p.ID})
 }
 
 func (s *Server) yearPage(w http.ResponseWriter, r *http.Request) {
@@ -883,11 +870,5 @@ func (s *Server) yearPage(w http.ResponseWriter, r *http.Request) {
 		s.st.AwardBadge(r.Context(), p.ID, "year_in_review")
 	}
 	recap, logs, _ := s.st.YearRecap(r.Context(), p.ID, year)
-	s.render(w, r, "year", struct {
-		Page
-		Profile *models.User
-		Year    int
-		Recap   map[string]any
-		Logs    []*models.Log
-	}{s.page(r, "Play in "+strconv.Itoa(year)), p, year, recap, logs})
+	s.render(w, r, "year", yearData{Page: s.page(r, "Play in "+strconv.Itoa(year)), Profile: p, Year: year, Recap: recap, Logs: logs})
 }

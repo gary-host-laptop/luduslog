@@ -1,0 +1,250 @@
+package web
+
+import (
+	"luduslog/components/card"
+	"luduslog/components/button"
+	"luduslog/components/linktabs"
+	"luduslog/components/empty"
+)
+
+templ GameRelatedPage(d gameRelatedData) {
+	@Layout(d.Page) {
+		<article class="related-page">
+			<header class="game-title-row">
+				<p class="muted text-muted-foreground"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>← { d.Game.Title }</a></p>
+				<h1>{ d.Heading }</h1>
+			</header>
+			if len(d.Games) > 0 {
+				@gameGrid(d.Games)
+			} else {
+				<p class="muted text-muted-foreground">No games found.</p>
+			}
+		</article>
+	}
+}
+
+templ FeedPage(d feedData) {
+	@Layout(d.Page) {
+		<section class="mb-12 mt-0">
+			<div class="mb-[1.35rem] flex items-baseline justify-between gap-4">
+				<div>
+					<h2 class="m-0">Feed</h2>
+					<span class="text-muted-foreground">
+						if d.Scope == "local" || d.Scope == "all" {
+							Public activity from this instance
+						} else {
+							Activity from you and the people you follow
+						}
+					</span>
+				</div>
+			</div>
+			<div class="grid grid-cols-[minmax(300px,340px)_minmax(0,1fr)] items-start gap-5 max-[900px]:grid-cols-1">
+				@feedComposerCard(d.Composer)
+				<div class="min-w-0" aria-label="Activity stream">@timelineStreamView(d.Stream)</div>
+			</div>
+		</section>
+	}
+}
+
+templ feedComposerCard(d feedComposerData) {
+	<div class="feed-composer-wrap sticky top-[5.5rem] max-[900px]:static" data-feed-composer data-today={ d.Today } data-default-game-id={ itoa(d.DefaultGameID) } data-default-slug={ d.DefaultSlug } data-default-log={ itoa(d.DefaultLogID) } data-default-log-label={ d.DefaultLogLabel } data-max-chars={ itoa(int64(d.MaxChars)) } aria-label="Create a post">
+		@card.Card(card.Props{Class: "feed-composer-card rounded-[10px]! border border-border bg-card p-4! shadow-sm ring-0! gap-0!"}) {
+			@card.Header(card.HeaderProps{Class: "px-0 pb-0"}) {@feedIdentity(d)}
+			@card.Content(card.ContentProps{Class: "px-0"}) {@feedComposerForm(d)}
+		}
+	</div>
+}
+
+templ feedIdentity(d feedComposerData) {
+	<div class="composer-identity mb-[0.8rem] flex items-center gap-[0.65rem] border-b border-border pb-[0.8rem] leading-[1.25]">
+		@avatarView(d.User, "md")
+		<div><strong>{ displayNameOf(d.User) }</strong><div class="muted text-[0.78rem] text-muted-foreground">{ handleOf(d.User) }</div></div>
+	</div>
+}
+
+templ sortDirLink(href, dir string) {
+	<span class="sort-dir ml-[0.2rem] inline-flex">@button.Button(button.Props{Class: "sort-btn sort-dir-btn rounded-[6px] border-transparent px-[0.55rem] py-[0.3rem] text-[0.82rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! h-[2.1rem] min-w-8 text-center text-[0.9rem] [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantGhost, Size: button.SizeDefault, Href: href, Attributes: templ.Attributes{"aria-label":  map[bool]string{true: "Sorting ascending; click to sort descending", false: "Sorting descending; click to sort ascending"}[dir == "asc"] , "title":  map[bool]string{true: "Ascending · click to reverse", false: "Descending · click to reverse"}[dir == "asc"] }}) {
+		if dir == "asc" {
+			↑
+		} else {
+			↓
+		}
+	}</span>
+}
+
+templ ReviewsPage(d reviewsData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+			<div>
+				<h1 class="mb0 mb-0">
+					if d.Game != nil {
+						Reviews of { d.Game.Title }
+					} else {
+						Reviews
+					}
+				</h1>
+				<div class="muted text-muted-foreground">{ itoa(int64(d.Total)) } published</div>
+			</div>
+		</div>
+		@linktabs.Root(linktabs.Props{Class: "tabs-reviews overflow-visible"}) {
+			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=all&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "all"}) {Everyone}
+			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=friends&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "friends"}) {Friends}
+			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=following&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "following"}) {Following}
+			<div class="review-sort my-0 ml-auto flex items-center gap-[0.2rem] py-[0.2rem] max-[640px]:ml-0 max-[640px]:flex-basis-full max-[640px]:justify-end" role="group" aria-label="Review sorting">
+				<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Sort</span>
+				@sortMenu(d.SortOptions, "")
+				@sortDirLink(d.SortDirHref, d.Dir)
+			</div>
+		}
+		if d.Game != nil {
+			<div class="mb2 mb-[1.2rem]"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>← Back to { d.Game.Title }</a></div>
+		}
+		if len(d.Reviews) > 0 {
+			<div class="review-list [&>.review-card-cover:nth-child(even)]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.review-card-main]:text-right [&>.review-card-cover:nth-child(even)_.log-head]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.log-actions]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.byline-author]:flex-row-reverse">
+				for _, l := range d.Reviews {
+					@card.Card(card.Props{Class: "review-card review-card-cover review-card-flat rounded-[10px] border border-border bg-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] flex flex-row items-stretch gap-4 max-[640px]:gap-3 [&_.review-preview]:h-[6.6em] [&_.review-preview]:overflow-hidden [&_.review-preview>:first-child]:mt-0 border-0! rounded-none! bg-transparent! p-0 ring-0! [&+&]:mt-5! [&+&]:border-t! [&+&]:border-border! [&+&]:pt-5!"}) {
+						@card.Content(card.ContentProps{Class: "flex flex-row items-stretch gap-4 px-0 max-[640px]:gap-3"}) {
+						if l.Game != nil {
+							<a class="review-cover block w-[155px] flex-none self-stretch max-[640px]:w-[140px] [&_img]:block [&_img]:size-full [&_img]:rounded-[6px] [&_img]:border [&_img]:border-border [&_img]:bg-secondary [&_img]:object-contain [&:hover_img]:border-primary" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
+						}
+						<div class="review-card-main min-w-0 flex-1">
+							<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
+								if l.User != nil {
+									<a class="byline-author inline-flex items-center gap-[0.45rem]" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarView(l.User, "sm") { displayNameOf(l.User) }</a>
+								}
+								@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span>{ timeAgo(l.CreatedAt) }</span>
+								if l.Game != nil && l.Name != "" {
+									<span class="muted text-muted-foreground">· <a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></span>
+								}
+							</div>
+							<h2 class="mt1 mt-[0.6rem] text-[1.2rem]"><a href={ templ.SafeURL(reviewPath(l)) }>
+								if l.ReviewTitle != "" {
+									{ l.ReviewTitle }
+								} else if l.Game != nil {
+									{ l.Game.Title }
+								}
+							</a></h2>
+							@reviewPreview(l)
+							@reviewActions(l)
+						</div>
+						}
+					}
+				}
+			</div>
+			@pager(pagerProps{PageNum: d.PageNum, Pages: d.Pages, BaseQuery: d.BaseQuery})
+		} else {
+			@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+				@empty.Header() {
+					@empty.Title() {No reviews here yet}
+					@empty.Description() {
+						if d.Tab == "all" {
+							<p>
+								if d.Game != nil {
+									Be the first to review this game.
+								} else {
+									Follow more people or write the first review.
+								}
+							</p>
+						} else if !d.LoggedIn {
+							<p>Log in to see reviews from people you
+								if d.Tab == "friends" {
+									are friends with
+								} else {
+									follow
+								}.
+							</p>
+						} else {
+							<p>No reviews from
+								if d.Tab == "friends" {
+									friends
+								} else {
+									people you follow
+								}
+								yet.
+							</p>
+						}
+					}
+				}
+				@empty.Content() {
+					@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games"}) {Find a game}
+				}
+			}
+		}
+	}
+}
+
+templ ListsDiscoverPage(d listsData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+			<div><h1 class="mb0 mb-0">Lists</h1><div class="muted text-muted-foreground">{ itoa(int64(d.Total)) } lists · Collections made by the community</div></div>
+			if d.User != nil {
+				@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/lists/new"}) {New list}
+			}
+		</div>
+		@linktabs.Root(linktabs.Props{Class: "tabs-reviews tabs-lists overflow-visible"}) {
+			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=all&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "all"}) {Everyone}
+			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=friends&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "friends"}) {Friends}
+			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=following&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "following"}) {Following}
+			<div class="review-sort my-0 ml-auto flex items-center gap-[0.2rem] py-[0.2rem] max-[640px]:ml-0 max-[640px]:flex-basis-full max-[640px]:justify-end" role="group" aria-label="List sorting">
+				<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Sort</span>
+				@sortMenu(d.SortOptions, "")
+				@sortDirLink(d.SortDirHref, d.Dir)
+			</div>
+		}
+		if len(d.Lists) > 0 {
+			<div class="grid grid-2 list-grid grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px] [&>.list-card:nth-child(even)]:text-right [&>.list-card:nth-child(even)_.list-card-main]:items-end [&>.list-card:nth-child(even)_.list-covers]:flex-row-reverse [&>.list-card:nth-child(even)_.list-covers]:self-end [&>.list-card:nth-child(even)_.list-covers_img]:ml-0 [&>.list-card:nth-child(even)_.list-covers_img]:mr-[calc(-0.5*var(--cover-w))] [&>.list-card:nth-child(even)_.list-covers_img:first-child]:mr-0 [&>.list-card:nth-child(even)_.list-card-meta]:flex [&>.list-card:nth-child(even)_.list-card-meta]:flex-row-reverse [&>.list-card:nth-child(even)_.list-card-meta]:items-center [&>.list-card:nth-child(even)_.list-card-meta]:gap-[0.3rem] [&>.list-card:nth-child(even)_.list-card-author]:flex-row-reverse [&>.list-card:nth-child(even)_.list-card-tags]:flex-row-reverse [&>.list-card:nth-child(even)_.list-card-tags]:justify-start">
+				for _, l := range d.Lists {
+					@listCard(l, "discover", siteBaseURL)
+				}
+			</div>
+			@pager(pagerProps{PageNum: d.PageNum, Pages: d.Pages, BaseQuery: d.BaseQuery})
+		} else {
+			@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+				if d.Tab == "all" {
+					@empty.Header() {
+						@empty.Title() {No public lists yet}
+						@empty.Description() {
+							<p>
+								if d.LoggedIn {
+									Start one and add a few favourites.
+								} else {
+									Log in to create the first list.
+								}
+							</p>
+						}
+					}
+				} else if !d.LoggedIn {
+					@empty.Header() {
+						@empty.Title() {Log in to see lists}
+						@empty.Description() {
+							<p>Log in to see lists from people you
+								if d.Tab == "friends" {
+									are friends with
+								} else {
+									follow
+								}.
+							</p>
+						}
+					}
+					@empty.Content() {
+						@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/login"}) {Log in}
+					}
+				} else {
+					@empty.Header() {
+						@empty.Title() {No lists here yet}
+						@empty.Description() {
+							<p>No lists from
+								if d.Tab == "friends" {
+									friends
+								} else {
+									people you follow
+								}
+								yet.
+							</p>
+						}
+					}
+				}
+			}
+		}
+	}
+}
