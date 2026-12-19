@@ -6071,7 +6071,7 @@ func listCard(l *models.List, meta string, baseURL string) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = card.Card(card.Props{Class: "list-card flex h-full min-w-0 flex-col gap-[0.55rem]! border-b border-border pb-4 pt-0! px-0! text-foreground hover:text-foreground hover:no-underline ring-0! rounded-none! bg-transparent! overflow-visible! [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere]"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var278), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = card.Card(card.Props{Class: "list-card flex h-full min-w-0 flex-col gap-[0.55rem]! border-x-0! border-t-0! border-b border-border pb-4 pt-0! px-0! text-foreground hover:text-foreground hover:no-underline ring-0! rounded-none! bg-transparent! overflow-visible! [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere]"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var278), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

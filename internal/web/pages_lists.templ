@@ -103,7 +103,7 @@ templ ReviewsPage(d reviewsData) {
 			<div class="review-list [&>.review-card-cover:nth-child(even)]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.review-card-main]:text-right [&>.review-card-cover:nth-child(even)_.log-head]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.log-actions]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.byline-author]:flex-row-reverse">
 				for _, l := range d.Reviews {
 					@card.Card(card.Props{Class: "review-card review-card-cover review-card-flat rounded-[10px] border border-border bg-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] flex flex-row items-stretch gap-4 max-[640px]:gap-3 [&_.review-preview]:h-[6.6em] [&_.review-preview]:overflow-hidden [&_.review-preview>:first-child]:mt-0 border-0! rounded-none! bg-transparent! p-0 ring-0! [&+&]:mt-5! [&+&]:border-t! [&+&]:border-border! [&+&]:pt-5!"}) {
-						@card.Content(card.ContentProps{Class: "flex flex-row items-stretch gap-4 px-0 max-[640px]:gap-3"}) {
+						@card.Content(card.ContentProps{Class: "contents px-0"}) {
 						if l.Game != nil {
 							<a class="review-cover block w-[155px] flex-none self-stretch max-[640px]:w-[140px] [&_img]:block [&_img]:size-full [&_img]:rounded-[6px] [&_img]:border [&_img]:border-border [&_img]:bg-secondary [&_img]:object-contain [&:hover_img]:border-primary" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
 						}

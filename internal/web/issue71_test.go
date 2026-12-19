@@ -30,7 +30,7 @@ func TestCanonicalListCardCSS(t *testing.T) {
 	tpl := b.String()
 	for _, want := range []string{
 		"[--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)]",
-		"flex h-full min-w-0 flex-col gap-[0.55rem] border-b border-border pb-4 text-foreground",
+		"flex h-full min-w-0 flex-col gap-[0.55rem]! border-x-0! border-t-0! border-b border-border pb-4",
 		"aspect-[3/4]",
 		"list-covers relative flex min-h-[var(--cover-h)] w-[var(--cover-stack)] flex-none items-center",
 		"list-covers-empty flex items-center justify-center rounded-[6px] border border-dashed",

@@ -1719,6 +1719,10 @@
     border-style: var(--tw-border-style);
     border-width: 3px;
   }
+  .border-x-0\! {
+    border-inline-style: var(--tw-border-style) !important;
+    border-inline-width: 0px !important;
+  }
   .border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
@@ -1726,6 +1730,10 @@
   .border-t-0 {
     border-top-style: var(--tw-border-style);
     border-top-width: 0px;
+  }
+  .border-t-0\! {
+    border-top-style: var(--tw-border-style) !important;
+    border-top-width: 0px !important;
   }
   .border-b {
     border-bottom-style: var(--tw-border-style);

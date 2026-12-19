@@ -1285,6 +1285,7 @@ func TestReviewListingControls(t *testing.T) {
 		`class="sort-picker-current`,
 		`review-card review-card-cover`,
 		`flex flex-row items-stretch gap-4`,
+		`contents px-0`,
 		`ring-0!`,
 		"reviewbob",
 	} {
