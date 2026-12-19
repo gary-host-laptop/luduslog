@@ -361,6 +361,9 @@ func TestAccountMenuAndLogout(t *testing.T) {
 	if strings.Contains(body, ">Admin</a>") || strings.Contains(body, ">Moderation</a>") {
 		t.Fatal("regular user saw moderation link")
 	}
+	if !strings.Contains(body, `menu-submit-button`) {
+		t.Fatal("account menu logout row is missing the compact submit style")
+	}
 
 	noRedirect := &http.Client{Jar: client.Jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := noRedirect.PostForm(ts.URL+"/logout", url.Values{})

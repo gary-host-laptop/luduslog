@@ -348,7 +348,7 @@ func GamePage(d gameData) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<div class=\"game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-l-[10px] bg-secondary max-[640px]:h-[360px] max-[640px]:aspect-auto max-[640px]:rounded-l-none max-[640px]:rounded-t-[10px]\"><img class=\"cover absolute inset-0 m-0 block h-full w-full max-w-none rounded-none border-0 object-cover p-0 max-[640px]:object-contain\" src=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<div class=\"game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-[10px] bg-secondary max-[640px]:h-[360px] max-[640px]:aspect-auto\"><img class=\"cover absolute inset-0 m-0 block h-full w-full max-w-none rounded-none border-0 object-cover p-0 max-[640px]:object-contain\" src=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1385,7 +1385,7 @@ func GamePage(d gameData) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 89, "<div class=\"game-meta-cards mt-auto flex min-h-[150px] items-stretch gap-3 max-[600px]:min-h-0 max-[600px]:flex-wrap\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 89, "<div class=\"game-meta-cards mt-auto flex items-stretch gap-3 max-[600px]:flex-wrap\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1472,12 +1472,12 @@ func GamePage(d gameData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var68), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = card.Header(card.HeaderProps{Class: "card-head mb-2 px-0"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var68), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if d.HistogramMax > 0 {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 93, "<div class=\"rating-chart my-[0.8rem] flex h-16 items-stretch gap-[0.1rem]\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 93, "<div class=\"rating-chart my-0 flex h-14 items-stretch gap-[0.1rem]\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1567,17 +1567,17 @@ func GamePage(d gameData) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = card.Card(card.Props{Class: "card game-ratings flex min-h-[150px] max-w-[240px] flex-[0_0_240px] flex-col px-[1.1rem]! py-4! max-[600px]:min-h-0 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var67), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = card.Card(card.Props{Class: "card game-ratings flex max-w-[240px] flex-[0_0_240px] flex-col gap-3 rounded-[10px] border border-border bg-card px-4! py-3.5! text-sm text-card-foreground shadow-sm [&+&]:mt-4"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var67), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if d.Game.TimeToBeat.HasData() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 102, "<div class=\"time-blocks grid min-h-[150px] flex-1 grid-cols-3 gap-3 max-[600px]:min-h-0 max-[600px]:basis-full\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 102, "<div class=\"time-blocks grid flex-1 grid-cols-3 gap-3 max-[600px]:basis-full\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				main := beatParts(d.Game.TimeToBeat.Hastily)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "<div class=\"time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary\"><span class=\"sr-only\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "<div class=\"time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary\"><span class=\"sr-only\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1637,7 +1637,7 @@ func GamePage(d gameData) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				extras := beatParts(d.Game.TimeToBeat.Normally)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 110, "<div class=\"time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary\"><span class=\"sr-only\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 110, "<div class=\"time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary\"><span class=\"sr-only\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1697,7 +1697,7 @@ func GamePage(d gameData) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				complete := beatParts(d.Game.TimeToBeat.Completely)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 117, "<div class=\"time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary\"><span class=\"sr-only\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 117, "<div class=\"time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary\"><span class=\"sr-only\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -3018,7 +3018,7 @@ func GamePage(d gameData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var144), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = card.Header(card.HeaderProps{Class: "card-head mb-2 px-0"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var144), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

@@ -117,7 +117,7 @@ templ GamePage(d gameData) {
 			<div class="game-hero grid grid-cols-[minmax(0,9fr)_minmax(0,11fr)] items-stretch gap-8 max-[1120px]:grid-cols-1 max-[1120px]:gap-5">
 				@card.Card(card.Props{Class: "game-cover-panel grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] self-start overflow-hidden rounded-[10px] border border-border bg-card p-0! gap-0! shadow-sm max-[1120px]:max-w-[560px] max-[640px]:max-w-[420px] max-[640px]:grid-cols-1"}) {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
-					<div class="game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-l-[10px] bg-secondary max-[640px]:h-[360px] max-[640px]:aspect-auto max-[640px]:rounded-l-none max-[640px]:rounded-t-[10px]">
+					<div class="game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-[10px] bg-secondary max-[640px]:h-[360px] max-[640px]:aspect-auto">
 						<img class="cover absolute inset-0 m-0 block h-full w-full max-w-none rounded-none border-0 object-cover p-0 max-[640px]:object-contain" src={ cover2xURL(d.Game) } alt={ "Cover of " + d.Game.Title }/>
 					</div>
 					if d.LoggedIn {
@@ -268,14 +268,14 @@ Emulated
 						</div>
 					}
 
-					<div class="game-meta-cards mt-auto flex min-h-[150px] items-stretch gap-3 max-[600px]:min-h-0 max-[600px]:flex-wrap">
-						@card.Card(card.Props{Class: "card game-ratings flex min-h-[150px] max-w-[240px] flex-[0_0_240px] flex-col px-[1.1rem]! py-4! max-[600px]:min-h-0 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-							@card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}) {
+					<div class="game-meta-cards mt-auto flex items-stretch gap-3 max-[600px]:flex-wrap">
+						@card.Card(card.Props{Class: "card game-ratings flex max-w-[240px] flex-[0_0_240px] flex-col gap-3 rounded-[10px] border border-border bg-card px-4! py-3.5! text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+							@card.Header(card.HeaderProps{Class: "card-head mb-2 px-0"}) {
 							@card.Title() {<h2>Ratings</h2>}
 							@card.Action() {<span class="muted text-muted-foreground">{ itoa(int64(d.Game.RatingCount)) } total</span>}
 						}
 							if d.HistogramMax > 0 {
-								<div class="rating-chart my-[0.8rem] flex h-16 items-stretch gap-[0.1rem]">
+								<div class="rating-chart my-0 flex h-14 items-stretch gap-[0.1rem]">
 									for k := 1; k <= 10; k++ {
 										{{ n := d.Histogram[k] }}
 										<div class="rating-col relative flex h-full min-w-0 flex-1 flex-col items-center justify-end after:invisible after:pointer-events-none after:absolute after:bottom-[calc(100%+0.4rem)] after:left-1/2 after:z-10 after:whitespace-nowrap after:rounded-[4px] after:bg-card-foreground after:px-[0.45rem] after:py-[0.28rem] after:text-[0.68rem] after:leading-[1.2] after:text-background after:opacity-0 after:transition-all after:content-[attr(data-tip)] after:[transform:translate(-50%,0.2rem)] focus-visible:after:visible focus-visible:after:opacity-100 focus-visible:after:[transform:translate(-50%,0)] hover:after:visible hover:after:opacity-100 hover:after:[transform:translate(-50%,0)]" tabindex="0" aria-label={ halfStarLabel(k) + " stars, " + itoa(int64(n)) + " " + plural(n, "rating", "ratings") } data-tip={ halfStarLabel(k) + "★ · " + itoa(int64(n)) + " " + plural(n, "rating", "ratings") }>
@@ -292,9 +292,9 @@ Emulated
 							}
 						}
 						if d.Game.TimeToBeat.HasData() {
-							<div class="time-blocks grid min-h-[150px] flex-1 grid-cols-3 gap-3 max-[600px]:min-h-0 max-[600px]:basis-full">
+							<div class="time-blocks grid flex-1 grid-cols-3 gap-3 max-[600px]:basis-full">
 								{{ main := beatParts(d.Game.TimeToBeat.Hastily) }}
-								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 									<span class="sr-only">{ beatTime(d.Game.TimeToBeat.Hastily) }</span>
 									<i class="ph-light ph-flag-checkered icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
 									if main.Hours > 0 {
@@ -306,7 +306,7 @@ Emulated
 									<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main story</span>
 								</div>
 								{{ extras := beatParts(d.Game.TimeToBeat.Normally) }}
-								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 									<span class="sr-only">{ beatTime(d.Game.TimeToBeat.Normally) }</span>
 									<i class="ph-light ph-compass icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
 									if extras.Hours > 0 {
@@ -318,7 +318,7 @@ Emulated
 									<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main + extras</span>
 								</div>
 								{{ complete := beatParts(d.Game.TimeToBeat.Completely) }}
-								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] pb-4 pt-[1.35rem] text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 									<span class="sr-only">{ beatTime(d.Game.TimeToBeat.Completely) }</span>
 									<i class="ph-light ph-trophy icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
 									if complete.Hours > 0 {
@@ -512,7 +512,7 @@ Emulated
 			}
 
 			@card.Card(card.Props{Class: "card mt-12 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-				@card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}) {
+				@card.Header(card.HeaderProps{Class: "card-head mb-2 px-0"}) {
 					@card.Title() {<h2>Details</h2>}
 				}
 				<dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-[0.4rem] text-[0.9rem]">

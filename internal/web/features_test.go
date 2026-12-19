@@ -173,6 +173,15 @@ func TestGameCoverPanelWeb(t *testing.T) {
 			t.Fatalf("game page missing %q", want)
 		}
 	}
+	if !strings.Contains(body, `game-meta-cards mt-auto flex items-stretch gap-3`) {
+		t.Error("game meta cards still force a minimum height")
+	}
+	if strings.Contains(body, `min-h-[150px]`) {
+		t.Error("game meta cards should not use the old fixed minimum height")
+	}
+	if !strings.Contains(body, `class="game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-[10px]`) {
+		t.Error("game cover pane should be rounded on all corners")
+	}
 	if !hasCheckedInput(body, `value="8"`) {
 		t.Fatal("game page missing checked quick rating")
 	}

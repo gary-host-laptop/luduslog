@@ -218,7 +218,7 @@ templ PostPage(d postPageData) {
 								<form method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/delete") } onsubmit={ templ.JSUnsafeFuncCall("return confirm('Delete this post?')") }>
 									<input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="return_to" value="/feed"/>
 									@dropdownmenu.Item(dropdownmenu.ItemProps{Variant: dropdownmenu.ItemVariantDestructive, Class: menuItemClass("menu-action"), Attributes: templ.Attributes{"data-menu-submit": true}}) {
-										@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "flex w-full cursor-pointer items-center gap-[0.55rem] border-0 bg-transparent p-0 text-left text-inherit"}) {<i class="ph-light ph-trash icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Delete}
+										@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: menuSubmitButtonClass("")}) {<i class="ph-light ph-trash icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Delete}
 									}
 								</form>
 							}

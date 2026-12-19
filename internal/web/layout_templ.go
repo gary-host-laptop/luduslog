@@ -962,7 +962,7 @@ func Layout(p Page) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<i class=\"ph-light ph-user w-[1.1rem] text-center text-muted-foreground\" aria-hidden=\"true\"></i>Profile")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<i class=\"ph-light ph-user w-[1.1rem] flex-none text-center text-muted-foreground\" aria-hidden=\"true\"></i>Profile")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -984,7 +984,7 @@ func Layout(p Page) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<i class=\"ph-light ph-books w-[1.1rem] text-center text-muted-foreground\" aria-hidden=\"true\"></i>Library")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<i class=\"ph-light ph-books w-[1.1rem] flex-none text-center text-muted-foreground\" aria-hidden=\"true\"></i>Library")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -1006,7 +1006,7 @@ func Layout(p Page) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<i class=\"ph-light ph-list w-[1.1rem] text-center text-muted-foreground\" aria-hidden=\"true\"></i>Your lists")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<i class=\"ph-light ph-list w-[1.1rem] flex-none text-center text-muted-foreground\" aria-hidden=\"true\"></i>Your lists")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -1028,7 +1028,7 @@ func Layout(p Page) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<i class=\"ph-light ph-chart-bar w-[1.1rem] text-center text-muted-foreground\" aria-hidden=\"true\"></i>Stats")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<i class=\"ph-light ph-chart-bar w-[1.1rem] flex-none text-center text-muted-foreground\" aria-hidden=\"true\"></i>Stats")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -1050,7 +1050,7 @@ func Layout(p Page) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<i class=\"ph-light ph-gear w-[1.1rem] text-center text-muted-foreground\" aria-hidden=\"true\"></i>Settings")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<i class=\"ph-light ph-gear w-[1.1rem] flex-none text-center text-muted-foreground\" aria-hidden=\"true\"></i>Settings")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -1073,14 +1073,14 @@ func Layout(p Page) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<i class=\"ph-light ph-shield-check w-[1.1rem] text-center text-muted-foreground\" aria-hidden=\"true\"></i>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<i class=\"ph-light ph-shield-check w-[1.1rem] flex-none text-center text-muted-foreground\" aria-hidden=\"true\"></i>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var54 string
 							templ_7745c5c3_Var54, templ_7745c5c3_Err = templ.JoinStringErrs(map[bool]string{true: "Admin", false: "Moderation"}[p.IsAdmin])
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/layout.templ`, Line: 116, Col: 179}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/layout.templ`, Line: 116, Col: 189}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var54))
 							if templ_7745c5c3_Err != nil {
@@ -1142,13 +1142,13 @@ func Layout(p Page) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<i class=\"ph-light ph-sign-out w-[1.1rem] text-center text-muted-foreground\" aria-hidden=\"true\"></i>Log out")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<i class=\"ph-light ph-sign-out w-[1.1rem] flex-none text-center text-muted-foreground\" aria-hidden=\"true\"></i>Log out")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							return nil
 						})
-						templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "flex w-full cursor-pointer items-center gap-[0.55rem] border-0 bg-transparent p-0 text-left text-inherit"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var57), templ_7745c5c3_Buffer)
+						templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: menuSubmitButtonClass("")}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var57), templ_7745c5c3_Buffer)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}

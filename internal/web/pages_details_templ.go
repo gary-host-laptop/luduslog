@@ -1824,13 +1824,13 @@ func PostPage(d postPageData) templ.Component {
 												}()
 											}
 											ctx = templ.InitializeContext(ctx)
-											templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 95, "<i class=\"ph-light ph-trash icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none\" aria-hidden=\"true\"></i>Delete")
+											templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 95, "<i class=\"ph-light ph-trash icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[1.05em] leading-none\" aria-hidden=\"true\"></i>Delete")
 											if templ_7745c5c3_Err != nil {
 												return templ_7745c5c3_Err
 											}
 											return nil
 										})
-										templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "flex w-full cursor-pointer items-center gap-[0.55rem] border-0 bg-transparent p-0 text-left text-inherit"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var96), templ_7745c5c3_Buffer)
+										templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: menuSubmitButtonClass("")}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var96), templ_7745c5c3_Buffer)
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}

@@ -8,8 +8,9 @@ import "strings"
 // rely on the dropdown menu's built-in anchor width, so their popup tracks the
 // trigger width; only icon-only action menus pass an explicit width.
 const (
-	menuItemClasses     = "flex w-full items-center gap-2 rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground"
-	menuFallbackClasses = "flex flex-col rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+	menuItemClasses         = "flex w-full items-center gap-2 rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground"
+	menuFallbackClasses     = "flex flex-col rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+	menuSubmitButtonClasses = "menu-submit-button flex h-auto w-full cursor-pointer items-center justify-start gap-2 rounded-none border-0 bg-transparent p-0 text-left text-[0.82rem] font-[inherit] leading-[1.2] text-inherit"
 )
 
 func menuItemClass(extra string) string {
@@ -18,4 +19,11 @@ func menuItemClass(extra string) string {
 
 func menuFallbackClass(extra string) string {
 	return strings.TrimSpace(extra + " " + menuFallbackClasses)
+}
+
+// menuSubmitButtonClass styles a native submit button nested inside a menu
+// item. It clears the Button primitive's fixed height, horizontal padding and
+// centering so submit rows match link and action menu items.
+func menuSubmitButtonClass(extra string) string {
+	return strings.TrimSpace(extra + " " + menuSubmitButtonClasses)
 }

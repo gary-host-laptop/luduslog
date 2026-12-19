@@ -97,30 +97,30 @@ templ Layout(p Page) {
 									}
 									{{ accountItemClass := menuItemClass("") }}
 									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/users/" + p.User.Username, Class: accountItemClass}) {
-										<i class="ph-light ph-user w-[1.1rem] text-center text-muted-foreground" aria-hidden="true"></i>Profile
+										<i class="ph-light ph-user w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>Profile
 									}
 									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/library", Class: accountItemClass}) {
-										<i class="ph-light ph-books w-[1.1rem] text-center text-muted-foreground" aria-hidden="true"></i>Library
+										<i class="ph-light ph-books w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>Library
 									}
 									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/users/" + p.User.Username + "?tab=lists", Class: accountItemClass}) {
-										<i class="ph-light ph-list w-[1.1rem] text-center text-muted-foreground" aria-hidden="true"></i>Your lists
+										<i class="ph-light ph-list w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>Your lists
 									}
 									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/users/" + p.User.Username + "/stats", Class: accountItemClass}) {
-										<i class="ph-light ph-chart-bar w-[1.1rem] text-center text-muted-foreground" aria-hidden="true"></i>Stats
+										<i class="ph-light ph-chart-bar w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>Stats
 									}
 									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/settings", Class: accountItemClass}) {
-										<i class="ph-light ph-gear w-[1.1rem] text-center text-muted-foreground" aria-hidden="true"></i>Settings
+										<i class="ph-light ph-gear w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>Settings
 									}
 									if p.CanModerate {
 										@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/admin", Class: accountItemClass}) {
-											<i class="ph-light ph-shield-check w-[1.1rem] text-center text-muted-foreground" aria-hidden="true"></i>{ map[bool]string{true: "Admin", false: "Moderation"}[p.IsAdmin] }
+											<i class="ph-light ph-shield-check w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>{ map[bool]string{true: "Admin", false: "Moderation"}[p.IsAdmin] }
 										}
 									}
 									@dropdownmenu.Separator()
 									<form class="m-0" method="post" action="/logout">
 										<input type="hidden" name="_csrf" value={ p.CSRF }/>
 										@dropdownmenu.Item(dropdownmenu.ItemProps{Class: accountItemClass, Attributes: templ.Attributes{"data-menu-submit": true}}) {
-											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "flex w-full cursor-pointer items-center gap-[0.55rem] border-0 bg-transparent p-0 text-left text-inherit"}) {<i class="ph-light ph-sign-out w-[1.1rem] text-center text-muted-foreground" aria-hidden="true"></i>Log out}
+											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: menuSubmitButtonClass("")}) {<i class="ph-light ph-sign-out w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>Log out}
 										}
 									</form>
 								}

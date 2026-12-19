@@ -40,6 +40,25 @@ func TestIssue81ShelfDropdown(t *testing.T) {
 	if got := strings.Count(status, `shelf-option-icon`); got != 5 {
 		t.Errorf("shelf menu has %d option icons, want 5", got)
 	}
+	if got := strings.Count(status, `menu-submit-button`); got != 5 {
+		t.Errorf("shelf menu has %d compact submit rows, want 5", got)
+	}
+	for i := 0; ; {
+		idx := strings.Index(status[i:], `menu-submit-button`)
+		if idx < 0 {
+			break
+		}
+		pos := i + idx
+		start := strings.LastIndex(status[:pos], "<button")
+		end := strings.Index(status[pos:], ">")
+		if start >= 0 && end >= 0 {
+			tag := status[start : pos+end+1]
+			if !strings.Contains(tag, "h-auto") || !strings.Contains(tag, "justify-start") || strings.Contains(tag, "h-8") || strings.Contains(tag, "justify-center") {
+				t.Errorf("shelf option button retains fixed height or centered content: %s", tag)
+			}
+		}
+		i = pos + len(`menu-submit-button`)
+	}
 	topStart := strings.Index(body, `class="library-card-top`)
 	if topStart < 0 {
 		t.Fatal("library card top row is missing")

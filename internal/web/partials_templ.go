@@ -101,7 +101,7 @@ func shelfMenu(name, current, formID string) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var4 = []any{"ph-light " + shelfIcon(current) + " shelf-icon flex-none text-[0.95rem] text-muted-foreground"}
+					var templ_7745c5c3_Var4 = []any{"ph-light " + shelfIcon(current) + " shelf-icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[0.95rem] leading-none text-muted-foreground"}
 					templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var4...)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
@@ -197,7 +197,7 @@ func shelfMenu(name, current, formID string) templ.Component {
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								var templ_7745c5c3_Var10 = []any{"ph-light " + o.Icon + " shelf-option-icon w-4 flex-none text-center text-[0.95rem] " + map[bool]string{true: "text-primary", false: "text-muted-foreground"}[o.On]}
+								var templ_7745c5c3_Var10 = []any{"ph-light " + o.Icon + " shelf-option-icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[0.95rem] leading-none " + map[bool]string{true: "text-primary", false: "text-muted-foreground"}[o.On]}
 								templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var10...)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
@@ -243,14 +243,14 @@ func shelfMenu(name, current, formID string) templ.Component {
 								return templ_7745c5c3_Err
 							}
 							if o.On {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<i class=\"ph-light ph-check shelf-option-check ml-auto text-primary\" aria-hidden=\"true\"></i>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<i class=\"ph-light ph-check shelf-option-check ml-auto w-[1.1rem] flex-none text-center text-primary\" aria-hidden=\"true\"></i>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 							}
 							return nil
 						})
-						templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Form: formID, Class: "flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-inherit", Attributes: templ.Attributes{"name": name, "value": o.Value, "aria-current": map[bool]string{true: "true", false: "false"}[o.On]}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var9), templ_7745c5c3_Buffer)
+						templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Form: formID, Class: menuSubmitButtonClass(""), Attributes: templ.Attributes{"name": name, "value": o.Value, "aria-current": map[bool]string{true: "true", false: "false"}[o.On]}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var9), templ_7745c5c3_Buffer)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -3220,13 +3220,13 @@ func postInteractions(item models.TimelineItem) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 250, "<i class=\"ph-light ph-trash icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none\" aria-hidden=\"true\"></i>Delete")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 250, "<i class=\"ph-light ph-trash icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[1.05em] leading-none\" aria-hidden=\"true\"></i>Delete")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 								return nil
 							})
-							templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "flex w-full cursor-pointer items-center gap-[0.55rem] border-0 bg-transparent p-0 text-left text-inherit"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var160), templ_7745c5c3_Buffer)
+							templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: menuSubmitButtonClass("")}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var160), templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}

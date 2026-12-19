@@ -46,18 +46,18 @@ templ shelfMenu(name, current, formID string) {
 	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
 		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
 		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "shelf-menu " + shelfClass(current) + " shelf-trigger flex w-full cursor-pointer items-center gap-[0.4rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.38rem] text-[0.78rem] leading-[1.2] text-card-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-shelf-menu": true})}) {
-			<i class={ "ph-light " + shelfIcon(current) + " shelf-icon flex-none text-[0.95rem] text-muted-foreground" } aria-hidden="true"></i>
+			<i class={ "ph-light " + shelfIcon(current) + " shelf-icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[0.95rem] leading-none text-muted-foreground" } aria-hidden="true"></i>
 			<span class="shelf-trigger-label truncate">{ shelfLabel(current) }</span>
 			<i class="ph-light ph-caret-down shelf-caret ml-auto text-[0.8rem] text-muted-foreground transition-transform aria-expanded:rotate-180" aria-hidden="true"></i>
 		}
 		@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignStart, SideOffset: 6, Class: "shelf-menu-list min-w-0"}) {
 			for _, o := range shelfOptions(current) {
 				@dropdownmenu.Item(dropdownmenu.ItemProps{Class: menuItemClass("shelf-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On]), Attributes: templ.Attributes{"data-menu-submit": true}}) {
-						@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Form: formID, Class: "flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-inherit", Attributes: templ.Attributes{"name": name, "value": o.Value, "aria-current": map[bool]string{true: "true", false: "false"}[o.On]}}) {
-						<i class={ "ph-light " + o.Icon + " shelf-option-icon w-4 flex-none text-center text-[0.95rem] " + map[bool]string{true: "text-primary", false: "text-muted-foreground"}[o.On] } aria-hidden="true"></i>
+						@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Form: formID, Class: menuSubmitButtonClass(""), Attributes: templ.Attributes{"name": name, "value": o.Value, "aria-current": map[bool]string{true: "true", false: "false"}[o.On]}}) {
+						<i class={ "ph-light " + o.Icon + " shelf-option-icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[0.95rem] leading-none " + map[bool]string{true: "text-primary", false: "text-muted-foreground"}[o.On] } aria-hidden="true"></i>
 						<span>{ o.Label }</span>
 						if o.On {
-							<i class="ph-light ph-check shelf-option-check ml-auto text-primary" aria-hidden="true"></i>
+							<i class="ph-light ph-check shelf-option-check ml-auto w-[1.1rem] flex-none text-center text-primary" aria-hidden="true"></i>
 						}
 					}
 				}
@@ -542,7 +542,7 @@ templ postInteractions(item models.TimelineItem) {
 						<form method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/delete") } onsubmit="return confirm('Delete this post?')">
 							<input type="hidden" name="_csrf" value={ item.CSRF }/><input type="hidden" name="return_to" value={ item.Path }/>
 							@dropdownmenu.Item(dropdownmenu.ItemProps{Variant: dropdownmenu.ItemVariantDestructive, Class: menuItemClass("menu-action"), Attributes: templ.Attributes{"data-menu-submit": true}}) {
-								@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "flex w-full cursor-pointer items-center gap-[0.55rem] border-0 bg-transparent p-0 text-left text-inherit"}) {<i class="ph-light ph-trash icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Delete}
+								@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: menuSubmitButtonClass("")}) {<i class="ph-light ph-trash icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Delete}
 							}
 						</form>
 					}
