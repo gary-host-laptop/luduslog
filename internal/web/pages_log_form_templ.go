@@ -2019,23 +2019,22 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "<span class=\"log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground\">Main story</span><div class=\"log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15\"><div class=\"log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 103, "<span class=\"log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground\">Main story</span>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = input.Input(input.Props{ID: "time-to-finish-hours", Name: "time_to_finish_hours", Type: "number", Value: logHours(log, "finish"), Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Main story hours"}}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 104, "<span class=\"log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground\" aria-hidden=\"true\">hrs</span></div><div class=\"log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none\">")
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = input.Input(input.Props{ID: "time-to-finish-minutes", Name: "time_to_finish_minutes", Type: "number", Value: logMinutes(log, "finish"), Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Main story minutes"}}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 105, "<span class=\"log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground\" aria-hidden=\"true\">mins</span></div></div>")
+							templ_7745c5c3_Err = durationPair(durationPairProps{
+								HoursID:      "time-to-finish-hours",
+								MinutesID:    "time-to-finish-minutes",
+								HoursName:    "time_to_finish_hours",
+								MinutesName:  "time_to_finish_minutes",
+								HoursValue:   logHours(log, "finish"),
+								MinutesValue: logMinutes(log, "finish"),
+								HoursAria:    "Main story hours",
+								MinutesAria:  "Main story minutes",
+								HoursUnit:    "hrs",
+								MinutesUnit:  "mins",
+							}).Render(ctx, templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2057,23 +2056,22 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<span class=\"log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground\">Main + extras</span><div class=\"log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15\"><div class=\"log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 104, "<span class=\"log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground\">Main + extras</span>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = input.Input(input.Props{ID: "time-to-extras-hours", Name: "time_to_extras_hours", Type: "number", Value: logHours(log, "extras"), Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Main and extras hours"}}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 107, "<span class=\"log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground\" aria-hidden=\"true\">hrs</span></div><div class=\"log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none\">")
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = input.Input(input.Props{ID: "time-to-extras-minutes", Name: "time_to_extras_minutes", Type: "number", Value: logMinutes(log, "extras"), Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Main and extras minutes"}}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 108, "<span class=\"log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground\" aria-hidden=\"true\">mins</span></div></div>")
+							templ_7745c5c3_Err = durationPair(durationPairProps{
+								HoursID:      "time-to-extras-hours",
+								MinutesID:    "time-to-extras-minutes",
+								HoursName:    "time_to_extras_hours",
+								MinutesName:  "time_to_extras_minutes",
+								HoursValue:   logHours(log, "extras"),
+								MinutesValue: logMinutes(log, "extras"),
+								HoursAria:    "Main and extras hours",
+								MinutesAria:  "Main and extras minutes",
+								HoursUnit:    "hrs",
+								MinutesUnit:  "mins",
+							}).Render(ctx, templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2107,7 +2105,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 109, "Language")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 105, "Language")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -2121,7 +2119,7 @@ func LogFormPage(d logFormData) templ.Component {
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 110, "<datalist id=\"language-options\"><option value=\"English\"></option><option value=\"Japanese\"></option><option value=\"French\"></option><option value=\"German\"></option><option value=\"Spanish\"></option><option value=\"Portuguese\"></option><option value=\"Italian\"></option><option value=\"Korean\"></option><option value=\"Chinese\"></option></datalist>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 106, "<datalist id=\"language-options\"><option value=\"English\"></option><option value=\"Japanese\"></option><option value=\"French\"></option><option value=\"German\"></option><option value=\"Spanish\"></option><option value=\"Portuguese\"></option><option value=\"Italian\"></option><option value=\"Korean\"></option><option value=\"Chinese\"></option></datalist>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2155,7 +2153,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 111, "Difficulty")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 107, "Difficulty")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -2169,7 +2167,7 @@ func LogFormPage(d logFormData) templ.Component {
 							if log != nil {
 								diff = log.Difficulty
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 112, " ")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 108, " ")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2231,7 +2229,7 @@ func LogFormPage(d logFormData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 113, "—")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 109, "—")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -2253,7 +2251,7 @@ func LogFormPage(d logFormData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 114, "Easy")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 110, "Easy")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -2275,7 +2273,7 @@ func LogFormPage(d logFormData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 115, "Normal")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 111, "Normal")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -2297,7 +2295,7 @@ func LogFormPage(d logFormData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 116, "Hard")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 112, "Hard")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -2319,7 +2317,7 @@ func LogFormPage(d logFormData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 117, "Brutal")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 113, "Brutal")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -2359,23 +2357,22 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 118, "<span class=\"log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground\">Mastered</span><div class=\"log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15\"><div class=\"log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 114, "<span class=\"log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground\">Mastered</span>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = input.Input(input.Props{ID: "time-to-master-hours", Name: "time_to_master_hours", Type: "number", Value: logHours(log, "master"), Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Mastered hours"}}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 119, "<span class=\"log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground\" aria-hidden=\"true\">hrs</span></div><div class=\"log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none\">")
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = input.Input(input.Props{ID: "time-to-master-minutes", Name: "time_to_master_minutes", Type: "number", Value: logMinutes(log, "master"), Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Mastered minutes"}}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 120, "<span class=\"log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground\" aria-hidden=\"true\">mins</span></div></div>")
+							templ_7745c5c3_Err = durationPair(durationPairProps{
+								HoursID:      "time-to-master-hours",
+								MinutesID:    "time-to-master-minutes",
+								HoursName:    "time_to_master_hours",
+								MinutesName:  "time_to_master_minutes",
+								HoursValue:   logHours(log, "master"),
+								MinutesValue: logMinutes(log, "master"),
+								HoursAria:    "Mastered hours",
+								MinutesAria:  "Mastered minutes",
+								HoursUnit:    "hrs",
+								MinutesUnit:  "mins",
+							}).Render(ctx, templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2397,23 +2394,22 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 121, "<span class=\"log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground\">Total playtime</span><div class=\"log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15\"><div class=\"log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 115, "<span class=\"log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground\">Total playtime</span>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = input.Input(input.Props{ID: "playtime-hours", Name: "playtime_hours", Type: "number", Value: logHours(log, "playtime"), Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Total playtime hours"}}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 122, "<span class=\"log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground\" aria-hidden=\"true\">hrs</span></div><div class=\"log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none\">")
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = input.Input(input.Props{ID: "playtime-minutes", Name: "playtime_minutes", Type: "number", Value: logMinutes(log, "playtime"), Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Total playtime minutes"}}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 123, "<span class=\"log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground\" aria-hidden=\"true\">mins</span></div></div>")
+							templ_7745c5c3_Err = durationPair(durationPairProps{
+								HoursID:      "playtime-hours",
+								MinutesID:    "playtime-minutes",
+								HoursName:    "playtime_hours",
+								MinutesName:  "playtime_minutes",
+								HoursValue:   logHours(log, "playtime"),
+								MinutesValue: logMinutes(log, "playtime"),
+								HoursAria:    "Total playtime hours",
+								MinutesAria:  "Total playtime minutes",
+								HoursUnit:    "hrs",
+								MinutesUnit:  "mins",
+							}).Render(ctx, templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2451,7 +2447,7 @@ func LogFormPage(d logFormData) templ.Component {
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 124, " Add playtime from sessions")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 116, " Add playtime from sessions")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -2467,7 +2463,7 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 125, "</div></section>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 117, "</div></section>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -2508,7 +2504,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 126, "Save log")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 118, "Save log")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2530,7 +2526,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 127, "Delete log")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 119, "Delete log")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2553,7 +2549,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 128, "Create log")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 120, "Create log")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2570,25 +2566,25 @@ func LogFormPage(d logFormData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 129, "</form><section class=\"log-panel grid gap-5\" role=\"tabpanel\" data-log-panel=\"journal\" data-slot=\"tabs-content\" data-templ-value=\"journal\" id=\"log-panel-journal\" aria-labelledby=\"log-tab-journal\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 121, "</form><section class=\"log-panel grid gap-5\" role=\"tabpanel\" data-log-panel=\"journal\" data-slot=\"tabs-content\" data-templ-value=\"journal\" id=\"log-panel-journal\" aria-labelledby=\"log-tab-journal\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if editing {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 130, "<div class=\"section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0\"><div><h2>Journal</h2><span class=\"muted text-muted-foreground\">Sessions for this log · ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 122, "<div class=\"section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0\"><div><h2>Journal</h2><span class=\"muted text-muted-foreground\">Sessions for this log · ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var124 string
 					templ_7745c5c3_Var124, templ_7745c5c3_Err = templ.JoinStringErrs(hoursFmt(log.Playtime))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 400, Col: 242}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 408, Col: 242}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var124))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 131, " total</span></div></div><div class=\"log-journal-grid grid grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] items-start gap-5 max-[860px]:grid-cols-1\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 123, " total</span></div></div><div class=\"log-journal-grid grid grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] items-start gap-5 max-[860px]:grid-cols-1\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -2628,7 +2624,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 132, "<h2>Calendar</h2>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 124, "<h2>Calendar</h2>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -2644,7 +2640,7 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 133, "<div class=\"journal-calendar-nav flex flex-wrap items-center gap-[0.4rem] [&_select]:h-[2.2rem] [&_select]:max-w-[9rem] [&_.btn]:h-[2.2rem]\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 125, "<div class=\"journal-calendar-nav flex flex-wrap items-center gap-[0.4rem] [&_select]:h-[2.2rem] [&_select]:max-w-[9rem] [&_.btn]:h-[2.2rem]\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -2660,7 +2656,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 134, "Month")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 126, "Month")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2732,7 +2728,7 @@ func LogFormPage(d logFormData) templ.Component {
 										var templ_7745c5c3_Var133 string
 										templ_7745c5c3_Var133, templ_7745c5c3_Err = templ.JoinStringErrs(monthName(m))
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 414, Col: 14}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 422, Col: 14}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var133))
 										if templ_7745c5c3_Err != nil {
@@ -2769,7 +2765,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 135, "Year")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 127, "Year")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2841,7 +2837,7 @@ func LogFormPage(d logFormData) templ.Component {
 										var templ_7745c5c3_Var139 string
 										templ_7745c5c3_Var139, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(year)))
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 429, Col: 19}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 437, Col: 19}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var139))
 										if templ_7745c5c3_Err != nil {
@@ -2878,7 +2874,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 136, "←")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 128, "←")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2900,7 +2896,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 137, "→")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 129, "→")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2910,7 +2906,7 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 138, "</div><div class=\"calendar-grid mt1 grid grid-cols-7 gap-[0.3rem] mt-[0.6rem]\" data-calendar-grid><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Mon</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Tue</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Wed</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Thu</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Fri</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Sat</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Sun</span> ")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 130, "</div><div class=\"calendar-grid mt1 grid grid-cols-7 gap-[0.3rem] mt-[0.6rem]\" data-calendar-grid><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Mon</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Tue</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Wed</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Thu</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Fri</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Sat</span><span class=\"calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground\">Sun</span> ")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -2933,7 +2929,7 @@ func LogFormPage(d logFormData) templ.Component {
 											var templ_7745c5c3_Var143 string
 											templ_7745c5c3_Var143, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(day.Day)))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 444, Col: 298}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 452, Col: 298}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var143))
 											if templ_7745c5c3_Err != nil {
@@ -2946,7 +2942,7 @@ func LogFormPage(d logFormData) templ.Component {
 											return templ_7745c5c3_Err
 										}
 									} else {
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 139, "<span class=\"calendar-day out flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary\"></span>")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 131, "<span class=\"calendar-day out flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary\"></span>")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -2954,7 +2950,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}
 							}
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 140, "</div>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 132, "</div>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -2970,7 +2966,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 141, "Highlighted days have sessions for this log.")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 133, "Highlighted days have sessions for this log.")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -3022,7 +3018,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 142, "<h2>Session</h2>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 134, "<h2>Session</h2>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -3038,46 +3034,46 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 143, "<div class=\"journal-session-choices mb-[0.6rem] mt-[0.35rem]\" data-journal-choices hidden><span class=\"muted text-muted-foreground\">Sessions on this day:</span><div class=\"journal-session-choice-list my-[0.4rem] flex flex-wrap gap-[0.4rem]\" data-journal-choice-list></div></div><div class=\"journal-session-status mt-[0.35rem] min-h-4 text-[0.75rem] text-muted-foreground [&.is-error]:text-destructive\" data-journal-status role=\"status\" aria-live=\"polite\"></div><div data-journal-forms><div class=\"journal-session-entry [&+&]:mt-4\" data-session-entry data-session-create data-session-days=\"\" data-session-summary=\"\"><form class=\"stack journal-session-form grid gap-[0.9rem]\" data-unsaved-ignore method=\"post\" action=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 135, "<div class=\"journal-session-choices mb-[0.6rem] mt-[0.35rem]\" data-journal-choices hidden><span class=\"muted text-muted-foreground\">Sessions on this day:</span><div class=\"journal-session-choice-list my-[0.4rem] flex flex-wrap gap-[0.4rem]\" data-journal-choice-list></div></div><div class=\"journal-session-status mt-[0.35rem] min-h-4 text-[0.75rem] text-muted-foreground [&.is-error]:text-destructive\" data-journal-status role=\"status\" aria-live=\"polite\"></div><div data-journal-forms><div class=\"journal-session-entry [&+&]:mt-4\" data-session-entry data-session-create data-session-days=\"\" data-session-summary=\"\"><form class=\"stack journal-session-form grid gap-[0.9rem]\" data-unsaved-ignore method=\"post\" action=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var148 string
 						templ_7745c5c3_Var148, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + itoa(log.ID) + "/sessions")).ResolveURL(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 466, Col: 163}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 474, Col: 163}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var148)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 144, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 136, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var149 string
 						templ_7745c5c3_Var149, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 467, Col: 58}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 475, Col: 58}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var149)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 145, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 137, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var150 string
 						templ_7745c5c3_Var150, templ_7745c5c3_Err = templruntime.NewAttributeExpression("/logs/" + itoa(log.ID) + "/edit?tab=journal").Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 468, Col: 101}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 476, Col: 101}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var150)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 146, "\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 138, "\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -3105,7 +3101,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 147, "What happened?")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 139, "What happened?")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -3125,7 +3121,7 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 148, "<div class=\"form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 140, "<div class=\"form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -3153,7 +3149,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 149, "Hours")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 141, "Hours")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -3197,7 +3193,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 150, "Note privacy")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 142, "Note privacy")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -3265,7 +3261,7 @@ func LogFormPage(d logFormData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 151, "Friends")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 143, "Friends")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -3287,7 +3283,7 @@ func LogFormPage(d logFormData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 152, "Everyone")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 144, "Everyone")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -3309,7 +3305,7 @@ func LogFormPage(d logFormData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 153, "Private")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 145, "Private")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -3337,7 +3333,7 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 154, "</div><input type=\"hidden\" name=\"days\" value=\"\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 146, "</div><input type=\"hidden\" name=\"days\" value=\"\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -3365,7 +3361,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 155, "Tags <span class=\"muted text-muted-foreground\">(up to 8, comma separated)</span>")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 147, "Tags <span class=\"muted text-muted-foreground\">(up to 8, comma separated)</span>")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -3397,7 +3393,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 156, "Add session")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 148, "Add session")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -3407,33 +3403,33 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 157, "</form><form class=\"journal-session-delete\" data-session-delete method=\"post\" action=\"#\" hidden><input type=\"hidden\" name=\"_csrf\" value=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 149, "</form><form class=\"journal-session-delete\" data-session-delete method=\"post\" action=\"#\" hidden><input type=\"hidden\" name=\"_csrf\" value=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var166 string
 						templ_7745c5c3_Var166, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 501, Col: 58}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 509, Col: 58}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var166)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 158, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 150, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var167 string
 						templ_7745c5c3_Var167, templ_7745c5c3_Err = templruntime.NewAttributeExpression("/logs/" + itoa(log.ID) + "/edit?tab=journal").Resolve(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 502, Col: 101}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 510, Col: 101}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var167)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 159, "\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 151, "\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -3449,7 +3445,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 160, "Delete session")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 152, "Delete session")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -3459,90 +3455,90 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 161, "</form></div>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 153, "</form></div>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						for _, sess := range d.Sessions {
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 162, "<div class=\"journal-session-entry [&+&]:mt-4\" data-session-entry data-session-id=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 154, "<div class=\"journal-session-entry [&+&]:mt-4\" data-session-entry data-session-id=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var169 string
 							templ_7745c5c3_Var169, templ_7745c5c3_Err = templruntime.NewAttributeExpression(itoa(sess.ID)).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 507, Col: 105}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 515, Col: 105}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var169)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 163, "\" data-session-days=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 155, "\" data-session-days=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var170 string
 							templ_7745c5c3_Var170, templ_7745c5c3_Err = templruntime.NewAttributeExpression(joinStrings(sess.Days, ",")).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 507, Col: 155}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 515, Col: 155}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var170)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 164, "\" data-session-summary=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 156, "\" data-session-summary=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var171 string
 							templ_7745c5c3_Var171, templ_7745c5c3_Err = templruntime.NewAttributeExpression(sessionSummary(sess)).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 507, Col: 201}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 515, Col: 201}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var171)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 165, "\" hidden><form class=\"stack journal-session-form grid gap-[0.9rem]\" data-unsaved-ignore method=\"post\" action=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 157, "\" hidden><form class=\"stack journal-session-form grid gap-[0.9rem]\" data-unsaved-ignore method=\"post\" action=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var172 string
 							templ_7745c5c3_Var172, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/sessions/" + itoa(sess.ID) + "/edit")).ResolveURL(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 508, Col: 165}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 516, Col: 165}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var172)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 166, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 158, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var173 string
 							templ_7745c5c3_Var173, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 509, Col: 59}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 517, Col: 59}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var173)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 167, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 159, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var174 string
 							templ_7745c5c3_Var174, templ_7745c5c3_Err = templruntime.NewAttributeExpression("/logs/" + itoa(log.ID) + "/edit?tab=journal").Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 510, Col: 102}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 518, Col: 102}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var174)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 168, "\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 160, "\">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -3570,7 +3566,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 169, "What happened?")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 161, "What happened?")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -3595,7 +3591,7 @@ func LogFormPage(d logFormData) templ.Component {
 									var templ_7745c5c3_Var178 string
 									templ_7745c5c3_Var178, templ_7745c5c3_Err = templ.JoinStringErrs(sess.Note)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 513, Col: 11}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 521, Col: 11}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var178))
 									if templ_7745c5c3_Err != nil {
@@ -3613,7 +3609,7 @@ func LogFormPage(d logFormData) templ.Component {
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 170, "<div class=\"form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 162, "<div class=\"form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1\">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -3641,7 +3637,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 171, "Hours")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 163, "Hours")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -3685,7 +3681,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 172, "Note privacy")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 164, "Note privacy")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -3753,7 +3749,7 @@ func LogFormPage(d logFormData) templ.Component {
 												}()
 											}
 											ctx = templ.InitializeContext(ctx)
-											templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 173, "Everyone")
+											templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 165, "Everyone")
 											if templ_7745c5c3_Err != nil {
 												return templ_7745c5c3_Err
 											}
@@ -3775,7 +3771,7 @@ func LogFormPage(d logFormData) templ.Component {
 												}()
 											}
 											ctx = templ.InitializeContext(ctx)
-											templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 174, "Friends")
+											templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 166, "Friends")
 											if templ_7745c5c3_Err != nil {
 												return templ_7745c5c3_Err
 											}
@@ -3797,7 +3793,7 @@ func LogFormPage(d logFormData) templ.Component {
 												}()
 											}
 											ctx = templ.InitializeContext(ctx)
-											templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 175, "Private")
+											templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 167, "Private")
 											if templ_7745c5c3_Err != nil {
 												return templ_7745c5c3_Err
 											}
@@ -3825,45 +3821,45 @@ func LogFormPage(d logFormData) templ.Component {
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 176, "</div>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 168, "</div>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							if len(sess.Days) > 0 {
 								for _, day := range sess.Days {
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 177, "<input type=\"hidden\" name=\"days\" value=\"")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 169, "<input type=\"hidden\" name=\"days\" value=\"")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
 									var templ_7745c5c3_Var189 string
 									templ_7745c5c3_Var189, templ_7745c5c3_Err = templruntime.NewAttributeExpression(day).Resolve(ctx)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 544, Col: 57}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 552, Col: 57}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var189)
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 178, "\">")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 170, "\">")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
 								}
 							} else {
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 179, "<input type=\"hidden\" name=\"days\" value=\"")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 171, "<input type=\"hidden\" name=\"days\" value=\"")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
 								var templ_7745c5c3_Var190 string
 								templ_7745c5c3_Var190, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.JournalDay).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 547, Col: 65}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 555, Col: 65}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var190)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 180, "\">")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 172, "\">")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -3892,7 +3888,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 181, "Tags <span class=\"muted text-muted-foreground\">(up to 8, comma separated)</span>")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 173, "Tags <span class=\"muted text-muted-foreground\">(up to 8, comma separated)</span>")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -3924,7 +3920,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 182, "Save session")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 174, "Save session")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -3934,46 +3930,46 @@ func LogFormPage(d logFormData) templ.Component {
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 183, "</form><form method=\"post\" action=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 175, "</form><form method=\"post\" action=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var194 string
 							templ_7745c5c3_Var194, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/sessions/" + itoa(sess.ID) + "/delete")).ResolveURL(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 554, Col: 94}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 562, Col: 94}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var194)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 184, "\" class=\"mt1 mt-[0.6rem]\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 176, "\" class=\"mt1 mt-[0.6rem]\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var195 string
 							templ_7745c5c3_Var195, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 555, Col: 59}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 563, Col: 59}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var195)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 185, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 177, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var196 string
 							templ_7745c5c3_Var196, templ_7745c5c3_Err = templruntime.NewAttributeExpression("/logs/" + itoa(log.ID) + "/edit?tab=journal").Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 556, Col: 102}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 564, Col: 102}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var196)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 186, "\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 178, "\">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -3989,7 +3985,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 187, "Delete session")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 179, "Delete session")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -3999,12 +3995,12 @@ func LogFormPage(d logFormData) templ.Component {
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 188, "</form></div>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 180, "</form></div>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 189, "</div>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 181, "</div>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -4020,7 +4016,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 190, "Add another session")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 182, "Add another session")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -4036,7 +4032,7 @@ func LogFormPage(d logFormData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 191, "</div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 183, "</div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -4077,7 +4073,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 192, "Save the log first")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 184, "Save the log first")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4099,7 +4095,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 193, "The journal starts once this log exists.")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 185, "The journal starts once this log exists.")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4122,12 +4118,12 @@ func LogFormPage(d logFormData) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 194, "</section><section class=\"log-panel grid gap-5\" role=\"tabpanel\" data-log-panel=\"library\" data-slot=\"tabs-content\" data-templ-value=\"library\" id=\"log-panel-library\" aria-labelledby=\"log-tab-library\"><div class=\"log-sheet grid [&_form]:grid [&_form]:gap-[0.85rem]\"><section class=\"log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0\"><div class=\"log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0\"><h2>Collection</h2></div><p class=\"muted text-muted-foreground\">Your copy of the game, separate from any playthrough.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 186, "</section><section class=\"log-panel grid gap-5\" role=\"tabpanel\" data-log-panel=\"library\" data-slot=\"tabs-content\" data-templ-value=\"library\" id=\"log-panel-library\" aria-labelledby=\"log-tab-library\"><div class=\"log-sheet grid [&_form]:grid [&_form]:gap-[0.85rem]\"><section class=\"log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0\"><div class=\"log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0\"><h2>Collection</h2></div><p class=\"muted text-muted-foreground\">Your copy of the game, separate from any playthrough.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if d.Library != nil {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 195, "<div class=\"pill-row my-2 flex flex-wrap gap-[0.35rem]\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 187, "<div class=\"pill-row my-2 flex flex-wrap gap-[0.35rem]\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -4146,7 +4142,7 @@ func LogFormPage(d logFormData) templ.Component {
 						var templ_7745c5c3_Var204 string
 						templ_7745c5c3_Var204, templ_7745c5c3_Err = templ.JoinStringErrs(d.Library.Ownership)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 581, Col: 159}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 589, Col: 159}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var204))
 						if templ_7745c5c3_Err != nil {
@@ -4174,7 +4170,7 @@ func LogFormPage(d logFormData) templ.Component {
 							var templ_7745c5c3_Var206 string
 							templ_7745c5c3_Var206, templ_7745c5c3_Err = templ.JoinStringErrs(d.Library.Platform)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 583, Col: 104}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 591, Col: 104}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var206))
 							if templ_7745c5c3_Err != nil {
@@ -4203,7 +4199,7 @@ func LogFormPage(d logFormData) templ.Component {
 							var templ_7745c5c3_Var208 string
 							templ_7745c5c3_Var208, templ_7745c5c3_Err = templ.JoinStringErrs(d.Library.Storefront)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 586, Col: 106}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 594, Col: 106}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var208))
 							if templ_7745c5c3_Err != nil {
@@ -4232,7 +4228,7 @@ func LogFormPage(d logFormData) templ.Component {
 							var templ_7745c5c3_Var210 string
 							templ_7745c5c3_Var210, templ_7745c5c3_Err = templ.JoinStringErrs(d.Library.Edition)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 589, Col: 103}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 597, Col: 103}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var210))
 							if templ_7745c5c3_Err != nil {
@@ -4245,51 +4241,51 @@ func LogFormPage(d logFormData) templ.Component {
 							return templ_7745c5c3_Err
 						}
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 196, "</div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 188, "</div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 197, "<form method=\"post\" action=\"/library\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 189, "<form method=\"post\" action=\"/library\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var211 string
 				templ_7745c5c3_Var211, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 594, Col: 55}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 602, Col: 55}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var211)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 198, "\"> <input type=\"hidden\" name=\"game_id\" value=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 190, "\"> <input type=\"hidden\" name=\"game_id\" value=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var212 string
 				templ_7745c5c3_Var212, templ_7745c5c3_Err = templruntime.NewAttributeExpression(itoa(d.Game.ID)).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 595, Col: 66}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 603, Col: 66}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var212)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 199, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 191, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var213 string
 				templ_7745c5c3_Var213, templ_7745c5c3_Err = templruntime.NewAttributeExpression(libraryReturnTo(editing, log, d.Game.Slug)).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 596, Col: 95}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 604, Col: 95}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var213)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 200, "\"><div class=\"log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 192, "\"><div class=\"log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -4317,7 +4313,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 201, "Platform")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 193, "Platform")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -4331,7 +4327,7 @@ func LogFormPage(d logFormData) templ.Component {
 					if d.Library != nil {
 						selDefault3 = ptrItoa(d.Library.PlatformID)
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 202, " ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 194, " ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -4393,7 +4389,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 203, "—")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 195, "—")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4419,7 +4415,7 @@ func LogFormPage(d logFormData) templ.Component {
 									var templ_7745c5c3_Var221 string
 									templ_7745c5c3_Var221, templ_7745c5c3_Err = templ.JoinStringErrs(p.Name)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 614, Col: 8}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 622, Col: 8}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var221))
 									if templ_7745c5c3_Err != nil {
@@ -4474,7 +4470,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 204, "Ownership")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 196, "Ownership")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -4488,7 +4484,7 @@ func LogFormPage(d logFormData) templ.Component {
 					if d.Library != nil {
 						own = d.Library.Ownership
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 205, " ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 197, " ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -4550,7 +4546,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 206, "—")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 198, "—")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4572,7 +4568,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 207, "Owned")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 199, "Owned")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4594,7 +4590,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 208, "Digital")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 200, "Digital")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4616,7 +4612,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 209, "Physical")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 201, "Physical")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4638,7 +4634,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 210, "Rented")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 202, "Rented")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4660,7 +4656,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 211, "Borrowed")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 203, "Borrowed")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4682,7 +4678,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 212, "Subscription")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 204, "Subscription")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4704,7 +4700,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 213, "Emulated")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 205, "Emulated")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -4756,7 +4752,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 214, "Storefront")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 206, "Storefront")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -4800,7 +4796,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 215, "Owned edition")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 207, "Owned edition")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -4826,7 +4822,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 216, "Your copy's edition label, if different from the catalog edition.")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 208, "Your copy's edition label, if different from the catalog edition.")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -4842,7 +4838,7 @@ func LogFormPage(d logFormData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 217, "</div><div class=\"log-band-actions flex flex-wrap items-center gap-[0.6rem]\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 209, "</div><div class=\"log-band-actions flex flex-wrap items-center gap-[0.6rem]\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -4858,7 +4854,7 @@ func LogFormPage(d logFormData) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 218, "Save library entry")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 210, "Save library entry")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -4868,51 +4864,51 @@ func LogFormPage(d logFormData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 219, "</div></form>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 211, "</div></form>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if d.Library != nil {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 220, "<form class=\"log-remove-form mt-[0.6rem]\" method=\"post\" action=\"/library/remove\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 212, "<form class=\"log-remove-form mt-[0.6rem]\" method=\"post\" action=\"/library/remove\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var241 string
 					templ_7745c5c3_Var241, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 669, Col: 56}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 677, Col: 56}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var241)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 221, "\"> <input type=\"hidden\" name=\"game_id\" value=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 213, "\"> <input type=\"hidden\" name=\"game_id\" value=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var242 string
 					templ_7745c5c3_Var242, templ_7745c5c3_Err = templruntime.NewAttributeExpression(itoa(d.Game.ID)).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 670, Col: 67}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 678, Col: 67}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var242)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 222, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 214, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var243 string
 					templ_7745c5c3_Var243, templ_7745c5c3_Err = templruntime.NewAttributeExpression(libraryRemoveReturnTo(editing, log)).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 671, Col: 89}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 679, Col: 89}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var243)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 223, "\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 215, "\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -4928,7 +4924,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 224, "Remove from library")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 216, "Remove from library")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -4938,38 +4934,38 @@ func LogFormPage(d logFormData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 225, "</form>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 217, "</form>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 226, "</section><section class=\"log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0\"><div class=\"log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0\"><h2>Custom cover</h2></div><form method=\"post\" action=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 218, "</section><section class=\"log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0\"><div class=\"log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0\"><h2>Custom cover</h2></div><form method=\"post\" action=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var245 string
 				templ_7745c5c3_Var245, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + coverLogID(editing, log) + "/cover")).ResolveURL(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 679, Col: 96}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 687, Col: 96}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var245)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 227, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 219, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var246 string
 				templ_7745c5c3_Var246, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 680, Col: 55}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 688, Col: 55}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var246)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 228, "\"><div class=\"log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 220, "\"><div class=\"log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -4997,7 +4993,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 229, "Image URL")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 221, "Image URL")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5023,7 +5019,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 230, "Applies to this game across your profile. Leave empty to use the catalog cover.")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 222, "Applies to this game across your profile. Leave empty to use the catalog cover.")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5039,7 +5035,7 @@ func LogFormPage(d logFormData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 231, "</div><div class=\"log-band-actions flex flex-wrap items-center gap-[0.6rem]\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 223, "</div><div class=\"log-band-actions flex flex-wrap items-center gap-[0.6rem]\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -5055,7 +5051,7 @@ func LogFormPage(d logFormData) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 232, "Save cover")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 224, "Save cover")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5065,38 +5061,38 @@ func LogFormPage(d logFormData) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 233, "</div></form></section><section class=\"log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0\"><div class=\"log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0\"><h2>Add to list</h2></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 225, "</div></form></section><section class=\"log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0\"><div class=\"log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0\"><h2>Add to list</h2></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if len(d.Lists) > 0 {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 234, "<form method=\"post\" action=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 226, "<form method=\"post\" action=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var251 string
 					templ_7745c5c3_Var251, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/games/" + d.Game.Slug + "/lists")).ResolveURL(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 697, Col: 85}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 705, Col: 85}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var251)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 235, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 227, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var252 string
 					templ_7745c5c3_Var252, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 698, Col: 56}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 706, Col: 56}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var252)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 236, "\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 228, "\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5104,20 +5100,20 @@ func LogFormPage(d logFormData) templ.Component {
 					if editing {
 						listReturn = "/logs/" + itoa(log.ID) + "/edit?tab=library"
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 237, "<input type=\"hidden\" name=\"return_to\" value=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 229, "<input type=\"hidden\" name=\"return_to\" value=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var253 string
 					templ_7745c5c3_Var253, templ_7745c5c3_Err = templruntime.NewAttributeExpression(listReturn).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 703, Col: 64}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 711, Col: 64}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var253)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 238, "\"><div class=\"log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 230, "\"><div class=\"log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5145,7 +5141,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 239, "List")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 231, "List")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -5159,7 +5155,7 @@ func LogFormPage(d logFormData) templ.Component {
 						if len(d.Lists) > 0 {
 							selDefault1 = itoa((d.Lists[0]).ID)
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 240, " ")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 232, " ")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5225,7 +5221,7 @@ func LogFormPage(d logFormData) templ.Component {
 										var templ_7745c5c3_Var260 string
 										templ_7745c5c3_Var260, templ_7745c5c3_Err = templ.JoinStringErrs(l.Title)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 719, Col: 9}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 727, Col: 9}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var260))
 										if templ_7745c5c3_Err != nil {
@@ -5280,7 +5276,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 241, "Note <span class=\"muted text-muted-foreground\">(optional)</span>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 233, "Note <span class=\"muted text-muted-foreground\">(optional)</span>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -5300,7 +5296,7 @@ func LogFormPage(d logFormData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 242, "</div><div class=\"log-band-actions flex flex-wrap items-center gap-[0.6rem]\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 234, "</div><div class=\"log-band-actions flex flex-wrap items-center gap-[0.6rem]\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5316,7 +5312,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 243, "Add game to list")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 235, "Add game to list")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5326,35 +5322,35 @@ func LogFormPage(d logFormData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 244, "</div></form>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 236, "</div></form>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				} else {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 245, "<p class=\"muted text-muted-foreground\">You don't have any lists yet. <a href=\"/lists/new\">Create one</a>.</p>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 237, "<p class=\"muted text-muted-foreground\">You don't have any lists yet. <a href=\"/lists/new\">Create one</a>.</p>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 246, "</section><section class=\"log-band log-danger grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0 rounded-[10px] bg-[color-mix(in_srgb,var(--destructive)_5%,transparent)] px-4\"><div class=\"log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0\"><h2>Delete all data</h2></div><p class=\"muted text-muted-foreground\">Deletes every log, review, play session, library entry, cover and status you have for ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 238, "</section><section class=\"log-band log-danger grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0 rounded-[10px] bg-[color-mix(in_srgb,var(--destructive)_5%,transparent)] px-4\"><div class=\"log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0\"><h2>Delete all data</h2></div><p class=\"muted text-muted-foreground\">Deletes every log, review, play session, library entry, cover and status you have for ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var264 string
 				templ_7745c5c3_Var264, templ_7745c5c3_Err = templ.JoinStringErrs(d.Game.Title)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 740, Col: 145}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 748, Col: 145}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var264))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 247, ". This cannot be undone.</p>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 239, ". This cannot be undone.</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if editing {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 248, "<div class=\"log-band-actions flex flex-wrap items-center gap-[0.6rem]\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 240, "<div class=\"log-band-actions flex flex-wrap items-center gap-[0.6rem]\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5362,20 +5358,20 @@ func LogFormPage(d logFormData) templ.Component {
 						templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
 						templ_7745c5c3_Buffer := templ.GetBuffer()
 						var templ_7745c5c3_ElementScripts []templ.ComponentScript
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 249, "<form method=\"post\" action=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 241, "<form method=\"post\" action=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var265 string
 						templ_7745c5c3_Var265, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + itoa(log.ID) + "/delete-all")).ResolveURL(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 743, Col: 91}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 751, Col: 91}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var265)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 250, "\" onsubmit=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 242, "\" onsubmit=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5385,7 +5381,7 @@ func LogFormPage(d logFormData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 251, "\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 243, "\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5399,20 +5395,20 @@ func LogFormPage(d logFormData) templ.Component {
 						}
 						templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 252, "><input type=\"hidden\" name=\"_csrf\" value=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 244, "><input type=\"hidden\" name=\"_csrf\" value=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var267 string
 					templ_7745c5c3_Var267, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 744, Col: 57}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 752, Col: 57}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var267)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 253, "\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 245, "\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5428,7 +5424,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 254, "Delete all data for this game")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 246, "Delete all data for this game")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5438,17 +5434,17 @@ func LogFormPage(d logFormData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 255, "</form></div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 247, "</form></div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 256, "</section></div></section><section class=\"log-panel grid gap-5\" role=\"tabpanel\" data-log-panel=\"review\" data-slot=\"tabs-content\" data-templ-value=\"review\" id=\"log-panel-review\" aria-labelledby=\"log-tab-review\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 248, "</section></div></section><section class=\"log-panel grid gap-5\" role=\"tabpanel\" data-log-panel=\"review\" data-slot=\"tabs-content\" data-templ-value=\"review\" id=\"log-panel-review\" aria-labelledby=\"log-tab-review\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if editing {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 257, "<div class=\"section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0\"><div><h2>Review</h2><span class=\"muted text-muted-foreground\">This review belongs to this playthrough. The log title above stays independent.</span></div></div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 249, "<div class=\"section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0\"><div><h2>Review</h2><span class=\"muted text-muted-foreground\">This review belongs to this playthrough. The log title above stays independent.</span></div></div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5476,46 +5472,46 @@ func LogFormPage(d logFormData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 258, "<form class=\"grid gap-4\" id=\"review-form\" method=\"post\" action=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 250, "<form class=\"grid gap-4\" id=\"review-form\" method=\"post\" action=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var271 string
 							templ_7745c5c3_Var271, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + itoa(log.ID) + "/review")).ResolveURL(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 758, Col: 121}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 766, Col: 121}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var271)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 259, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 251, "\"><input type=\"hidden\" name=\"_csrf\" value=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var272 string
 							templ_7745c5c3_Var272, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 759, Col: 54}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 767, Col: 54}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var272)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 260, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 252, "\"> <input type=\"hidden\" name=\"return_to\" value=\"")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var273 string
 							templ_7745c5c3_Var273, templ_7745c5c3_Err = templruntime.NewAttributeExpression(tabURL).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 760, Col: 58}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 768, Col: 58}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var273)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 261, "\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 253, "\">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -5543,7 +5539,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 262, "Review title <span class=\"muted text-muted-foreground\">(optional)</span>")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 254, "Review title <span class=\"muted text-muted-foreground\">(optional)</span>")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -5569,7 +5565,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 263, "Shown on the review and in the highlighted review widget.")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 255, "Shown on the review and in the highlighted review widget.")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -5609,7 +5605,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 264, "Body <span class=\"muted text-muted-foreground\">(Markdown)</span>")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 256, "Body <span class=\"muted text-muted-foreground\">(Markdown)</span>")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -5634,7 +5630,7 @@ func LogFormPage(d logFormData) templ.Component {
 									var templ_7745c5c3_Var280 string
 									templ_7745c5c3_Var280, templ_7745c5c3_Err = templ.JoinStringErrs(log.Review)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 771, Col: 12}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 779, Col: 12}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var280))
 									if templ_7745c5c3_Err != nil {
@@ -5658,7 +5654,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 265, "Leave empty to keep this as a private log entry. Markdown: **bold**, *italic*, lists, quotes, links.")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 257, "Leave empty to keep this as a private log entry. Markdown: **bold**, *italic*, lists, quotes, links.")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -5674,7 +5670,7 @@ func LogFormPage(d logFormData) templ.Component {
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 266, "<div class=\"log-inline-options flex flex-wrap gap-x-5 gap-y-[0.6rem]\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 258, "<div class=\"log-inline-options flex flex-wrap gap-x-5 gap-y-[0.6rem]\">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -5694,7 +5690,7 @@ func LogFormPage(d logFormData) templ.Component {
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 267, " Contains spoilers")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 259, " Contains spoilers")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -5720,7 +5716,7 @@ func LogFormPage(d logFormData) templ.Component {
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 268, " Save as draft")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 260, " Save as draft")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -5730,7 +5726,7 @@ func LogFormPage(d logFormData) templ.Component {
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 269, "</div><div class=\"log-save-row flex flex-wrap items-center gap-3\">")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 261, "</div><div class=\"log-save-row flex flex-wrap items-center gap-3\">")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -5746,7 +5742,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 270, "Save review")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 262, "Save review")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -5769,7 +5765,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 271, "View review")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 263, "View review")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -5793,7 +5789,7 @@ func LogFormPage(d logFormData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 272, "Clear review")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 264, "Clear review")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
@@ -5804,7 +5800,7 @@ func LogFormPage(d logFormData) templ.Component {
 									return templ_7745c5c3_Err
 								}
 							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 273, "</div></form>")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 265, "</div></form>")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -5857,7 +5853,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 274, "Save the log first")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 266, "Save the log first")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -5879,7 +5875,7 @@ func LogFormPage(d logFormData) templ.Component {
 									}()
 								}
 								ctx = templ.InitializeContext(ctx)
-								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 275, "A review belongs to a playthrough, so create the log before writing one.")
+								templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 267, "A review belongs to a playthrough, so create the log before writing one.")
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -5902,7 +5898,7 @@ func LogFormPage(d logFormData) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 276, "</section>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 268, "</section>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -5936,7 +5932,7 @@ func LogFormPage(d logFormData) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 277, "<h2 id=\"unsaved-dialog-title\">Unsaved changes</h2><p class=\"muted text-muted-foreground\" data-unsaved-message>You have unsaved changes in this log. Save them before leaving, or discard them.</p><div class=\"dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 269, "<h2 id=\"unsaved-dialog-title\">Unsaved changes</h2><p class=\"muted text-muted-foreground\" data-unsaved-message>You have unsaved changes in this log. Save them before leaving, or discard them.</p><div class=\"dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5952,7 +5948,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 278, "Keep editing")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 270, "Keep editing")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5974,7 +5970,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 279, "Leave without saving")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 271, "Leave without saving")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -5984,7 +5980,7 @@ func LogFormPage(d logFormData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 280, "</div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 272, "</div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -6024,7 +6020,7 @@ func LogFormPage(d logFormData) templ.Component {
 						}()
 					}
 					ctx = templ.InitializeContext(ctx)
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 281, "<h2 id=\"session-day-dialog-title\">Unsaved session changes</h2><p class=\"muted text-muted-foreground\">Save this session before switching days, or discard the changes.</p><div class=\"dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 273, "<h2 id=\"session-day-dialog-title\">Unsaved session changes</h2><p class=\"muted text-muted-foreground\">Save this session before switching days, or discard the changes.</p><div class=\"dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -6040,7 +6036,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 282, "Keep editing")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 274, "Keep editing")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -6062,7 +6058,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 283, "Discard changes")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 275, "Discard changes")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -6084,7 +6080,7 @@ func LogFormPage(d logFormData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 284, "Save &amp; switch")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 276, "Save &amp; switch")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -6094,7 +6090,7 @@ func LogFormPage(d logFormData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 285, "</div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 277, "</div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

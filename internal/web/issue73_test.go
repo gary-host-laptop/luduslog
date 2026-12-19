@@ -220,10 +220,13 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if !strings.Contains(library, `class="log-band-actions `) {
 		t.Error("library panel missing its actions")
 	}
-	for _, want := range []string{`log-title-field`, `class="log-rating-row `, `class="log-toggle-row `, `class="log-duration-pair `, `name="primary_rating"`} {
+	for _, want := range []string{`log-title-field`, `class="log-rating-row `, `class="log-toggle-row `, `class="log-duration-pair `, `focus-visible:ring-0!`, `name="primary_rating"`} {
 		if !strings.Contains(logs, want) {
 			t.Errorf("logs panel missing %q", want)
 		}
+	}
+	if got := strings.Count(logs, "focus-visible:ring-0!"); got < 8 {
+		t.Errorf("duration inputs missing focus-ring reset: count=%d, want 8", got)
 	}
 	if strings.Contains(logs, `class="log-band-row `) {
 		t.Error("the Logs panel still pairs game-level bands with playthrough bands")

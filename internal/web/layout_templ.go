@@ -261,7 +261,7 @@ func Layout(p Page) templ.Component {
 			}
 			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "><i class=\"ph-light ph-list icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none\" aria-hidden=\"true\"></i>Lists</a></nav><form class=\"flex-1 max-w-[260px] m-0 max-[760px]:order-3 max-[760px]:flex-[1_0_100%] max-[760px]:max-w-none\" action=\"/search\" method=\"get\" role=\"search\"><span class=\"flex items-center gap-2 w-full bg-secondary border border-border text-foreground rounded-full px-[0.85rem] py-[0.42rem] focus-within:border-primary focus-within:shadow-[0_0_0_3px_rgba(122,162,247,0.14)]\"><i class=\"ph-light ph-magnifying-glass flex-none text-muted-foreground text-[0.9rem] pointer-events-none\" aria-hidden=\"true\"></i>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "><i class=\"ph-light ph-list icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none\" aria-hidden=\"true\"></i>Lists</a></nav><form class=\"flex-1 max-w-[260px] m-0 max-[760px]:order-3 max-[760px]:flex-[1_0_100%] max-[760px]:max-w-none\" action=\"/search\" method=\"get\" role=\"search\"><span class=\"flex items-center gap-2 w-full bg-secondary border border-border text-foreground rounded-full px-[0.85rem] py-[0.42rem] transition-colors focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15\"><i class=\"ph-light ph-magnifying-glass flex-none text-muted-foreground text-[0.9rem] pointer-events-none\" aria-hidden=\"true\"></i>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -287,7 +287,7 @@ func Layout(p Page) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = input.Input(input.Props{ID: "nav-q", Type: "search", Name: "q", Placeholder: "Search…", Value: p.SearchQuery, Class: "flex-1 min-w-0 w-auto h-auto! min-h-0! bg-transparent! border-0! rounded-none! px-0! py-0! text-[0.88rem]! shadow-none! appearance-none focus:outline-none! focus:ring-0! focus:shadow-none! focus:border-0!"}).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = input.Input(input.Props{ID: "nav-q", Type: "search", Name: "q", Placeholder: "Search…", Value: p.SearchQuery, Class: "flex-1 min-w-0 w-auto h-auto! min-h-0! bg-transparent! rounded-none! px-0! py-0! text-[0.88rem]! appearance-none " + embeddedInputFocusResetClass}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

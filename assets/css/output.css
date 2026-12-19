@@ -857,11 +857,17 @@
   .h-\[2\.1rem\] {
     height: 2.1rem;
   }
+  .h-\[2\.2rem\]\! {
+    height: 2.2rem !important;
+  }
   .h-\[2\.6em\] {
     height: 2.6em;
   }
   .h-\[2\.0625rem\] {
     height: 2.0625rem;
+  }
+  .h-\[2rem\]\! {
+    height: 2rem !important;
   }
   .h-\[10\.5rem\] {
     height: 10.5rem;
@@ -1623,6 +1629,9 @@
   .overflow-y-auto {
     overflow-y: auto;
   }
+  .rounded {
+    border-radius: 0.25rem;
+  }
   .rounded-4xl {
     border-radius: calc(var(--radius) * 2.6);
   }
@@ -2224,6 +2233,9 @@
   .py-\[0\.4rem\] {
     padding-block: 0.4rem;
   }
+  .py-\[0\.4rem\]\! {
+    padding-block: 0.4rem !important;
+  }
   .py-\[0\.05rem\] {
     padding-block: 0.05rem;
   }
@@ -2516,6 +2528,9 @@
   }
   .text-\[0\.84rem\] {
     font-size: 0.84rem;
+  }
+  .text-\[0\.84rem\]\! {
+    font-size: 0.84rem !important;
   }
   .text-\[0\.85rem\] {
     font-size: 0.85rem;
@@ -3428,10 +3443,6 @@
   .focus-within\:border-primary:focus-within {
     border-color: var(--primary);
   }
-  .focus-within\:shadow-\[0_0_0_3px_rgba\(122\,162\,247\,0\.14\)\]:focus-within {
-    --tw-shadow: 0 0 0 3px var(--tw-shadow-color, rgba(122,162,247,0.14));
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
   .focus-within\:ring-\[3px\]:focus-within {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -3583,10 +3594,6 @@
   .focus\:rounded-md:focus {
     border-radius: calc(var(--radius) * 0.8);
   }
-  .focus\:border-0\!:focus {
-    border-style: var(--tw-border-style) !important;
-    border-width: 0px !important;
-  }
   .focus\:border-transparent\!:focus {
     border-color: transparent !important;
   }
@@ -3648,15 +3655,26 @@
   .focus-visible\:border-ring:focus-visible {
     border-color: var(--ring);
   }
+  .focus-visible\:border-transparent\!:focus-visible {
+    border-color: transparent !important;
+  }
   .focus-visible\:bg-secondary:focus-visible {
     background-color: var(--secondary);
   }
   .focus-visible\:text-card-foreground:focus-visible {
     color: var(--card-foreground);
   }
+  .focus-visible\:shadow-none\!:focus-visible {
+    --tw-shadow: 0 0 #0000 !important;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+  }
   .focus-visible\:ring-0:focus-visible {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .focus-visible\:ring-0\!:focus-visible {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor) !important;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
   }
   .focus-visible\:ring-3:focus-visible {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
@@ -3709,6 +3727,10 @@
   .focus-visible\:outline-none:focus-visible {
     --tw-outline-style: none;
     outline-style: none;
+  }
+  .focus-visible\:outline-none\!:focus-visible {
+    --tw-outline-style: none !important;
+    outline-style: none !important;
   }
   :is(.\*\:focus-visible\:relative > *):focus-visible {
     position: relative;
@@ -6179,27 +6201,11 @@
   .\[\&_input\[type\=number\]\]\:max-w-\[9\.5rem\] input[type=number] {
     max-width: 9.5rem;
   }
-  .\[\&_input\[type\=number\]\]\:max-w-none input[type=number] {
-    max-width: none;
-  }
-  .\[\&_input\[type\=number\]\]\:min-w-0 input[type=number] {
-    min-width: 0px;
-  }
   .\[\&_input\[type\=number\]\]\:appearance-none input[type=number] {
     appearance: none;
   }
   .\[\&_input\[type\=number\]\]\:rounded-\[6px\] input[type=number] {
     border-radius: 6px;
-  }
-  .\[\&_input\[type\=number\]\]\:rounded-none input[type=number] {
-    border-radius: 0;
-  }
-  .\[\&_input\[type\=number\]\]\:border-0 input[type=number] {
-    border-style: var(--tw-border-style);
-    border-width: 0px;
-  }
-  .\[\&_input\[type\=number\]\]\:bg-transparent input[type=number] {
-    background-color: transparent;
   }
   .\[\&_input\[type\=number\]\]\:px-\[0\.45rem\] input[type=number] {
     padding-inline: 0.45rem;
@@ -6207,34 +6213,17 @@
   .\[\&_input\[type\=number\]\]\:py-\[0\.4rem\] input[type=number] {
     padding-block: 0.4rem;
   }
-  .\[\&_input\[type\=number\]\]\:pr-\[0\.2rem\] input[type=number] {
-    padding-right: 0.2rem;
-  }
   .\[\&_input\[type\=number\]\]\:pr-\[1\.9rem\] input[type=number] {
     padding-right: 1.9rem;
   }
-  .\[\&_input\[type\=number\]\]\:pl-\[0\.45rem\] input[type=number] {
-    padding-left: 0.45rem;
-  }
-  .\[\&_input\[type\=number\]\]\:text-right input[type=number] {
-    text-align: right;
-  }
   .\[\&_input\[type\=number\]\]\:text-\[0\.84rem\] input[type=number] {
     font-size: 0.84rem;
-  }
-  .\[\&_input\[type\=number\]\]\:shadow-none input[type=number] {
-    --tw-shadow: 0 0 #0000;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .\[\&_input\[type\=number\]\:\:-webkit-inner-spin-button\]\:appearance-none input[type=number]::-webkit-inner-spin-button {
     appearance: none;
   }
   .\[\&_input\[type\=number\]\:\:-webkit-outer-spin-button\]\:appearance-none input[type=number]::-webkit-outer-spin-button {
     appearance: none;
-  }
-  .\[\&_input\[type\=number\]\:focus\]\:shadow-none input[type=number]:focus {
-    --tw-shadow: 0 0 #0000;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .\[\&_input\[type\=search\]\]\:h-\[2\.1rem\] input[type=search] {
     height: 2.1rem;

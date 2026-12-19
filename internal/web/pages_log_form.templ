@@ -296,29 +296,33 @@ templ LogFormPage(d logFormData) {
 							}
 							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
 								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Main story</span>
-								<div class="log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
-									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-										@input.Input(input.Props{ID: "time-to-finish-hours", Name: "time_to_finish_hours", Type: "number", Value:  logHours(log, "finish") , Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Main story hours"}})
-										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">hrs</span>
-									</div>
-									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-										@input.Input(input.Props{ID: "time-to-finish-minutes", Name: "time_to_finish_minutes", Type: "number", Value:  logMinutes(log, "finish") , Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Main story minutes"}})
-										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">mins</span>
-									</div>
-								</div>
+								@durationPair(durationPairProps{
+									HoursID: "time-to-finish-hours",
+									MinutesID: "time-to-finish-minutes",
+									HoursName: "time_to_finish_hours",
+									MinutesName: "time_to_finish_minutes",
+									HoursValue: logHours(log, "finish"),
+									MinutesValue: logMinutes(log, "finish"),
+									HoursAria: "Main story hours",
+									MinutesAria: "Main story minutes",
+									HoursUnit: "hrs",
+									MinutesUnit: "mins",
+								})
 							}
 							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
 								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Main + extras</span>
-								<div class="log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
-									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-										@input.Input(input.Props{ID: "time-to-extras-hours", Name: "time_to_extras_hours", Type: "number", Value:  logHours(log, "extras") , Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Main and extras hours"}})
-										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">hrs</span>
-									</div>
-									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-										@input.Input(input.Props{ID: "time-to-extras-minutes", Name: "time_to_extras_minutes", Type: "number", Value:  logMinutes(log, "extras") , Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Main and extras minutes"}})
-										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">mins</span>
-									</div>
-								</div>
+								@durationPair(durationPairProps{
+									HoursID: "time-to-extras-hours",
+									MinutesID: "time-to-extras-minutes",
+									HoursName: "time_to_extras_hours",
+									MinutesName: "time_to_extras_minutes",
+									HoursValue: logHours(log, "extras"),
+									MinutesValue: logMinutes(log, "extras"),
+									HoursAria: "Main and extras hours",
+									MinutesAria: "Main and extras minutes",
+									HoursUnit: "hrs",
+									MinutesUnit: "mins",
+								})
 							}
 
 							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
@@ -354,29 +358,33 @@ Brutal
 							}
 							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
 								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Mastered</span>
-								<div class="log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
-									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-										@input.Input(input.Props{ID: "time-to-master-hours", Name: "time_to_master_hours", Type: "number", Value:  logHours(log, "master") , Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Mastered hours"}})
-										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">hrs</span>
-									</div>
-									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-										@input.Input(input.Props{ID: "time-to-master-minutes", Name: "time_to_master_minutes", Type: "number", Value:  logMinutes(log, "master") , Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Mastered minutes"}})
-										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">mins</span>
-									</div>
-								</div>
+								@durationPair(durationPairProps{
+									HoursID: "time-to-master-hours",
+									MinutesID: "time-to-master-minutes",
+									HoursName: "time_to_master_hours",
+									MinutesName: "time_to_master_minutes",
+									HoursValue: logHours(log, "master"),
+									MinutesValue: logMinutes(log, "master"),
+									HoursAria: "Mastered hours",
+									MinutesAria: "Mastered minutes",
+									HoursUnit: "hrs",
+									MinutesUnit: "mins",
+								})
 							}
 							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
 								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Total playtime</span>
-								<div class="log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
-									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-										@input.Input(input.Props{ID: "playtime-hours", Name: "playtime_hours", Type: "number", Value:  logHours(log, "playtime") , Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Total playtime hours"}})
-										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">hrs</span>
-									</div>
-									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
-										@input.Input(input.Props{ID: "playtime-minutes", Name: "playtime_minutes", Type: "number", Value:  logMinutes(log, "playtime") , Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Total playtime minutes"}})
-										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">mins</span>
-									</div>
-								</div>
+								@durationPair(durationPairProps{
+									HoursID: "playtime-hours",
+									MinutesID: "playtime-minutes",
+									HoursName: "playtime_hours",
+									MinutesName: "playtime_minutes",
+									HoursValue: logHours(log, "playtime"),
+									MinutesValue: logMinutes(log, "playtime"),
+									HoursAria: "Total playtime hours",
+									MinutesAria: "Total playtime minutes",
+									HoursUnit: "hrs",
+									MinutesUnit: "mins",
+								})
 							}
 							@field.Field(field.Props{Class: "log-field log-sync-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 [&_.log-inline-check]:items-center [&_.log-inline-check]:text-[0.8rem] [&_.log-inline-check]:font-normal [&_.log-inline-check]:text-muted-foreground [&_.log-inline-check_input]:mt-0"}) {
 								@field.Label(field.LabelProps{Class: "check w-full log-inline-check m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1 m-0! items-center! text-[0.8rem]! font-normal! text-muted-foreground [&_input]:mt-0!"}) {@checkbox.Checkbox(checkbox.Props{Name: "sync_sessions", Value: "1", DefaultChecked: log != nil && log.SyncSessions}) Add playtime from sessions}

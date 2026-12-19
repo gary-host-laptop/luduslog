@@ -1035,16 +1035,18 @@ templ feedComposerForm(d feedComposerData) {
 
 		<fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="session" if !hasGame { hidden disabled }>
 			<span class="composer-field-label mb-[0.3rem] block text-[0.78rem] font-semibold">Time</span>
-			<div class="composer-time-pair grid grid-cols-2 gap-[0.45rem]">
-				@field.Label(field.LabelProps{Class: "composer-time-part w-full m-0! flex! min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"}) {
-					@input.Input(input.Props{Name: "playtime_hours", Type: "number", Placeholder: "0", Class: "w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none border-0! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! shadow-none! focus:border-transparent! focus:shadow-none! focus:outline-none! [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Hours"}})
-					<span class="composer-time-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground" aria-hidden="true">hours</span>
-				}
-				@field.Label(field.LabelProps{Class: "composer-time-part w-full m-0! flex! min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"}) {
-					@input.Input(input.Props{Name: "playtime_minutes", Type: "number", Placeholder: "0", Class: "w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none border-0! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! shadow-none! focus:border-transparent! focus:shadow-none! focus:outline-none! [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Minutes"}})
-					<span class="composer-time-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground" aria-hidden="true">minutes</span>
-				}
-			</div>
+			@durationPair(durationPairProps{
+				HoursName: "playtime_hours",
+				MinutesName: "playtime_minutes",
+				HoursPlaceholder: "0",
+				MinutesPlaceholder: "0",
+				HoursAria: "Hours",
+				MinutesAria: "Minutes",
+				HoursUnit: "hours",
+				MinutesUnit: "minutes",
+				Compact: true,
+				Class: "composer-time-pair max-w-none",
+			})
 			<input type="hidden" name="days" value={ d.Today } data-composer-day/>
 		</fieldset>
 

@@ -495,10 +495,16 @@ func TestFeedComposerPlayingTargetsHideShelfPill(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("feed status = %d", code)
 	}
-	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `data-slot="aspect-ratio"`, `h-auto!`, `data-slot="card"`, `class="composer-field-label`, `class="composer-time-unit`} {
+	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `data-slot="aspect-ratio"`, `h-auto!`, `data-slot="card"`, `class="composer-field-label`, `class="composer-time-unit log-duration-unit `, `class="log-duration-pair `, `focus-visible:ring-0!`} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}
+	}
+	if strings.Count(feed, "focus-visible:ring-0!") < 3 {
+		t.Errorf("composer embedded inputs missing focus-ring reset: count=%d", strings.Count(feed, "focus-visible:ring-0!"))
+	}
+	if strings.Contains(feed, "composer-time-part") {
+		t.Error("feed composer still uses the old split time boxes")
 	}
 	if strings.Contains(feed, `<span class="pill">Playing</span>`) {
 		t.Error("composer target still renders a redundant Playing pill")
