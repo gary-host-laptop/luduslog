@@ -1,5 +1,19 @@
 # Agent Guidelines
 
+## Build
+
+- UI components live in `components/` and `internal/web/` as
+  [shadcn-templ](https://shadcn-templ.com) `.templ` files. The generated
+  `*_templ.go` files and the built CSS/JS under `assets/` are committed so a
+  plain `go build ./...` works.
+- After changing `.templ` files or `assets/css/globals.css`, run `task build`
+  (or `go tool templ generate ./components ./internal/web && npm run build:css &&
+  go build -o luduslog ./cmd/luduslog`). `task css`, `task templ`, `task test`
+  are available too.
+- All page styling lives in Tailwind utilities and shadcn-templ components.
+  Theme tokens and base element styles are in `assets/css/globals.css`; do not
+  add a separate hand-written stylesheet.
+
 ## Local preview server
 
 - The local preview runs on `:8099`. After every code, template, or static asset

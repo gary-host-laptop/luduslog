@@ -38,7 +38,7 @@ func TestIssue78EditorAndQuickRatingStayIndependent(t *testing.T) {
 	}
 
 	_, editorBody := getBody(t, client, ts.URL+"/games/rating-sync/log?tab=logs")
-	if !strings.Contains(editorBody, `value="7" checked`) {
+	if !hasCheckedInput(editorBody, `value="7"`) {
 		t.Fatal("editor did not show the playthrough rating")
 	}
 	if !strings.Contains(editorBody, `name="primary_rating"`) {

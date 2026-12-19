@@ -265,6 +265,10 @@ func (s *Server) gamesIndex(w http.ResponseWriter, r *http.Request) {
 	if u != nil {
 		data.Friends, _ = s.st.Following(r.Context(), u.ID, 50, 0)
 	}
+	if s.isHTMX(r) {
+		s.renderFragment(w, "games", "games_layout", data)
+		return
+	}
 	s.render(w, r, "games", data)
 }
 
@@ -339,10 +343,7 @@ func (s *Server) gamePage(w http.ResponseWriter, r *http.Request) {
 	}
 	u := currentUser(r)
 	if g.Adult && (u == nil || !u.AdultOptIn) {
-		s.render(w, r, "adult_gate", struct {
-			Page
-			Game *models.Game
-		}{s.page(r, g.Title), g})
+		s.render(w, r, "adult_gate", adultGateData{Page: s.page(r, g.Title), Game: g})
 		return
 	}
 	g, err = s.st.GameDetail(r.Context(), g)
@@ -403,10 +404,7 @@ func (s *Server) gameRelated(w http.ResponseWriter, r *http.Request) {
 	}
 	u := currentUser(r)
 	if g.Adult && (u == nil || !u.AdultOptIn) {
-		s.render(w, r, "adult_gate", struct {
-			Page
-			Game *models.Game
-		}{s.page(r, g.Title), g})
+		s.render(w, r, "adult_gate", adultGateData{Page: s.page(r, g.Title), Game: g})
 		return
 	}
 	g, err = s.st.GameDetail(r.Context(), g)
@@ -441,12 +439,7 @@ func (s *Server) gameRelated(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.render(w, r, "game_related", struct {
-		Page
-		Game    *models.Game
-		Heading string
-		Games   []models.Game
-	}{s.page(r, heading+" · "+g.Title), g, heading, games})
+	s.render(w, r, "game_related", gameRelatedData{Page: s.page(r, heading+" · "+g.Title), Game: g, Heading: heading, Games: games})
 }
 
 type reviewsData struct {
@@ -577,10 +570,7 @@ func (s *Server) gameReviews(w http.ResponseWriter, r *http.Request) {
 	}
 	u := currentUser(r)
 	if g.Adult && (u == nil || !u.AdultOptIn) {
-		s.render(w, r, "adult_gate", struct {
-			Page
-			Game *models.Game
-		}{s.page(r, g.Title), g})
+		s.render(w, r, "adult_gate", adultGateData{Page: s.page(r, g.Title), Game: g})
 		return
 	}
 	tab := reviewTab(r.URL.Query().Get("tab"))

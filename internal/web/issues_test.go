@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -98,13 +99,13 @@ func TestEditionImportAndRelatedGames(t *testing.T) {
 		t.Error("Series should come before Remakes")
 	}
 	rel := relatedSection(body)
-	if !strings.Contains(rel, "<h3>Editions & extras</h3>") {
+	if !strings.Contains(rel, "Editions & extras") {
 		t.Error("editions should render inside the related section")
 	}
 	if !strings.Contains(rel, `role="tablist"`) || strings.Count(rel, `role="tab"`) != 3 {
 		t.Errorf("expected a tab per related group:\n%s", rel)
 	}
-	if strings.Count(rel, `role="tabpanel"`) != 3 || !strings.Contains(rel, `id="related-series"`) {
+	if strings.Count(rel, `role="tabpanel"`) != 3 || !strings.Contains(rel, `id="related-panel-series"`) {
 		t.Error("related groups should be tab panels")
 	}
 
@@ -318,7 +319,7 @@ func TestGamePageMetadataAndSeries(t *testing.T) {
 	mustSaveGame(t, st, &models.Game{IGDBID: -913, Slug: "franchise-one-2", Title: "Franchise One 2", Franchise: "Saga", Category: "main_game", ReleaseStatus: "released"})
 
 	_, body := getBody(t, http.DefaultClient, ts.URL+"/games/franchise-one")
-	if !strings.Contains(body, `<dt class="muted">Also known as</dt>`) || !strings.Contains(body, `<dd style="margin:0">F1, First One</dd>`) {
+	if !strings.Contains(body, `<dt class="text-muted-foreground">Also known as</dt>`) || !strings.Contains(body, `<dd class="m-0">F1, First One</dd>`) {
 		t.Error("alternate names are not rendered in the details card")
 	}
 	if !strings.Contains(body, "PC · March 4, 2021 · Europe · released") {
@@ -575,7 +576,7 @@ func TestSessionEditingDaysAndPrivacy(t *testing.T) {
 
 	// Overview keeps the calendar as a toggle and still marks play days.
 	_, page := getBody(t, http.DefaultClient, ts.URL+"/users/alice?view=calendar&month=2026-02")
-	if !strings.Contains(page, "calendar-day played") || !strings.Contains(page, "calendar-grid") {
+	if !strings.Contains(page, " played") || !strings.Contains(page, "calendar-grid") {
 		t.Error("activity calendar did not mark play days")
 	}
 	_, activityPage := getBody(t, client, ts.URL+"/users/alice?kind=sessions")
@@ -619,7 +620,7 @@ func TestLibraryAddEditRemoveWeb(t *testing.T) {
 		t.Fatalf("library edit = %+v", entry)
 	}
 	_, lib := getBody(t, client, ts.URL+"/library")
-	if !strings.Contains(lib, `action="/library"`) || !strings.Contains(lib, "Lib Game") || !strings.Contains(lib, `value="rented" selected`) {
+	if !strings.Contains(lib, `action="/library"`) || !strings.Contains(lib, "Lib Game") || !strings.Contains(lib, `name="ownership"`) || !strings.Contains(lib, `value="rented"`) || !strings.Contains(lib, `data-templ-value="rented"`) {
 		t.Fatal("library page does not expose editable rows")
 	}
 	post("/library/remove", url.Values{"_csrf": {sess.CSRF}, "game_id": {itoa(game.ID)}, "return_to": {"/games/lib-game"}})
@@ -856,7 +857,7 @@ func TestShelfViews(t *testing.T) {
 		if code != 200 || !strings.Contains(body, tc.want) || strings.Contains(body, tc.avoid) {
 			t.Errorf("%s shelf view = %d, missing %q or leaking %q", tc.status, code, tc.want, tc.avoid)
 		}
-		if strings.Count(body, `class="game-card"`) != 1 {
+		if strings.Count(body, `data-game-card`) != 1 {
 			t.Errorf("%s shelf view returned the wrong number of cards", tc.status)
 		}
 	}
@@ -918,10 +919,10 @@ func TestGamePageActionDialogs(t *testing.T) {
 	client, _ := authedClient(t, ts, st, alice)
 	_, page := getBody(t, client, ts.URL+"/games/dialog-game")
 	for _, want := range []string{
-		`data-dialog-open="game-list-dialog"`,
-		`data-dialog-open="game-library-dialog"`,
-		`<dialog class="game-action-dialog" id="game-list-dialog"`,
-		`<dialog class="game-action-dialog" id="game-library-dialog"`,
+		`data-templ-controls="game-list-dialog"`,
+		`data-templ-controls="game-library-dialog"`,
+		`data-slot="dialog-content"`,
+		`game-action-dialog`,
 		`name="list_id" value="` + itoa(list.ID) + `"`,
 		"Shelf",
 		"Public · 0 games",
@@ -937,20 +938,23 @@ func TestGamePageActionDialogs(t *testing.T) {
 			t.Errorf("game page still has legacy disclosure %q", unwanted)
 		}
 	}
-	if strings.Count(page, `class="btn btn-sm btn-block game-action-open"`) != 2 {
+	if strings.Count(page, `game-action-open`) != 2 {
 		t.Error("quick actions should be two buttons")
 	}
 	// The platform picker offers only platforms this game released on.
-	start := strings.Index(page, `id="game-library-dialog"`)
-	end := strings.Index(page[start:], "</dialog>")
-	if start < 0 || end < 0 {
-		t.Fatal("could not isolate the library dialog")
+	start := strings.Index(page, `aria-label="Platform"`)
+	if start < 0 {
+		t.Fatal("could not isolate the library platform picker")
+	}
+	end := strings.Index(page[start:], "</select>")
+	if end < 0 {
+		t.Fatal("could not isolate the library platform picker")
 	}
 	libraryDialog := page[start : start+end]
-	if !strings.Contains(libraryDialog, ">PC</option>") {
+	if !regexp.MustCompile(`(?s)>\s*PC\s*</option>`).MatchString(libraryDialog) {
 		t.Error("library dialog is missing the game's PC platform")
 	}
-	if strings.Contains(libraryDialog, ">Switch</option>") {
+	if regexp.MustCompile(`(?s)>\s*Switch\s*</option>`).MatchString(libraryDialog) {
 		t.Error("library dialog lists a platform the game was not released on")
 	}
 
@@ -1029,7 +1033,7 @@ func TestFriendsActivityCard(t *testing.T) {
 		t.Error("stranger appears in the friends activity card")
 	}
 	for _, name := range []string{">bob<", ">carol<", ">dave<"} {
-		if !strings.Contains(row(name), `class="avatar avatar-sm"`) {
+		if !strings.Contains(row(name), `avatar avatar-sm size-[26px]!`) {
 			t.Errorf("row for %s has no avatar", name)
 		}
 	}

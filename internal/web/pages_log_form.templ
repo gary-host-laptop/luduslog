@@ -1,0 +1,974 @@
+package web
+
+import (
+	"luduslog/components/field"
+	"luduslog/components/alert"
+	"luduslog/components/card"
+	"luduslog/components/badge"
+	"strings"
+
+	"luduslog/internal/models"
+	"luduslog/components/button"
+	"luduslog/components/buttongroup"
+	"luduslog/components/empty"
+	"luduslog/components/input"
+	selectcomp "luduslog/components/select"
+	"luduslog/components/textarea"
+	"luduslog/components/checkbox"
+	"luduslog/components/dialog"
+	"luduslog/components/tabs"
+)
+
+templ LogFormPage(d logFormData) {
+	@Layout(d.Page) {
+		{{ editing := d.Log != nil && d.Log.ID != 0 }}
+		{{ editorURL := "/games/" + d.Game.Slug + "/log?new=1" }}
+		if editing {
+			{{ editorURL = "/games/" + d.Game.Slug + "/log?log=" + itoa(d.Log.ID) }}
+		}
+		{{ tabURL := editorURL + "&tab=" + d.Tab }}
+		{{ log := d.Log }}
+		{{ status := d.DefaultStatus }}
+		if log != nil {
+			{{ status = log.Status }}
+		}
+		{{ statusLabel := playedStatusLabel(status) }}
+
+		<header class="log-editor-head mb-4 flex items-start justify-between gap-5 bg-background py-3 max-[860px]:flex-col">
+			<div class="log-editor-id flex min-w-0 items-start gap-4 max-[640px]:[&_h1]:text-[1.25rem]">
+				<a href={ templ.SafeURL("/games/" + d.Game.Slug) }><img class="log-editor-cover aspect-[3/4] w-[84px] rounded-[6px] object-cover max-[640px]:w-16" src={ logFormCover(d) } alt={ "Cover of " + d.Game.Title }/></a>
+				<div>
+					<div class="muted log-editor-crumb text-muted-foreground text-[0.82rem]"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>{ d.Game.Title }</a>
+						if d.Game.ReleaseYear != 0 {
+							<span> · { itoa(int64(d.Game.ReleaseYear)) }</span>
+						}
+						if d.LogCount > 0 {
+							<span> · { itoa(int64(d.LogCount)) } { plural(d.LogCount, "log", "logs") }</span>
+						}
+					</div>
+					<h1>
+						if editing {
+							if log.Name != "" {
+								{ log.Name }
+							} else {
+								<span>Edit log</span>
+							}
+						} else {
+							<span>Log { d.Game.Title }</span>
+						}
+					</h1>
+					<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+						@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ statusLabel }}
+						if d.GameStatus.Shelf != "" {
+							{{ shelfLabelStr := shelfLabel(d.GameStatus.Shelf) }}
+							if shelfLabelStr != statusLabel {
+								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ shelfLabelStr }}
+							}
+						}
+						if d.GameStatus.Played > 0 {
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Played { itoa(int64(d.GameStatus.Played)) }×}
+						}
+					</div>
+				</div>
+			</div>
+			<div class="log-editor-side flex flex-none flex-col items-end gap-[0.6rem] max-[860px]:w-full max-[860px]:items-stretch">
+				<div class="log-editor-actions flex flex-wrap items-center justify-end gap-2 max-[860px]:w-full max-[860px]:[&_.btn]:flex-auto max-[860px]:[&_.btn]:text-center">
+					<noscript>@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "game-strip-form"}) {Save game}</noscript>
+				</div>
+				<div class="game-strip flex flex-wrap items-end justify-end gap-x-5 gap-y-2 max-[860px]:justify-stretch [&_.shelf-trigger]:h-[2.2rem] [&_.shelf-trigger]:w-full [&_.shelf-trigger]:max-w-[9.5rem] [&_.shelf-trigger]:rounded-[6px] [&_.shelf-trigger]:px-[0.45rem] [&_.shelf-trigger]:py-[0.4rem] [&_.shelf-trigger]:pr-[1.9rem] [&_.shelf-trigger]:text-[0.84rem] [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-[9.5rem] [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-[6px] [&_input[type=number]]:px-[0.45rem] [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pr-[1.9rem] [&_input[type=number]]:text-[0.84rem] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+					<form class="game-strip-shelf grid min-w-0 gap-[0.3rem] max-[860px]:flex-auto" id="shelf-form" method="post" action={ templ.SafeURL("/games/" + d.Game.Slug + "/status") }>
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						<input type="hidden" name="return_to" value={ tabURL }/>
+						<span class="game-strip-label text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Shelf</span>
+						@shelfMenu("shelf", d.GameStatus.Shelf, "shelf-form")
+					</form>
+					<form class="game-strip-played flex min-w-0 items-end max-[860px]:flex-auto [&_.log-field]:flex-auto" id="game-strip-form" data-game-save method="post" action={ templ.SafeURL("/games/" + d.Game.Slug + "/game") }>
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						<input type="hidden" name="return_to" value={ tabURL }/>
+						@field.Field(field.Props{Class: "log-field game-strip-played-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 grid-cols-[1fr_auto] items-end [&>label]:col-start-1 [&>label]:row-start-1 [&_input[type=number]]:col-span-full [&_input[type=number]]:row-start-2"}) {
+							@field.Label(field.LabelProps{For: "played"}) {Times played}
+							<span class="game-save-status col-start-2 row-start-1 text-[0.72rem] leading-[1.2] text-muted-foreground empty:hidden [&.is-error]:text-destructive" data-game-save-status role="status" aria-live="polite"></span>
+							@input.Input(input.Props{ID: "played", Name: "played", Type: "number", Value:  itoa(int64(d.Played)) , Attributes: templ.Attributes{"step": "1", "min": "0", "max": "9999"}})
+						}
+					</form>
+				</div>
+			</div>
+		</header>
+
+		if d.Error != "" {
+			@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-destructive/50! text-destructive! *:text-destructive!"}) {
+				{ d.Error }
+			}
+		}
+		if d.LogCount >= 90 {
+			@alert.Alert(alert.Props{Class: "alert alert-warn mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-chart-3/50! text-chart-3!"}) {
+				This game has { itoa(int64(d.LogCount)) } of { itoa(int64(d.MaxLogs)) } possible logs. Delete older logs before creating more.
+			}
+		}
+
+		<nav class="log-chipbar mb-4 mt-0" aria-label={ "Logs for " + d.Game.Title }>
+			<div class="log-chips flex flex-wrap items-center gap-[0.35rem]">
+				for _, l := range d.Logs {
+					{{ active := log != nil && log.ID == l.ID }}
+					{{ label := l.Name }}
+					if label == "" {
+						{{ label = playedStatusLabel(l.Status) }}
+					}
+					<a class={ "log-chip inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground [&.active]:bg-primary/15! [&.active]:font-semibold! [&.active]:text-card-foreground!" + map[bool]string{true: " active bg-primary/15! font-semibold! text-card-foreground!", false: ""}[active] } href={ templ.SafeURL("/logs/" + itoa(l.ID) + "/edit?tab=" + queryEscape(d.Tab)) } if active { aria-current="page" } title={ label }>{ label }</a>
+				}
+				if d.IsNew {
+					<a class="log-chip active inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground [&.active]:bg-primary/15! [&.active]:font-semibold! [&.active]:text-card-foreground! bg-primary/15! font-semibold! text-card-foreground!" aria-current="page" href={ templ.SafeURL("/games/" + d.Game.Slug + "/log?new=1&tab=" + queryEscape(d.Tab)) }>{ map[bool]string{true: "New log", false: "Log 1"}[len(d.Logs) > 0] }</a>
+				}
+				if d.IsNew || d.LogCount >= d.MaxLogs {
+					<span class="log-chip log-chip-add is-disabled inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground [&.active]:bg-primary/15! [&.active]:font-semibold! [&.active]:text-card-foreground! cursor-pointer border-dashed border-border cursor-not-allowed opacity-55" aria-disabled="true" title={ map[bool]string{true: "Save this log before adding another", false: "This game already has the maximum number of logs"}[d.IsNew] }><i class="ph-light ph-plus icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i> Add log</span>
+				} else {
+					<a class="log-chip log-chip-add inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground [&.active]:bg-primary/15! [&.active]:font-semibold! [&.active]:text-card-foreground! cursor-pointer border-dashed border-border" href={ templ.SafeURL("/games/" + d.Game.Slug + "/log?new=1&tab=" + queryEscape(d.Tab)) } title="Add another log"><i class="ph-light ph-plus icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i> Add log</a>
+				}
+			</div>
+		</nav>
+
+		@tabs.Tabs(tabs.Props{ID: "log", Class: "log-editor block gap-0", DefaultValue: d.Tab, Attributes: templ.Attributes{"data-log-tabs": true, "data-unsaved-guard": true}}) {
+			@tabs.List(tabs.ListProps{Variant: tabs.VariantLine, Class: "log-tabs mb-[1.1rem] flex h-auto w-full items-center justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0 group-data-horizontal/tabs:h-auto", Attributes: templ.Attributes{"aria-label": "Log editor sections"}}) {
+				{{ logTabClass := "log-tab h-auto flex-none cursor-pointer whitespace-nowrap rounded-none border-0 border-b-2 border-transparent bg-transparent px-[0.9rem] py-[0.55rem] text-[0.9rem] font-semibold text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:border-primary aria-selected:bg-transparent aria-selected:text-foreground data-active:bg-transparent data-active:text-foreground data-active:shadow-none after:hidden" }}
+				@tabs.Trigger(tabs.TriggerProps{Value: "logs", Class: logTabClass, Attributes: templ.Attributes{"data-log-tab": "logs"}}) {Log}
+				@tabs.Trigger(tabs.TriggerProps{Value: "journal", Class: logTabClass, Attributes: templ.Attributes{"data-log-tab": "journal"}}) {Journal}
+				@tabs.Trigger(tabs.TriggerProps{Value: "review", Class: logTabClass, Attributes: templ.Attributes{"data-log-tab": "review"}}) {Review}
+				@tabs.Trigger(tabs.TriggerProps{Value: "library", Class: logTabClass, Attributes: templ.Attributes{"data-log-tab": "library"}}) {Library}
+			}
+
+			<form id="log-panel-logs" class="log-panel grid gap-5" role="tabpanel" data-log-panel="logs" data-slot="tabs-content" data-templ-value="logs" aria-labelledby="log-tab-logs" method="post" action={ templ.SafeURL(d.Action) }>
+				<input type="hidden" name="_csrf" value={ d.CSRF }/>
+				<input type="hidden" name="return_to" value={ tabURL }/>
+				<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><div><h2>Log</h2><span class="muted text-muted-foreground">
+					if editing {
+						<span>Edit this particular log</span>
+					} else {
+						<span>Details for this playthrough</span>
+					}
+				</span></div></div>
+				@card.Card(card.Props{Class: "log-sheet log-sheet-card grid [&_form]:grid [&_form]:gap-[0.85rem] rounded-[10px] border border-border bg-card px-[1.4rem] py-[1.25rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&_.log-band]:p-0", Attributes: templ.Attributes{"data-slot": "card"}}) {
+					@card.Content(card.ContentProps{Class: "contents px-0"}) {
+					<section class="log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0">
+						{{ rating := d.Rating }}
+						<div class="log-fields log-rating-playthrough grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem] grid-cols-4! gap-x-[0.6rem]! gap-y-[0.55rem]! max-[640px]:grid-cols-2! [&_.log-field>label]:text-[0.68rem] [&_select]:min-w-0 [&_.log-sync-field]:col-start-3 max-[640px]:[&_.log-sync-field]:col-auto [&_.field-hint]:text-[0.7rem] [&_.field-hint]:leading-[1.25]">
+							@field.Field(field.Props{Class: "log-field log-title-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 col-span-2 [&_input]:w-[min(100%,calc(50%+0.3rem+12rem))] [&_input]:max-w-none"}) {
+								@field.Label(field.LabelProps{For: "log-name"}) {Log title}
+								@input.Input(input.Props{ID: "log-name", Name: "name", Type: "text", Value:  logName(log) , Placeholder: "Optional playthrough name", Attributes: templ.Attributes{"maxlength": "200"}})
+							}
+
+							@field.Field(field.Props{Class: "log-field log-rating-main grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 gap-[0.55rem] [&_.log-band-head_h2]:text-[0.68rem] [&_.log-band-head_h2]:font-bold [&_.log-band-head_h2]:uppercase [&_.log-band-head_h2]:tracking-[0.04em] [&_.log-band-head_h2]:text-muted-foreground"}) {
+								<div class="log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0"><h2>Rating</h2></div>
+								<div class="log-rating-row flex flex-wrap items-center gap-x-5 gap-y-[0.6rem] max-[640px]:items-start">
+									<div class="log-rating flex items-center gap-[0.6rem] [&_.quick-rate]:w-[140px] [&_.quick-rate]:flex-[0_0_140px] max-[640px]:[&_.quick-rate]:w-full max-[640px]:[&_.quick-rate]:max-w-[210px] max-[640px]:[&_.quick-rate]:flex-basis-full [&_.quick-rate-value]:ml-[0.1rem] [&_.quick-rate-value]:text-[0.78rem]">
+										<fieldset class="quick-rate log-rate m-0 flex w-[140px] max-w-full min-w-0 flex-[0_0_140px] flex-row-reverse justify-end border-0 p-0 [container-type:inline-size] [&_legend]:mb-[0.15rem] [&_input]:absolute [&_input]:size-0 [&_input]:opacity-0 [&_.quick-half]:m-0 [&_.quick-half]:block [&_.quick-half]:h-[20cqw] [&_.quick-half]:w-auto [&_.quick-half]:flex-1 [&_.quick-half]:cursor-pointer [&_.quick-half]:overflow-hidden [&_.quick-half]:text-border [&_.quick-half_.ph-star]:block [&_.quick-half_.ph-star]:size-[20cqw] [&_.quick-half_.ph-star]:text-[20cqw] [&_.quick-half_.ph-star]:leading-none [&_.quick-half.right_.ph-star]:-ml-[10cqw] [&_label:hover_.ph-star]:text-[var(--warn)] [&_label:hover~label_.ph-star]:text-[var(--warn)] [&_input:checked~label_.ph-star]:text-[var(--warn)] [&_input:focus-visible+.quick-half]:rounded-[2px] [&_input:focus-visible+.quick-half]:outline [&_input:focus-visible+.quick-half]:outline-2 [&_input:focus-visible+.quick-half]:outline-offset-1 [&_input:focus-visible+.quick-half]:outline-primary [&_.quick-half.dropping_.ph-star]:opacity-35">
+											<legend class="sr-only">
+												if d.StarScale == 10 {
+													<span>Rating out of 10 points</span>
+												} else {
+													<span>Rating out of 5 stars</span>
+												}
+											</legend>
+											for star := 5; star >= 1; star-- {
+												{{ full := star * 2 }}
+												{{ half := full - 1 }}
+												@input.Input(input.Props{ID:  "log-r" + itoa(int64(full)) , Name: "rating", Type: "radio", Value:  itoa(int64(full)) , Attributes: templ.Attributes{"checked":  rating == float64(full) }})
+												@field.Label(field.LabelProps{Class: "quick-half right m-0 block h-[20cqw] w-auto flex-1 cursor-pointer overflow-hidden text-border [&_.ph-star]:block [&_.ph-star]:size-[20cqw] [&_.ph-star]:text-[20cqw] [&_.ph-star]:leading-none [&:hover_.ph-star]:text-[var(--warn)] [&:hover~&_.ph-star]:text-[var(--warn)] [input:checked~&_.ph-star]:text-[var(--warn)] [input:focus-visible+&]:rounded-[2px] [input:focus-visible+&]:outline [input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-1 [input:focus-visible+&]:outline-primary", For:  "log-r" + itoa(int64(full)) , Attributes: templ.Attributes{"title":  quickRateTitle(float64(full), d.StarScale) }}) {<i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{ quickRateOutOf(float64(full), d.StarScale) }</span>}
+												@input.Input(input.Props{ID:  "log-r" + itoa(int64(half)) , Name: "rating", Type: "radio", Value:  itoa(int64(half)) , Attributes: templ.Attributes{"checked":  rating == float64(half) }})
+												@field.Label(field.LabelProps{Class: "quick-half m-0 block h-[20cqw] w-auto flex-1 cursor-pointer overflow-hidden text-border [&_.ph-star]:block [&_.ph-star]:size-[20cqw] [&_.ph-star]:text-[20cqw] [&_.ph-star]:leading-none [&:hover_.ph-star]:text-[var(--warn)] [&:hover~&_.ph-star]:text-[var(--warn)] [input:checked~&_.ph-star]:text-[var(--warn)] [input:focus-visible+&]:rounded-[2px] [input:focus-visible+&]:outline [input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-1 [input:focus-visible+&]:outline-primary", For:  "log-r" + itoa(int64(half)) , Attributes: templ.Attributes{"title":  quickRateTitle(float64(half), d.StarScale) }}) {<i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{ quickRateOutOf(float64(half), d.StarScale) }</span>}
+											}
+										</fieldset>
+										@field.Label(field.LabelProps{Class: "log-rating-clear relative inline-grid size-[26px] cursor-pointer place-items-center rounded-full border border-border bg-secondary p-0 text-muted-foreground hover:border-muted-foreground hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-primary [&_.icon]:text-[0.8rem] [&_.ph-x]:text-[0.8rem] [&_.ph-x]:leading-none [&_input]:absolute [&_input]:size-0 [&_input]:opacity-0", Attributes: templ.Attributes{"title": "Clear rating"}}) {@input.Input(input.Props{Name: "rating", Type: "radio", Value: "0", Attributes: templ.Attributes{"checked":  rating == 0 }})<i class="ph-light ph-x" aria-hidden="true"></i><span class="sr-only">No rating</span>}
+										<span class="quick-rate-value whitespace-nowrap text-[0.72rem] tabular-nums text-muted-foreground" data-quick-rate-value data-scale={ itoa(int64(d.StarScale)) }>
+											if rating > 0 {
+												{ quickRateTitle(rating, d.StarScale) }
+											} else {
+												<span>—</span>
+											}
+										</span>
+									</div>
+								</div>
+								@field.Label(field.LabelProps{Class: "check w-full log-inline-check m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1 m-0! items-center! text-[0.8rem]! font-normal! text-muted-foreground [&_input]:mt-0!"}) {@checkbox.Checkbox(checkbox.Props{Name: "primary_rating", Value: "1", DefaultChecked: log != nil && log.PrimaryRating}) Use as game rating}
+								<input type="hidden" name="primary_rating" value="0"/>
+							}
+
+							@field.Field(field.Props{Class: "log-field log-toggle-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground" aria-hidden="true">&nbsp;</span>
+								<div class="log-toggle-row flex flex-wrap gap-[0.4rem]">
+									@field.Label(field.LabelProps{Class: "log-toggle relative m-0 inline-flex cursor-pointer items-center gap-[0.35rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.35rem] text-[0.82rem] font-semibold text-muted-foreground hover:border-muted-foreground hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-card-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary [&_input]:absolute [&_input]:size-px [&_input]:opacity-0"}) {@checkbox.Checkbox(checkbox.Props{Name: "replay", Value: "1", DefaultChecked: log != nil && log.Replay}) Replay}
+									@field.Label(field.LabelProps{Class: "log-toggle relative m-0 inline-flex cursor-pointer items-center gap-[0.35rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.35rem] text-[0.82rem] font-semibold text-muted-foreground hover:border-muted-foreground hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-card-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary [&_input]:absolute [&_input]:size-px [&_input]:opacity-0"}) {@checkbox.Checkbox(checkbox.Props{Name: "mastered", Value: "1", DefaultChecked: log != nil && log.Mastered}) Mastered}
+								</div>
+							}
+
+							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@field.Label(field.LabelProps{For: "status"}) {Played status}
+																@selectcomp.Select(selectcomp.Props{ID: ("status") + "-select", Name: "status", DefaultValue: status}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "status", Class: "w-full"}) {
+										@selectcomp.Value(selectcomp.ValueProps{DefaultLabel: playedStatusLabel(status)})
+									}
+									@selectcomp.Content() {
+
+									for _, s := range playedStatuses() {
+										@selectcomp.Item(selectcomp.ItemProps{Value: s}) {
+{ playedStatusLabel(s) }
+}
+									}
+
+									}
+								}
+							}
+							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@field.Label(field.LabelProps{For: "edition_game_id"}) {Edition}
+																{{ selDefault11 := "" }}
+								if log != nil {
+									{{ selDefault11 = ptrItoa(log.EditionGameID) }}
+								}
+								@selectcomp.Select(selectcomp.Props{ID: ("edition_game_id") + "-select", Name: "edition_game_id", DefaultValue: selDefault11}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "edition_game_id", Class: "w-full"}) {
+										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+—
+}
+									for _, g := range d.Game.Editions {
+										@selectcomp.Item(selectcomp.ItemProps{Value: itoa(g.ID)}) {
+@escapedText(editionLabel(&g))
+}
+									}
+
+									}
+								}
+							}
+							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@field.Label(field.LabelProps{For: "started_at"}) {Started on}
+								@input.Input(input.Props{ID: "started_at", Name: "started_at", Type: "date", Value:  logStarted(log) })
+							}
+							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@field.Label(field.LabelProps{For: "finished_at"}) {Finished on}
+								@input.Input(input.Props{ID: "finished_at", Name: "finished_at", Type: "date", Value:  logFinished(log) })
+							}
+
+							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@field.Label(field.LabelProps{For: "platform_id"}) {Release platform}
+																{{ selDefault10 := "" }}
+								if log != nil {
+									{{ selDefault10 = ptrItoa(log.PlatformID) }}
+								}
+								@selectcomp.Select(selectcomp.Props{ID: ("platform_id") + "-select", Name: "platform_id", DefaultValue: selDefault10}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "platform_id", Class: "w-full"}) {
+										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+—
+}
+									for _, p := range d.Platforms {
+										@selectcomp.Item(selectcomp.ItemProps{Value: itoa(p.ID)}) {
+{ p.Name }
+}
+									}
+
+									}
+								}
+							}
+							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@field.Label(field.LabelProps{For: "played_on_id"}) {Played on}
+																{{ selDefault9 := "" }}
+								if log != nil {
+									{{ selDefault9 = ptrItoa(log.PlayedOnID) }}
+								}
+								@selectcomp.Select(selectcomp.Props{ID: ("played_on_id") + "-select", Name: "played_on_id", DefaultValue: selDefault9}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "played_on_id", Class: "w-full"}) {
+										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+—
+}
+									for _, p := range d.PlayedOnPlatforms {
+										@selectcomp.Item(selectcomp.ItemProps{Value: itoa(p.ID)}) {
+{ p.Name }
+}
+									}
+
+									}
+								}
+							}
+							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
+								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Main story</span>
+								<div class="log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+										@input.Input(input.Props{ID: "time-to-finish-hours", Name: "time_to_finish_hours", Type: "number", Value:  logHours(log, "finish") , Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Main story hours"}})
+										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">hrs</span>
+									</div>
+									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+										@input.Input(input.Props{ID: "time-to-finish-minutes", Name: "time_to_finish_minutes", Type: "number", Value:  logMinutes(log, "finish") , Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Main story minutes"}})
+										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">mins</span>
+									</div>
+								</div>
+							}
+							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
+								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Main + extras</span>
+								<div class="log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+										@input.Input(input.Props{ID: "time-to-extras-hours", Name: "time_to_extras_hours", Type: "number", Value:  logHours(log, "extras") , Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Main and extras hours"}})
+										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">hrs</span>
+									</div>
+									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+										@input.Input(input.Props{ID: "time-to-extras-minutes", Name: "time_to_extras_minutes", Type: "number", Value:  logMinutes(log, "extras") , Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Main and extras minutes"}})
+										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">mins</span>
+									</div>
+								</div>
+							}
+
+							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@field.Label(field.LabelProps{For: "language"}) {Language}
+								@input.Input(input.Props{ID: "language", Name: "language", Type: "text", Value:  logLanguage(log) , Placeholder: "English", Attributes: templ.Attributes{"list": "language-options"}})
+								<datalist id="language-options"><option value="English"></option><option value="Japanese"></option><option value="French"></option><option value="German"></option><option value="Spanish"></option><option value="Portuguese"></option><option value="Italian"></option><option value="Korean"></option><option value="Chinese"></option></datalist>
+							}
+							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@field.Label(field.LabelProps{For: "difficulty"}) {Difficulty}
+																{{ diff := "" }}
+								if log != nil {
+								{{ diff = log.Difficulty }}
+								}
+								@selectcomp.Select(selectcomp.Props{ID: ("difficulty") + "-select", Name: "difficulty", DefaultValue: diff}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "difficulty", Class: "w-full"}) {
+										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+									}
+									@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+—
+}@selectcomp.Item(selectcomp.ItemProps{Value: "easy"}) {
+Easy
+}@selectcomp.Item(selectcomp.ItemProps{Value: "normal"}) {
+Normal
+}@selectcomp.Item(selectcomp.ItemProps{Value: "hard"}) {
+Hard
+}@selectcomp.Item(selectcomp.ItemProps{Value: "brutal"}) {
+Brutal
+}
+
+									}
+								}
+							}
+							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
+								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Mastered</span>
+								<div class="log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+										@input.Input(input.Props{ID: "time-to-master-hours", Name: "time_to_master_hours", Type: "number", Value:  logHours(log, "master") , Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Mastered hours"}})
+										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">hrs</span>
+									</div>
+									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+										@input.Input(input.Props{ID: "time-to-master-minutes", Name: "time_to_master_minutes", Type: "number", Value:  logMinutes(log, "master") , Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Mastered minutes"}})
+										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">mins</span>
+									</div>
+								</div>
+							}
+							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
+								<span class="log-field-label m-0 text-[0.72rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Total playtime</span>
+								<div class="log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+										@input.Input(input.Props{ID: "playtime-hours", Name: "playtime_hours", Type: "number", Value:  logHours(log, "playtime") , Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Total playtime hours"}})
+										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">hrs</span>
+									</div>
+									<div class="log-duration-part flex min-w-0 items-center [&+&]:border-l [&+&]:border-border [&_input[type=number]]:h-[2.2rem] [&_input[type=number]]:w-full [&_input[type=number]]:max-w-none [&_input[type=number]]:min-w-0 [&_input[type=number]]:appearance-none [&_input[type=number]]:rounded-none [&_input[type=number]]:border-0 [&_input[type=number]]:bg-transparent [&_input[type=number]]:py-[0.4rem] [&_input[type=number]]:pl-[0.45rem] [&_input[type=number]]:pr-[0.2rem] [&_input[type=number]]:text-right [&_input[type=number]]:text-[0.84rem] [&_input[type=number]]:shadow-none [&_input[type=number]:focus]:shadow-none [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:appearance-none">
+										@input.Input(input.Props{ID: "playtime-minutes", Name: "playtime_minutes", Type: "number", Value:  logMinutes(log, "playtime") , Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Total playtime minutes"}})
+										<span class="log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground" aria-hidden="true">mins</span>
+									</div>
+								</div>
+							}
+							@field.Field(field.Props{Class: "log-field log-sync-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 [&_.log-inline-check]:items-center [&_.log-inline-check]:text-[0.8rem] [&_.log-inline-check]:font-normal [&_.log-inline-check]:text-muted-foreground [&_.log-inline-check_input]:mt-0"}) {
+								@field.Label(field.LabelProps{Class: "check w-full log-inline-check m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1 m-0! items-center! text-[0.8rem]! font-normal! text-muted-foreground [&_input]:mt-0!"}) {@checkbox.Checkbox(checkbox.Props{Name: "sync_sessions", Value: "1", DefaultChecked: log != nil && log.SyncSessions}) Add playtime from sessions}
+							}
+						</div>
+					</section>
+					}
+				}
+				@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
+					if editing {
+						@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save log}
+						@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"formaction":  templ.SafeURL("/logs/" + itoa(log.ID) + "/delete") , "formmethod": "post", "data-unsaved-ignore": true, "onclick": "return confirm('Delete this log and its review?')"}}) {Delete log}
+					} else {
+						@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Create log}
+					}
+				}
+			</form>
+
+			<section class="log-panel grid gap-5" role="tabpanel" data-log-panel="journal" data-slot="tabs-content" data-templ-value="journal" id="log-panel-journal" aria-labelledby="log-tab-journal">
+				if editing {
+					<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><div><h2>Journal</h2><span class="muted text-muted-foreground">Sessions for this log · { hoursFmt(log.Playtime) } total</span></div></div>
+					<div class="log-journal-grid grid grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] items-start gap-5 max-[860px]:grid-cols-1">
+												@card.Card(card.Props{Class: "card journal-calendar flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 px-4! py-[0.9rem]! [&_.section-head]:mb-3 [&_.calendar-day]:w-full", Attributes: templ.Attributes{"data-journal-calendar": "", "data-journal-days": joinStrings(d.JournalDays, ","), "data-initial-day": d.JournalDay, "data-min-year": itoa(int64(d.JournalStartYear)), "data-max-year": itoa(int64(d.JournalEndYear))}}) {
+								@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {@card.Title() {<h2>Calendar</h2>}}
+							<div class="journal-calendar-nav flex flex-wrap items-center gap-[0.4rem] [&_select]:h-[2.2rem] [&_select]:max-w-[9rem] [&_.btn]:h-[2.2rem]">
+								@field.Label(field.LabelProps{Class: "sr-only w-px", For: "journal-month"}) {Month}
+																@selectcomp.Select(selectcomp.Props{ID: ("journal-month") + "-select", DefaultValue: itoa(int64(d.JournalMonth))}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "journal-month", Class: "w-full", Attributes: templ.Attributes{"data-calendar-month": true}}) {
+										@selectcomp.Value(selectcomp.ValueProps{DefaultLabel: monthName(d.JournalMonth)})
+									}
+									@selectcomp.Content() {
+
+									for m := 1; m <= 12; m++ {
+										@selectcomp.Item(selectcomp.ItemProps{Value: itoa(int64(m))}) {
+{ monthName(m) }
+}
+									}
+
+									}
+								}
+								@field.Label(field.LabelProps{Class: "sr-only w-px", For: "journal-year"}) {Year}
+																@selectcomp.Select(selectcomp.Props{ID: ("journal-year") + "-select", DefaultValue: itoa(int64(d.JournalYear))}) {
+									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "journal-year", Class: "w-full", Attributes: templ.Attributes{"data-calendar-year": true}}) {
+										@selectcomp.Value(selectcomp.ValueProps{DefaultLabel: itoa(int64(d.JournalYear))})
+									}
+									@selectcomp.Content() {
+
+									for _, year := range seq(d.JournalStartYear, d.JournalEndYear) {
+										@selectcomp.Item(selectcomp.ItemProps{Value: itoa(int64(year))}) {
+{ itoa(int64(year)) }
+}
+									}
+
+									}
+								}
+								@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: templ.Attributes{"data-calendar-prev": true, "aria-label": "Previous month"}}) {←}
+								@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: templ.Attributes{"data-calendar-next": true, "aria-label": "Next month"}}) {→}
+							</div>
+							<div class="calendar-grid mt1 grid grid-cols-7 gap-[0.3rem] mt-[0.6rem]" data-calendar-grid>
+								<span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Mon</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Tue</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Wed</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Thu</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Fri</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Sat</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Sun</span>
+								if d.JournalCalendar != nil {
+									for _, week := range d.JournalCalendar.Weeks {
+										for _, day := range week {
+											if day.InMonth {
+												@button.Button(button.Props{Class:  calendarDayClass(day, d.JournalDay) , Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-day":  day.Date , "title": templ.KV("Played this day", day.Played)}}) { { itoa(int64(day.Day)) }}
+											} else {
+												<span class="calendar-day out flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary"></span>
+											}
+										}
+									}
+								}
+							</div>
+							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+								Highlighted days have sessions for this log.
+							}
+						}
+													@card.Card(card.Props{Class: "card journal-session-panel flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 px-4! py-[0.9rem]! [&_.section-head]:mb-3", Attributes: templ.Attributes{"data-journal-session-panel": ""}}) {
+								@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {@card.Title() {<h2>Session</h2>}}
+							<div class="journal-session-choices mb-[0.6rem] mt-[0.35rem]" data-journal-choices hidden>
+								<span class="muted text-muted-foreground">Sessions on this day:</span>
+								<div class="journal-session-choice-list my-[0.4rem] flex flex-wrap gap-[0.4rem]" data-journal-choice-list></div>
+							</div>
+							<div class="journal-session-status mt-[0.35rem] min-h-4 text-[0.75rem] text-muted-foreground [&.is-error]:text-destructive" data-journal-status role="status" aria-live="polite"></div>
+
+							<div data-journal-forms>
+								<div class="journal-session-entry [&+&]:mt-4" data-session-entry data-session-create data-session-days="" data-session-summary="">
+									<form class="stack journal-session-form grid gap-[0.9rem]" data-unsaved-ignore method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/sessions") }>
+										<input type="hidden" name="_csrf" value={ d.CSRF }/>
+										<input type="hidden" name="return_to" value={ "/logs/" + itoa(log.ID) + "/edit?tab=journal" }/>
+										@field.Field(field.Props{}) {
+											@field.Label(field.LabelProps{For: "journal-note"}) {What happened?}@textarea.Textarea(textarea.Props{ID: "journal-note", Name: "note", Placeholder: "Beat the third boss, found the hidden path…", Rows: 3})
+										}
+										<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+											@field.Field(field.Props{}) {
+												@field.Label(field.LabelProps{For: "journal-playtime"}) {Hours}@input.Input(input.Props{ID: "journal-playtime", Name: "playtime", Type: "number", Placeholder: "1.5", Attributes: templ.Attributes{"step": "0.1", "min": "0"}})
+											}
+											@field.Field(field.Props{}) {
+												@field.Label(field.LabelProps{For: "journal-privacy"}) {Note privacy}
+												@selectcomp.Select(selectcomp.Props{ID: ("journal-privacy") + "-select", Name: "privacy", DefaultValue: "friends"}) {
+													@selectcomp.Trigger(selectcomp.TriggerProps{ID: "journal-privacy", Class: "w-full"}) {
+														@selectcomp.Value(selectcomp.ValueProps{DefaultLabel: "Friends"})
+													}
+													@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: "friends"}) {
+Friends
+}@selectcomp.Item(selectcomp.ItemProps{Value: "everyone"}) {
+Everyone
+}@selectcomp.Item(selectcomp.ItemProps{Value: "none"}) {
+Private
+}
+													}
+												}
+											}
+										</div>
+										<input type="hidden" name="days" value=""/>
+										@field.Field(field.Props{}) {
+											@field.Label(field.LabelProps{For: "journal-tags"}) {Tags <span class="muted text-muted-foreground">(up to 8, comma separated)</span>}@input.Input(input.Props{ID: "journal-tags", Name: "tags", Type: "text", Placeholder: "boss, co-op, stream"})
+										}
+										@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Add session}
+									</form>
+									<form class="journal-session-delete" data-session-delete method="post" action="#" hidden>
+										<input type="hidden" name="_csrf" value={ d.CSRF }/>
+										<input type="hidden" name="return_to" value={ "/logs/" + itoa(log.ID) + "/edit?tab=journal" }/>
+										@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete session}
+									</form>
+								</div>
+								for _, sess := range d.Sessions {
+									<div class="journal-session-entry [&+&]:mt-4" data-session-entry data-session-id={ itoa(sess.ID) } data-session-days={ joinStrings(sess.Days, ",") } data-session-summary={ sessionSummary(sess) } hidden>
+										<form class="stack journal-session-form grid gap-[0.9rem]" data-unsaved-ignore method="post" action={ templ.SafeURL("/sessions/" + itoa(sess.ID) + "/edit") }>
+											<input type="hidden" name="_csrf" value={ d.CSRF }/>
+											<input type="hidden" name="return_to" value={ "/logs/" + itoa(log.ID) + "/edit?tab=journal" }/>
+											@field.Field(field.Props{}) {
+												@field.Label(field.LabelProps{For:  "note-" + itoa(sess.ID) }) {What happened?}@textarea.Textarea(textarea.Props{ID:  "note-" + itoa(sess.ID) , Name: "note", Rows: 3}) {
+{ sess.Note }
+}
+											}
+											<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+												@field.Field(field.Props{}) {
+													@field.Label(field.LabelProps{For:  "playtime-" + itoa(sess.ID) }) {Hours}@input.Input(input.Props{ID:  "playtime-" + itoa(sess.ID) , Name: "playtime", Type: "number", Value:  formatFloat(sess.Playtime) , Attributes: templ.Attributes{"step": "0.1", "min": "0"}})
+												}
+												@field.Field(field.Props{}) {
+													@field.Label(field.LabelProps{For:  "privacy-" + itoa(sess.ID) }) {Note privacy}
+													@selectcomp.Select(selectcomp.Props{ID: ("privacy-" + itoa(sess.ID)) + "-select", Name: "privacy", DefaultValue: sess.NotePrivacy}) {
+														@selectcomp.Trigger(selectcomp.TriggerProps{ID: "privacy-" + itoa(sess.ID), Class: "w-full"}) {
+															@selectcomp.Value()
+														}
+														@selectcomp.Content() {
+
+													@selectcomp.Item(selectcomp.ItemProps{Value: "everyone"}) {
+Everyone
+}
+													@selectcomp.Item(selectcomp.ItemProps{Value: "friends"}) {
+Friends
+}
+													@selectcomp.Item(selectcomp.ItemProps{Value: "none"}) {
+Private
+}
+
+														}
+													}
+												}
+											</div>
+											if len(sess.Days) > 0 {
+												for _, day := range sess.Days {
+													<input type="hidden" name="days" value={ day }/>
+												}
+											} else {
+												<input type="hidden" name="days" value={ d.JournalDay }/>
+											}
+											@field.Field(field.Props{}) {
+												@field.Label(field.LabelProps{For:  "tags-" + itoa(sess.ID) }) {Tags <span class="muted text-muted-foreground">(up to 8, comma separated)</span>}@input.Input(input.Props{ID:  "tags-" + itoa(sess.ID) , Name: "tags", Type: "text", Value:  joinStrings(sess.Tags, ", ") })
+											}
+											@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save session}
+										</form>
+										<form method="post" action={ templ.SafeURL("/sessions/" + itoa(sess.ID) + "/delete") } class="mt1 mt-[0.6rem]">
+											<input type="hidden" name="_csrf" value={ d.CSRF }/>
+											<input type="hidden" name="return_to" value={ "/logs/" + itoa(log.ID) + "/edit?tab=journal" }/>
+											@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete session}
+										</form>
+									</div>
+								}
+							</div>
+							@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: templ.Attributes{"data-journal-add-another": true, "hidden": true}}) {Add another session}
+						}
+					</div>
+				} else {
+					@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+						@empty.Header() {
+							@empty.Title() {Save the log first}
+							@empty.Description() {The journal starts once this log exists.}
+						}
+					}
+				}
+			</section>
+
+			<section class="log-panel grid gap-5" role="tabpanel" data-log-panel="library" data-slot="tabs-content" data-templ-value="library" id="log-panel-library" aria-labelledby="log-tab-library">
+				<div class="log-sheet grid [&_form]:grid [&_form]:gap-[0.85rem]">
+					<section class="log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0">
+						<div class="log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0"><h2>Collection</h2></div>
+						<p class="muted text-muted-foreground">Your copy of the game, separate from any playthrough.</p>
+						if d.Library != nil {
+							<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ d.Library.Ownership }}
+								if d.Library.Platform != "" {
+									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ d.Library.Platform }}
+								}
+								if d.Library.Storefront != "" {
+									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ d.Library.Storefront }}
+								}
+								if d.Library.Edition != "" {
+									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ d.Library.Edition }}
+								}
+							</div>
+						}
+						<form method="post" action="/library">
+							<input type="hidden" name="_csrf" value={ d.CSRF }/>
+							<input type="hidden" name="game_id" value={ itoa(d.Game.ID) }/>
+							<input type="hidden" name="return_to" value={ libraryReturnTo(editing, log, d.Game.Slug) }/>
+							<div class="log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]">
+								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+									@field.Label(field.LabelProps{For: "lib-platform"}) {Platform}
+																		{{ selDefault3 := "" }}
+									if d.Library != nil {
+										{{ selDefault3 = ptrItoa(d.Library.PlatformID) }}
+									}
+									@selectcomp.Select(selectcomp.Props{ID: ("lib-platform") + "-select", Name: "platform_id", DefaultValue: selDefault3}) {
+										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "lib-platform", Class: "w-full"}) {
+											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+										}
+										@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+—
+}
+										for _, p := range d.PlayedOnPlatforms {
+											@selectcomp.Item(selectcomp.ItemProps{Value: itoa(p.ID)}) {
+{ p.Name }
+}
+										}
+
+										}
+									}
+								}
+								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+									@field.Label(field.LabelProps{For: "lib-ownership"}) {Ownership}
+																		{{ own := "" }}
+									if d.Library != nil {
+									{{ own = d.Library.Ownership }}
+									}
+									@selectcomp.Select(selectcomp.Props{ID: ("lib-ownership") + "-select", Name: "ownership", DefaultValue: own}) {
+										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "lib-ownership", Class: "w-full"}) {
+											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+										}
+										@selectcomp.Content() {
+@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
+—
+}@selectcomp.Item(selectcomp.ItemProps{Value: "owned"}) {
+Owned
+}@selectcomp.Item(selectcomp.ItemProps{Value: "digital"}) {
+Digital
+}@selectcomp.Item(selectcomp.ItemProps{Value: "physical"}) {
+Physical
+}@selectcomp.Item(selectcomp.ItemProps{Value: "rented"}) {
+Rented
+}@selectcomp.Item(selectcomp.ItemProps{Value: "borrowed"}) {
+Borrowed
+}@selectcomp.Item(selectcomp.ItemProps{Value: "subscription"}) {
+Subscription
+}@selectcomp.Item(selectcomp.ItemProps{Value: "emulated"}) {
+Emulated
+}
+
+										}
+									}
+								}
+								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+									@field.Label(field.LabelProps{For: "lib-storefront"}) {Storefront}
+									@input.Input(input.Props{ID: "lib-storefront", Name: "storefront", Type: "text", Value:  libraryStorefront(d.Library) , Placeholder: "Steam, Itch, retail…"})
+								}
+								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+									@field.Label(field.LabelProps{For: "lib-edition"}) {Owned edition}
+									@input.Input(input.Props{ID: "lib-edition", Name: "edition", Type: "text", Value:  libraryEdition(d.Library) , Placeholder: "Deluxe Edition"})
+									@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+										Your copy's edition label, if different from the catalog edition.
+									}
+								}
+							</div>
+							<div class="log-band-actions flex flex-wrap items-center gap-[0.6rem]">@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save library entry}</div>
+						</form>
+						if d.Library != nil {
+							<form class="log-remove-form mt-[0.6rem]" method="post" action="/library/remove">
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+								<input type="hidden" name="game_id" value={ itoa(d.Game.ID) }/>
+								<input type="hidden" name="return_to" value={ libraryRemoveReturnTo(editing, log) }/>
+								@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Remove from library}
+							</form>
+						}
+					</section>
+
+					<section class="log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0">
+						<div class="log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0"><h2>Custom cover</h2></div>
+						<form method="post" action={ templ.SafeURL("/logs/" + coverLogID(editing, log) + "/cover") }>
+							<input type="hidden" name="_csrf" value={ d.CSRF }/>
+							<div class="log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]">
+								@field.Field(field.Props{Class: "log-field log-field-wide grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0 col-span-full"}) {
+									@field.Label(field.LabelProps{For: "cover_url"}) {Image URL}
+									@input.Input(input.Props{ID: "cover_url", Name: "cover_url", Type: "url", Value:  d.Cover , Placeholder: "https://…"})
+									@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+										Applies to this game across your profile. Leave empty to use the catalog cover.
+									}
+								}
+							</div>
+							<div class="log-band-actions flex flex-wrap items-center gap-[0.6rem]">@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit, Disabled:  !editing }) {Save cover}</div>
+						</form>
+					</section>
+
+					<section class="log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0">
+						<div class="log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0"><h2>Add to list</h2></div>
+						if len(d.Lists) > 0 {
+							<form method="post" action={ templ.SafeURL("/games/" + d.Game.Slug + "/lists") }>
+								<input type="hidden" name="_csrf" value={ d.CSRF }/>
+								{{ listReturn := "" }}
+								if editing {
+									{{ listReturn = "/logs/" + itoa(log.ID) + "/edit?tab=library" }}
+								}
+								<input type="hidden" name="return_to" value={ listReturn }/>
+								<div class="log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]">
+									@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+										@field.Label(field.LabelProps{For: "list_id"}) {List}
+																				{{ selDefault1 := "" }}
+										if len(d.Lists) > 0 {
+											{{ selDefault1 = itoa((d.Lists[0]).ID) }}
+										}
+										@selectcomp.Select(selectcomp.Props{ID: ("list_id") + "-select", Name: "list_id", DefaultValue: selDefault1}) {
+											@selectcomp.Trigger(selectcomp.TriggerProps{ID: "list_id", Class: "w-full"}) {
+												@selectcomp.Value(selectcomp.ValueProps{DefaultLabel: firstListTitle(d.Lists)})
+											}
+											@selectcomp.Content() {
+
+											for _, l := range d.Lists {
+												@selectcomp.Item(selectcomp.ItemProps{Value: itoa(l.ID)}) {
+{ l.Title }
+}
+											}
+
+											}
+										}
+									}
+									@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+										@field.Label(field.LabelProps{For: "list-note"}) {Note <span class="muted text-muted-foreground">(optional)</span>}
+										@input.Input(input.Props{ID: "list-note", Name: "note", Type: "text"})
+									}
+								</div>
+								<div class="log-band-actions flex flex-wrap items-center gap-[0.6rem]">@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Add game to list}</div>
+							</form>
+						} else {
+							<p class="muted text-muted-foreground">You don't have any lists yet. <a href="/lists/new">Create one</a>.</p>
+						}
+					</section>
+
+					<section class="log-band log-danger grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0 rounded-[10px] bg-[color-mix(in_srgb,var(--destructive)_5%,transparent)] px-4">
+						<div class="log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0"><h2>Delete all data</h2></div>
+						<p class="muted text-muted-foreground">Deletes every log, review, play session, library entry, cover and status you have for { d.Game.Title }. This cannot be undone.</p>
+						if editing {
+							<div class="log-band-actions flex flex-wrap items-center gap-[0.6rem]">
+								<form method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/delete-all") } onsubmit={ templ.JSUnsafeFuncCall("return confirm('Delete every log and library entry for " + jsEscape(d.Game.Title) + "? This cannot be undone.')") }>
+									<input type="hidden" name="_csrf" value={ d.CSRF }/>
+									@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete all data for this game}
+																	</form>
+								</div>
+							}
+													</section>
+						</div>
+						</section>
+
+					<section class="log-panel grid gap-5" role="tabpanel" data-log-panel="review" data-slot="tabs-content" data-templ-value="review" id="log-panel-review" aria-labelledby="log-tab-review">
+				if editing {
+					<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><div><h2>Review</h2><span class="muted text-muted-foreground">This review belongs to this playthrough. The log title above stays independent.</span></div></div>
+										@card.Card(card.Props{Class: "log-review-form card grid gap-4 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+						@card.Content(card.ContentProps{Class: "px-0"}) {
+						<form class="grid gap-4" id="review-form" method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/review") }>
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						<input type="hidden" name="return_to" value={ tabURL }/>
+						@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@field.Label(field.LabelProps{For: "review_title"}) {Review title <span class="muted text-muted-foreground">(optional)</span>}
+							@input.Input(input.Props{ID: "review_title", Name: "review_title", Type: "text", Value:  log.ReviewTitle , Placeholder:  d.Game.Title , Attributes: templ.Attributes{"maxlength": "200"}})
+							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+								Shown on the review and in the highlighted review widget.
+							}
+						}
+						@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-[0.72rem] [&>label]:font-bold [&>label]:uppercase [&>label]:tracking-[0.04em] [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@field.Label(field.LabelProps{For: "review"}) {Body <span class="muted text-muted-foreground">(Markdown)</span>}
+							@textarea.Textarea(textarea.Props{ID: "review", Name: "review", Placeholder: "What did you think?", Rows: 10}) {
+{ log.Review }
+}
+							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+								Leave empty to keep this as a private log entry. Markdown: **bold**, *italic*, lists, quotes, links.
+							}
+						}
+						<div class="log-inline-options flex flex-wrap gap-x-5 gap-y-[0.6rem]">
+							@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "spoiler", Value: "1", DefaultChecked: log.Spoiler}) Contains spoilers}
+							@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "draft", Value: "1", DefaultChecked: log.Draft}) Save as draft}
+						</div>
+						<div class="log-save-row flex flex-wrap items-center gap-3">
+							@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save review}
+							if log.Review != "" && !log.Draft {
+								@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: reviewPath(log)}) {View review}
+							}
+							if log.Review != "" {
+								@button.Button(button.Props{Class: "linklike log-chip-delete gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary text-[0.8rem] text-destructive", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"name": "clear", "value": "1", "onclick": "return confirm('Clear this review? Your playthrough stays.')"}}) {Clear review}
+							}
+						</div>
+											</form>
+						}
+						}
+					} else {
+						@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+						@empty.Header() {
+							@empty.Title() {Save the log first}
+							@empty.Description() {A review belongs to a playthrough, so create the log before writing one.}
+						}
+											}
+					}
+				</section>
+			}
+
+			@dialog.Dialog(dialog.Props{ID: "unsaved-dialog"}) {
+@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog unsaved-dialog relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2 w-[min(420px,calc(100vw-2rem))] [&_h2]:mb-2 [&_h2]:pr-0 [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:leading-[1.45] [&_.dialog-actions]:justify-end", Attributes: templ.Attributes{"lit": "unsaved-dialog-title"}}) {
+			<h2 id="unsaved-dialog-title">Unsaved changes</h2>
+			<p class="muted text-muted-foreground" data-unsaved-message>You have unsaved changes in this log. Save them before leaving, or discard them.</p>
+			<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">
+				@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-unsaved-stay": true}}) {Keep editing}
+									@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-unsaved-leave": true}}) {Leave without saving}
+				</div>
+			}
+			}
+
+			@dialog.Dialog(dialog.Props{ID: "session-day-dialog"}) {
+@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog session-dialog relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2 w-[min(480px,calc(100vw-2rem))] [&_h2]:mb-2 [&_h2]:pr-0 [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:leading-[1.45] [&_.dialog-actions]:justify-end", Attributes: templ.Attributes{"lit": "session-day-dialog-title"}}) {
+			<h2 id="session-day-dialog-title">Unsaved session changes</h2>
+			<p class="muted text-muted-foreground">Save this session before switching days, or discard the changes.</p>
+			<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">
+				@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-stay": true}}) {Keep editing}
+				@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-discard": true}}) {Discard changes}
+				@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-save-switch": true}}) {Save &amp; switch}
+			</div>
+		}
+}
+	}
+}
+
+func logFormCover(d logFormData) string {
+	if d.Cover != "" {
+		return d.Cover
+	}
+	return coverURL(d.Game)
+}
+
+func logName(l *models.Log) string {
+	if l == nil {
+		return ""
+	}
+	return l.Name
+}
+
+func editionLabel(g *models.Game) string {
+	if g.EditionName != "" {
+		return g.EditionName
+	}
+	return g.Title
+}
+
+func logStarted(l *models.Log) string {
+	if l == nil {
+		return ""
+	}
+	return l.StartedAt
+}
+
+func logFinished(l *models.Log) string {
+	if l == nil {
+		return ""
+	}
+	return l.FinishedAt
+}
+
+func logHours(l *models.Log, field string) string {
+	if l == nil {
+		return ""
+	}
+	var h float64
+	switch field {
+	case "finish":
+		h = l.TimeToFinish
+	case "extras":
+		h = l.TimeToExtras
+	case "master":
+		h = l.TimeToMaster
+	default:
+		h = l.Playtime
+	}
+	return itoa(int64(durationHours(h)))
+}
+
+func logMinutes(l *models.Log, field string) string {
+	if l == nil {
+		return ""
+	}
+	var h float64
+	switch field {
+	case "finish":
+		h = l.TimeToFinish
+	case "extras":
+		h = l.TimeToExtras
+	case "master":
+		h = l.TimeToMaster
+	default:
+		h = l.Playtime
+	}
+	return itoa(int64(durationMinutes(h)))
+}
+
+func logLanguage(l *models.Log) string {
+	if l == nil {
+		return ""
+	}
+	return l.Language
+}
+
+func monthName(m int) string {
+	names := []string{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}
+	if m < 1 || m > 12 {
+		return ""
+	}
+	return names[m-1]
+}
+
+func calendarDayClass(day calendarDay, selected string) string {
+	cls := "calendar-day"
+	if day.Played {
+		cls += " played"
+	}
+	if day.Date == selected {
+		cls += " selected"
+	}
+	return cls
+}
+
+func sessionSummary(sess models.Session) string {
+	s := hoursFmt(sess.Playtime)
+	if sess.Note != "" {
+		s += " · " + sess.Note
+	}
+	return s
+}
+
+func libraryReturnTo(editing bool, log *models.Log, slug string) string {
+	if editing {
+		return "/logs/" + itoa(log.ID) + "/edit?tab=library"
+	}
+	return "/games/" + slug + "/log?new=1&tab=library"
+}
+
+func libraryRemoveReturnTo(editing bool, log *models.Log) string {
+	if editing {
+		return "/logs/" + itoa(log.ID) + "/edit?tab=library"
+	}
+	return ""
+}
+
+func libraryStorefront(l *models.LibraryEntry) string {
+	if l == nil {
+		return ""
+	}
+	return l.Storefront
+}
+
+func libraryEdition(l *models.LibraryEntry) string {
+	if l == nil {
+		return ""
+	}
+	return l.Edition
+}
+
+func coverLogID(editing bool, log *models.Log) string {
+	if editing {
+		return itoa(log.ID)
+	}
+	return "0"
+}
+
+func jsEscape(s string) string {
+	s = strings.ReplaceAll(s, "\\", "\\\\")
+	s = strings.ReplaceAll(s, "'", "\\'")
+	s = strings.ReplaceAll(s, "\n", "\\n")
+	return s
+}

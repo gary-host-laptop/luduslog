@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"testing"
 
@@ -36,12 +35,12 @@ func TestIssue74CanonicalPostInteractions(t *testing.T) {
 		t.Fatalf("post backfill = %+v, %v", post, err)
 	}
 	postPath := "/posts/" + itoa(post.ID)
-	for _, want := range []string{`class="post-actions"`, `action="` + postPath + `/like"`, `action="` + postPath + `/boost"`, `href="` + postPath + `#comments"`, "/report?target_type=post&target_id=" + itoa(post.ID)} {
+	for _, want := range []string{`data-post-actions`, `action="` + postPath + `/like"`, `action="` + postPath + `/boost"`, `href="` + postPath + `#comments"`, "/report?target_type=post&amp;target_id=" + itoa(post.ID)} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}
 	}
-	for _, want := range []string{`class="linklike post-reply"`, `<i class="ph-light ph-arrow-left icon"`} {
+	for _, want := range []string{`class="linklike post-reply`, `<i class="ph-light ph-arrow-left icon`} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed reply action missing %q", want)
 		}
@@ -134,17 +133,17 @@ func TestBoostPreviewShowsRatingContext(t *testing.T) {
 	}
 	for _, want := range []string{
 		"boosted a post",
-		`class="timeline-item timeline-boost`,
-		`class="timeline-copy"`,
+		`data-timeline-item="boost"`,
+		`data-timeline-copy`,
 		`rated <a href="/games/celeste">Celeste</a>`,
 		`aria-label="4 out of 5"`,
-		`class="timeline-card timeline-activity"`,
+		`data-timeline-card="activity"`,
 	} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("boost preview missing %q", want)
 		}
 	}
-	for _, unwanted := range []string{`class="timeline-card timeline-boost"`, `class="log-head post-preview-meta"`, "View post →"} {
+	for _, unwanted := range []string{`data-timeline-card="boost"`, `class="log-head post-preview-meta"`, "View post →"} {
 		if strings.Contains(feed, unwanted) {
 			t.Errorf("boost preview still contains %q", unwanted)
 		}
@@ -189,9 +188,9 @@ func TestBoostedReviewShowsPreviewNotWholeReview(t *testing.T) {
 		t.Fatalf("feed status = %d", code)
 	}
 	for _, want := range []string{
-		`class="timeline-item timeline-boost`,
-		`class="timeline-card timeline-review"`,
-		`class="prose review-preview"`,
+		`data-timeline-item="boost"`,
+		`data-timeline-card="review"`,
+		`class="prose review-preview `,
 		"The opening scene sets the tone.",
 	} {
 		if !strings.Contains(feed, want) {
@@ -218,7 +217,7 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			name:      "review",
 			postKind:  "review",
 			action:    `reviewed <a href="/games/mirror-game">Mirror Game</a>`,
-			cardClass: `class="timeline-card timeline-review"`,
+			cardClass: `data-timeline-card="review"`,
 			content:   "A mirrored review",
 			filter:    "reviews",
 			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
@@ -234,7 +233,7 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			name:      "log",
 			postKind:  "log",
 			action:    `completed <a href="/games/mirror-game">Mirror Game</a>`,
-			cardClass: `class="timeline-card timeline-review timeline-log"`,
+			cardClass: `data-timeline-card="log"`,
 			content:   "Mirror Game",
 			filter:    "logs",
 			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
@@ -247,7 +246,7 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			name:      "session",
 			postKind:  "session",
 			action:    "played a session",
-			cardClass: `class="timeline-card timeline-session"`,
+			cardClass: `data-timeline-card="session"`,
 			content:   "A session note for the mirror test",
 			filter:    "sessions",
 			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
@@ -266,7 +265,7 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			name:      "shelf",
 			postKind:  "shelf",
 			action:    `started playing <a href="/games/mirror-game">Mirror Game</a>`,
-			cardClass: `class="timeline-card timeline-activity"`,
+			cardClass: `data-timeline-card="activity"`,
 			content:   "A summary used by every mirrored activity.",
 			unwanted:  "playing:1",
 			filter:    "shelves",
@@ -280,7 +279,7 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			name:      "like",
 			postKind:  "like",
 			action:    `liked <a href="/games/mirror-game">Mirror Game</a>`,
-			cardClass: `class="timeline-card timeline-activity"`,
+			cardClass: `data-timeline-card="activity"`,
 			content:   "A summary used by every mirrored activity.",
 			filter:    "social",
 			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
@@ -293,7 +292,7 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			name:      "rating",
 			postKind:  "rating",
 			action:    `rated <a href="/games/mirror-game">Mirror Game</a>`,
-			cardClass: `class="timeline-card timeline-activity"`,
+			cardClass: `data-timeline-card="activity"`,
 			content:   "A summary used by every mirrored activity.",
 			filter:    "social",
 			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
@@ -306,7 +305,7 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			name:      "list",
 			postKind:  "list",
 			action:    `added <a href="/games/mirror-game">Mirror Game</a> to <a href="/users/mirrorauthor/lists/mirror-list">Mirror List</a>`,
-			cardClass: `class="timeline-card timeline-activity"`,
+			cardClass: `data-timeline-card="activity"`,
 			content:   "A summary used by every mirrored activity.",
 			filter:    "lists",
 			setup: func(t *testing.T, ctx context.Context, st *store.Store, author *models.User, game *models.Game) {
@@ -353,27 +352,29 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			}
 			for _, want := range []string{
 				"boosted a post",
-				`class="timeline-item timeline-boost`,
-				`class="timeline-boost-card"`,
-				"timeline-byline-compact",
+				`data-timeline-item="boost"`,
+				`data-timeline-boost`,
+				`data-timeline-compact`,
 			} {
 				if !strings.Contains(feed, want) {
 					t.Errorf("boost wrapper missing %q", want)
 				}
 			}
-			cardStart := strings.Index(feed, `class="timeline-boost-card"`)
+			cardStart := strings.Index(feed, `data-timeline-boost`)
 			if cardStart < 0 {
 				t.Fatal("boost card wrapper not found")
 			}
 			// The boosted row also renders post actions below the boost card.
 			rest := feed[cardStart:]
 			boostItemEnd := strings.Index(rest, `</article>`)
-			if boostItemEnd < 0 { boostItemEnd = len(rest) }
+			if boostItemEnd < 0 {
+				boostItemEnd = len(rest)
+			}
 			card := rest[:boostItemEnd]
 			if strings.Contains(card, "@"+author.Username) {
 				t.Error("boosted card shows the author handle; compact byline should omit it")
 			}
-			if !strings.Contains(card, "timeline-byline-compact") {
+			if !strings.Contains(card, `data-timeline-compact`) {
 				t.Error("boosted card should use the compact byline")
 			}
 			if got := strings.Count(feed, tc.action); got != 2 {
@@ -396,7 +397,7 @@ func TestBoostedFeedRowsMirrorOriginalRows(t *testing.T) {
 			if code != http.StatusOK {
 				t.Fatalf("filtered feed status = %d", code)
 			}
-			if !strings.Contains(filtered, "boosted a post") || !strings.Contains(filtered, `class="timeline-boost-card"`) {
+			if !strings.Contains(filtered, "boosted a post") || !strings.Contains(filtered, `data-timeline-boost`) {
 				t.Errorf("boosted %s missing from the %s filter", tc.postKind, tc.filter)
 			}
 			if got := strings.Count(filtered, tc.action); got != 2 {
@@ -448,10 +449,22 @@ func TestActivityFeedShowsGameCovers(t *testing.T) {
 			t.Errorf("feed missing %q", want)
 		}
 	}
-	if got := strings.Count(feed, `class="game-cover"`); got < 4 {
+	if got := strings.Count(feed, `data-timeline-cover`); got < 4 {
 		t.Errorf("activity covers = %d, want at least 4", got)
 	}
-	for _, want := range []string{`/games/cover-game`, "Cover Game", "Cover list", `class="timeline-activity-summary"`, "A cover-game description for the activity feed."} {
+	if got := strings.Count(feed, `class="aspect-[3/4] h-auto min-h-full w-[104px]`); got < 4 {
+		t.Errorf("activity covers with reserved aspect ratio = %d, want at least 4", got)
+	}
+	if strings.Contains(feed, "after:mix-blend-darken") || strings.Contains(feed, "after:mix-blend-lighten") {
+		t.Error("timeline avatars still emit blend-mode overlays")
+	}
+	if !strings.Contains(feed, `class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border"`) {
+		t.Error("timeline header border does not span the full toolbar row")
+	}
+	if strings.Contains(feed, `class="flex gap-1 overflow-x-auto border-b border-border" aria-label="Feed scope"`) {
+		t.Error("feed scope border is clipped to the tab group instead of spanning the toolbar")
+	}
+	for _, want := range []string{`/games/cover-game`, "Cover Game", "Cover list", `data-timeline-summary`, "A cover-game description for the activity feed."} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}
@@ -482,7 +495,7 @@ func TestFeedComposerPlayingTargetsHideShelfPill(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("feed status = %d", code)
 	}
-	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `<span class="composer-field-label">Title</span>`, `<span class="composer-field-label">Time</span>`, `<span class="composer-time-unit" aria-hidden="true">hours</span>`, `<span class="composer-time-unit" aria-hidden="true">minutes</span>`} {
+	for _, want := range []string{"Playing now", `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `data-slot="aspect-ratio"`, `h-auto!`, `data-slot="card"`, `class="composer-field-label`, `class="composer-time-unit`} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}
@@ -655,34 +668,25 @@ func TestTimelineReviewNamesGameAndUsesDescriptionStyle(t *testing.T) {
 	if got := strings.Count(feed, "Review Activity Game"); got != 1 {
 		t.Errorf("game title appears %d times in the feed, want 1", got)
 	}
-	if !strings.Contains(feed, `class="prose review-preview"`) {
+	if !strings.Contains(feed, `class="prose review-preview `) {
 		t.Error("review preview missing")
 	}
-	if !strings.Contains(feed, `class="timeline-review-title"`) {
+	if !strings.Contains(feed, `data-timeline-review-title`) {
 		t.Error("review title row missing")
 	}
-	if !strings.Contains(feed, `<span class="timeline-review-rating"><div`) {
+	if !strings.Contains(feed, `data-timeline-review-rating`) {
 		t.Error("review rating is not in the title row")
 	}
 	if !strings.Contains(feed, `aria-label="4.5 out of 5"`) {
 		t.Error("review rating misses its star label")
 	}
 
-	css, err := os.ReadFile("static/style.css")
-	if err != nil {
-		t.Fatal(err)
-	}
 	for _, want := range []string{
-		".timeline-review-title {",
-		"justify-content: space-between;",
-		".timeline-review-rating {",
-		".timeline-review .review-preview {",
-		"font-size: .82rem;",
-		"line-height: 1.4;",
-		"-webkit-line-clamp: 4;",
+		`data-timeline-review-title`,
+		`[&_.review-preview:not(.has-spoiler)]:line-clamp-4`,
 	} {
-		if !strings.Contains(string(css), want) {
-			t.Errorf("review preview CSS missing %q", want)
+		if !strings.Contains(feed, want) {
+			t.Errorf("review preview layout missing %q", want)
 		}
 	}
 }

@@ -38,7 +38,7 @@ func TestGamePagePolish(t *testing.T) {
 
 	// Executable artifacts and case-insensitive duplicates never reach the
 	// public metadata card.
-	if !strings.Contains(body, `<dd style="margin:0">`) || !strings.Contains(body, "Black Ops") || !strings.Contains(body, "F1") {
+	if !strings.Contains(body, `<dd class="m-0">`) || !strings.Contains(body, "Black Ops") || !strings.Contains(body, "F1") {
 		t.Error("filtered alternate names are missing")
 	}
 	if strings.Contains(body, "Black Ops, black ops") || strings.Contains(body, "F1, F1") {
@@ -50,10 +50,10 @@ func TestGamePagePolish(t *testing.T) {
 
 	// The edit control moved from Details to the title row and is permission
 	// gated.
-	if !strings.Contains(body, `class="icon-btn game-edit-link"`) || !strings.Contains(body, `href="/games/polished-game/edit"`) {
+	if !strings.Contains(body, `icon-btn game-edit-link`) || !strings.Contains(body, `href="/games/polished-game/edit"`) {
 		t.Error("edit icon missing from the title row")
 	}
-	titleRow := body[strings.Index(body, `class="game-title-row"`):strings.Index(body, `class="game-hero"`)]
+	titleRow := body[strings.Index(body, `class="game-title-row`):strings.Index(body, `class="game-hero`)]
 	if !strings.Contains(titleRow, "game-edit-link") {
 		t.Error("edit icon is outside the title row")
 	}
@@ -71,8 +71,8 @@ func TestGamePagePolish(t *testing.T) {
 
 	// Like control is a circular icon above the stars and its count lives in
 	// the stat strip next to wishlist.
-	top := strings.Index(body, `class="library-card-top"`)
-	rating := strings.Index(body, `class="game-user-rating"`)
+	top := strings.Index(body, `class="library-card-top`)
+	rating := strings.Index(body, `class="game-user-rating`)
 	if top < 0 || rating < 0 || top > rating {
 		t.Error("like control is not above the rating row")
 	}
@@ -91,12 +91,12 @@ func TestGamePagePolish(t *testing.T) {
 	// Related See all lives in the tab bar with the active tab's target, while
 	// the group-head link remains for no-JS users.
 	related := relatedSection(body)
-	tabbarStart := strings.Index(related, `class="related-tabbar"`)
+	tabbarStart := strings.Index(related, `class="related-tabbar`)
 	if tabbarStart < 0 {
 		t.Fatal("related tab bar missing")
 	}
 	seeAll := strings.Index(related[tabbarStart:], "data-related-see-all")
-	groupHead := strings.Index(related[tabbarStart:], `class="related-group-head"`)
+	groupHead := strings.Index(related[tabbarStart:], `class="related-group-head`)
 	if seeAll < 0 || groupHead < 0 || seeAll > groupHead {
 		t.Error("tab bar See all link is missing or outside the tab bar")
 	}
@@ -111,7 +111,7 @@ func TestGamePagePolish(t *testing.T) {
 	}
 
 	// Larger time-to-beat layout hooks remain present.
-	for _, want := range []string{`class="time-block"`, "ph-flag-checkered", "ph-compass", "ph-trophy", ">5h 30m<", ">15h<"} {
+	for _, want := range []string{`class="time-block`, "ph-flag-checkered", "ph-compass", "ph-trophy", ">5h 30m<", ">15h<"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("time-to-beat layout missing %q", want)
 		}

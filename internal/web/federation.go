@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"luduslog/internal/federation"
+	"luduslog/internal/markdown"
 	"luduslog/internal/models"
 	"luduslog/internal/store"
 )
@@ -997,4 +998,4 @@ func absoluteURL(base, path string) string {
 	return strings.TrimSuffix(base, "/") + "/" + strings.TrimPrefix(path, "/")
 }
 
-func markdownHTML(s string) string { return string(md(s)) }
+func markdownHTML(s string) string { return markdown.Render(s) }

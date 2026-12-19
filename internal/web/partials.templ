@@ -1,0 +1,1199 @@
+package web
+
+import (
+	"luduslog/components/dropdownmenu"
+	"luduslog/components/collapsible"
+	"luduslog/components/field"
+	"luduslog/components/badge"
+	"luduslog/components/card"
+	"luduslog/components/pagination"
+	"luduslog/internal/models"
+	"luduslog/components/aspectratio"
+	"luduslog/components/button"
+	"luduslog/components/input"
+	"luduslog/components/textarea"
+	"luduslog/components/checkbox"
+	"luduslog/components/dialog"
+	"luduslog/components/linktabs"
+	"luduslog/components/hovercard"
+)
+
+func starsMarkup(value float64, scale int) string {
+	if value <= 0 {
+		return ""
+	}
+	return string(starsHTML(value, scale))
+}
+
+type shelfOptionDef struct {
+	Value string
+	Label string
+	Icon  string
+	On    bool
+}
+
+func shelfOptions(current string) []shelfOptionDef {
+	return []shelfOptionDef{
+		{"", "Not on a shelf", "ph-x", current == ""},
+		{"playing", "Playing", "ph-play", current == "playing"},
+		{"played", "Played", "ph-check-circle", current == "played"},
+		{"backlog", "Backlog", "ph-stack", current == "backlog"},
+		{"wishlist", "Wishlist", "ph-heart", current == "wishlist"},
+	}
+}
+
+templ shelfMenu(name, current, formID string) {
+	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
+		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
+		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "shelf-menu " + shelfClass(current) + " shelf-trigger flex w-full cursor-pointer items-center gap-[0.4rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.38rem] text-[0.78rem] leading-[1.2] text-card-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-shelf-menu": true})}) {
+			<i class={ "ph-light " + shelfIcon(current) + " shelf-icon flex-none text-[0.95rem] text-muted-foreground" } aria-hidden="true"></i>
+			<span class="shelf-trigger-label truncate">{ shelfLabel(current) }</span>
+			<i class="ph-light ph-caret-down shelf-caret ml-auto text-[0.8rem] text-muted-foreground transition-transform aria-expanded:rotate-180" aria-hidden="true"></i>
+		}
+		@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignStart, SideOffset: 6, Class: "shelf-menu-list min-w-0"}) {
+			for _, o := range shelfOptions(current) {
+				@dropdownmenu.Item(dropdownmenu.ItemProps{Class: menuItemClass("shelf-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On]), Attributes: templ.Attributes{"data-menu-submit": true}}) {
+						@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Form: formID, Class: "flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-inherit", Attributes: templ.Attributes{"name": name, "value": o.Value, "aria-current": map[bool]string{true: "true", false: "false"}[o.On]}}) {
+						<i class={ "ph-light " + o.Icon + " shelf-option-icon w-4 flex-none text-center text-[0.95rem] " + map[bool]string{true: "text-primary", false: "text-muted-foreground"}[o.On] } aria-hidden="true"></i>
+						<span>{ o.Label }</span>
+						if o.On {
+							<i class="ph-light ph-check shelf-option-check ml-auto text-primary" aria-hidden="true"></i>
+						}
+					}
+				}
+			}
+		}
+		<noscript>
+			<div class="flex flex-wrap gap-1">
+				for _, o := range shelfOptions(current) {
+					@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "shelf-option flex items-center gap-2 rounded-[6px] border border-border bg-secondary px-[0.55rem] py-[0.45rem] text-[0.8rem] leading-[1.2] text-card-foreground" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On], Attributes: templ.Attributes{"name": name, "value": o.Value, "aria-current": map[bool]string{true: "true", false: "false"}[o.On]}}) { { o.Label } }
+				}
+			</div>
+		</noscript>
+	}
+}
+
+func shelfClass(current string) string {
+	if current == "" {
+		return "shelf-none"
+	}
+	return "shelf-" + current
+}
+
+func shelfIcon(current string) string {
+	switch current {
+	case "playing":
+		return "ph-play"
+	case "played":
+		return "ph-check-circle"
+	case "backlog":
+		return "ph-stack"
+	case "wishlist":
+		return "ph-heart"
+	}
+	return "ph-x"
+}
+
+func shelfLabel(current string) string {
+	switch current {
+	case "playing":
+		return "Playing"
+	case "played":
+		return "Played"
+	case "backlog":
+		return "Backlog"
+	case "wishlist":
+		return "Wishlist"
+	}
+	return "Not on a shelf"
+}
+
+templ gameCard(g models.Game) {
+	<a data-game-card class="group block text-foreground hover:no-underline" href={ templ.SafeURL("/games/" + g.Slug) }>
+		<div class="relative"><img class="aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover group-hover:border-primary" loading="lazy" src={ coverURL(&g) } alt={ "Cover of " + g.Title }/></div>
+		<div class="mt-[0.45rem] line-clamp-2 h-[2.6em] text-[0.88rem] font-[650] leading-[1.3]">{ g.Title }</div>
+		<div class="text-[0.78rem] text-muted-foreground">
+			if g.ReleaseYear != 0 {
+				{ itoa(int64(g.ReleaseYear)) }
+			}
+			if g.Franchise != "" {
+				· { g.Franchise }
+			}
+		</div>
+	</a>
+}
+
+templ gameCardPlain(g models.Game) {
+	<a data-game-card class="group block text-foreground hover:no-underline" href={ templ.SafeURL("/games/" + g.Slug) }>
+		<div class="relative"><img class="aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover group-hover:border-primary" loading="lazy" src={ coverURL(&g) } alt={ "Cover of " + g.Title }/></div>
+		<div class="mt-[0.45rem] line-clamp-2 h-[2.6em] text-[0.88rem] font-[650] leading-[1.3]">{ g.Title }</div>
+	</a>
+}
+
+templ gameGridPlain(games []models.Game) {
+	<div class="grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-5">
+		for _, g := range games {
+			@gameCardPlain(g)
+		}
+	</div>
+}
+
+templ gameCardRole(g models.Game, role string) {
+	<a data-game-card class="group block text-foreground hover:no-underline" href={ templ.SafeURL("/games/" + g.Slug) }>
+		<div class="relative"><img class="aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover group-hover:border-primary" loading="lazy" src={ coverURL(&g) } alt={ "Cover of " + g.Title }/></div>
+		<div class="mt-[0.45rem] line-clamp-2 h-[2.6em] text-[0.88rem] font-[650] leading-[1.3]">{ g.Title }</div>
+		<div class="text-[0.78rem] text-muted-foreground">
+			if g.ReleaseYear != 0 {
+				{ itoa(int64(g.ReleaseYear)) }
+			}<span class="ml-[0.35rem] inline-block rounded-[6px] bg-secondary px-[0.4rem] py-[0.05rem] text-[0.68rem] font-semibold uppercase tracking-[0.04em]">{ role }</span>
+		</div>
+	</a>
+}
+
+templ comingSoonCard(c comingSoonItem) {
+	<a data-game-card class="group block text-foreground hover:no-underline" href={ templ.SafeURL("/games/" + c.Game.Slug) }>
+		<div class="relative">
+			<img class="aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover group-hover:border-primary" loading="lazy" src={ coverURL(&c.Game) } alt={ "Cover of " + c.Game.Title }/>
+			if c.Wishlisted {
+				<span class="absolute left-[0.4rem] top-[0.4rem] rounded-[4px] bg-[#688ad2] px-[0.4rem] py-[0.12rem] text-[0.7rem] font-semibold text-white">Wishlisted</span>
+			}
+		</div>
+		<div class="mt-[0.45rem] line-clamp-2 h-[2.6em] text-[0.88rem] font-[650] leading-[1.3]">{ c.Game.Title }</div>
+		<div class="mt-[0.25rem] flex items-center gap-[0.4rem] text-[0.76rem]">
+			<span class="text-muted-foreground">{ releaseDay(c.Game.ReleaseDate) }</span>
+			if label := releaseLabel(c.Game.ReleaseDate); label != "" {
+				<span class="whitespace-nowrap rounded-full bg-primary/15 px-[0.42rem] py-[0.08rem] text-[0.7rem] font-[650] text-primary">{ label }</span>
+			}
+		</div>
+	</a>
+}
+
+templ gameGrid(games []models.Game) {
+	<div class="grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-5">
+		for _, g := range games {
+			@gameCard(g)
+		}
+	</div>
+}
+
+templ reviewPreview(l *models.Log) {
+	if l != nil && l.Review != "" {
+		@proseBlock("review-preview" + map[bool]string{true: " has-spoiler", false: ""}[l.Spoiler]) {
+			if l.Spoiler {
+				@collapsible.Collapsible(collapsible.Props{Class: "spoiler-warning"}) {
+					{{ spoilerTrigger := collapsible.Trigger(ctx) }}
+					@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Class: "cursor-pointer border-0 bg-transparent p-0 text-left text-[0.86rem] font-[650] text-muted-foreground hover:text-card-foreground", Attributes: spoilerTrigger}) {This review contains spoilers}
+					@collapsible.Content(collapsible.ContentProps{Class: "mt-[0.4rem]"}) {
+						{ truncate(plainText(l.Review), 500) }
+					}
+				}
+			} else {
+				{ truncate(plainText(l.Review), 500) }
+			}
+		}
+	}
+}
+
+templ reviewActions(l *models.Log) {
+	if l != nil && l.Review != "" {
+		<div class="mt-2 flex flex-wrap items-center gap-3 text-[0.82rem] text-muted-foreground"><a href={ templ.SafeURL(reviewPath(l)) }>Read more →</a><span>{ itoa(int64(l.Likes)) } likes</span><span>{ itoa(int64(l.CommentCount)) } comments</span></div>
+	}
+}
+
+templ logRow(l *models.Log, scale int) {
+	<article class="log-entry flex gap-[1.15rem] border-b border-border py-6 last:border-b-0 [&_.game-cover]:aspect-[3/4] [&_.game-cover]:w-[68px]">
+		if l.Game != nil {
+			<a href={ templ.SafeURL("/games/" + l.Game.Slug) }><img class="game-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" loading="lazy" src={ coverURL(l.Game) } alt=""/></a>
+		}
+		<div class="log-body min-w-0 flex-1">
+			<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
+				if l.User != nil {
+					<a class="byline-author inline-flex items-center gap-[0.45rem]" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarView(l.User, "sm") { displayNameOf(l.User) }</a>
+				}
+				if l.Rating > 0 {
+					<span>@templ.Raw(starsMarkup(l.Rating, scale))</span>
+				}
+				<span>{ timeAgo(l.CreatedAt) }</span>
+				if l.Draft {
+					<span class="draft-badge rounded-[4px] bg-[var(--warn)] px-[0.4rem] py-[0.1rem] text-[0.68rem] font-extrabold uppercase text-[#241a00]">Draft</span>
+				}
+				if l.Spoiler {
+					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoilers}
+				}
+				@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ l.Status }}
+			</div>
+			if l.Name != "" || l.Review != "" {
+				<div class="log-title my-[0.2rem] text-[1.02rem] font-bold">
+					@logRowTitle(l)
+				</div>
+			}
+			if l.Game != nil {
+				<div class="muted text-muted-foreground"><a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a>
+					if l.PlatformName != "" {
+						· { l.PlatformName }
+					}
+					if l.Playtime > 0 {
+						· { hoursFmt(l.Playtime) }
+					}
+				</div>
+			}
+			@reviewPreview(l)
+			if l.Review != "" {
+				@reviewActions(l)
+			} else if l.User != nil && l.Game != nil {
+				<div class="log-actions mt-2 flex flex-wrap items-center gap-[0.75rem] text-[0.82rem] text-muted-foreground [&_form]:m-0"><a href={ templ.SafeURL("/users/" + l.User.Username + "/logs/" + l.Game.Slug) }>View log →</a></div>
+			}
+		</div>
+	</article>
+}
+
+templ logRowTitle(l *models.Log) {
+	if l.Review != "" {
+		{{ title := l.ReviewTitle }}
+		if title == "" && l.Game != nil {
+			{{ title = l.Game.Title }}
+		}
+		<a href={ templ.SafeURL(reviewPath(l)) }>{ title }</a>
+	} else if l.User != nil && l.Game != nil {
+		<a href={ templ.SafeURL("/users/" + l.User.Username + "/logs/" + l.Game.Slug) }>{ l.Name }</a>
+	} else {
+		{ l.Name }
+	}
+}
+
+templ feedByline(u *models.User, atTime string, compact bool) {
+	<div class="mb-[0.35rem] flex items-center gap-[0.55rem] max-[640px]:mb-[0.3rem]" if compact { data-timeline-compact }>
+		if u != nil {
+			<a class="flex flex-none" href={ templ.SafeURL("/users/" + u.Username) }>
+				if compact {
+					@avatarView(u, "xs")
+				} else {
+					@avatarView(u, "sm")
+				}
+			</a>
+			<div class="flex min-w-0 flex-wrap items-baseline gap-x-[0.4rem] leading-[1.25] max-[640px]:gap-x-[0.3rem]">
+				<a href={ templ.SafeURL("/users/" + u.Username) }><strong class={ "text-[0.86rem]" + map[bool]string{true: " text-[0.82rem]", false: ""}[compact] }>{ displayNameOf(u) }</strong></a>
+				if !compact {
+					<span class="basis-full text-[0.72rem] text-muted-foreground">{ handleOf(u) }</span>
+				}
+			</div>
+		} else {
+			<span class="text-muted-foreground">Someone</span>
+		}
+		<span class="ml-auto mt-[0.1rem] self-start whitespace-nowrap text-[0.72rem] text-muted-foreground">{ atTime }</span>
+	</div>
+}
+
+templ feedPost(item models.TimelineItem) {
+	{{ kind := item.Kind }}
+	{{ scale := item.StarScale }}
+	{{ isActivity := kind == "shelf" || kind == "like" || kind == "rating" || kind == "list" }}
+	<div
+		if isActivity {
+			data-timeline-copy
+			class="mb-[0.4rem] text-[0.92rem] [&_a]:font-semibold"
+		} else {
+			class="mb-[0.35rem] flex flex-wrap items-center gap-[0.4rem] text-[0.86rem]"
+		}
+	>
+		if kind == "review" {
+			reviewed
+			if item.Game != nil {
+				<a href={ templ.SafeURL("/games/" + item.Game.Slug) }>{ item.Game.Title }</a>
+			} else {
+				a game
+			}
+		} else if kind == "log" {
+			if item.Log != nil {
+				{ playedStatusVerb(item.Log.Status) }
+				if item.Log.Game != nil {
+					<a href={ templ.SafeURL("/games/" + item.Log.Game.Slug) }>{ item.Log.Game.Title }</a>
+				} else {
+					a game
+				}
+			}
+		} else if kind == "session" {
+			played a session
+		} else if kind == "shelf" {
+			{{ action := shelfAction(item.TargetName) }}
+			{ action.Verb }
+			if item.Game != nil {
+				<a href={ templ.SafeURL("/games/" + item.Game.Slug) }>{ item.Game.Title }</a>
+			}
+			{ action.Detail }
+		} else if kind == "like" {
+			liked
+			if item.Game != nil {
+				<a href={ templ.SafeURL("/games/" + item.Game.Slug) }>{ item.Game.Title }</a>
+			}
+		} else if kind == "rating" {
+			{{ score := atof(item.TargetName) }}
+			rated
+			if item.Game != nil {
+				<a href={ templ.SafeURL("/games/" + item.Game.Slug) }>{ item.Game.Title }</a>
+			}
+			if score > 0 {
+				@templ.Raw(starsMarkup(score, scale))
+			}
+		} else if kind == "list" {
+			added
+			if item.Game != nil {
+				<a href={ templ.SafeURL("/games/" + item.Game.Slug) }>{ item.Game.Title }</a>
+			}
+			if item.List != nil {
+				to <a href={ templ.SafeURL("/users/" + item.List.User.Username + "/lists/" + item.List.Slug) }>{ item.List.Title }</a>
+			}
+		}
+	</div>
+	if kind == "review" && item.Log != nil {
+		{{ l := item.Log }}
+		<div data-timeline-card="review" class="flex items-stretch gap-[0.9rem]">
+			if l.Game != nil {
+				<a href={ templ.SafeURL("/games/" + l.Game.Slug) }><img data-timeline-cover class="aspect-[3/4] h-auto min-h-full w-[104px] flex-none self-stretch rounded-[6px] object-cover object-top max-[640px]:w-16" loading="lazy" decoding="async" src={ coverURL(l.Game) } alt=""/></a>
+			}
+			<div class="flex min-w-0 flex-1 flex-col">
+				<div data-timeline-review-title class="flex items-center justify-between gap-3">
+					<h3 class="m-0 min-w-0 text-base"><a href={ templ.SafeURL(reviewPath(l)) }>
+						if l.ReviewTitle != "" {
+							{ l.ReviewTitle }
+						} else if l.Game != nil {
+							{ l.Game.Title }
+						} else {
+							Review
+						}
+					</a></h3>
+					if l.Rating > 0 {
+						<span data-timeline-review-rating class="ml-auto flex-none">@templ.Raw(starsMarkup(l.Rating, scale))</span>
+					}
+				</div>
+				if l.Spoiler {
+					<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoilers}</div>
+				}
+				<div class="[&_.review-preview]:mt-[0.2rem] [&_.review-preview]:text-[0.82rem] [&_.review-preview]:leading-[1.4] [&_.review-preview]:text-muted-foreground [&_.review-preview:not(.has-spoiler)]:line-clamp-4">@reviewPreview(l)</div>
+				<div class="mt-auto pt-[0.55rem]">@reviewActions(l)</div>
+			</div>
+		</div>
+	} else if kind == "log" && item.Log != nil {
+		{{ l := item.Log }}
+		<div data-timeline-card="log" class="flex items-stretch gap-[0.9rem]">
+			if l.Game != nil {
+				<a href={ templ.SafeURL("/games/" + l.Game.Slug) }><img data-timeline-cover class="aspect-[3/4] h-auto min-h-full w-[104px] flex-none self-stretch rounded-[6px] object-cover object-top max-[640px]:w-16" loading="lazy" decoding="async" src={ coverURL(l.Game) } alt=""/></a>
+			}
+			<div class="flex min-w-0 flex-1 flex-col">
+				<div class="flex items-center justify-between gap-3">
+					<h3 class="m-0 min-w-0 text-base">
+						if l.User != nil && l.Game != nil {
+							<a href={ templ.SafeURL("/users/" + l.User.Username + "/logs/" + l.Game.Slug) }>
+								if l.Name != "" {
+									{ l.Name }
+								} else {
+									{ l.Game.Title }
+								}
+							</a>
+						} else if l.Game != nil {
+							<a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a>
+						} else {
+							Log
+						}
+					</h3>
+					<div class="ml-auto flex flex-none flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
+						if l.Rating > 0 {
+							@templ.Raw(starsMarkup(l.Rating, scale))
+						}
+						if l.Playtime > 0 {
+							<span>{ hoursFmt(l.Playtime) }</span>
+						}
+					</div>
+				</div>
+				if l.Game != nil && l.Game.Summary != "" {
+					<div data-timeline-summary class="mt-[0.2rem] line-clamp-4 overflow-hidden text-[0.82rem] leading-[1.4] text-muted-foreground [overflow-wrap:anywhere]">{ plainText(l.Game.Summary) }</div>
+				}
+				if l.User != nil && l.Game != nil {
+					<div class="mt-auto flex flex-wrap items-center gap-3 pt-[0.55rem] text-[0.82rem] text-muted-foreground"><a href={ templ.SafeURL("/users/" + l.User.Username + "/logs/" + l.Game.Slug) }>View log →</a></div>
+				}
+			</div>
+		</div>
+	} else if kind == "session" && item.Session != nil {
+		{{ ses := item.Session }}
+		<div data-timeline-card="session" class="flex items-stretch gap-[0.9rem]">
+			if item.Game != nil {
+				<a href={ templ.SafeURL("/games/" + item.Game.Slug) }><img data-timeline-cover class="aspect-[3/4] h-auto min-h-full w-[104px] flex-none self-stretch rounded-[6px] object-cover object-top max-[640px]:w-16" loading="lazy" decoding="async" src={ coverURL(item.Game) } alt=""/></a>
+			}
+			<div class="flex min-w-0 flex-1 flex-col">
+				<div class="flex items-baseline justify-between gap-3">
+					<h3 class="m-0 min-w-0 text-base">
+						if item.Game != nil {
+							<a href={ templ.SafeURL("/games/" + item.Game.Slug) }>{ item.Game.Title }</a>
+						}
+					</h3>
+					if ses.Playtime > 0 {
+						<span class="flex-none text-[0.85rem] text-muted-foreground tabular-nums">{ hoursFmt(ses.Playtime) }</span>
+					}
+				</div>
+				if ses.Note != "" {
+					@proseBlock("mt-[0.6rem] text-[0.9rem]") {@mdRaw(ses.Note)}
+				}
+				<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
+					if ses.StartedOn != "" {
+						<span>{ ses.StartedOn }
+							if ses.EndedOn != "" {
+								→ { ses.EndedOn }
+							}
+						</span>
+					}
+					<span>{ notePrivacyLabel(ses.NotePrivacy) }</span>
+				</div>
+				if len(ses.Days) > 0 {
+					<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+						for _, day := range ses.Days {
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ day }}
+						}
+					</div>
+				}
+				if len(ses.Tags) > 0 {
+					<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+						for _, tag := range ses.Tags {
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {@escapedText("#"+tag)}
+						}
+					</div>
+				}
+			</div>
+		</div>
+	} else if isActivity {
+		<div data-timeline-card="activity" class="flex items-stretch gap-[0.9rem]">
+			if item.Game != nil {
+				<a href={ templ.SafeURL("/games/" + item.Game.Slug) }><img data-timeline-cover class="aspect-[3/4] h-auto min-h-full w-[104px] flex-none self-stretch rounded-[6px] object-cover object-top max-[640px]:w-16" loading="lazy" decoding="async" src={ coverURL(item.Game) } alt=""/></a>
+			}
+			<div class="flex min-w-0 flex-1 flex-col">
+				if item.Game != nil && item.Game.Summary != "" {
+					<div data-timeline-summary class="mt-[0.2rem] line-clamp-4 overflow-hidden text-[0.82rem] leading-[1.4] text-muted-foreground [overflow-wrap:anywhere]">{ plainText(item.Game.Summary) }</div>
+				}
+			</div>
+		</div>
+	}
+}
+
+templ timelineItem(item models.TimelineItem) {
+	<article data-timeline-item={ item.Kind } class={ "block rounded-[10px] border border-border bg-card p-[0.9rem] [--timeline-pad:0.9rem] max-[640px]:p-[0.7rem] max-[640px]:[--timeline-pad:0.7rem]" + map[bool]string{true: " pb-0", false: ""}[item.Post != nil] }>
+		if item.Kind == "boost" {
+			@feedByline(item.User, timeAgo(item.At), false)
+			<div class="min-w-0">
+				<div class="mt-[0.35rem]">@kindBadge(item.Kind)</div>
+				<div class="mb-[0.35rem] flex flex-wrap items-center gap-[0.4rem] text-[0.86rem]">boosted a post</div>
+				if item.Post != nil {
+					{{ p := item.Post }}
+					<div data-timeline-boost class="rounded-[6px] border-l-[3px] border-primary bg-popover px-3 py-[0.6rem] [&>div:first-child]:mb-[0.45rem] [&_h3]:mb-[0.55rem] [&_h3]:leading-[1.3] [&_h3]:[overflow-wrap:anywhere] [&_.prose]:max-w-full [&_.prose]:[overflow-wrap:anywhere]">
+						@feedByline(p.User, timeAgo(p.CreatedAt), true)
+						@feedPost(models.TimelineItem{Kind: p.Kind, Game: p.Game, Log: p.Log, Session: p.Session, List: p.List, TargetName: p.Body, StarScale: item.StarScale})
+					</div>
+				}
+				if item.Post != nil {
+					@postInteractions(item)
+				}
+			</div>
+		} else {
+			@feedByline(item.User, timeAgo(item.At), false)
+			<div class="min-w-0">
+				<div class="mt-[0.35rem]">@kindBadge(item.Kind)</div>
+				@feedPost(item)
+				if item.Post != nil {
+					@postInteractions(item)
+				}
+			</div>
+		}
+	</article>
+}
+
+templ postInteractions(item models.TimelineItem) {
+	if item.Post != nil {
+		{{ p := item.Post }}
+		<div data-post-actions class="mt-[0.7rem] flex flex-wrap items-center gap-3 border-t border-border py-[0.3rem] leading-none [margin-inline:calc(-1*var(--timeline-pad,0px))] [padding-inline:var(--timeline-pad,0px)]" data-post={ itoa(p.ID) }>
+			<a class="linklike post-reply inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" href={ templ.SafeURL("/posts/" + itoa(p.ID) + "#comments") } title="Reply" aria-label="Reply" data-composer-reply data-post-id={ itoa(p.ID) }
+				if p.User != nil { data-username={ p.User.Username } }
+			><i class="ph-light ph-arrow-left icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+				if p.Comments > 0 {
+					{ itoa(int64(p.Comments)) }
+				}
+			</a>
+			<form class="m-0 flex items-center" method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/like") } hx-post={ "/posts/" + itoa(p.ID) + "/like" }>
+				<input type="hidden" name="_csrf" value={ item.CSRF }/><input type="hidden" name="return_to" value={ item.Path }/>
+				@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Liked] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Liked) , "title": "Like"}}) {<i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+					if p.Likes > 0 {
+						{ itoa(int64(p.Likes)) }
+					}
+				}
+			</form>
+			<form class="m-0 flex items-center" method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/boost") }>
+				<input type="hidden" name="_csrf" value={ item.CSRF }/><input type="hidden" name="return_to" value={ item.Path }/>
+				@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Boosted] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Boosted) , "title": "Boost"}}) {<i class="ph-light ph-repeat icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+					if p.Boosts > 0 {
+						{ itoa(int64(p.Boosts)) }
+					}
+				}
+			</form>
+			@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
+				{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
+				@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeIconSm, Class: "post-more relative ml-auto grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 leading-none text-muted-foreground hover:bg-secondary hover:text-card-foreground focus-visible:bg-secondary focus-visible:text-card-foreground focus-visible:outline-none", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"title": "More actions", "aria-label": "More actions"})}) {<i class="ph-light ph-dots-three icon inline-block flex-none align-[-0.1em] text-[1.15rem] leading-none" aria-hidden="true"></i>}
+				@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignEnd, SideOffset: 8, Class: "w-[180px]"}) {
+					@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/report?target_type=post&target_id=" + itoa(p.ID) + "&return_to=" + item.Path, Class: menuItemClass("menu-action")}) {
+						<i class="ph-light ph-flag icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Report
+					}
+					if item.ViewerID != 0 && item.ViewerID == p.UserID {
+						<form method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/delete") } onsubmit="return confirm('Delete this post?')">
+							<input type="hidden" name="_csrf" value={ item.CSRF }/><input type="hidden" name="return_to" value={ item.Path }/>
+							@dropdownmenu.Item(dropdownmenu.ItemProps{Variant: dropdownmenu.ItemVariantDestructive, Class: menuItemClass("menu-action"), Attributes: templ.Attributes{"data-menu-submit": true}}) {
+								@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "flex w-full cursor-pointer items-center gap-[0.55rem] border-0 bg-transparent p-0 text-left text-inherit"}) {<i class="ph-light ph-trash icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Delete}
+							}
+						</form>
+					}
+				}
+				<noscript>
+					<div class="flex items-center gap-2 text-[0.85rem]">
+						<a href={ templ.SafeURL("/report?target_type=post&target_id=" + itoa(p.ID) + "&return_to=" + item.Path) }>Report</a>
+						if item.ViewerID != 0 && item.ViewerID == p.UserID {
+							<form class="m-0 inline" method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/delete") } onsubmit="return confirm('Delete this post?')">
+								<input type="hidden" name="_csrf" value={ item.CSRF }/><input type="hidden" name="return_to" value={ item.Path }/>
+								@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "cursor-pointer border-0 bg-transparent p-0 text-[inherit] underline"}) {Delete}
+							</form>
+						}
+					</div>
+				</noscript>
+			}
+		</div>
+		@postComments(postCommentsProps{
+			Comments: item.Comments, CanReply: item.CanReply, CSRF: item.CSRF,
+			SubjectType: "post", SubjectID: p.ID, Path: item.Path, Open: false,
+		})
+	}
+}
+
+type postCommentsProps struct {
+	Comments    []*models.Comment
+	CanReply    bool
+	CSRF        string
+	SubjectType string
+	SubjectID   int64
+	Path        string
+	Open        bool
+}
+
+templ postComments(c postCommentsProps) {
+	<div class="post-comments mt-[0.7rem] border-t border-border pt-[0.6rem] [&_summary]:cursor-pointer [&_summary]:text-[0.85rem] [&_summary]:text-muted-foreground [&_.feed-item]:mt-[0.7rem]" if !c.Open { hidden }>
+		<div class="mt-[0.6rem]">
+			for _, comment := range c.Comments {
+				@postComment(comment, c)
+			}
+		</div>
+		if c.CanReply {
+			<form class="stack mt-[0.6rem] grid gap-[0.9rem]" method="post" action="/comments">
+				<input type="hidden" name="_csrf" value={ c.CSRF }/>
+				<input type="hidden" name="subject_type" value={ c.SubjectType }/>
+				<input type="hidden" name="subject_id" value={ itoa(c.SubjectID) }/>
+				<input type="hidden" name="return_to" value={ c.Path }/>
+				@textarea.Textarea(textarea.Props{Name: "body", Placeholder: "Write a reply…", Rows: 2, Attributes: templ.Attributes{"required": true}})
+				@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
+			</form>
+		}
+	</div>
+}
+
+templ postComment(comment *models.Comment, c postCommentsProps) {
+	{{ pc := c }}
+	<div class="mt-[0.7rem] flex gap-[0.7rem] border-b border-border py-[0.6rem] text-[0.88rem] last:border-b-0" id={ "c" + itoa(comment.ID) } data-feed-item>
+		@avatarView(comment.User, "sm")
+		<div class="min-w-0 flex-1">
+			<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
+				if comment.User != nil {
+					<a href={ templ.SafeURL("/users/" + comment.User.Username) }>{ displayNameOf(comment.User) }</a>
+				} else {
+					<span>{ comment.RemoteName }</span>
+				}
+				<span>{ timeAgo(comment.CreatedAt) }</span>
+			</div>
+			@proseBlock("") {@mdRaw(comment.Body)}
+			<div class="mt-2 flex flex-wrap items-center gap-3 text-[0.82rem] text-muted-foreground">
+				if pc.CanReply {
+					@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"onclick":  templ.JSUnsafeFuncCall("document.getElementById('reply-" + itoa(comment.ID) + "').hidden = !document.getElementById('reply-" + itoa(comment.ID) + "').hidden") }}) {Reply}
+				}
+			</div>
+			if pc.CanReply {
+				<form id={ "reply-" + itoa(comment.ID) } hidden class="stack mt-[0.6rem] grid gap-[0.9rem]" method="post" action="/comments">
+					<input type="hidden" name="_csrf" value={ pc.CSRF }/>
+					<input type="hidden" name="subject_type" value={ pc.SubjectType }/>
+					<input type="hidden" name="subject_id" value={ itoa(pc.SubjectID) }/>
+					<input type="hidden" name="parent_id" value={ itoa(comment.ID) }/>
+					<input type="hidden" name="return_to" value={ pc.Path }/>
+					@textarea.Textarea(textarea.Props{Name: "body", Placeholder: "Write a reply…", Rows: 2, Attributes: templ.Attributes{"required": true}})
+					@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
+				</form>
+			}
+			for _, reply := range comment.Replies {
+				<div class="mt-[0.6rem]">@postComment(reply, pc)</div>
+			}
+		</div>
+	</div>
+}
+
+templ timelineStreamView(s timelineStream) {
+	<div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border">
+		<div class="flex min-w-0 items-center gap-3">
+			if s.Scope != "" {
+				{{ kindq := "" }}
+				if s.Kind != "" && s.Kind != "all" {
+					{{ kindq = "kind=" + s.Kind }}
+				}
+				<nav class="flex gap-1 overflow-x-auto" aria-label="Feed scope">
+					<a href={ templ.SafeURL(s.BasePath + querySuffix(kindq)) } class={ "whitespace-nowrap border-b-2 px-[0.8rem] py-2 text-[0.9rem] font-semibold hover:no-underline hover:text-foreground " + map[bool]string{true: "border-primary text-foreground", false: "border-transparent text-muted-foreground"}[s.Scope == "subscribed"] }>Home</a>
+					<a href={ templ.SafeURL(s.BasePath + "?scope=local" + ampSuffix(kindq)) } class={ "whitespace-nowrap border-b-2 px-[0.8rem] py-2 text-[0.9rem] font-semibold hover:no-underline hover:text-foreground " + map[bool]string{true: "border-primary text-foreground", false: "border-transparent text-muted-foreground"}[s.Scope == "local"] }>Local</a>
+				</nav>
+			}
+		</div>
+		<div class="ml-auto flex items-center gap-2 py-[0.2rem]">
+			if s.ShowCalendar {
+				if s.CalendarView {
+					@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?kind=" + s.Kind}) {Stream}
+				} else {
+					@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar"}) {Calendar}
+				}
+			}
+			@timelineKindPicker(s)
+		</div>
+	</div>
+	if s.CalendarView && s.Calendar != nil {
+		@journalCalendarView(s)
+	} else {
+		<div class="grid gap-3">
+			for _, item := range s.Items {
+				@timelineItem(item)
+			}
+			if len(s.Items) == 0 {
+				@emptyPanel("No activity to show", "Follow people or log a session to start your feed.")
+			}
+		</div>
+		if s.Next != "" {
+			@pagination.Pagination(pagination.Props{Class: "pager my-6"}) {
+				@pagination.Content() {
+					@pagination.Item() {
+						@pagination.Next(pagination.NextProps{Href: s.BasePath + "?kind=" + s.Kind + "&cursor=" + queryEscape(s.Next), Text: "Older"})
+					}
+				}
+			}
+		}
+	}
+}
+
+templ timelineKindPicker(s timelineStream) {
+	{{ base := s.BasePath }}
+	{{ scopeq := "" }}
+	if s.Scope != "" && s.Scope != "subscribed" {
+		{{ scopeq = "scope=" + s.Scope }}
+	}
+	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
+		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
+		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "sort-picker sort-picker-trigger inline-grid h-[2.1rem] cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground aria-expanded:border-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-sort-picker": true})}) {
+			<span class="sort-picker-sizer invisible col-start-1 row-start-1 grid [&>span]:col-start-1 [&>span]:row-start-1" aria-hidden="true"><span>All</span><span>Reviews</span><span>Sessions</span><span>Shelves</span><span>Social</span></span>
+			<span class="sort-picker-current col-start-1 row-start-1 truncate text-left">{ timelineKindLabel(s.Kind) }</span>
+			<i class="ph-light ph-caret-down col-start-2 row-start-1 text-[0.9rem]" aria-hidden="true"></i>
+		}
+		@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignStart, SideOffset: 4, Class: "sort-picker-menu min-w-0"}) {
+			@timelineKindItem(base, scopeq, "", "All", s.Kind)
+			@timelineKindItem(base, scopeq, "reviews", "Reviews", s.Kind)
+			@timelineKindItem(base, scopeq, "logs", "Logs", s.Kind)
+			@timelineKindItem(base, scopeq, "sessions", "Sessions", s.Kind)
+			@timelineKindItem(base, scopeq, "shelves", "Shelves", s.Kind)
+			@timelineKindItem(base, scopeq, "lists", "Lists", s.Kind)
+			@timelineKindItem(base, scopeq, "social", "Social", s.Kind)
+		}
+		<noscript>
+			<div class={ menuFallbackClass("sort-picker-menu") }>
+				@timelineKindLink(base, scopeq, "", "All", s.Kind)
+				@timelineKindLink(base, scopeq, "reviews", "Reviews", s.Kind)
+				@timelineKindLink(base, scopeq, "logs", "Logs", s.Kind)
+				@timelineKindLink(base, scopeq, "sessions", "Sessions", s.Kind)
+				@timelineKindLink(base, scopeq, "shelves", "Shelves", s.Kind)
+				@timelineKindLink(base, scopeq, "lists", "Lists", s.Kind)
+				@timelineKindLink(base, scopeq, "social", "Social", s.Kind)
+			</div>
+		</noscript>
+	}
+}
+
+func timelineKindLabel(kind string) string {
+	switch kind {
+	case "reviews":
+		return "Reviews"
+	case "logs":
+		return "Logs"
+	case "sessions":
+		return "Sessions"
+	case "shelves":
+		return "Shelves"
+	case "lists":
+		return "Lists"
+	case "social":
+		return "Social"
+	}
+	return "All"
+}
+
+func timelineKindHref(base, scopeq, kind string) string {
+	href := base + "?" + scopeq
+	if kind != "" {
+		if scopeq != "" {
+			href = base + "?" + scopeq + "&kind=" + kind
+		} else {
+			href = base + "?kind=" + kind
+		}
+	}
+	return href
+}
+
+templ timelineKindItem(base, scopeq, kind, label, current string) {
+	@dropdownmenu.Item(dropdownmenu.ItemProps{Href: timelineKindHref(base, scopeq, kind), Class: menuItemClass("sort-picker-option whitespace-nowrap data-active:bg-card!")}) {
+		if isCurrentKind(current, kind) {
+			<span aria-current="true">{ label }</span>
+		} else {
+			{ label }
+		}
+	}
+}
+
+templ timelineKindLink(base, scopeq, kind, label, current string) {
+	<a href={ templ.SafeURL(timelineKindHref(base, scopeq, kind)) } class={ "sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline [&.on]:bg-card!" + map[bool]string{true: " bg-card!", false: ""}[isCurrentKind(current, kind)] } if isCurrentKind(current, kind) { aria-current="true" }>{ label }</a>
+}
+
+func composerLogID(t composerTarget) string {
+	if len(t.Logs) > 0 {
+		return itoa(t.Logs[0].ID)
+	}
+	return ""
+}
+
+func isCurrentKind(current, kind string) bool {
+	if kind == "" {
+		return current == "" || current == "all"
+	}
+	return current == kind
+}
+
+func querySuffix(q string) string {
+	if q == "" {
+		return ""
+	}
+	return "?" + q
+}
+
+func ampSuffix(q string) string {
+	if q == "" {
+		return ""
+	}
+	return "&" + q
+}
+
+templ journalCalendarView(s timelineStream) {
+	{{ cal := s.Calendar }}
+	@card.Card(card.Props{Class: "card journal-calendar mb2 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 px-4! py-[0.9rem]! [&_.section-head]:mb-3 [&_.calendar-day]:w-full mb-[1.2rem]"}) {
+		@card.Content(card.ContentProps{Class: "contents px-0"}) {
+		<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between">@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Prev}) {← { cal.Prev }}<strong>{ cal.Month }</strong>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Next}) { { cal.Next } →}</div>
+		<div class="calendar-grid mt1 grid grid-cols-7 gap-[0.3rem] mt-[0.6rem]">
+			<span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Mon</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Tue</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Wed</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Thu</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Fri</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Sat</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Sun</span>
+			for _, week := range cal.Weeks {
+				for _, day := range week {
+					<span class={ "calendar-day flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary" + map[bool]string{true: " played", false: ""}[day.Played] + map[bool]string{true: "", false: " out"}[day.InMonth] } if day.Played { title="Played this day" }>
+						if day.InMonth {
+							{ itoa(int64(day.Day)) }
+						}
+					</span>
+				}
+			}
+		</div>
+		@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+			Highlighted days have play sessions.
+		}
+		}
+	}
+}
+
+templ likeButton(action, csrf string, on bool, count int) {
+	<form class="inline-form inline" method="post" action={ templ.SafeURL(action) }>
+		<input type="hidden" name="_csrf" value={ csrf }/>
+		@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary " + map[bool]string{true: "on", false: ""}[on] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {<i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Like
+			if count > 0 {
+				· { itoa(int64(count)) }
+			}
+		}
+	</form>
+}
+
+templ commentView(c *models.Comment, cc postCommentsProps) {
+	<div class="feed-item flex gap-[0.7rem] border-b border-border py-[0.6rem] text-[0.88rem] last:border-b-0 [&_.grow]:min-w-0 [&_.grow]:flex-1" id={ "c" + itoa(c.ID) }>
+		@avatarView(c.User, "sm")
+		<div class="grow min-w-0 flex-1">
+			<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
+				if c.User != nil {
+					<a href={ templ.SafeURL("/users/" + c.User.Username) }>{ c.User.Username }</a>
+				} else {
+					<span>{ c.RemoteName }</span>
+				}
+				<span>{ timeAgo(c.CreatedAt) }</span>
+			</div>
+			@proseBlock("") {@mdRaw(c.Body)}
+			if c.User != nil {
+				<div class="log-actions mt-2 flex flex-wrap items-center gap-[0.75rem] text-[0.82rem] text-muted-foreground [&_form]:m-0">
+					if cc.CanReply {
+						@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"onclick":  templ.JSUnsafeFuncCall("document.getElementById('reply-" + itoa(c.ID) + "').hidden = !document.getElementById('reply-" + itoa(c.ID) + "').hidden") }}) {Reply}
+					}
+				</div>
+				<form id={ "reply-" + itoa(c.ID) } hidden class="stack mt1 grid gap-[0.9rem] mt-[0.6rem]" method="post" action="/comments">
+					<input type="hidden" name="_csrf" value={ cc.CSRF }/>
+					<input type="hidden" name="subject_type" value={ cc.SubjectType }/>
+					<input type="hidden" name="subject_id" value={ itoa(cc.SubjectID) }/>
+					<input type="hidden" name="parent_id" value={ itoa(c.ID) }/>
+					<input type="hidden" name="return_to" value={ cc.Path }/>
+					@textarea.Textarea(textarea.Props{Name: "body", Placeholder: "Write a reply…", Rows: 2, Attributes: templ.Attributes{"required": true}})
+					@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
+				</form>
+			}
+			for _, reply := range c.Replies {
+				<div class="mt1 mt-[0.6rem]">@commentView(reply, cc)</div>
+			}
+		</div>
+	</div>
+}
+
+templ userRow(u *models.User) {
+	<div class="feed-item flex gap-[0.7rem] border-b border-border py-[0.6rem] text-[0.88rem] last:border-b-0 [&_.grow]:min-w-0 [&_.grow]:flex-1">
+		@hovercard.HoverCard() {
+			{{ hoverAttrs := hovercard.Trigger(ctx) }}
+			<a { hoverAttrs... } class="rounded-full" href={ templ.SafeURL("/users/" + u.Username) } aria-label={ displayNameOf(u) }>@avatarView(u, "md")</a>
+			@hovercard.Content(hovercard.ContentProps{Side: hovercard.SideRight}) {
+				<div class="flex items-center gap-3">
+					@avatarView(u, "md")
+					<div class="min-w-0">
+						<strong class="block truncate">{ displayNameOf(u) }</strong>
+						<div class="text-muted-foreground text-[0.78rem]">{ handleOf(u) }</div>
+					</div>
+				</div>
+				if u.Bio != "" {
+					<p class="mt-2 text-[0.8rem] text-muted-foreground">{ truncate(u.Bio, 140) }</p>
+				}
+			}
+		}
+		<div class="grow min-w-0 flex-1">
+			<a href={ templ.SafeURL("/users/" + u.Username) }><strong>{ displayNameOf(u) }</strong></a>
+			<div class="muted text-muted-foreground">{ handleOf(u) }</div>
+			if u.Bio != "" {
+				<div class="muted text-muted-foreground">{ truncate(u.Bio, 140) }</div>
+			}
+		</div>
+	</div>
+}
+
+templ adminTabs(tab string, isAdmin bool) {
+	@linktabs.Root(linktabs.Props{}) {
+		@linktabs.Link(linktabs.LinkProps{Href: "/admin", Active: tab == "overview"}) {Overview}
+		@linktabs.Link(linktabs.LinkProps{Href: "/admin/users", Active: tab == "users"}) {Users}
+		@linktabs.Link(linktabs.LinkProps{Href: "/admin/reports", Active: tab == "reports"}) {Reports}
+		@linktabs.Link(linktabs.LinkProps{Href: "/admin/modlog", Active: tab == "modlog"}) {Mod log}
+		if isAdmin {
+			@linktabs.Link(linktabs.LinkProps{Href: "/admin/federation", Active: tab == "federation"}) {Federation}
+			@linktabs.Link(linktabs.LinkProps{Href: "/admin/jobs", Active: tab == "jobs"}) {Jobs}
+			@linktabs.Link(linktabs.LinkProps{Href: "/admin/news", Active: tab == "news"}) {News}
+			@linktabs.Link(linktabs.LinkProps{Href: "/admin/settings", Active: tab == "settings"}) {Settings}
+		}
+	}
+}
+
+type pagerProps struct {
+	PageNum   int
+	Pages     int
+	BaseQuery string
+	SwapTarget string
+}
+
+templ pager(p pagerProps) {
+	if p.Pages > 1 {
+		{{ prevHref := "?page=" + itoa(int64(p.PageNum-1)) }}
+		{{ nextHref := "?page=" + itoa(int64(p.PageNum+1)) }}
+		if p.BaseQuery != "" {
+			{{ prevHref = "?" + p.BaseQuery + "&page=" + itoa(int64(p.PageNum-1)) }}
+			{{ nextHref = "?" + p.BaseQuery + "&page=" + itoa(int64(p.PageNum+1)) }}
+		}
+		@pagination.Pagination(pagination.Props{Class: "pager my-6"}) {
+			@pagination.Content() {
+				if p.PageNum > 1 {
+					@pagination.Item() {
+						@pagination.Previous(pagination.PreviousProps{Href: prevHref, Text: "Prev"})
+					}
+				}
+				@pagination.Item() {
+					<span class="on inline-flex h-8 items-center px-2 text-sm text-muted-foreground">{ itoa(int64(p.PageNum)) } / { itoa(int64(p.Pages)) }</span>
+				}
+				if p.PageNum < p.Pages {
+					@pagination.Item() {
+						@pagination.Next(pagination.NextProps{Href: nextHref, Text: "Next"})
+					}
+				}
+			}
+		}
+	}
+}
+
+templ listCard(l *models.List, meta string, baseURL string) {
+	@card.Card(card.Props{Class: "list-card flex h-full min-w-0 flex-col gap-[0.55rem]! border-x-0! border-t-0! border-b border-border pb-4 pt-0! px-0! text-foreground hover:text-foreground hover:no-underline ring-0! rounded-none! bg-transparent! overflow-visible! [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere]"}) {
+		@card.Content(card.ContentProps{Class: "contents px-0"}) {
+		<a class="list-card-main flex min-w-0 flex-col gap-[0.55rem] text-inherit" href={ templ.SafeURL(listHref(l)) }>
+			<h3 class="list-card-title m-0 line-clamp-2 text-[1.15rem] leading-[1.25] [overflow-wrap:anywhere]">{ l.Title }</h3>
+			<div class={ "list-covers relative flex min-h-[var(--cover-h)] w-[var(--cover-stack)] flex-none items-center [&_img]:relative [&_img]:ml-[calc(-0.5*var(--cover-w))] [&_img]:aspect-[3/4] [&_img]:h-auto [&_img]:w-[var(--cover-w)] [&_img]:flex-none [&_img]:rounded-[3px] [&_img]:border [&_img]:border-card [&_img]:bg-secondary [&_img]:object-cover [&_img:first-child]:ml-0 [&_img:nth-child(1)]:z-[5] [&_img:nth-child(2)]:z-4 [&_img:nth-child(3)]:z-3 [&_img:nth-child(4)]:z-2 [&_img:nth-child(5)]:z-1" + map[bool]string{true: "", false: " list-covers-empty flex items-center justify-center rounded-[6px] border border-dashed border-border bg-secondary text-muted-foreground"}[len(l.CoverGames) > 0] }>
+				for _, g := range l.CoverGames {
+					<img src={ coverURL(&g) } alt="" loading="lazy"/>
+				}
+				if len(l.CoverGames) == 0 {
+					<span class="list-cover-fallback flex size-full items-center justify-center text-[1.2rem]" aria-hidden="true"><i class="ph-light ph-list icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none"></i></span>
+				}
+			</div>
+		</a>
+		<div class="list-card-meta muted overflow-hidden text-ellipsis whitespace-nowrap text-[0.85rem] text-muted-foreground">
+			if meta == "profile" {
+				{ itoa(int64(l.EntryCount)) } { plural(l.EntryCount, "game", "games") } · { privacyLabel(l.Privacy) }
+			} else {
+				if l.User != nil {
+					<a class="list-card-author inline-flex max-w-full items-center gap-[0.35rem] align-middle text-inherit hover:text-primary hover:no-underline [&_span]:overflow-hidden [&_span]:text-ellipsis" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarViewClass(l.User, "sm", "list-card-avatar h-[1.45em]! w-[1.45em]! flex-none bg-secondary") <span>{ displayNameOf(l.User) }</span></a>
+				}
+				<span class="list-card-dot" aria-hidden="true">·</span> <span class="list-card-count">{ itoa(int64(l.EntryCount)) } { plural(l.EntryCount, "game", "games") }</span>
+			}
+		</div>
+		<div class="list-card-tags pill-row mt-auto min-h-[1.6rem] flex-nowrap overflow-hidden [&_.pill]:flex-none my-2 flex flex-wrap gap-[0.35rem]">
+			for _, tag := range tagPreview(l.Tags) {
+				@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {@escapedText(tag)}
+			}
+		</div>
+		}
+	}
+}
+
+func listHref(l *models.List) string {
+	if l.User != nil {
+		return "/users/" + l.User.Username + "/lists/" + l.Slug
+	}
+	return "/lists"
+}
+
+templ feedComposerTargets(targets []composerTarget) {
+	for i, t := range targets {
+		@button.Button(button.Props{Class: "composer-target flex! h-auto! w-full cursor-pointer items-center gap-[0.55rem]! rounded-[6px]! px-[0.45rem]! py-[0.35rem]! text-left text-card-foreground hover:bg-secondary! [&.selected]:border-primary! [&.selected]:bg-primary/15!" + map[bool]string{true: " selected", false: ""}[i == 0], Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-target": true, "data-game-id": itoa(t.Game.ID), "data-game-slug": t.Game.Slug, "data-game-title": t.Game.Title, "data-log-id": templ.KV(composerLogID(t), len(t.Logs) > 0), "data-log-label": t.LogLabel, "aria-pressed": boolText(i == 0)}}) {
+			@aspectratio.AspectRatio(aspectratio.Props{Ratio: "28/38", Class: "w-7 flex-none overflow-hidden rounded-[4px] border border-border bg-secondary"}) {
+				<img class="composer-target-cover size-full object-cover" src={ coverURL(t.Game) } alt=""/>
+			}
+			<span class="composer-target-copy grid min-w-0 flex-1 leading-[1.25]">
+				<strong class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.82rem]">{ t.Game.Title }</strong>
+				<span class="muted overflow-hidden text-ellipsis whitespace-nowrap text-[0.7rem] text-muted-foreground">
+					if t.LogLabel != "" {
+						{ t.LogLabel }
+					} else {
+						{ t.Game.Title } log
+					}
+				</span>
+			</span>
+		}
+	}
+}
+
+templ feedComposerForm(d feedComposerData) {
+	{{ hasGame := d.DefaultGameID != 0 }}
+	{{ hasLog := d.DefaultLogID != 0 }}
+	<form class="composer-form m-0" data-composer-form method="post" action={ composerAction(d, hasGame, hasLog) }>
+		<input type="hidden" name="_csrf" value={ d.CSRF }/>
+		<input type="hidden" name="return_to" value="/feed"/>
+
+		<div class="composer-compose-ui" data-composer-compose>
+			<div class="composer-section-head mb-[0.45rem] flex flex-nowrap items-center justify-between gap-[0.6rem]">
+				<h3 class="m-0 whitespace-nowrap text-[0.9rem]">Playing now</h3>
+				<div class="composer-section-links flex items-center gap-[0.7rem] text-[0.72rem] [&_.linklike]:whitespace-nowrap">
+					<a class="linklike composer-editor-link whitespace-nowrap text-[0.72rem] inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" data-composer-editor href={ templ.SafeURL(composerEditorHref(d, hasGame, hasLog)) }>Open full editor</a>
+					@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-search-open": true}}) {Find another game}
+				</div>
+			</div>
+			<div class="composer-targets grid max-h-[calc(3*(38px+0.7rem+2px)+2*0.35rem)] gap-[0.35rem] overflow-auto pr-[0.15rem] max-[900px]:max-h-none max-[900px]:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] max-[560px]:grid-cols-1" data-composer-target-list>@feedComposerTargets(d.Targets)</div>
+		</div>
+
+		<div class="composer-reply-banner mb-[0.7rem] flex flex-wrap items-center gap-[0.45rem] rounded-[6px] border border-primary bg-primary/15 px-[0.65rem] py-[0.55rem] text-[0.82rem] [&_.linklike]:ml-auto [&_.linklike]:text-[0.75rem]" data-composer-reply-banner role="status" hidden>
+			<i class="ph-light ph-arrow-left icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+			<span>Replying to <strong data-composer-reply-name></strong></span>
+			@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-cancel": true}}) {Cancel reply}
+		</div>
+
+		<div class="composer-actions mb-[0.7rem] mt-[0.85rem] flex flex-wrap gap-[0.3rem]" data-composer-actions role="group" aria-label="What are you posting?">
+			@button.Button(button.Props{Class: "composer-action gap-[0.3rem] rounded-full bg-secondary px-[0.55rem] py-[0.3rem] text-[0.75rem] font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary disabled:cursor-not-allowed", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-action": "session", "aria-pressed": "true"}}) {<i class="ph-light ph-play icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i> Session}
+			@button.Button(button.Props{Class: "composer-action gap-[0.3rem] rounded-full bg-secondary px-[0.55rem] py-[0.3rem] text-[0.75rem] font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary disabled:cursor-not-allowed", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-action": "review", "aria-pressed": "false"}}) {<i class="ph-light ph-star icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i> Review}
+		</div>
+
+		<fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="review" hidden disabled>
+			<span class="composer-field-label mb-[0.3rem] block text-[0.78rem] font-semibold">Title</span>
+			@input.Input(input.Props{Name: "review_title", Type: "text", Placeholder:  firstTargetTitle(d) , Class: "block w-full px-[0.45rem]! py-[0.3rem]! text-[0.78rem]!", Attributes: templ.Attributes{"maxlength": "200", "aria-label": "Title"}})
+		</fieldset>
+
+		<fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="session" if !hasGame { hidden disabled }>
+			<span class="composer-field-label mb-[0.3rem] block text-[0.78rem] font-semibold">Time</span>
+			<div class="composer-time-pair grid grid-cols-2 gap-[0.45rem]">
+				@field.Label(field.LabelProps{Class: "composer-time-part w-full m-0! flex! min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"}) {
+					@input.Input(input.Props{Name: "playtime_hours", Type: "number", Placeholder: "0", Class: "w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none border-0! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! shadow-none! focus:border-transparent! focus:shadow-none! focus:outline-none! [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": "Hours"}})
+					<span class="composer-time-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground" aria-hidden="true">hours</span>
+				}
+				@field.Label(field.LabelProps{Class: "composer-time-part w-full m-0! flex! min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"}) {
+					@input.Input(input.Props{Name: "playtime_minutes", Type: "number", Placeholder: "0", Class: "w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none border-0! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! shadow-none! focus:border-transparent! focus:shadow-none! focus:outline-none! [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": "Minutes"}})
+					<span class="composer-time-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground" aria-hidden="true">minutes</span>
+				}
+			</div>
+			<input type="hidden" name="days" value={ d.Today } data-composer-day/>
+		</fieldset>
+
+		<div class="composer-text-head mb-[0.3rem] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+			@field.Label(field.LabelProps{Class: "composer-text-label m-0 text-[0.82rem]", For: "composer-text", Attributes: templ.Attributes{"data-composer-label-text": true}}) {What happened?}
+			<fieldset class="composer-fieldset composer-spoiler m-0 min-w-0 border-0 p-0" data-composer-fields="review" hidden disabled>
+				@field.Label(field.LabelProps{Class: "m-0! flex! items-center gap-[0.55rem] whitespace-nowrap text-[0.7rem]! font-normal!"}) {@checkbox.Checkbox(checkbox.Props{Name: "spoiler", Value: "1"}) Contains spoilers}
+			</fieldset>
+		</div>
+		@textarea.Textarea(textarea.Props{ID: "composer-text", Name: "note", Placeholder: "Beat the third boss, found the hidden path…", Rows: 4, Disabled:  !hasGame , Class: "composer-text block min-h-[88px] w-full resize-y text-[0.88rem]", Attributes: templ.Attributes{"maxlength":  itoa(int64(d.MaxChars)) , "data-composer-text": true, "required":  hasGame }})
+		@field.Description(field.DescriptionProps{Class: "field-hint composer-hint mb-[0.6rem] mt-[0.3rem] text-[0.7rem] text-muted-foreground mt-1 text-[0.8rem]", Attributes: templ.Attributes{"data-composer-hint": true}}) {
+			Markdown is supported. { itoa(int64(d.MaxChars)) } characters maximum.
+		}
+
+		<fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="reply" hidden disabled>
+			<input type="hidden" name="subject_type" value="post"/>
+			<input type="hidden" name="subject_id" value="" data-composer-subject-id/>
+		</fieldset>
+
+		@composerSubmitButton(hasGame)
+	</form>
+
+	@dialog.Dialog(dialog.Props{ID: "composer-search-dialog"}) {
+@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog composer-search-dialog w-[min(420px,calc(100vw-2rem))] relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2", Attributes: templ.Attributes{"lit": "composer-search-title"}}) {
+		<h2 id="composer-search-title">Find a game</h2>
+		<div class="composer-search-row mb-[0.7rem] flex gap-[0.4rem] [&_input]:min-w-0 [&_input]:flex-1">
+			@field.Label(field.LabelProps{Class: "sr-only w-px", For: "composer-search-input"}) {Search games}
+			@input.Input(input.Props{ID: "composer-search-input", Type: "search", Placeholder: "Search your games…", Attributes: templ.Attributes{"data-composer-search-input": true, "minlength": "2"}})
+			@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-search-submit": true}}) {Search}
+		</div>
+		<div class="composer-search-results grid max-h-[320px] gap-[0.35rem] overflow-auto" data-composer-search-results><p class="muted text-muted-foreground">Search for a game to post about it.</p></div>
+		<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-search-close": true}}) {Close}</div>
+	}
+}
+
+	@dialog.Dialog(dialog.Props{ID: "composer-reply-dialog"}) {
+@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2", Attributes: templ.Attributes{"lit": "composer-reply-title"}}) {
+		<h2 id="composer-reply-title">Replace draft?</h2>
+		<p class="muted text-muted-foreground">You have text in the composer. Discard it and start a reply instead?</p>
+		<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">
+			@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-keep": true}}) {Keep writing}
+			@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-discard": true}}) {Discard draft and reply}
+		</div>
+	}
+}
+}
+
+func composerAction(d feedComposerData, hasGame, hasLog bool) templ.SafeURL {
+	if hasLog {
+		return templ.SafeURL("/logs/" + itoa(d.DefaultLogID) + "/sessions")
+	}
+	if hasGame {
+		return templ.SafeURL("/games/" + d.DefaultSlug + "/sessions")
+	}
+	return "#"
+}
+
+func composerEditorHref(d feedComposerData, hasGame, hasLog bool) string {
+	if !hasGame {
+		return "#"
+	}
+	href := "/games/" + d.DefaultSlug + "/log"
+	if hasLog {
+		href += "?log=" + itoa(d.DefaultLogID) + "&tab=logs"
+	}
+	return href
+}
+
+func firstTargetTitle(d feedComposerData) string {
+	if len(d.Targets) > 0 && d.Targets[0].Game != nil {
+		return d.Targets[0].Game.Title
+	}
+	return ""
+}
+
+templ composerSubmitButton(hasGame bool) {
+	@button.Button(button.Props{Class: "btn btn-primary composer-submit mt-[0.2rem] w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-submit": true}}) {Post session}
+}
+
+templ feedComposerTargetsFragment(targets []composerTarget) {
+	@feedComposerTargets(targets)
+}
+
+templ sortMenu(options []sortLink, swapTarget string) {
+	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
+		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
+		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "sort-picker sort-picker-trigger inline-grid h-[2.1rem] cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground aria-expanded:border-primary", Attributes: triggerAttrs}) {
+			<span class="sort-picker-sizer invisible col-start-1 row-start-1 grid [&>span]:col-start-1 [&>span]:row-start-1" aria-hidden="true">
+				for _, o := range options {
+					<span>{ o.Label }</span>
+				}
+			</span>
+			<span class="sort-picker-current col-start-1 row-start-1 truncate text-left">
+				for _, o := range options {
+					if o.On {
+						{ o.Label }
+					}
+				}
+			</span>
+			<i class="ph-light ph-caret-down" aria-hidden="true"></i>
+		}
+		@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignStart, SideOffset: 4, Class: "sort-picker-menu min-w-0"}) {
+			for _, o := range options {
+				{{ attrs := templ.Attributes{} }}
+				if swapTarget != "" {
+					{{ attrs["hx-get"] = o.Href }}
+					{{ attrs["hx-target"] = swapTarget }}
+					{{ attrs["hx-select"] = swapTarget }}
+					{{ attrs["hx-swap"] = "outerHTML" }}
+					{{ attrs["hx-push-url"] = "true" }}
+					{{ attrs["hx-indicator"] = swapTarget }}
+				}
+				@dropdownmenu.Item(dropdownmenu.ItemProps{Href: o.Href, Class: menuItemClass("sort-picker-option whitespace-nowrap data-active:bg-card!"), Attributes: attrs}) {
+					if o.On {
+						<span aria-current="true">{ o.Label }</span>
+					} else {
+						{ o.Label }
+					}
+				}
+			}
+		}
+		<noscript>
+			<div class={ menuFallbackClass("sort-picker-menu") }>
+				for _, o := range options {
+					<a href={ templ.SafeURL(o.Href) } class="sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline" if o.On { aria-current="true" }>{ o.Label }</a>
+				}
+			</div>
+		</noscript>
+	}
+}
+
+templ listGameSearchResults(q string, results []models.Game) {
+	if len(results) > 0 {
+		<div class="game-pick-results grid max-h-[320px] gap-1 overflow-auto rounded-[6px] border border-border bg-card p-1">
+			for _, g := range results {
+				@button.Button(button.Props{Class: "game-pick-result flex w-full gap-[0.65rem] rounded-[6px] border-transparent px-[0.45rem] py-[0.35rem] text-left text-[inherit] hover:border-border hover:bg-secondary hover:outline-none focus-visible:border-border focus-visible:bg-secondary focus-visible:outline-none", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-game-pick": true, "data-game-id":  itoa(g.ID) , "data-game-slug":  g.Slug , "data-game-title":  g.Title , "data-game-cover":  coverURL(&g) , "data-game-year":  itoa(int64(g.ReleaseYear)) }}) {
+					<img class="game-pick-cover h-[42px] w-8 flex-none rounded-[4px] border border-border bg-background object-cover" src={ coverURL(&g) } alt=""/>
+					<span class="game-pick-meta grid min-w-0 leading-[1.25] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap [&_strong]:text-[0.9rem] [&_.muted]:overflow-hidden [&_.muted]:text-ellipsis [&_.muted]:whitespace-nowrap [&_.muted]:text-[0.76rem]">
+						<strong>{ g.Title }</strong>
+						if g.ReleaseYear != 0 {
+							<span class="muted text-muted-foreground">{ itoa(int64(g.ReleaseYear)) }</span>
+						}
+					</span>
+				}
+			}
+		</div>
+	} else if q != "" {
+		<p class="muted text-muted-foreground px-[0.1rem] pt-[0.5rem]">No matching games.</p>
+	} else {
+		<p class="muted text-muted-foreground px-[0.1rem] pt-[0.5rem]">Type at least two characters to search.</p>
+	}
+}

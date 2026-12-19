@@ -19,19 +19,19 @@ func TestIssue81ShelfDropdown(t *testing.T) {
 	plain := noRedirectClient(client)
 
 	_, body := getBody(t, client, ts.URL+"/games/shelf-dropdown")
-	start := strings.Index(body, `class="status-bar"`)
+	start := strings.Index(body, `class="status-bar`)
 	if start < 0 {
 		t.Fatal("game page has no status bar")
 	}
-	end := strings.Index(body[start:], "</div>")
+	end := strings.Index(body[start:], "</form>")
 	if end < 0 {
-		t.Fatal("status bar is not closed")
+		t.Fatal("status bar form is not closed")
 	}
 	status := body[start : start+end]
 	for _, want := range []string{
-		`class="shelf-menu shelf-none"`, `data-shelf-menu`, `name="shelf"`,
+		`shelf-menu shelf-none`, `data-shelf-menu`, `name="shelf"`,
 		`Not on a shelf`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
-		`value="" aria-current="true"`, `shelf-option-icon`,
+		`value=""`, `aria-current="true"`, `shelf-option-icon`,
 	} {
 		if !strings.Contains(status, want) {
 			t.Errorf("shelf dropdown missing %q", want)
@@ -40,7 +40,7 @@ func TestIssue81ShelfDropdown(t *testing.T) {
 	if got := strings.Count(status, `shelf-option-icon`); got != 5 {
 		t.Errorf("shelf menu has %d option icons, want 5", got)
 	}
-	topStart := strings.Index(body, `class="library-card-top"`)
+	topStart := strings.Index(body, `class="library-card-top`)
 	if topStart < 0 {
 		t.Fatal("library card top row is missing")
 	}
@@ -49,12 +49,12 @@ func TestIssue81ShelfDropdown(t *testing.T) {
 		t.Fatal("library card top row is not closed")
 	}
 	top := body[topStart : topStart+topEnd]
-	for _, want := range []string{`class="played-count"`, `ph-light ph-check-circle`, `class="heart`} {
+	for _, want := range []string{`class="played-count`, `ph-light ph-check-circle`, `heart`} {
 		if !strings.Contains(top, want) {
 			t.Errorf("played count is not next to the like icon: missing %q", want)
 		}
 	}
-	if strings.Contains(body, `<a class="played-count"`) || strings.Contains(body, `title="Edit your log to change the played count"`) {
+	if strings.Contains(body, `<a class="played-count`) || strings.Contains(body, `title="Edit your log to change the played count"`) {
 		t.Error("played counter is still a link/button")
 	}
 	if strings.Contains(status, `title="Remove from shelf"`) || strings.Contains(status, "<select") {
@@ -71,7 +71,7 @@ func TestIssue81ShelfDropdown(t *testing.T) {
 		t.Fatalf("shelf = %q, want backlog", statusRow.Shelf)
 	}
 	_, body = getBody(t, client, ts.URL+"/games/shelf-dropdown")
-	if !strings.Contains(body, `value="backlog" aria-current="true"`) || !strings.Contains(body, `class="shelf-menu shelf-backlog"`) {
+	if !strings.Contains(body, `value="backlog"`) || !strings.Contains(body, `aria-current="true"`) || !strings.Contains(body, `shelf-menu shelf-backlog`) {
 		t.Error("game page does not preselect the saved shelf and its icon")
 	}
 

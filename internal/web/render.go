@@ -1,11 +1,8 @@
 package web
 
 import (
-	"encoding/json"
 	"fmt"
-	"html/template"
 	"math"
-	"net/url"
 	"path"
 	"strconv"
 	"strings"
@@ -16,189 +13,6 @@ import (
 	"luduslog/internal/models"
 	"luduslog/internal/store"
 )
-
-func templateFuncs(s *Server) template.FuncMap {
-	funcs := template.FuncMap{
-		"safe":            safeHTML,
-		"safeURL":         func(s string) template.URL { return template.URL(s) },
-		"md":              md,
-		"plain":           mdPlain,
-		"avatar":          avatarURL,
-		"header":          headerURL,
-		"cover":           coverURL,
-		"cover2x":         cover2xURL,
-		"coverSrcset":     coverSrcset,
-		"userCover":       userCoverURL,
-		"screenshotThumb": screenshotThumb,
-		"screenshotFull":  screenshotFull,
-		"stars":           starsHTML,
-		"rating":          ratingText,
-		"halfStarLabel":   halfStarLabel,
-		"beatTime":        beatTime,
-		"beatParts":       beatParts,
-		"timeago":         timeAgo,
-		"date":            dateFmt,
-		"dateSlash":       dateSlash,
-		"dateLong":        dateLong,
-		"releaseDay":      releaseDay,
-		"releaseLabel":    releaseLabel,
-		"releaseDate":     releaseDate,
-		"atof": func(s string) float64 {
-			f, _ := strconv.ParseFloat(s, 64)
-			return f
-		},
-		"query":       url.QueryEscape,
-		"queryEscape": url.QueryEscape,
-		"shelfAction": shelfAction,
-		"kindLabel":   activityKindLabel,
-		"slice":       func(values ...string) []string { return values },
-		"sameTitle":   sameTitle,
-		"altNames":    displayAltNames,
-		"year":        func(t time.Time) int { return t.Year() },
-		"add":         func(a, b int) int { return a + b },
-		"sub":         func(a, b int) int { return a - b },
-		"inc":         func(a int) int { return a + 1 },
-		"dec":         func(a int) int { return a - 1 },
-		"mul":         func(a, b float64) float64 { return a * b },
-		"div": func(a, b float64) float64 {
-			if b == 0 {
-				return 0
-			}
-			return a / b
-		},
-		"seq":     seq,
-		"float64": func(i int) float64 { return float64(i) },
-		"pct": func(n, total int) int {
-			if total == 0 {
-				return 0
-			}
-			return int(math.Round(float64(n) * 100 / float64(total)))
-		},
-		"pctFloat": func(n, total float64) int {
-			if total <= 0 {
-				return 0
-			}
-			return int(math.Round(n * 100 / total))
-		},
-		"plural":       plural,
-		"truncate":     truncate,
-		"tagPreview":   tagPreview,
-		"creditNames":  creditNames,
-		"relationRole": relationRole,
-		"ancestorTab":  ancestorTab,
-		"initials":     initials,
-		"dict":         dict,
-		"derefInt": func(p *int64) int64 {
-			if p == nil {
-				return 0
-			}
-			return *p
-		},
-		"json":              toJSON,
-		"listPath":          listPath,
-		"userPath":          func(u *models.User) string { return "/users/" + u.Username },
-		"reviewPath":        reviewPath,
-		"privacyLabel":      privacyLabel,
-		"notePrivacyLabel":  notePrivacyLabel,
-		"playedStatusLabel": playedStatusLabel,
-		"playedStatusVerb":  playedStatusVerb,
-		"shelfLabel": func(v string) string {
-			switch strings.ToLower(strings.TrimSpace(v)) {
-			case "playing":
-				return "Playing"
-			case "played":
-				return "Played"
-			case "backlog":
-				return "Backlog"
-			case "wishlist":
-				return "Wishlist"
-			}
-			return "Unshelved"
-		},
-		"playedStatuses": func() []string { return store.PlayedStatuses },
-		"firstSessions": func(sessions []models.Session, n int) []models.Session {
-			if n > len(sessions) {
-				n = len(sessions)
-			}
-			return sessions[:n]
-		},
-		"ratingScaleMax": func(scale int) int {
-			if scale == 10 {
-				return 10
-			}
-			return 5
-		},
-		"hoursAny": func(v any) string {
-			f, _ := v.(float64)
-			if f == 0 {
-				return "0"
-			}
-			return fmt.Sprintf("%.1fh", f)
-		},
-		"hours": func(h float64) string {
-			if h == 0 {
-				return "—"
-			}
-			if h < 1 {
-				return fmt.Sprintf("%dm", int(math.Round(h*60)))
-			}
-			return fmt.Sprintf("%.1fh", h)
-		},
-		"durationHours": func(h float64) int {
-			total := int(math.Round(h * 60))
-			if total < 0 {
-				total = 0
-			}
-			return total / 60
-		},
-		"durationMinutes": func(h float64) int {
-			total := int(math.Round(h * 60))
-			if total < 0 {
-				total = 0
-			}
-			return total % 60
-		},
-		"siteName": func() string { return s.cfg.Name },
-		"instance": func() string { return s.cfg.BaseURL },
-		"abs":      func(p string) string { return s.cfg.BaseURL + p },
-		"displayName": func(u *models.User) string {
-			if u == nil {
-				return ""
-			}
-			return u.DisplayNameOrUsername()
-		},
-		"handle": func(u *models.User) string {
-			if u == nil {
-				return ""
-			}
-			host := strings.TrimPrefix(strings.TrimPrefix(s.cfg.BaseURL, "https://"), "http://")
-			host = strings.TrimRight(host, "/")
-			return u.Username + "@" + host
-		},
-		"hasPrefix": strings.HasPrefix,
-		"lower":     strings.ToLower,
-		"join":      strings.Join,
-		"first": func(list []string) string {
-			if len(list) > 0 {
-				return list[0]
-			}
-			return ""
-		},
-		"contains": func(list []string, v string) bool {
-			for _, x := range list {
-				if x == v {
-					return true
-				}
-			}
-			return false
-		},
-		"agoYear": func(t time.Time) int { return t.Year() },
-	}
-	for name, fn := range s.goshtosoFuncs() {
-		funcs[name] = fn
-	}
-	return funcs
-}
 
 func playedStatusLabel(status string) string {
 	switch status {
@@ -310,7 +124,7 @@ func creditNames(companies []models.CompanyRole) string {
 	return strings.Join(names, ", ")
 }
 
-func starsHTML(rating float64, scale int) template.HTML {
+func starsHTML(rating float64, scale int) string {
 	value := rating / 2
 	outOf := "5"
 	if scale == 10 {
@@ -318,19 +132,19 @@ func starsHTML(rating float64, scale int) template.HTML {
 	}
 	label := ratingText(rating, scale)
 	var b strings.Builder
-	b.WriteString(`<span class="stars" aria-label="` + label + " out of " + outOf + `">`)
+	b.WriteString(`<span class="stars text-[var(--warn)] text-[0.9rem] tracking-[1px]" aria-label="` + label + " out of " + outOf + `">`)
 	for i := 1; i <= 5; i++ {
-		class := "star"
+		class := "star text-border"
 		switch {
 		case value >= float64(i):
-			class += " full"
+			class += " full text-[var(--warn)]"
 		case value >= float64(i)-0.5:
-			class += " half"
+			class += " half text-[var(--warn)] opacity-55"
 		}
 		b.WriteString(`<span class="` + class + `" aria-hidden="true">★</span>`)
 	}
 	b.WriteString(`</span>`)
-	return template.HTML(b.String())
+	return b.String()
 }
 
 func ratingText(r float64, scale int) string {
@@ -559,11 +373,6 @@ func dict(kv ...any) map[string]any {
 		}
 	}
 	return m
-}
-
-func toJSON(v any) template.JS {
-	b, _ := json.Marshal(v)
-	return template.JS(b)
 }
 
 func listPath(u *models.User, l *models.List) string {

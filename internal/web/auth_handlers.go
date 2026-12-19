@@ -107,10 +107,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 func (s *Server) registerForm(w http.ResponseWriter, r *http.Request) {
 	inst := s.instanceConfig(r.Context())
 	if inst.Registration == "closed" {
-		s.render(w, r, "message", struct {
-			Page
-			Message string
-		}{s.page(r, "Registration closed"), "Registration is currently closed on this instance."})
+		s.render(w, r, "message", messageData{Page: s.page(r, "Registration closed"), Message: "Registration is currently closed on this instance."})
 		return
 	}
 	s.render(w, r, "register", authPage{Page: s.page(r, "Create an account")})
@@ -192,17 +189,11 @@ func (s *Server) registerSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if inst.Registration == "approval" {
-		s.render(w, r, "message", struct {
-			Page
-			Message string
-		}{s.page(r, "Account pending"), "Thanks for signing up. An administrator needs to approve your account before you can log in."})
+		s.render(w, r, "message", messageData{Page: s.page(r, "Account pending"), Message: "Thanks for signing up. An administrator needs to approve your account before you can log in."})
 		return
 	}
 	if !verified {
-		s.render(w, r, "message", struct {
-			Page
-			Message string
-		}{s.page(r, "Check your email"), "We sent a verification link to " + emailAddr + ". Open it to finish signing up."})
+		s.render(w, r, "message", messageData{Page: s.page(r, "Check your email"), Message: "We sent a verification link to " + emailAddr + ". Open it to finish signing up."})
 		return
 	}
 	if err := s.startSession(w, r, u); err != nil {
@@ -217,10 +208,7 @@ func (s *Server) verifyEmail(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	userID, _, err := s.auth.ConsumeEmailToken(r.Context(), token, "verify")
 	if err != nil {
-		s.render(w, r, "message", struct {
-			Page
-			Message string
-		}{s.page(r, "Invalid link"), "That verification link is invalid or has expired."})
+		s.render(w, r, "message", messageData{Page: s.page(r, "Invalid link"), Message: "That verification link is invalid or has expired."})
 		return
 	}
 	s.st.SetEmailVerified(r.Context(), userID)
@@ -246,10 +234,7 @@ func (s *Server) forgotSubmit(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	s.render(w, r, "message", struct {
-		Page
-		Message string
-	}{s.page(r, "Check your email"), "If an account exists for that address, we sent a password reset link."})
+	s.render(w, r, "message", messageData{Page: s.page(r, "Check your email"), Message: "If an account exists for that address, we sent a password reset link."})
 }
 
 func (s *Server) resetForm(w http.ResponseWriter, r *http.Request) {

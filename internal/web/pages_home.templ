@@ -1,0 +1,142 @@
+package web
+
+import (
+	"luduslog/components/button"
+	"luduslog/components/buttongroup"
+	"luduslog/components/card"
+)
+
+templ HomePage(d homeData) {
+	@Layout(d.Page) {
+		if d.User != nil {
+			<section class="mb-12 mt-0">
+				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Welcome back, { displayNameOf(d.User) }</h2><a class="text-[0.88rem] text-muted-foreground" href="/library">Your library →</a></div>
+			</section>
+		} else {
+			@card.Card(card.Props{Class: "card mt-0 p-8"}) {
+				@card.Header(card.HeaderProps{Class: "px-0"}) {
+					@card.Title() {
+						<h1 class="max-w-[22ch] text-[2.1rem]">Every game you play, kept in one place — and shared on your terms.</h1>
+					}
+					@card.Description(card.DescriptionProps{Class: "max-w-[60ch] text-[1rem] text-muted-foreground"}) {Rate and review games, keep a journal of play sessions, build ranked lists, follow friends, and publish to the fediverse over ActivityPub. No ads, no tracking, no JavaScript required.}
+				}
+				@card.Content(card.ContentProps{Class: "px-0"}) {
+					@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group mt-[0.6rem] flex-wrap gap-[0.4rem]"}) {
+						@button.Button(button.Props{Href: "/register", Class: "btn btn-primary"}) {
+							Create an account
+						}
+						@button.Button(button.Props{Href: "/games", Variant: button.VariantOutline, Class: "btn"}) {
+							Browse games
+						}
+					}
+				}
+			}
+		}
+
+		if len(d.News) > 0 {
+			<section class="my-12">
+				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Instance news</h2></div>
+				for _, n := range d.News {
+					@card.Card(card.Props{Class: "card mb-[0.6rem] gap-0! rounded-[10px]! border border-border bg-card px-6! py-[1.4rem]! text-base! ring-0! shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)]! [&+&]:mt-4"}) {
+						@card.Header(card.HeaderProps{Class: "px-0"}) {
+							@card.Title() {<h3>{ n.Title }</h3>}
+							@card.Description() { timeAgo(n.CreatedAt) }
+						}
+						@card.Content(card.ContentProps{Class: "px-0"}) {
+							@proseBlock("mt-[0.6rem]") {@mdRaw(n.Body)}
+						}
+					}
+				}
+			</section>
+		}
+
+		if len(d.Trending) > 0 {
+			<section class="my-12">
+				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Trending this week</h2><a class="text-[0.88rem] text-muted-foreground" href="/games?sort=trending">All games →</a></div>
+				<div class="grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-5 min-[861px]:grid-cols-7">
+					for _, g := range d.Trending {
+						@gameCardPlain(g)
+					}
+				</div>
+			</section>
+		}
+
+		if len(d.ComingSoon) > 0 {
+			<section class="my-12">
+				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Coming soon</h2><a class="text-[0.88rem] text-muted-foreground" href="/games?release=upcoming&sort=release&dir=asc">Upcoming →</a></div>
+				<div class="grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-5 min-[861px]:grid-cols-8">
+					for _, c := range d.ComingSoon {
+						@comingSoonCard(c)
+					}
+				</div>
+			</section>
+		}
+
+		<div class="grid grid-cols-2 items-start gap-x-0 max-[860px]:grid-cols-1">
+			if len(d.Sleepers) > 0 {
+				<section class="my-12 min-w-0 pr-6 max-[860px]:pr-0">
+					<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Sleeper hits</h2></div>
+					@gameGridPlain(d.Sleepers)
+				</section>
+			}
+			if len(d.Anticipated) > 0 {
+				<section class="my-12 min-w-0 border-l border-border pl-6 max-[860px]:border-l-0 max-[860px]:pl-0">
+					<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Recently anticipated</h2></div>
+					@gameGridPlain(d.Anticipated)
+				</section>
+			}
+		</div>
+
+		if len(d.Reviews) > 0 {
+			<section class="my-12">
+				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Latest reviews</h2><a class="text-[0.88rem] text-muted-foreground" href="/reviews">All reviews →</a></div>
+				<div class="grid grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>article:nth-child(n+3)]:border-t [&>article:nth-child(n+3)]:border-border [&>article:nth-child(n+3)]:pt-5">
+					for _, l := range d.Reviews {
+						<article class="flex items-stretch gap-4">
+							if l.Game != nil {
+								<a class="block w-[155px] flex-none self-stretch" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img class="block h-full w-full rounded-[6px] border border-border bg-secondary object-contain hover:border-primary" src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
+							}
+							<div class="min-w-0 flex-1">
+								<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
+									if l.User != nil {
+										<a class="inline-flex items-center gap-[0.45rem] font-[650]" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarView(l.User, "sm") { displayNameOf(l.User) }</a>
+									}
+									@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span>{ timeAgo(l.CreatedAt) }</span>
+								</div>
+								<h3 class="mt-[0.6rem]">
+									if l.Review != "" {
+										<a href={ templ.SafeURL(reviewPath(l)) }>
+											if l.ReviewTitle != "" {
+												{ l.ReviewTitle }
+											} else if l.Game != nil {
+												{ l.Game.Title }
+											}
+										</a>
+									} else if l.Name != "" {
+										{ l.Name }
+									}
+								</h3>
+								if l.Game != nil && l.Name != "" {
+									<div class="text-muted-foreground"><a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></div>
+								}
+								<div class="[&_.prose]:h-[6.6em] [&_.prose]:overflow-hidden [&_.prose>:first-child]:mt-0">@reviewPreview(l)</div>
+								@reviewActions(l)
+							</div>
+						</article>
+					}
+				</div>
+			</section>
+		}
+
+		if len(d.Lists) > 0 {
+			<section class="my-12">
+				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Popular lists</h2><a class="text-[0.88rem] text-muted-foreground" href="/lists">All lists →</a></div>
+				<div class="grid grid-cols-2 gap-5 max-[860px]:grid-cols-1">
+					for i := range d.Lists {
+						@listCard(d.Lists[i], "home", siteBaseURL)
+					}
+				</div>
+			</section>
+		}
+	}
+}

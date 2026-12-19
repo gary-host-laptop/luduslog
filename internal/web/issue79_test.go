@@ -59,7 +59,7 @@ func TestIssue79TabsAndGameStripReturnTo(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("?tab=game = %d", code)
 	}
-	if !strings.Contains(body, `data-log-tab="logs" aria-controls="log-form" aria-selected="true"`) {
+	if !strings.Contains(body, `data-log-tab="logs"`) || !strings.Contains(body, `aria-controls="log-panel-logs"`) || !strings.Contains(body, `aria-selected="true"`) {
 		t.Error("?tab=game did not open the Logs tab")
 	}
 	if !strings.Contains(body, `data-log-panel="logs"`) || strings.Contains(body, `data-log-panel="play"`) {
@@ -68,7 +68,7 @@ func TestIssue79TabsAndGameStripReturnTo(t *testing.T) {
 
 	// The review tab opens and the game strip keeps it in return_to.
 	_, body = getBody(t, client, ts.URL+"/games/tab-log/log?log="+itoa(log.ID)+"&tab=review")
-	if !strings.Contains(body, `data-log-tab="review" aria-controls="panel-review" aria-selected="true"`) {
+	if !strings.Contains(body, `data-log-tab="review"`) || !strings.Contains(body, `aria-controls="log-panel-review"`) || !strings.Contains(body, `aria-selected="true"`) {
 		t.Error("?tab=review did not open the Review tab")
 	}
 	if !strings.Contains(body, `value="/games/tab-log/log?log=`+itoa(log.ID)+`&amp;tab=review"`) {

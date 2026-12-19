@@ -30,7 +30,7 @@ func TestIssue73EditorPage(t *testing.T) {
 		t.Fatalf("log editor = %d", code)
 	}
 	for _, want := range []string{
-		`class="log-editor-head"`, `data-log-tabs`,
+		`class="log-editor-head `, `data-log-tabs`,
 		`data-log-tab="logs"`, `data-log-panel="logs"`, `data-log-tab="journal"`, `data-log-panel="journal"`,
 		`data-log-tab="review"`, `data-log-panel="review"`, `data-log-tab="library"`, `data-log-panel="library"`,
 		`name="rating"`, `name="primary_rating"`, `name="status"`,
@@ -41,20 +41,20 @@ func TestIssue73EditorPage(t *testing.T) {
 		`name="time_to_extras_hours"`, `name="time_to_extras_minutes"`,
 		`name="time_to_master_hours"`, `name="time_to_master_minutes"`, `name="sync_sessions"`,
 		`name="difficulty"`, `name="replay"`, `name="mastered"`,
-		`class="game-strip"`, `action="/games/editor-game/status"`, `action="/games/editor-game/game"`,
+		`class="game-strip `, `action="/games/editor-game/status"`, `action="/games/editor-game/game"`,
 		`name="shelf"`, `name="played"`,
 		`name="cover_url"`, `action="/logs/` + itoa(first.ID) + `/delete-all"`,
 		">Log</button>", ">Log</h2>", "Edit this particular log",
-		">Review</h2>", `class="log-review-form card"`,
+		">Review</h2>", `log-review-form card `,
 		"Journal", ">Session</h2>", `data-journal-calendar`, `data-calendar-month`, `data-calendar-year`,
 		`data-calendar-prev`, `data-calendar-next`, `id="session-day-dialog"`, `data-session-save-switch`,
-		"Custom cover", "Delete all data", ">Nintendo 3DS</option>",
+		"Custom cover", "Delete all data", "Nintendo 3DS",
 		`action="/logs/` + itoa(first.ID) + `/edit"`,
 		`action="/logs/` + itoa(first.ID) + `/review"`,
 		`formaction="/logs/` + itoa(first.ID) + `/delete"`,
 		`href="/logs/` + itoa(first.ID) + `/edit?tab=logs" aria-current="page"`,
 		`href="/logs/` + itoa(second.ID) + `/edit?tab=logs"`,
-		`class="log-chip log-chip-add"`, "Add log",
+		`class="log-chip log-chip-add `, "Add log",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("editor missing %q", want)
@@ -65,10 +65,10 @@ func TestIssue73EditorPage(t *testing.T) {
 			t.Errorf("editor still renders old layout: %q", unwanted)
 		}
 	}
-	if strings.Index(body, `class="log-chipbar"`) > strings.Index(body, `class="log-tabs"`) {
+	if strings.Index(body, `class="log-chipbar `) > strings.Index(body, `log-tabs `) {
 		t.Error("log chips are not above the tabs")
 	}
-	if strings.Index(body, `class="game-strip"`) > strings.Index(body, `class="log-tabs"`) {
+	if strings.Index(body, `class="game-strip `) > strings.Index(body, `log-tabs `) {
 		t.Error("the game strip is not outside the tabs")
 	}
 	if strings.Index(body, `name="rating"`) > strings.Index(body, `data-log-panel="journal"`) {
@@ -77,13 +77,13 @@ func TestIssue73EditorPage(t *testing.T) {
 	if strings.Index(body, `name="review_title"`) < strings.Index(body, `data-log-panel="review"`) {
 		t.Error("review fields are not in the Review panel")
 	}
-	if strings.Index(body, ">Review</h2>") > strings.Index(body, `class="log-review-form card"`) {
+	if strings.Index(body, ">Review</h2>") > strings.Index(body, `log-review-form card `) {
 		t.Error("review heading is inside the card")
 	}
-	if !strings.Contains(body, `value="8" checked`) {
+	if !hasCheckedInput(body, `value="8"`) {
 		t.Error("editor is not showing this playthrough's rating")
 	}
-	if strings.Contains(body, `value="6" checked`) {
+	if hasCheckedInput(body, `value="6"`) {
 		t.Error("editor is showing another playthrough's rating")
 	}
 	if strings.Index(body, `href="/logs/`+itoa(first.ID)+`/edit?tab=logs"`) > strings.Index(body, `href="/logs/`+itoa(second.ID)+`/edit?tab=logs"`) {
@@ -200,32 +200,32 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 		name string
 		html string
 	}{{"logs", logs}, {"library", library}} {
-		for _, want := range []string{`class="log-sheet`, `class="log-band"`, `log-fields`} {
+		for _, want := range []string{`log-sheet`, `class="log-band `, `log-fields`} {
 			if !strings.Contains(panel.html, want) {
 				t.Errorf("%s panel missing %q", panel.name, want)
 			}
 		}
 	}
-	card := strings.Index(logs, `class="log-sheet log-sheet-card"`)
-	button := strings.Index(logs, `class="btn-group"`)
+	card := strings.Index(logs, `log-sheet log-sheet-card `)
+	button := strings.Index(logs, `data-slot="button-group"`)
 	if card < 0 || button <= card {
 		t.Error("the Logs content card must not contain the save button")
 	}
-	if strings.Contains(library, `class="log-sheet log-sheet-card"`) {
+	if strings.Contains(library, `log-sheet log-sheet-card `) {
 		t.Error("the Library panel should not use the Logs content card")
 	}
 	if !strings.Contains(logs, `name="sync_sessions"`) {
 		t.Error("logs panel missing the session playtime option")
 	}
-	if !strings.Contains(library, `class="log-band-actions"`) {
+	if !strings.Contains(library, `class="log-band-actions `) {
 		t.Error("library panel missing its actions")
 	}
-	for _, want := range []string{`log-title-field`, `class="log-rating-row"`, `class="log-toggle-row"`, `class="log-duration-pair"`, `name="primary_rating"`} {
+	for _, want := range []string{`log-title-field`, `class="log-rating-row `, `class="log-toggle-row `, `class="log-duration-pair `, `name="primary_rating"`} {
 		if !strings.Contains(logs, want) {
 			t.Errorf("logs panel missing %q", want)
 		}
 	}
-	if strings.Contains(logs, `class="log-band-row"`) {
+	if strings.Contains(logs, `class="log-band-row `) {
 		t.Error("the Logs panel still pairs game-level bands with playthrough bands")
 	}
 	order := []string{
@@ -248,23 +248,23 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 			t.Errorf("Logs panel still has separate section %s", gone)
 		}
 	}
-	for _, want := range []string{`class="log-field log-field-wide"`, `class="log-band log-danger"`} {
+	for _, want := range []string{`log-field log-field-wide `, `class="log-band log-danger `} {
 		if !strings.Contains(library, want) {
 			t.Errorf("library panel missing %q", want)
 		}
 	}
-	strip := body[strings.Index(body, `class="game-strip"`):logsStart]
+	strip := body[strings.Index(body, `class="game-strip `):logsStart]
 	if !strings.Contains(strip, `action="/games/`+game.Slug+`/status"`) || !strings.Contains(strip, `action="/games/`+game.Slug+`/game"`) {
 		t.Error("the game strip does not post to the status and game-save routes separately")
 	}
 	if !strings.Contains(strip, `name="shelf"`) || !strings.Contains(strip, `name="played"`) {
 		t.Error("the game strip is missing the shelf menu or Times played")
 	}
-	header := body[strings.Index(body, `class="log-editor-head"`):strings.Index(body, `class="log-chipbar"`)]
+	header := body[strings.Index(body, `class="log-editor-head `):strings.Index(body, `class="log-chipbar `)]
 	if !strings.Contains(header, `data-game-save`) || !strings.Contains(header, `data-game-save-status`) {
 		t.Error("the Times played form is not set up to save on change")
 	}
-	if strings.Index(header, `class="log-editor-actions"`) > strings.Index(header, `class="game-strip"`) {
+	if strings.Index(header, `class="log-editor-actions `) > strings.Index(header, `class="game-strip `) {
 		t.Error("the game strip is not below the header actions")
 	}
 	if strings.Contains(header, "Save review") {
@@ -273,7 +273,7 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if !strings.Contains(body, `data-unsaved-guard`) || !strings.Contains(body, `id="unsaved-dialog"`) {
 		t.Error("the editor is not set up to warn about unsaved changes")
 	}
-	if strings.Contains(body, `class="dialog-close"`) {
+	if strings.Contains(body, `class="dialog-close `) {
 		t.Error("the unsaved-changes dialog still has a close button")
 	}
 	if !strings.Contains(body, "Use as game rating") || strings.Contains(body, "Use this rating as the game rating") {
@@ -301,7 +301,7 @@ func TestIssue73JournalCalendarAndSessionDays(t *testing.T) {
 		`data-calendar-prev`, `data-calendar-next`, `data-min-year="2024"`,
 		`data-journal-days="2024-02-02"`, `data-day="2024-02-02"`,
 		`data-session-entry`, `data-session-days="2024-02-02"`, `id="session-day-dialog"`,
-		`data-session-save-switch`, `<option value="2024"`,
+		`data-session-save-switch`, `value="2024"`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("journal editor missing %q", want)
@@ -488,7 +488,7 @@ func TestIssue73LogChipsEmptyAndAddStates(t *testing.T) {
 		t.Fatalf("empty editor = %d", code)
 	}
 	for _, want := range []string{
-		`class="log-chip active" aria-current="page"`,
+		`class="log-chip active `,
 		"Log 1", `aria-disabled="true"`, "Save this log before adding another",
 	} {
 		if !strings.Contains(body, want) {
@@ -507,7 +507,7 @@ func TestIssue73LogChipsEmptyAndAddStates(t *testing.T) {
 		t.Error("new-log editor does not show an active unsaved chip with a disabled add button")
 	}
 	_, body = getBody(t, client, ts.URL+"/games/chip-game/log")
-	if !strings.Contains(body, `class="log-chip log-chip-add"`) {
+	if !strings.Contains(body, `class="log-chip log-chip-add `) {
 		t.Error("saved-log editor does not offer Add log")
 	}
 	if strings.Contains(body, "Save this log before adding another") {

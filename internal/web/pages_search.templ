@@ -1,0 +1,328 @@
+package web
+
+import (
+	"luduslog/components/badge"
+	"luduslog/components/button"
+	"luduslog/components/linktabs"
+	"luduslog/components/progress"
+	"luduslog/components/empty"
+)
+
+import "luduslog/components/card"
+
+templ SearchPage(d searchData) {
+	@Layout(d.Page) {
+		<h1>Search</h1>
+		if d.Q != "" {
+				@linktabs.Root(linktabs.Props{}) {
+					@linktabs.Link(linktabs.LinkProps{Href: "/search?q=" + queryEscape(d.Q) + "&tab=games", Active: d.Tab == "games"}) {Games}
+					@linktabs.Link(linktabs.LinkProps{Href: "/search?q=" + queryEscape(d.Q) + "&tab=reviews", Active: d.Tab == "reviews"}) {Reviews}
+					@linktabs.Link(linktabs.LinkProps{Href: "/search?q=" + queryEscape(d.Q) + "&tab=people", Active: d.Tab == "people"}) {People}
+					@linktabs.Link(linktabs.LinkProps{Href: "/search?q=" + queryEscape(d.Q) + "&tab=lists", Active: d.Tab == "lists"}) {Lists}
+				}
+
+				if d.Tab == "games" {
+					if len(d.Games) > 0 {
+						<section class="section mb-12">
+							<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Games</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } matches</span></div>
+							@gameGrid(d.Games)
+							@pager(pagerProps{PageNum: d.PageNum, Pages: d.Pages, BaseQuery: d.BaseQuery})
+						</section>
+					}
+					if len(d.Remote) > 0 {
+						<section class="section my-12">
+							<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Add from IGDB</h2><span class="muted text-muted-foreground">Not in the local catalog yet</span></div>
+							@card.Card(card.Props{Class: "card stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-[0.9rem]"}) {
+								@card.Content(card.ContentProps{Class: "grid gap-[0.9rem] px-0"}) {
+								for _, g := range d.Remote {
+									<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between">
+										<div><strong>{ g.Title }</strong> <span class="muted text-muted-foreground">{ itoa(int64(g.ReleaseYear)) }
+											if g.Franchise != "" {
+												· { g.Franchise }
+											}
+										</span></div>
+										if d.IsAdmin {
+											<form class="inline-form inline" method="post" action="/admin/games/fetch"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="igdb_id" value={ itoa(g.IGDBID) }/><input type="hidden" name="q" value={ d.Q }/>@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Add game}</form>
+										}
+									</div>
+								}
+								if !d.IsAdmin {
+									<p class="muted text-muted-foreground">An administrator can add these games to the local catalog.</p>
+								}
+								}
+							}
+						</section>
+					}
+					if len(d.Games) == 0 && len(d.Remote) == 0 {
+						@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+							@empty.Header() {
+								@empty.Title() {No games for “{ d.Q }”}
+								@empty.Description() {
+									<p>Try another spelling, or search <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=reviews") }>reviews</a>, <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=people") }>people</a>, or <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=lists") }>lists</a>.</p>
+								}
+							}
+						}
+					}
+				} else if d.Tab == "reviews" {
+					if len(d.Reviews) > 0 {
+						<section class="section mb-12">
+							<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Reviews</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } matches</span></div>
+							for _, l := range d.Reviews {
+								@card.Card(card.Props{Class: "review-card mb1 rounded-[10px] border border-border bg-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] mb-[0.6rem]"}) {
+									@card.Header(card.HeaderProps{Class: "px-0"}) {
+									<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
+										if l.User != nil {
+											<a class="byline-author inline-flex items-center gap-[0.45rem]" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarView(l.User, "sm") { displayNameOf(l.User) }</a>
+										}
+										@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span>{ timeAgo(l.CreatedAt) }</span>
+										if l.Game != nil && l.Name != "" {
+											<span class="muted text-muted-foreground">· <a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></span>
+										}
+									</div>
+									}
+									@card.Content(card.ContentProps{Class: "px-0"}) {
+									<h2 class="mt1 mt-[0.6rem] text-[1.15rem]"><a href={ templ.SafeURL(reviewPath(l)) }>
+										if l.ReviewTitle != "" {
+											{ l.ReviewTitle }
+										} else if l.Game != nil {
+											{ l.Game.Title }
+										}
+									</a></h2>
+									if l.Spoiler {
+										<div class="mt1 mt-[0.6rem]">@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoiler review}</div>
+									} else {
+										@reviewPreview(l)
+									}
+									@reviewActions(l)
+									}
+								}
+							}
+							@pager(pagerProps{PageNum: d.PageNum, Pages: d.Pages, BaseQuery: d.BaseQuery})
+						</section>
+					} else {
+						@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+							@empty.Header() {
+								@empty.Title() {No reviews for “{ d.Q }”}
+								@empty.Description() {
+									<p>Try <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=games") }>games</a>, <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=people") }>people</a>, or <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=lists") }>lists</a>.</p>
+								}
+							}
+						}
+					}
+				} else if d.Tab == "people" {
+					if len(d.Users) > 0 {
+						<section class="section mb-12">
+							<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>People</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } matches</span></div>
+							@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+								@card.Content(card.ContentProps{Class: "px-0"}) {
+								for _, u := range d.Users {
+									@userRow(u)
+								}
+								}
+							}
+							@pager(pagerProps{PageNum: d.PageNum, Pages: d.Pages, BaseQuery: d.BaseQuery})
+						</section>
+					} else {
+						@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+							@empty.Header() {
+								@empty.Title() {No people for “{ d.Q }”}
+								@empty.Description() {
+									<p>Try <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=games") }>games</a>, <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=reviews") }>reviews</a>, or <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=lists") }>lists</a>.</p>
+								}
+							}
+						}
+					}
+				} else {
+					if len(d.Lists) > 0 {
+						<section class="section mb-12">
+							<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Lists</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } matches</span></div>
+							<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
+								for i := range d.Lists {
+									@listCard(&d.Lists[i], "search", siteBaseURL)
+								}
+							</div>
+							@pager(pagerProps{PageNum: d.PageNum, Pages: d.Pages, BaseQuery: d.BaseQuery})
+						</section>
+					} else {
+						@empty.Empty(empty.Props{Class: "empty border border-border"}) {
+							@empty.Header() {
+								@empty.Title() {No lists for “{ d.Q }”}
+								@empty.Description() {
+									<p>Try <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=games") }>games</a>, <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=reviews") }>reviews</a>, or <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=people") }>people</a>.</p>
+								}
+							}
+						}
+					}
+				}
+		} else {
+			@linktabs.Root(linktabs.Props{}) {
+				@linktabs.Link(linktabs.LinkProps{Href: "/search?tab=games", Active: d.Tab == "games"}) {Games}
+				@linktabs.Link(linktabs.LinkProps{Href: "/search?tab=reviews", Active: d.Tab == "reviews"}) {Reviews}
+				@linktabs.Link(linktabs.LinkProps{Href: "/search?tab=people", Active: d.Tab == "people"}) {People}
+				@linktabs.Link(linktabs.LinkProps{Href: "/search?tab=lists", Active: d.Tab == "lists"}) {Lists}
+			}
+			<p class="muted text-muted-foreground">Use the search bar above to search games, reviews, people and lists.</p>
+		}
+	}
+}
+
+func segTone(i int) string {
+	switch i % 5 {
+	case 0:
+		return "bg-chart-1"
+	case 1:
+		return "bg-chart-2"
+	case 2:
+		return "bg-chart-3"
+	case 3:
+		return "bg-chart-4"
+	default:
+		return "bg-chart-5"
+	}
+}
+
+templ StatsPage(d statsData) {
+	@Layout(d.Page) {
+		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+			<div>
+				<h1 class="mb0 mb-0">{ displayNameOf(d.Profile) }'s stats</h1>
+				<div class="muted text-muted-foreground">All time · { itoa(int64(d.Stats.ThisYear)) } games played this year</div>
+			</div>
+			@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/year/" + itoa(int64(d.Year))}) { { itoa(int64(d.Year)) } in review}
+		</div>
+
+		@card.Card(card.Props{Class: "card stats-bars-card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-5"}) {
+			@card.Content(card.ContentProps{Class: "grid gap-5 px-0"}) {
+			<div class="stats-bar">
+				<div class="stats-bar-head mb-2 flex items-baseline justify-between gap-4 [&_h2]:m-0 [&_h2]:text-base">
+					<h2>Game status</h2>
+					<span class="muted text-muted-foreground">{ itoa(int64(d.Stats.ShelfTotal)) } games</span>
+				</div>
+				@progress.Track(progress.TrackProps{Class: "seg-bar flex h-[10px] gap-0 overflow-hidden rounded-full bg-secondary"}) {
+					for i, b := range d.Stats.Shelf {
+						if b.Count > 0 {
+							<div data-slot="progress-indicator" class={ "seg seg- block h-full " + b.Key + " " + segTone(i) } style={ "width:" + itoa(int64(pct(b.Count, d.Stats.ShelfTotal))) + "%" } title={ b.Label + ": " + itoa(int64(b.Count)) }></div>
+						}
+					}
+				}
+				<div class="seg-legend mt-[0.55rem] flex flex-wrap gap-x-[1.1rem] gap-y-[0.35rem] text-[0.82rem] text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">
+					for i, b := range d.Stats.Shelf {
+						<span><i class={ "seg-dot seg- mr-[0.35rem] inline-block size-[0.6rem] rounded-full align-middle " + b.Key + " " + segTone(i) }></i>{ b.Label } <strong>{ itoa(int64(b.Count)) }</strong></span>
+					}
+				</div>
+			</div>
+			<div class="stats-bar">
+				<div class="stats-bar-head mb-2 flex items-baseline justify-between gap-4 [&_h2]:m-0 [&_h2]:text-base">
+					<h2>Play status</h2>
+					<span class="muted text-muted-foreground">{ itoa(int64(d.Stats.PlayStatusTotal)) } logs</span>
+				</div>
+				@progress.Track(progress.TrackProps{Class: "seg-bar flex h-[10px] gap-0 overflow-hidden rounded-full bg-secondary"}) {
+					for i, b := range d.Stats.PlayStatuses {
+						if b.Count > 0 {
+							<div data-slot="progress-indicator" class={ "seg seg- block h-full " + b.Key + " " + segTone(i) } style={ "width:" + itoa(int64(pct(b.Count, d.Stats.PlayStatusTotal))) + "%" } title={ b.Label + ": " + itoa(int64(b.Count)) }></div>
+						}
+					}
+				}
+				<div class="seg-legend mt-[0.55rem] flex flex-wrap gap-x-[1.1rem] gap-y-[0.35rem] text-[0.82rem] text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">
+					for i, b := range d.Stats.PlayStatuses {
+						<span><i class={ "seg-dot seg- mr-[0.35rem] inline-block size-[0.6rem] rounded-full align-middle " + b.Key + " " + segTone(i) }></i>{ b.Label } <strong>{ itoa(int64(b.Count)) }</strong></span>
+					}
+				</div>
+			</div>
+			}
+		}
+
+		<div class="kpi-grid mt2 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[0.8rem] mt-[1.2rem]">
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ hoursFmt(d.Stats.TotalHours) }</strong><span class="muted text-muted-foreground">total playtime</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) {
+				@card.Content(card.ContentProps{Class: "contents px-0"}) {
+				if d.Stats.AvgRating > 0 {
+					{ ratingText(d.Stats.AvgRating, d.StarScale) }
+				} else {
+					—
+				}
+				}
+			}
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ itoa(int64(d.Stats.Reviews)) }</strong><span class="muted text-muted-foreground">reviews</span> } }
+			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ itoa(int64(d.Stats.PerfectGames)) }</strong><span class="muted text-muted-foreground">perfect scores</span> } }
+		</div>
+
+		<section class="section my-12">
+			<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Ratings by valuation</h2></div>
+			<div class="valuation-chart grid grid-cols-10 items-end gap-[0.4rem] max-[640px]:gap-[0.2rem]">
+				for _, b := range d.Stats.Valuation {
+					<div class="valuation-col flex min-w-0 flex-col items-center gap-1">
+						<span class="valuation-label text-[0.78rem] text-muted-foreground">{ ratingText(float64(b.Value), d.StarScale) }</span>
+						@progress.Track(progress.TrackProps{Class: "valuation-bar-wrap flex h-24 w-full items-end overflow-hidden rounded-[6px] bg-secondary max-[640px]:h-[70px]"}) {
+							if b.Count > 0 {
+								<div data-slot="progress-indicator" class="valuation-bar min-h-[2px] w-full rounded-t-[6px] bg-primary" style={ "height:" + itoa(int64(pct(b.Count, d.Stats.ValuationMax))) + "%" }></div>
+							}
+						}
+						<span class="valuation-count text-[0.85rem] font-semibold">{ itoa(int64(b.Count)) }</span>
+						<span class="valuation-pct muted text-[0.72rem] text-muted-foreground">
+							if d.Stats.ValuationTotal > 0 {
+								{ itoa(int64(pct(b.Count, d.Stats.ValuationTotal))) }%
+							} else {
+								0%
+							}
+						</span>
+					</div>
+				}
+			</div>
+		</section>
+
+		for _, section := range d.Stats.Sections {
+			if len(section.Rows) > 0 {
+				<section class="section stat-breakdown my-12">
+					<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>{ section.Title }</h2></div>
+					<div class="stat-table grid gap-[0.15rem]">
+						<div class="stat-table-head grid grid-cols-[minmax(0,1fr)_minmax(120px,1.2fr)_minmax(0,1fr)] items-center gap-[0.9rem] border-b border-border pb-[0.3rem] text-[0.76rem] uppercase tracking-[0.04em] text-muted-foreground max-[640px]:grid-cols-[minmax(0,1fr)_minmax(90px,1.1fr)_minmax(0,1fr)] max-[640px]:gap-2">
+							<span>Average</span><span class="stat-center text-center">{ section.Column }</span><span>Ratings</span>
+						</div>
+						for _, row := range section.Rows {
+							<div class="stat-table-row grid grid-cols-[minmax(0,1fr)_minmax(120px,1.2fr)_minmax(0,1fr)] items-center gap-[0.9rem] border-b border-border py-[0.3rem] text-[0.9rem] last:border-b-0 max-[640px]:grid-cols-[minmax(0,1fr)_minmax(90px,1.1fr)_minmax(0,1fr)] max-[640px]:gap-2">
+								<span class="stat-side stat-side-left flex min-w-0 items-center gap-[0.6rem] [&_.stat-bar]:w-[84px] [&_.stat-bar]:flex-[0_0_84px] max-[640px]:gap-[0.35rem] max-[640px]:[&_.stat-bar]:w-12 max-[640px]:[&_.stat-bar]:flex-basis-12 justify-end [&_.stat-bar_i]:ml-auto">
+									@progress.Progress(progress.Props{Value: pctFloat(row.AvgRating, 10), Class: "stat-bar h-2 w-[84px] flex-none gap-0 overflow-hidden rounded-full bg-secondary [&_[data-slot=progress-track]]:bg-secondary [&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-primary"}) {}
+									<span class="stat-avg font-semibold tabular-nums text-card-foreground">{ ratingText(row.AvgRating, d.StarScale) }</span>
+								</span>
+								<span class="stat-label stat-center inline-flex min-w-0 items-center gap-[0.28rem] [overflow-wrap:anywhere] [&_.icon]:text-[0.9em] text-center">{ row.Label }</span>
+								<span class="stat-side stat-side-right flex min-w-0 items-center gap-[0.6rem] [&_.stat-bar]:w-[84px] [&_.stat-bar]:flex-[0_0_84px] max-[640px]:gap-[0.35rem] max-[640px]:[&_.stat-bar]:w-12 max-[640px]:[&_.stat-bar]:flex-basis-12 justify-start">
+									<span class="stat-num whitespace-nowrap tabular-nums text-muted-foreground">{ itoa(int64(row.Count)) }</span>
+									@progress.Progress(progress.Props{Value: pct(row.Count, section.Max), Class: "stat-bar h-2 w-[84px] flex-none gap-0 overflow-hidden rounded-full bg-secondary [&_[data-slot=progress-track]]:bg-secondary [&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:bg-primary"}) {}
+								</span>
+							</div>
+						}
+					</div>
+				</section>
+			}
+		}
+
+		if len(d.Stats.TopRated) > 0 {
+			<section class="section my-12">
+				<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Highest rated</h2></div>
+				<div class="log-list">
+					for _, l := range d.Stats.TopRated {
+						@logRow(l, d.StarScale)
+					}
+				</div>
+			</section>
+		}
+
+		if len(d.Badges) > 0 {
+			<section class="section my-12">
+				<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Trophies</h2><a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/users/" + d.Profile.Username + "?tab=trophies") }>All trophies →</a></div>
+				<div class="grid grid-3 grid-cols-3 gap-5 max-[860px]:grid-cols-1">
+					for _, b := range d.Badges {
+						if b.EarnedAt != nil {
+							@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+								@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<strong>{ b.Title }</strong>}}
+								@card.Content(card.ContentProps{Class: "px-0"}) {<div class="muted text-muted-foreground">{ b.Desc }</div>}
+								@card.Footer(card.FooterProps{Class: "border-t-0 bg-transparent p-0 text-muted-foreground text-sm"}) {Earned { dateLong(*b.EarnedAt) }}
+							}
+						}
+					}
+				</div>
+			</section>
+		}
+	}
+}

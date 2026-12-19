@@ -45,9 +45,9 @@ func TestListsDiscoverAudienceSortAndPreservation(t *testing.T) {
 		t.Fatalf("/lists = %d", code)
 	}
 	for _, want := range []string{
-		"tabs tabs-reviews", "Everyone", "Friends", "Following",
-		"Popularity", "Date", `class="sort-btn sort-dir-btn"`,
-		`class="sort-picker"`, `class="sort-picker-current">Popularity`,
+		"tabs-reviews", "data-slot=\"link-tabs\"", "Everyone", "Friends", "Following",
+		"Popularity", "Date", `sort-btn sort-dir-btn `,
+		`sort-picker `, `class="sort-picker-current`,
 		"3 lists",
 		`href="/lists?tab=all&amp;sort=popularity&amp;dir=desc"`,
 		"Bob Public", "Carol Public", "Dave Public",
@@ -61,7 +61,7 @@ func TestListsDiscoverAudienceSortAndPreservation(t *testing.T) {
 			t.Fatalf("Everyone rendered non-public list %q", hidden)
 		}
 	}
-	if !strings.Contains(body, `href="/lists?tab=all&amp;sort=popularity&amp;dir=desc" class="sort-picker-option on"`) {
+	if !strings.Contains(body, `href="/lists?tab=all&amp;sort=popularity&amp;dir=desc" class="sort-picker-option whitespace-nowrap`) {
 		t.Fatal("default sort is not popularity descending")
 	}
 
@@ -114,11 +114,11 @@ func TestListsDiscoverAudienceSortAndPreservation(t *testing.T) {
 	}
 
 	_, oldest := getBody(t, client, ts.URL+"/lists?sort=oldest")
-	if !strings.Contains(oldest, `href="/lists?tab=all&amp;sort=date&amp;dir=asc" class="sort-picker-option on"`) {
+	if !strings.Contains(oldest, `href="/lists?tab=all&amp;sort=date&amp;dir=asc" class="sort-picker-option whitespace-nowrap`) {
 		t.Fatal("legacy oldest URL did not select date ascending")
 	}
 	_, likes := getBody(t, client, ts.URL+"/lists?sort=likes")
-	if !strings.Contains(likes, `href="/lists?tab=all&amp;sort=popularity&amp;dir=desc" class="sort-picker-option on"`) {
+	if !strings.Contains(likes, `href="/lists?tab=all&amp;sort=popularity&amp;dir=desc" class="sort-picker-option whitespace-nowrap`) {
 		t.Fatal("legacy likes URL did not select popularity descending")
 	}
 }
@@ -137,12 +137,12 @@ func TestListsDiscoverPaginationWeb(t *testing.T) {
 	client, _ := authedClient(t, ts, st, alice)
 
 	_, body := getBody(t, client, ts.URL+"/lists?tab=following&sort=date&dir=asc")
-	if strings.Count(body, `class="list-card"`) != 30 {
-		t.Fatalf("first page rendered %d cards", strings.Count(body, `class="list-card"`))
+	if strings.Count(body, "list-card flex h-full min-w-0") != 30 {
+		t.Fatalf("first page rendered %d cards", strings.Count(body, "list-card flex h-full min-w-0"))
 	}
 	for _, want := range []string{
 		"31 lists",
-		`href="?dir=asc&amp;sort=date&amp;tab=following&page=2"`,
+		`href="?dir=asc&amp;sort=date&amp;tab=following&amp;page=2"`,
 	} {
 		if !strings.Contains(body, want) {
 			idx := strings.Index(body, "page=2")
@@ -154,13 +154,13 @@ func TestListsDiscoverPaginationWeb(t *testing.T) {
 	}
 
 	_, page2 := getBody(t, client, ts.URL+"/lists?tab=following&sort=date&dir=asc&page=2")
-	if strings.Count(page2, `class="list-card"`) != 1 {
-		t.Fatalf("second page rendered %d cards", strings.Count(page2, `class="list-card"`))
+	if strings.Count(page2, "list-card flex h-full min-w-0") != 1 {
+		t.Fatalf("second page rendered %d cards", strings.Count(page2, "list-card flex h-full min-w-0"))
 	}
 	if !strings.Contains(page2, "2 / 2") {
 		t.Fatal("second page did not render pager state")
 	}
-	if !strings.Contains(page2, `href="?dir=asc&amp;sort=date&amp;tab=following&page=1"`) {
+	if !strings.Contains(page2, `href="?dir=asc&amp;sort=date&amp;tab=following&amp;page=1"`) {
 		t.Fatal("second page did not preserve query in Prev link")
 	}
 }

@@ -70,6 +70,16 @@ func (s *Server) setStatus(w http.ResponseWriter, r *http.Request) {
 		}
 		s.deliverStatusActivity(r, u, g, label)
 	}
+	if s.isHTMX(r) {
+		if fresh, err := s.st.GameBySlug(r.Context(), g.Slug); err == nil {
+			g = fresh
+		}
+		csrf, _ := r.Context().Value(ctxCSRF).(string)
+		s.renderFragment(w, "game", "shelf_status", map[string]any{
+			"Slug": g.Slug, "CSRF": csrf, "Shelf": selected, "Game": g,
+		})
+		return
+	}
 	if back := safeReturnTo(r.FormValue("return_to")); back != "" {
 		s.redirect(w, r, back)
 		return
@@ -129,9 +139,19 @@ func (s *Server) rateGame(w http.ResponseWriter, r *http.Request) {
 	}
 	if rating > 0 {
 		s.st.AddActivity(r.Context(), u.ID, "rated", &g.ID, nil, nil, strconv.FormatFloat(rating, 'f', -1, 64), "public")
-		s.flash(w, r, "success", "Rating saved.")
 	} else {
 		s.st.RemoveActivity(r.Context(), u.ID, "rated", g.ID)
+	}
+	if s.isHTMX(r) {
+		csrf, _ := r.Context().Value(ctxCSRF).(string)
+		s.renderFragment(w, "game", "quick_rate", map[string]any{
+			"Slug": g.Slug, "UserRating": rating, "StarScale": u.StarScale, "CSRF": csrf,
+		})
+		return
+	}
+	if rating > 0 {
+		s.flash(w, r, "success", "Rating saved.")
+	} else {
 		s.flash(w, r, "success", "Rating cleared.")
 	}
 	s.redirect(w, r, "/games/"+g.Slug)
@@ -713,7 +733,8 @@ func (s *Server) likeLog(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.isHTMX(r) {
 		count := s.st.CountLogLikes(r.Context(), id)
-		s.renderFragment(w, "partials", "like_button", map[string]any{"Count": count, "On": liked, "Action": "/logs/" + itoa(id) + "/like"})
+		csrf, _ := r.Context().Value(ctxCSRF).(string)
+		s.renderFragment(w, "partials", "like_button", map[string]any{"Count": count, "On": liked, "Action": "/logs/" + itoa(id) + "/like", "CSRF": csrf})
 		return
 	}
 	s.redirect(w, r, "/users/"+l.User.Username+"/reviews/"+itoa(id))
