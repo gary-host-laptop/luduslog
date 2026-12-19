@@ -1146,7 +1146,7 @@ func GamePage(d gameData) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = card.Card(card.Props{Class: "game-cover-panel grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] self-start overflow-visible rounded-[10px] border border-border bg-card shadow-sm max-[1120px]:max-w-[560px] max-[640px]:max-w-[420px] max-[640px]:grid-cols-1"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var13), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = card.Card(card.Props{Class: "game-cover-panel grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] self-start overflow-hidden rounded-[10px] border border-border bg-card p-0! gap-0! shadow-sm max-[1120px]:max-w-[560px] max-[640px]:max-w-[420px] max-[640px]:grid-cols-1"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var13), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

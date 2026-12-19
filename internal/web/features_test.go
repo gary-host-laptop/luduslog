@@ -145,6 +145,8 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	}
 	for _, want := range []string{
 		`game-cover-panel`,
+		`p-0!`,
+		`gap-0!`,
 		`class="game-cover-pane`,
 		`class="game-library-card`,
 		`shelf-menu shelf-played`, `data-shelf-menu`, `name="shelf"`,

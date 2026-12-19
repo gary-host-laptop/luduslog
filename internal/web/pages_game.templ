@@ -115,7 +115,7 @@ templ GamePage(d gameData) {
 				}
 			</header>
 			<div class="game-hero grid grid-cols-[minmax(0,9fr)_minmax(0,11fr)] items-stretch gap-8 max-[1120px]:grid-cols-1 max-[1120px]:gap-5">
-				@card.Card(card.Props{Class: "game-cover-panel grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] self-start overflow-visible rounded-[10px] border border-border bg-card shadow-sm max-[1120px]:max-w-[560px] max-[640px]:max-w-[420px] max-[640px]:grid-cols-1"}) {
+				@card.Card(card.Props{Class: "game-cover-panel grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] self-start overflow-hidden rounded-[10px] border border-border bg-card p-0! gap-0! shadow-sm max-[1120px]:max-w-[560px] max-[640px]:max-w-[420px] max-[640px]:grid-cols-1"}) {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<div class="game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-l-[10px] bg-secondary max-[640px]:h-[360px] max-[640px]:aspect-auto max-[640px]:rounded-l-none max-[640px]:rounded-t-[10px]">
 						<img class="cover absolute inset-0 m-0 block h-full w-full max-w-none rounded-none border-0 object-cover p-0 max-[640px]:object-contain" src={ cover2xURL(d.Game) } alt={ "Cover of " + d.Game.Title }/>
