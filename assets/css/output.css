@@ -893,6 +893,9 @@
   .h-full {
     height: 100%;
   }
+  .h-full\! {
+    height: 100% !important;
+  }
   .h-px {
     height: 1px;
   }

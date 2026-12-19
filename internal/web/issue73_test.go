@@ -231,6 +231,9 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if got := strings.Count(logs, "composer-time-part "); got != 8 {
 		t.Errorf("log editor split duration fields = %d, want 8", got)
 	}
+	if got := strings.Count(logs, "h-full!"); got != 8 {
+		t.Errorf("log duration inputs not filling their wrappers: count=%d, want 8", got)
+	}
 	if got := strings.Count(logs, "log-duration-part "); got != 8 {
 		t.Errorf("log editor duration field markers = %d, want 8", got)
 	}
