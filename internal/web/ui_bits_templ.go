@@ -366,6 +366,16 @@ const durationUnitClass = "composer-time-unit log-duration-unit flex-none select
 
 const durationFieldClass = "log-duration-part composer-time-part h-8 w-full m-0! flex! min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
 
+// actionDialogClass is the shared surface for compact action/confirmation
+// dialogs. It leaves positioning to the dialog Content primitive so every
+// dialog stays centered in the viewport.
+func actionDialogClass(width, extra string) string {
+	if width == "" {
+		width = "460px"
+	}
+	return "game-action-dialog w-[min(" + width + ",calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2 " + extra
+}
+
 type durationPairProps struct {
 	HoursID            string
 	MinutesID          string
@@ -498,7 +508,7 @@ func durationPair(p durationPairProps) templ.Component {
 			var templ_7745c5c3_Var25 string
 			templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(p.HoursUnit)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/ui_bits.templ`, Line: 94, Col: 69}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/ui_bits.templ`, Line: 104, Col: 69}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 			if templ_7745c5c3_Err != nil {
@@ -573,7 +583,7 @@ func durationPair(p durationPairProps) templ.Component {
 			var templ_7745c5c3_Var29 string
 			templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(p.MinutesUnit)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/ui_bits.templ`, Line: 98, Col: 71}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/ui_bits.templ`, Line: 108, Col: 71}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 			if templ_7745c5c3_Err != nil {

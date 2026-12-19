@@ -6641,7 +6641,7 @@ func feedComposerForm(d feedComposerData) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog composer-search-dialog w-[min(420px,calc(100vw-2rem))] relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2", Attributes: templ.Attributes{"lit": "composer-search-title"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var314), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("420px", "composer-search-dialog"), Attributes: templ.Attributes{"lit": "composer-search-title"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var314), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -6729,7 +6729,7 @@ func feedComposerForm(d feedComposerData) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2", Attributes: templ.Attributes{"lit": "composer-reply-title"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var319), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("", ""), Attributes: templ.Attributes{"lit": "composer-reply-title"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var319), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

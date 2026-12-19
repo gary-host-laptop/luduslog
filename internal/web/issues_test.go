@@ -933,10 +933,13 @@ func TestGamePageActionDialogs(t *testing.T) {
 			t.Errorf("game page missing %q", want)
 		}
 	}
-	for _, unwanted := range []string{`class="game-list-add"`, `class="game-library-edit"`, "<summary>Add to a list</summary>"} {
+	for _, unwanted := range []string{`class="game-list-add"`, `class="game-library-edit"`, "<summary>Add to a list</summary>", "game-action-dialog relative"} {
 		if strings.Contains(page, unwanted) {
-			t.Errorf("game page still has legacy disclosure %q", unwanted)
+			t.Errorf("game page still has legacy disclosure or off-center dialog %q", unwanted)
 		}
+	}
+	if !strings.Contains(page, `game-action-dialog w-[min(460px,calc(100vw-2rem))]`) {
+		t.Error("game action dialog should use the shared centered surface")
 	}
 	if strings.Count(page, `game-action-open`) != 2 {
 		t.Error("quick actions should be two buttons")

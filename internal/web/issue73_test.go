@@ -290,6 +290,9 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if !strings.Contains(body, `data-unsaved-guard`) || !strings.Contains(body, `id="unsaved-dialog"`) {
 		t.Error("the editor is not set up to warn about unsaved changes")
 	}
+	if strings.Contains(body, "relative m-auto") || !strings.Contains(body, "game-action-dialog") {
+		t.Error("unsaved dialog should stay centered via the shared action dialog surface")
+	}
 	if strings.Contains(body, `class="dialog-close `) {
 		t.Error("the unsaved-changes dialog still has a close button")
 	}

@@ -337,7 +337,7 @@ Emulated
 
 			if d.LoggedIn {
 				@dialog.Dialog(dialog.Props{ID: "game-list-dialog"}) {
-@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog relative w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-card-foreground shadow-lg backdrop:bg-black/60 max-[400px]:p-[0.9rem] m-auto text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2", Attributes: templ.Attributes{"lit": "game-list-dialog-title"}}) {
+@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("", "max-[400px]:p-[0.9rem]"), Attributes: templ.Attributes{"lit": "game-list-dialog-title"}}) {
 					@button.Button(button.Props{Class: "dialog-close absolute right-2 top-2 size-8 rounded-full bg-secondary text-[1.15rem] leading-none text-muted-foreground hover:text-card-foreground", Variant: button.VariantGhost, Size: button.SizeDefault, Attributes: dialogCloseAttrs("game-list-dialog", "aria-label", "Close add to list dialog")}) {×}
 					<h2 class="mb-[0.85rem] mt-0 pr-8 text-[1.1rem]" id="game-list-dialog-title">Add to a list</h2>
 					if len(d.MyLists) > 0 {
@@ -368,7 +368,7 @@ Emulated
 }
 
 				@dialog.Dialog(dialog.Props{ID: "game-library-dialog"}) {
-@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog relative w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-card-foreground shadow-lg backdrop:bg-black/60 max-[400px]:p-[0.9rem] m-auto text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2", Attributes: templ.Attributes{"lit": "game-library-dialog-title"}}) {
+@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("", "max-[400px]:p-[0.9rem]"), Attributes: templ.Attributes{"lit": "game-library-dialog-title"}}) {
 					@button.Button(button.Props{Class: "dialog-close absolute right-2 top-2 size-8 rounded-full bg-secondary text-[1.15rem] leading-none text-muted-foreground hover:text-card-foreground", Variant: button.VariantGhost, Size: button.SizeDefault, Attributes: dialogCloseAttrs("game-library-dialog", "aria-label", "Close library dialog")}) {×}
 					<h2 class="mb-[0.85rem] mt-0 pr-8 text-[1.1rem]" id="game-library-dialog-title">
 						if d.Owned != nil {

@@ -1068,7 +1068,7 @@ templ feedComposerForm(d feedComposerData) {
 	</form>
 
 	@dialog.Dialog(dialog.Props{ID: "composer-search-dialog"}) {
-@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog composer-search-dialog w-[min(420px,calc(100vw-2rem))] relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2", Attributes: templ.Attributes{"lit": "composer-search-title"}}) {
+@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("420px", "composer-search-dialog"), Attributes: templ.Attributes{"lit": "composer-search-title"}}) {
 		<h2 id="composer-search-title">Find a game</h2>
 		<div class="composer-search-row mb-[0.7rem] flex gap-[0.4rem] [&_input]:min-w-0 [&_input]:flex-1">
 			@field.Label(field.LabelProps{Class: "sr-only w-px", For: "composer-search-input"}) {Search games}
@@ -1081,7 +1081,7 @@ templ feedComposerForm(d feedComposerData) {
 }
 
 	@dialog.Dialog(dialog.Props{ID: "composer-reply-dialog"}) {
-@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2", Attributes: templ.Attributes{"lit": "composer-reply-title"}}) {
+@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("", ""), Attributes: templ.Attributes{"lit": "composer-reply-title"}}) {
 		<h2 id="composer-reply-title">Replace draft?</h2>
 		<p class="muted text-muted-foreground">You have text in the composer. Discard it and start a reply instead?</p>
 		<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">

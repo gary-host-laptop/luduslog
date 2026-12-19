@@ -5986,7 +5986,7 @@ func LogFormPage(d logFormData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog unsaved-dialog relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2 w-[min(420px,calc(100vw-2rem))] [&_h2]:mb-2 [&_h2]:pr-0 [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:leading-[1.45] [&_.dialog-actions]:justify-end", Attributes: templ.Attributes{"lit": "unsaved-dialog-title"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var292), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("420px", "unsaved-dialog [&_h2]:mb-2 [&_h2]:pr-0 [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:leading-[1.45] [&_.dialog-actions]:justify-end"), Attributes: templ.Attributes{"lit": "unsaved-dialog-title"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var292), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -6096,7 +6096,7 @@ func LogFormPage(d logFormData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: "game-action-dialog session-dialog relative m-auto w-[min(460px,calc(100vw-2rem))] rounded-[10px] border border-border bg-card p-[1.1rem] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] backdrop:bg-black/60 [&>h2]:mb-[0.85rem] [&>h2]:pr-8 [&>h2]:text-[1.1rem] [&>p]:m-0 [&>p]:text-[0.9rem] [&>p]:leading-[1.45] [&>form[method=dialog]]:absolute [&>form[method=dialog]]:right-2 [&>form[method=dialog]]:top-2 w-[min(480px,calc(100vw-2rem))] [&_h2]:mb-2 [&_h2]:pr-0 [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:leading-[1.45] [&_.dialog-actions]:justify-end", Attributes: templ.Attributes{"lit": "session-day-dialog-title"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var296), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("480px", "session-dialog [&_h2]:mb-2 [&_h2]:pr-0 [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:leading-[1.45] [&_.dialog-actions]:justify-end"), Attributes: templ.Attributes{"lit": "session-day-dialog-title"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var296), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

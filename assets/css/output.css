@@ -404,9 +404,6 @@
   .m-0\! {
     margin: 0px !important;
   }
-  .m-auto {
-    margin: auto;
-  }
   .-mx-1 {
     margin-inline: calc(var(--spacing) * -1);
   }
@@ -1043,14 +1040,8 @@
   .w-\[min\(300px\,85vw\)\] {
     width: min(300px, 85vw);
   }
-  .w-\[min\(420px\,calc\(100vw-2rem\)\)\] {
-    width: min(420px, calc(100vw - 2rem));
-  }
   .w-\[min\(460px\,calc\(100vw-2rem\)\)\] {
     width: min(460px, calc(100vw - 2rem));
-  }
-  .w-\[min\(480px\,calc\(100vw-2rem\)\)\] {
-    width: min(480px, calc(100vw - 2rem));
   }
   .w-\[min\(960px\,calc\(100vw-2rem\)\)\] {
     width: min(960px, calc(100vw - 2rem));
@@ -1850,6 +1841,12 @@
     background-color: color-mix(in srgb, #000 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-black) 10%, transparent);
+    }
+  }
+  .bg-black\/50 {
+    background-color: color-mix(in srgb, #000 50%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 50%, transparent);
     }
   }
   .bg-black\/60 {
@@ -3168,12 +3165,6 @@
   }
   .placeholder\:text-muted-foreground::placeholder {
     color: var(--muted-foreground);
-  }
-  .backdrop\:bg-black\/60::backdrop {
-    background-color: color-mix(in srgb, #000 60%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-black) 60%, transparent);
-    }
   }
   .backdrop\:bg-black\/80::backdrop {
     background-color: color-mix(in srgb, #000 80%, transparent);
