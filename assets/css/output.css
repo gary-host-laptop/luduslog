@@ -3662,6 +3662,12 @@
       --tw-ring-color: color-mix(in oklab, var(--destructive) 20%, transparent);
     }
   }
+  .focus-visible\:ring-primary\/15:focus-visible {
+    --tw-ring-color: var(--primary);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--primary) 15%, transparent);
+    }
+  }
   .focus-visible\:ring-ring\/50:focus-visible {
     --tw-ring-color: var(--ring);
     @supports (color: color-mix(in lab, red, red)) {
@@ -14993,8 +14999,8 @@ html[data-theme="contrast"] {
     color: var(--foreground);
     font: inherit;
     font-size: 0.875rem;
-    background: transparent;
-    border: 1px solid var(--input);
+    background: var(--popover);
+    border: 1px solid var(--border);
     border-radius: 6px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -15005,11 +15011,11 @@ html[data-theme="contrast"] {
     resize: vertical;
   }
   input:focus, select:focus, textarea:focus {
-    border-color: var(--ring);
+    border-color: var(--primary);
     outline: none;
-    box-shadow: 0 0 0 3px var(--ring);
+    box-shadow: 0 0 0 3px var(--primary);
     @supports (color: color-mix(in lab, red, red)) {
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
     }
   }
   input[type="file"] {

@@ -861,6 +861,82 @@ func TestPreferencesLayoutAndPreservedFields(t *testing.T) {
 	}
 }
 
+func TestFormControlDefaultsMatchDurationFields(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	alice, _ := st.CreateUser(ctx, "formdefaults", "formdefaults@example.test", "hash", false)
+	client, _ := authedClient(t, ts, st, alice)
+
+	tagFor := func(body, marker, open string) string {
+		t.Helper()
+		at := strings.Index(body, marker)
+		if at < 0 {
+			t.Fatalf("page is missing %q", marker)
+		}
+		start := strings.LastIndex(body[:at], open)
+		end := strings.Index(body[at:], ">")
+		if start < 0 || end < 0 {
+			t.Fatalf("could not isolate tag for %q", marker)
+		}
+		return body[start : at+end+1]
+	}
+	checkDefaultField := func(name, tag string) {
+		t.Helper()
+		for _, want := range []string{`bg-popover`, `focus-visible:border-primary`, `focus-visible:ring-primary/15`} {
+			if !strings.Contains(tag, want) {
+				t.Errorf("%s control missing %q: %s", name, want, tag)
+			}
+		}
+		for _, old := range []string{`dark:bg-input/30`, `dark:hover:bg-input/50`, `focus-visible:border-ring`, `focus-visible:ring-ring/50`} {
+			if strings.Contains(tag, old) {
+				t.Errorf("%s control still uses old surface/focus class %q", name, old)
+			}
+		}
+	}
+
+	code, prefs := getBody(t, client, ts.URL+"/settings?tab=preferences")
+	if code != http.StatusOK {
+		t.Fatalf("preferences = %d", code)
+	}
+	checkDefaultField("number input", tagFor(prefs, `id="yearly_goal"`, "<input"))
+	checkDefaultField("select trigger", tagFor(prefs, `id="star_scale"`, "<button"))
+
+	code, account := getBody(t, client, ts.URL+"/settings")
+	if code != http.StatusOK {
+		t.Fatalf("profile settings = %d", code)
+	}
+	checkDefaultField("text input", tagFor(account, `id="display_name"`, "<input"))
+	checkDefaultField("textarea", tagFor(account, `id="bio"`, "<textarea"))
+
+	resp, err := http.Get(ts.URL + "/games")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("/games = %d", resp.StatusCode)
+	}
+	sortTag := tagFor(string(body), `sort-picker-trigger`, "<button")
+	if !strings.Contains(sortTag, `bg-secondary`) || strings.Contains(sortTag, `bg-popover`) {
+		t.Errorf("sort button should keep its secondary button surface: %s", sortTag)
+	}
+
+	css, err := os.ReadFile("../../assets/css/globals.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cssText := string(css)
+	for _, want := range []string{`background: var(--popover);`, `border-color: var(--primary);`, `color-mix(in srgb, var(--primary) 15%, transparent)`} {
+		if !strings.Contains(cssText, want) {
+			t.Errorf("base control styles missing %q", want)
+		}
+	}
+	if strings.Contains(cssText, `color-mix(in srgb, var(--ring) 50%, transparent)`) {
+		t.Error("base control focus ring still uses the old ring/50 color")
+	}
+}
+
 func TestOverviewWidgetsWeb(t *testing.T) {
 	ts, st := testServer(t)
 	ctx := context.Background()

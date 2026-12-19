@@ -79,6 +79,13 @@ func TestIssue81ShelfDropdown(t *testing.T) {
 	if strings.Contains(status, `title="Remove from shelf"`) || strings.Contains(status, "<select") {
 		t.Error("status bar should show the shelf menu and no native select or shelf tiles")
 	}
+	triggerAt := strings.Index(status, `data-shelf-menu`)
+	shelfTrigger := status[:triggerAt]
+	shelfTrigger = shelfTrigger[strings.LastIndex(shelfTrigger, "<button"):] + status[triggerAt:]
+	shelfTrigger = shelfTrigger[:strings.Index(shelfTrigger, ">")+1]
+	if !strings.Contains(shelfTrigger, "bg-secondary") || strings.Contains(shelfTrigger, "bg-popover") {
+		t.Errorf("shelf trigger should keep its secondary button surface: %s", shelfTrigger)
+	}
 
 	if got := postStatus(t, plain, ts.URL+"/games/shelf-dropdown/status", url.Values{
 		"_csrf": {sess.CSRF}, "shelf": {"backlog"},
