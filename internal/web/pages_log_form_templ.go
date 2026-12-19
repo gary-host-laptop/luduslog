@@ -2032,8 +2032,8 @@ func LogFormPage(d logFormData) templ.Component {
 								MinutesValue: logMinutes(log, "finish"),
 								HoursAria:    "Main story hours",
 								MinutesAria:  "Main story minutes",
-								HoursUnit:    "hrs",
-								MinutesUnit:  "mins",
+								HoursUnit:    "hours",
+								MinutesUnit:  "minutes",
 							}).Render(ctx, templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
@@ -2069,8 +2069,8 @@ func LogFormPage(d logFormData) templ.Component {
 								MinutesValue: logMinutes(log, "extras"),
 								HoursAria:    "Main and extras hours",
 								MinutesAria:  "Main and extras minutes",
-								HoursUnit:    "hrs",
-								MinutesUnit:  "mins",
+								HoursUnit:    "hours",
+								MinutesUnit:  "minutes",
 							}).Render(ctx, templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
@@ -2370,8 +2370,8 @@ func LogFormPage(d logFormData) templ.Component {
 								MinutesValue: logMinutes(log, "master"),
 								HoursAria:    "Mastered hours",
 								MinutesAria:  "Mastered minutes",
-								HoursUnit:    "hrs",
-								MinutesUnit:  "mins",
+								HoursUnit:    "hours",
+								MinutesUnit:  "minutes",
 							}).Render(ctx, templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
@@ -2407,8 +2407,8 @@ func LogFormPage(d logFormData) templ.Component {
 								MinutesValue: logMinutes(log, "playtime"),
 								HoursAria:    "Total playtime hours",
 								MinutesAria:  "Total playtime minutes",
-								HoursUnit:    "hrs",
-								MinutesUnit:  "mins",
+								HoursUnit:    "hours",
+								MinutesUnit:  "minutes",
 							}).Render(ctx, templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err

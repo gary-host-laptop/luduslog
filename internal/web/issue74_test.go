@@ -503,8 +503,11 @@ func TestFeedComposerPlayingTargetsHideShelfPill(t *testing.T) {
 	if strings.Count(feed, "focus-visible:ring-0!") < 3 {
 		t.Errorf("composer embedded inputs missing focus-ring reset: count=%d", strings.Count(feed, "focus-visible:ring-0!"))
 	}
-	if strings.Contains(feed, "composer-time-part") {
-		t.Error("feed composer still uses the old split time boxes")
+	if got := strings.Count(feed, "composer-time-part "); got != 2 {
+		t.Errorf("feed composer split time fields = %d, want 2", got)
+	}
+	if strings.Contains(feed, "composer-time-part rounded-[6px] border border-border overflow-hidden") {
+		t.Error("feed composer should render separate hours/minutes fields")
 	}
 	if strings.Contains(feed, `<span class="pill">Playing</span>`) {
 		t.Error("composer target still renders a redundant Playing pill")

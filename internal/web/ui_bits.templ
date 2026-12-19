@@ -63,20 +63,11 @@ templ proseBlock(class string) {
 // an enclosing rounded wrapper can own the single focus highlight.
 const embeddedInputFocusResetClass = "ring-0! border-0! shadow-none! focus:border-transparent! focus:ring-0! focus:shadow-none! focus:outline-none! focus-visible:border-transparent! focus-visible:ring-0! focus-visible:shadow-none! focus-visible:outline-none!"
 
-func durationInputClass(compact bool) string {
-	size := "h-[2.2rem]! py-[0.4rem]! text-[0.84rem]!"
-	if compact {
-		size = "h-[2rem]! py-[0.3rem]! text-[0.78rem]!"
-	}
-	return "w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none! bg-transparent! pl-[0.45rem]! pr-[0.2rem]! text-right! " + size + " " + embeddedInputFocusResetClass + " [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+func durationInputClass() string {
+	return "w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! " + embeddedInputFocusResetClass + " [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 }
 
-func durationUnitClass(compact bool) string {
-	if compact {
-		return "composer-time-unit log-duration-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground"
-	}
-	return "log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground"
-}
+const durationUnitClass = "composer-time-unit log-duration-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground"
 
 type durationPairProps struct {
 	HoursID            string
@@ -91,19 +82,18 @@ type durationPairProps struct {
 	MinutesAria        string
 	HoursUnit          string
 	MinutesUnit        string
-	Compact            bool
 	Class              string
 }
 
 templ durationPair(p durationPairProps) {
-	<div class={ "log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover transition-colors focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15 " + p.Class }>
-		@field.Label(field.LabelProps{Class: "log-duration-part flex min-w-0 items-center m-0! gap-0! font-normal! [&+&]:border-l [&+&]:border-border"}) {
-			@input.Input(input.Props{ID: p.HoursID, Name: p.HoursName, Type: "number", Value: p.HoursValue, Placeholder: p.HoursPlaceholder, Class: durationInputClass(p.Compact), Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": p.HoursAria}})
-			<span class={ durationUnitClass(p.Compact) } aria-hidden="true">{ p.HoursUnit }</span>
+	<div class={ "log-duration-pair composer-time-pair grid w-full grid-cols-2 gap-[0.45rem] " + p.Class }>
+		@field.Label(field.LabelProps{Class: "log-duration-part composer-time-part flex min-w-0 items-center m-0! gap-0! font-normal! rounded-[6px] border border-border bg-popover transition-colors focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"}) {
+			@input.Input(input.Props{ID: p.HoursID, Name: p.HoursName, Type: "number", Value: p.HoursValue, Placeholder: p.HoursPlaceholder, Class: durationInputClass(), Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": p.HoursAria}})
+			<span class={ durationUnitClass } aria-hidden="true">{ p.HoursUnit }</span>
 		}
-		@field.Label(field.LabelProps{Class: "log-duration-part flex min-w-0 items-center m-0! gap-0! font-normal! [&+&]:border-l [&+&]:border-border"}) {
-			@input.Input(input.Props{ID: p.MinutesID, Name: p.MinutesName, Type: "number", Value: p.MinutesValue, Placeholder: p.MinutesPlaceholder, Class: durationInputClass(p.Compact), Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": p.MinutesAria}})
-			<span class={ durationUnitClass(p.Compact) } aria-hidden="true">{ p.MinutesUnit }</span>
+		@field.Label(field.LabelProps{Class: "log-duration-part composer-time-part flex min-w-0 items-center m-0! gap-0! font-normal! rounded-[6px] border border-border bg-popover transition-colors focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"}) {
+			@input.Input(input.Props{ID: p.MinutesID, Name: p.MinutesName, Type: "number", Value: p.MinutesValue, Placeholder: p.MinutesPlaceholder, Class: durationInputClass(), Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": p.MinutesAria}})
+			<span class={ durationUnitClass } aria-hidden="true">{ p.MinutesUnit }</span>
 		}
 	</div>
 }

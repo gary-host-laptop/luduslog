@@ -228,6 +228,17 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if got := strings.Count(logs, "focus-visible:ring-0!"); got < 8 {
 		t.Errorf("duration inputs missing focus-ring reset: count=%d, want 8", got)
 	}
+	if got := strings.Count(logs, "composer-time-part "); got != 8 {
+		t.Errorf("log editor split duration fields = %d, want 8", got)
+	}
+	if got := strings.Count(logs, "log-duration-part "); got != 8 {
+		t.Errorf("log editor duration field markers = %d, want 8", got)
+	}
+	for _, unit := range []string{`>hours</span>`, `>minutes</span>`} {
+		if !strings.Contains(logs, unit) {
+			t.Errorf("log duration fields missing unit %q", unit)
+		}
+	}
 	if strings.Contains(logs, `class="log-band-row `) {
 		t.Error("the Logs panel still pairs game-level bands with playthrough bands")
 	}

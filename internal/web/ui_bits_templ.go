@@ -358,20 +358,11 @@ func proseBlock(class string) templ.Component {
 // an enclosing rounded wrapper can own the single focus highlight.
 const embeddedInputFocusResetClass = "ring-0! border-0! shadow-none! focus:border-transparent! focus:ring-0! focus:shadow-none! focus:outline-none! focus-visible:border-transparent! focus-visible:ring-0! focus-visible:shadow-none! focus-visible:outline-none!"
 
-func durationInputClass(compact bool) string {
-	size := "h-[2.2rem]! py-[0.4rem]! text-[0.84rem]!"
-	if compact {
-		size = "h-[2rem]! py-[0.3rem]! text-[0.78rem]!"
-	}
-	return "w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none! bg-transparent! pl-[0.45rem]! pr-[0.2rem]! text-right! " + size + " " + embeddedInputFocusResetClass + " [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+func durationInputClass() string {
+	return "w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! " + embeddedInputFocusResetClass + " [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 }
 
-func durationUnitClass(compact bool) string {
-	if compact {
-		return "composer-time-unit log-duration-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground"
-	}
-	return "log-duration-unit flex-none select-none py-[0.4rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] text-muted-foreground"
-}
+const durationUnitClass = "composer-time-unit log-duration-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground"
 
 type durationPairProps struct {
 	HoursID            string
@@ -386,7 +377,6 @@ type durationPairProps struct {
 	MinutesAria        string
 	HoursUnit          string
 	MinutesUnit        string
-	Compact            bool
 	Class              string
 }
 
@@ -415,7 +405,7 @@ func durationPair(p durationPairProps) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var20 = []any{"log-duration-pair grid w-full max-w-[12rem] grid-cols-2 overflow-hidden rounded-[6px] border border-border bg-popover transition-colors focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15 " + p.Class}
+			var templ_7745c5c3_Var20 = []any{"log-duration-pair composer-time-pair grid w-full grid-cols-2 gap-[0.45rem] " + p.Class}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var20...)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -459,7 +449,7 @@ func durationPair(p durationPairProps) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = input.Input(input.Props{ID: p.HoursID, Name: p.HoursName, Type: "number", Value: p.HoursValue, Placeholder: p.HoursPlaceholder, Class: durationInputClass(p.Compact), Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": p.HoursAria}}).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = input.Input(input.Props{ID: p.HoursID, Name: p.HoursName, Type: "number", Value: p.HoursValue, Placeholder: p.HoursPlaceholder, Class: durationInputClass(), Attributes: templ.Attributes{"min": "0", "max": "9999", "step": "1", "aria-label": p.HoursAria}}).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -471,7 +461,7 @@ func durationPair(p durationPairProps) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var23 = []any{durationUnitClass(p.Compact)}
+				var templ_7745c5c3_Var23 = []any{durationUnitClass}
 				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var23...)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
@@ -506,7 +496,7 @@ func durationPair(p durationPairProps) templ.Component {
 			var templ_7745c5c3_Var25 string
 			templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(p.HoursUnit)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/ui_bits.templ`, Line: 102, Col: 80}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/ui_bits.templ`, Line: 92, Col: 69}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 			if templ_7745c5c3_Err != nil {
@@ -518,7 +508,7 @@ func durationPair(p durationPairProps) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = field.Label(field.LabelProps{Class: "log-duration-part flex min-w-0 items-center m-0! gap-0! font-normal! [&+&]:border-l [&+&]:border-border"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var22), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = field.Label(field.LabelProps{Class: "log-duration-part composer-time-part flex min-w-0 items-center m-0! gap-0! font-normal! rounded-[6px] border border-border bg-popover transition-colors focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var22), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -534,7 +524,7 @@ func durationPair(p durationPairProps) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = input.Input(input.Props{ID: p.MinutesID, Name: p.MinutesName, Type: "number", Value: p.MinutesValue, Placeholder: p.MinutesPlaceholder, Class: durationInputClass(p.Compact), Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": p.MinutesAria}}).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = input.Input(input.Props{ID: p.MinutesID, Name: p.MinutesName, Type: "number", Value: p.MinutesValue, Placeholder: p.MinutesPlaceholder, Class: durationInputClass(), Attributes: templ.Attributes{"min": "0", "max": "59", "step": "1", "aria-label": p.MinutesAria}}).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -546,7 +536,7 @@ func durationPair(p durationPairProps) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var27 = []any{durationUnitClass(p.Compact)}
+				var templ_7745c5c3_Var27 = []any{durationUnitClass}
 				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var27...)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
@@ -581,7 +571,7 @@ func durationPair(p durationPairProps) templ.Component {
 			var templ_7745c5c3_Var29 string
 			templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(p.MinutesUnit)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/ui_bits.templ`, Line: 106, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/ui_bits.templ`, Line: 96, Col: 71}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 			if templ_7745c5c3_Err != nil {
@@ -593,7 +583,7 @@ func durationPair(p durationPairProps) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = field.Label(field.LabelProps{Class: "log-duration-part flex min-w-0 items-center m-0! gap-0! font-normal! [&+&]:border-l [&+&]:border-border"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = field.Label(field.LabelProps{Class: "log-duration-part composer-time-part flex min-w-0 items-center m-0! gap-0! font-normal! rounded-[6px] border border-border bg-popover transition-colors focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var26), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
