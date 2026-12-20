@@ -35,7 +35,6 @@ func init() {
 	pageRenderers["reviews"] = func(d any) templ.Component { return ReviewsPage(d.(reviewsData)) }
 	pageRenderers["lists_discover"] = func(d any) templ.Component { return ListsDiscoverPage(d.(listsData)) }
 	pageRenderers["game_related"] = func(d any) templ.Component { return GameRelatedPage(d.(gameRelatedData)) }
-	pageRenderers["library"] = func(d any) templ.Component { return LibraryPage(d.(libraryData)) }
 	pageRenderers["post"] = func(d any) templ.Component { return PostPage(d.(postPageData)) }
 	pageRenderers["review"] = func(d any) templ.Component { return ReviewPage(d.(reviewData)) }
 	pageRenderers["sessions"] = func(d any) templ.Component { return SessionsPage(d.(sessionsData)) }

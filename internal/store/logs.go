@@ -1665,8 +1665,11 @@ type UserGameRow struct {
 	PlayedStatus string
 	Ownership    string
 	Platform     string
+	PlatformID   int64
+	Storefront   string
+	Edition      string
+	InLibrary    bool
 	PlayedYear   int
-	Tags         []string
 	UpdatedAt    time.Time
 }
 
@@ -1690,9 +1693,10 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 			WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
 		COALESCE((SELECT MAX(CAST(substr(COALESCE(l.started_at,l.finished_at,st.played_at),1,4) AS INTEGER))
 			FROM logs l WHERE l.user_id=x.user_id AND l.game_id=x.game_id AND l.deleted_at IS NULL),0),
-		COALESCE((SELECT GROUP_CONCAT(DISTINCT pst.tag) FROM play_session_tags pst
-			JOIN play_sessions ps ON ps.id=pst.session_id JOIN logs l ON l.id=ps.log_id
-			WHERE l.user_id=x.user_id AND l.game_id=x.game_id),'')
+		COALESCE((SELECT le.storefront FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
+		COALESCE((SELECT le.edition FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
+		COALESCE((SELECT le.platform_id FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),0),
+		COALESCE((SELECT 1 FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),0)
 		FROM (SELECT user_id,game_id FROM statuses WHERE user_id=?
 			UNION SELECT user_id,game_id FROM library_entries WHERE user_id=?
 			UNION SELECT user_id,game_id FROM logs WHERE user_id=? AND deleted_at IS NULL) x
@@ -1706,11 +1710,13 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 	var out []UserGameRow
 	for rows.Next() {
 		var row UserGameRow
-		var mastered, review int
-		var updated, playedStatus, ownership, platform, tags string
+		var mastered, review, inLibrary int
+		var updated, playedStatus, ownership, platform, storefront, edition string
+		var platformID int64
 		g, err := scanGameWith(rows, &row.Shelf, &row.Played, &updated,
 			&row.Rating, &row.Playtime, &mastered, &review, &row.Drafts, &row.Logs, &row.LastLogID,
-			&playedStatus, &ownership, &platform, &row.PlayedYear, &tags)
+			&playedStatus, &ownership, &platform, &row.PlayedYear,
+			&storefront, &edition, &platformID, &inLibrary)
 		if err != nil {
 			return nil, err
 		}
@@ -1727,10 +1733,11 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 		}
 		row.Ownership = ownership
 		row.Platform = platform
+		row.PlatformID = platformID
+		row.Storefront = storefront
+		row.Edition = edition
+		row.InLibrary = inLibrary == 1
 		row.UpdatedAt = parseTime(updated)
-		if tags != "" {
-			row.Tags = strings.Split(tags, ",")
-		}
 		out = append(out, row)
 	}
 	return out, rows.Err()

@@ -99,7 +99,7 @@ templ Layout(p Page) {
 									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/users/" + p.User.Username, Class: accountItemClass}) {
 										<i class="ph-light ph-user w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>Profile
 									}
-									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/library", Class: accountItemClass}) {
+									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/users/" + p.User.Username + "?tab=games&view=library", Class: accountItemClass}) {
 										<i class="ph-light ph-books w-[1.1rem] flex-none text-center text-muted-foreground" aria-hidden="true"></i>Library
 									}
 									@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/users/" + p.User.Username + "?tab=lists", Class: accountItemClass}) {
@@ -127,7 +127,7 @@ templ Layout(p Page) {
 								<noscript>
 									<div class="flex flex-wrap items-center gap-2 text-[0.85rem]">
 										<a href={ templ.SafeURL("/users/" + p.User.Username) }>Profile</a>
-										<a href="/library">Library</a>
+										<a href={ templ.SafeURL("/users/" + p.User.Username + "?tab=games&view=library") }>Library</a>
 										<a href={ templ.SafeURL("/users/" + p.User.Username + "?tab=lists") }>Your lists</a>
 										<a href={ templ.SafeURL("/users/" + p.User.Username + "/stats") }>Stats</a>
 										<a href="/settings">Settings</a>

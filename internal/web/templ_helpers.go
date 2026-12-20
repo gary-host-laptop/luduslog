@@ -35,6 +35,18 @@ func dialogTriggerAttrs(id string) templ.Attributes {
 	return dialog.TriggerFor(id)
 }
 
+// profileBodyHxAttrs swaps the profile tab body while keeping the URL in sync.
+func profileBodyHxAttrs(href string) templ.Attributes {
+	return templ.Attributes{
+		"hx-get":       href,
+		"hx-target":    "#profile-body",
+		"hx-select":    "#profile-body",
+		"hx-swap":      "outerHTML",
+		"hx-push-url":  "true",
+		"hx-indicator": "#profile-body",
+	}
+}
+
 func ptrItoa(v *int64) string {
 	if v == nil {
 		return ""

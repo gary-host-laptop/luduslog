@@ -15,6 +15,10 @@ import (
 	"luduslog/components/progress"
 	"luduslog/components/empty"
 	"luduslog/components/pagination"
+	"luduslog/components/dropdownmenu"
+	"luduslog/components/dialog"
+	"luduslog/internal/models"
+	"luduslog/internal/store"
 )
 
 templ ListPage(d listData) {
@@ -539,237 +543,142 @@ templ ProfilePage(d profileData) {
 					@timelineStreamView(d.Stream)
 				</section>
 			} else if d.Tab == "games" {
-				<section class="section mb-12">
-					@card.Card(card.Props{Class: "log-filter card my-4 grid gap-[0.55rem] rounded-[10px] border border-border bg-card px-4! py-[0.8rem]! px-6 py-[1.4rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&+&]:mt-4"}) {
+				<section class="section mb-12 profile-games">
+					@card.Card(card.Props{Class: "profile-games-toolbar card my-4 rounded-[10px] border border-border bg-card px-3! py-2.5! text-sm text-card-foreground shadow-sm"}) {
 						@card.Content(card.ContentProps{Class: "contents px-0"}) {
-					<form class="grid gap-[0.55rem]" method="get" action={ templ.SafeURL("/users/" + d.Profile.Username) }>
-						<input type="hidden" name="tab" value="games"/>
-						<div class="log-filter-fields flex flex-wrap items-end gap-[0.65rem] [&>div]:grid [&>div]:min-w-[130px] [&>div]:gap-1 [&_label]:m-0 [&_label]:text-[0.72rem] [&_label]:font-bold [&_label]:uppercase [&_label]:tracking-[0.04em] [&_label]:text-muted-foreground [&_select]:min-w-0 [&_input]:min-w-0">
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-sort"}) {Sort}
-								@selectcomp.Select(selectcomp.Props{ID: ("game-sort") + "-select", Name: "sort", DefaultValue: d.GameSort}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-sort", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Recent"})
-									}
-									@selectcomp.Content() {
-
-								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Recent
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "title"}) {
-Title
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "rating"}) {
-Rating
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "playtime"}) {
-Playtime
-}
-
-									}
+							<div class="profile-games-controls flex flex-wrap items-center gap-2">
+								if d.IsMe {
+									<div class="profile-games-view inline-flex items-center gap-0.5 rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label="Profile games view">
+										@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleGamesHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}) {Games}
+										@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleLibraryHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}) {Library}
+									</div>
 								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-status"}) {Shelf}
-								@selectcomp.Select(selectcomp.Props{ID: ("game-status") + "-select", Name: "status", DefaultValue: d.GameStatus}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-status", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any shelf"})
+								<span class="profile-games-count text-[0.78rem] text-muted-foreground">{ itoa(int64(d.GameFiltered)) } { plural(d.GameFiltered, "game", "games") } shown</span>
+								<form class="contents" method="get" action={ templ.SafeURL("/users/" + d.Profile.Username) } hx-get={ templ.SafeURL("/users/" + d.Profile.Username) } hx-target="#profile-body" hx-select="#profile-body" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#profile-body" hx-trigger="change, submit">
+									<input type="hidden" name="tab" value="games"/>
+									if d.GameView == "library" {
+										<input type="hidden" name="view" value="library"/>
 									}
-									@selectcomp.Content() {
-
-								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Any shelf
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "played"}) {
-Played
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "playing"}) {
-Playing
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "backlog"}) {
-Backlog
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "wishlist"}) {
-Wishlist
-}
-
+									if d.GameSort != "recent" {
+										<input type="hidden" name="sort" value={ d.GameSort }/>
 									}
-								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-played"}) {Played status}
-								@selectcomp.Select(selectcomp.Props{ID: ("game-played") + "-select", Name: "played", DefaultValue: d.GamePlayed}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-played", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any played status", DefaultLabel: playedStatusLabel(d.GamePlayed)})
+									if d.GameDir != gameSortDefaultDir(d.GameSort) {
+										<input type="hidden" name="dir" value={ d.GameDir }/>
 									}
-									@selectcomp.Content() {
-
-								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Any played status
-}
-								for _, s := range playedStatuses() {
-									@selectcomp.Item(selectcomp.ItemProps{Value: s}) {
-{ playedStatusLabel(s) }
-}
-								}
-
+									@selectcomp.Select(selectcomp.Props{ID: "game-status-select", Name: "status", DefaultValue: d.GameStatus}) {
+										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-status", Class: "profile-games-filter-select max-w-[11rem]", Attributes: templ.Attributes{"aria-label": "Shelf"}}) {
+											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any shelf"})
+										}
+										@selectcomp.Content() {
+											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Any shelf}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "played"}) {Played}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "playing"}) {Playing}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "backlog"}) {Backlog}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "wishlist"}) {Wishlist}
+										}
 									}
-								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-rating"}) {Minimum rating}
-								@selectcomp.Select(selectcomp.Props{ID: ("game-rating") + "-select", Name: "rating", DefaultValue: d.GameRating}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-rating", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any rating"})
+									@selectcomp.Select(selectcomp.Props{ID: "game-played-select", Name: "played", DefaultValue: d.GamePlayed}) {
+										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-played", Class: "profile-games-filter-select max-w-[12rem]", Attributes: templ.Attributes{"aria-label": "Played status"}}) {
+											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any played status", DefaultLabel: playedStatusLabel(d.GamePlayed)})
+										}
+										@selectcomp.Content() {
+											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Any played status}
+											for _, s := range playedStatuses() {
+												@selectcomp.Item(selectcomp.ItemProps{Value: s}) { { playedStatusLabel(s) } }
+											}
+										}
 									}
-									@selectcomp.Content() {
-
-								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Any rating
-}
-								for r := 10; r >= 1; r-- {
-									@selectcomp.Item(selectcomp.ItemProps{Value: itoa(int64(r))}) {
-{ ratingText(float64(r), d.StarScale) } / { map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }
-}
-								}
-
+									@selectcomp.Select(selectcomp.Props{ID: "game-ownership-select", Name: "ownership", DefaultValue: d.GameOwnership}) {
+										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-ownership", Class: "profile-games-filter-select max-w-[11rem]", Attributes: templ.Attributes{"aria-label": "Ownership"}}) {
+											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any ownership"})
+										}
+										@selectcomp.Content() {
+											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Any ownership}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "owned"}) {Owned}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "digital"}) {Digital}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "physical"}) {Physical}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "rented"}) {Rented}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "borrowed"}) {Borrowed}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "subscription"}) {Subscription}
+											@selectcomp.Item(selectcomp.ItemProps{Value: "emulated"}) {Emulated}
+										}
 									}
-								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-platform"}) {Platform}
-								@selectcomp.Select(selectcomp.Props{ID: ("game-platform") + "-select", Name: "platform", DefaultValue: d.GamePlatform}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-platform", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any platform", DefaultLabel: d.GamePlatform})
+									@selectcomp.Select(selectcomp.Props{ID: "game-platform-select", Name: "platform", DefaultValue: d.GamePlatform}) {
+										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-platform", Class: "profile-games-filter-select max-w-[12rem]", Attributes: templ.Attributes{"aria-label": "Platform"}}) {
+											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any platform", DefaultLabel: d.GamePlatform})
+										}
+										@selectcomp.Content() {
+											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Any platform}
+											for _, p := range d.GamePlatforms {
+												@selectcomp.Item(selectcomp.ItemProps{Value: p}) { { p } }
+											}
+										}
 									}
-									@selectcomp.Content() {
-
-								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Any platform
-}
-								for _, p := range d.GamePlatforms {
-									@selectcomp.Item(selectcomp.ItemProps{Value: p}) {
-{ p }
-}
-								}
-
+									@field.Label(field.LabelProps{Class: "check m-0 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[0.8rem] font-medium [&_input]:m-0"}) {
+										@checkbox.Checkbox(checkbox.Props{ID: "game-mastered", Name: "mastered", Value: "1", DefaultChecked: d.GameMastered})
+										Mastered
 									}
-								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-year"}) {Played year}
-								@selectcomp.Select(selectcomp.Props{ID: ("game-year") + "-select", Name: "year", DefaultValue: d.GameYear}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-year", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any year"})
+									@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Apply}
+								</form>
+								<div class="profile-games-sort-wrap ml-auto flex items-center gap-1">
+									@profileGamesSortMenu(d)
+									@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-transparent px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground!", Variant: button.VariantGhost, Size: button.SizeDefault, Href: d.GameSortDirHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameSortDirHref), templ.Attributes{"aria-label": sortDirAria(d.GameSortAsc), "title": sortDirTitle(d.GameSortAsc)})}) {
+										if d.GameSortAsc {
+											<span>↑</span>
+										} else {
+											<span>↓</span>
+										}
 									}
-									@selectcomp.Content() {
-
-								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Any year
-}
-								for _, y := range d.GameYears {
-									@selectcomp.Item(selectcomp.ItemProps{Value: itoa(int64(y))}) {
-{ itoa(int64(y)) }
-}
-								}
-
-									}
-								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-tag"}) {Session tag}
-								@selectcomp.Select(selectcomp.Props{ID: ("game-tag") + "-select", Name: "tag", DefaultValue: d.GameTag}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-tag", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any tag", DefaultLabel: "#" + d.GameTag})
-									}
-									@selectcomp.Content() {
-
-								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Any tag
-}
-								for _, t := range d.GameTags {
-									@selectcomp.Item(selectcomp.ItemProps{Value: t}) {
-@escapedText("#" + t)
-}
-								}
-
-									}
-								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-ownership"}) {Ownership}
-								@selectcomp.Select(selectcomp.Props{ID: ("game-ownership") + "-select", Name: "ownership", DefaultValue: d.GameOwnership}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-ownership", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any ownership"})
-									}
-									@selectcomp.Content() {
-
-								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Any ownership
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "owned"}) {
-Owned
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "digital"}) {
-Digital
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "physical"}) {
-Physical
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "rented"}) {
-Rented
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "borrowed"}) {
-Borrowed
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "subscription"}) {
-Subscription
-}
-								@selectcomp.Item(selectcomp.ItemProps{Value: "emulated"}) {
-Emulated
-}
-
-									}
-								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "game-playtime"}) {Min playtime (h)}@input.Input(input.Props{ID: "game-playtime", Name: "playtime", Type: "number", Value:  d.GamePlaytime , Placeholder: "Any", Attributes: templ.Attributes{"min": "0", "step": "0.5"}})
-							}
-							<div class="log-filter-checks flex flex-wrap items-center gap-x-[0.9rem] gap-y-[0.35rem] [&_.check]:m-0 [&_.check]:text-[0.82rem]">
-								@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "mastered", Value: "1", DefaultChecked: d.GameMastered}) Mastered}
-								@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "review", Value: "1", DefaultChecked: d.GameReviewed}) Has review}
+								</div>
+								@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: d.GameResetHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameResetHref), templ.Attributes{"aria-label": "Reset filters"})}) {Reset}
 							</div>
-							<div class="log-filter-actions flex gap-[0.4rem]">@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Apply}@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "?tab=games"}) {Reset}</div>
-						</div>
-						<div class="muted log-filter-count text-muted-foreground text-[0.78rem]">{ itoa(int64(d.GameFiltered)) } { plural(d.GameFiltered, "game", "games") } shown</div>
-					</form>
 						}
 					}
-					<div class="game-log-list grid gap-[0.6rem]">
+					<div class="game-log-list mt-2">
 						if len(d.GameRows) > 0 {
 							for _, row := range d.GameRows {
-								@card.Card(card.Props{Class: "card game-log-row flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-[0.9rem] px-[0.85rem] py-[0.7rem] max-[640px]:grid-cols-[56px_minmax(0,1fr)]"}) {
-									@card.Content(card.ContentProps{Class: "contents px-0"}) {
+								<div class="game-log-row grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-[0.9rem] border-b border-border py-[0.7rem] first:pt-2 last:border-b-0 last:pb-0 max-[640px]:grid-cols-[56px_minmax(0,1fr)]">
 									<a class="game-log-cover [&_img]:block [&_img]:aspect-[3/4] [&_img]:w-16 [&_img]:rounded-[6px] [&_img]:object-cover max-[640px]:[&_img]:w-14" href={ templ.SafeURL("/games/" + row.Game.Slug) }><img src={ userCoverURL(d.Profile, row.Game) } alt={ "Cover of " + row.Game.Title }/></a>
-									<div class="game-log-copy grid min-w-0 gap-[0.3rem] [&_h2]:m-0 [&_h2]:text-[1.05rem] [&_.pill-row]:m-0 [&_.pill]:text-[0.72rem]">
+									<div class="game-log-copy grid min-w-0 gap-[0.28rem] [&_h2]:m-0 [&_h2]:text-[1.05rem]">
 										<h2><a href={ templ.SafeURL("/games/" + row.Game.Slug) }>{ row.Game.Title }</a></h2>
-										<div class="muted text-muted-foreground">
-											if row.Platform != "" {
-												<span>{ row.Platform }</span>
-											}
-											if row.Ownership != "" {
+										<div class="muted flex flex-wrap items-center gap-x-[0.35rem] gap-y-1 text-[0.78rem] text-muted-foreground">
+											if d.GameView == "library" {
+												{{ metaParts := []string{} }}
 												if row.Platform != "" {
-													<span> · </span>
+													{{ metaParts = append(metaParts, row.Platform) }}
 												}
-												<span>{ row.Ownership }</span>
-											}
-											if len(row.Tags) > 0 {
-												for _, tag := range row.Tags {
-													<span> @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {@escapedText("#" + tag)}</span>
+												if row.Ownership != "" {
+													{{ metaParts = append(metaParts, libraryOwnershipLabel(row.Ownership)) }}
+												}
+												if row.Storefront != "" {
+													{{ metaParts = append(metaParts, row.Storefront) }}
+												}
+												if row.Edition != "" {
+													{{ metaParts = append(metaParts, row.Edition) }}
+												}
+												if len(metaParts) > 0 {
+													for i, part := range metaParts {
+														if i > 0 {
+															<span aria-hidden="true">·</span>
+														}
+														<span>{ part }</span>
+													}
+												} else {
+													<span>No library details</span>
+												}
+											} else {
+												if row.Platform != "" {
+													<span>{ row.Platform }</span>
+												}
+												if row.Ownership != "" {
+													if row.Platform != "" {
+														<span aria-hidden="true">·</span>
+													}
+													<span>{ libraryOwnershipLabel(row.Ownership) }</span>
 												}
 											}
 										</div>
-										<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+										<div class="pill-row my-1 flex flex-wrap gap-[0.35rem] [&_.pill]:text-[0.72rem]">
 											{{ shelfLabelStr := "" }}
 											if row.Shelf != "" {
 												{{ shelfLabelStr = shelfLabel(row.Shelf) }}
@@ -812,19 +721,31 @@ Emulated
 												<span>No playtime</span>
 											}
 										</div>
-										if row.LastLogID != 0 {
-											@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/logs/" + row.Game.Slug}) {Open log}
-										} else {
-											@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/games/" + row.Game.Slug + "/log?new=1"}) {Log game}
-										}
+										<div class="flex flex-wrap items-center justify-end gap-1.5 max-[640px]:justify-start">
+											if d.GameView == "library" && d.IsMe {
+												@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: dialogTriggerAttrs("library-entry-" + itoa(row.Game.ID))}) {Edit library}
+											}
+											if row.LastLogID != 0 {
+												@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/users/" + d.Profile.Username + "/logs/" + row.Game.Slug}) {Open log}
+											} else {
+												@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games/" + row.Game.Slug + "/log?new=1"}) {Log game}
+											}
+										</div>
 									</div>
-									}
+								</div>
+								if d.GameView == "library" && d.IsMe {
+									@libraryEntryDialog(row, d.Platforms, d.CSRF, d.GameReturnTo)
 								}
 							}
 						} else {
 							@empty.Empty(empty.Props{Class: "empty border border-border"}) {
 								@empty.Header() {
-									@empty.Title() {No games match these filters.}
+									if d.GameView == "library" {
+										@empty.Title() {Your library is empty.}
+										@empty.Description() {Add games you own from any game page.}
+									} else {
+										@empty.Title() {No games match these filters.}
+									}
 								}
 							}
 						}
@@ -884,6 +805,151 @@ Emulated
 				</section>
 			}
 			</div>
+		}
+	}
+}
+
+templ profileGamesSortMenu(d profileData) {
+	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
+		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
+		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-sort sort-picker sort-picker-trigger inline-grid h-8 cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground aria-expanded:border-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-sort-picker": true, "aria-label": "Sort and filter games", "title": "Sort and filter games"})}) {
+			<span class="sort-picker-sizer invisible col-start-1 row-start-1 grid [&>span]:col-start-1 [&>span]:row-start-1" aria-hidden="true">
+				for _, o := range d.GameSortOptions {
+					<span>{ o.Label }</span>
+				}
+			</span>
+			<span class="sort-picker-current col-start-1 row-start-1 truncate text-left">
+				for _, o := range d.GameSortOptions {
+					if o.On {
+						{ o.Label }
+					}
+				}
+			</span>
+			<i class="ph-light ph-caret-down col-start-2 row-start-1 text-[0.9rem]" aria-hidden="true"></i>
+		}
+		@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignStart, SideOffset: 4, Class: "profile-games-sort-menu sort-picker-menu min-w-0"}) {
+			@dropdownmenu.Label(dropdownmenu.LabelProps{Class: "px-2 py-1 text-[0.68rem] font-bold uppercase tracking-[0.04em] text-muted-foreground"}) {Sort}
+			for _, o := range d.GameSortOptions {
+				@dropdownmenu.Item(dropdownmenu.ItemProps{Href: o.Href, Class: menuItemClass("profile-games-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On]), Attributes: profileBodyHxAttrs(o.Href)}) {
+					<span>{ o.Label }</span>
+					if o.On {
+						<i class="ph-light ph-check ml-auto w-[1.1rem] flex-none text-center text-primary" aria-hidden="true"></i>
+					}
+				}
+			}
+			@dropdownmenu.Separator()
+			@dropdownmenu.Label(dropdownmenu.LabelProps{Class: "px-2 py-1 text-[0.68rem] font-bold uppercase tracking-[0.04em] text-muted-foreground"}) {Filter}
+			@dropdownmenu.Sub(dropdownmenu.SubProps{}) {
+				@dropdownmenu.SubTrigger(dropdownmenu.SubTriggerProps{Class: menuItemClass("profile-games-subtrigger")}) {User rating}
+				@dropdownmenu.SubContent(dropdownmenu.SubContentProps{Class: "profile-games-submenu min-w-[170px]"}) {
+					for _, o := range d.GameRatingOptions {
+						@dropdownmenu.Item(dropdownmenu.ItemProps{Href: o.Href, Class: menuItemClass("profile-games-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On]), Attributes: profileBodyHxAttrs(o.Href)}) {
+							<span>{ o.Label }</span>
+							if o.On {
+								<i class="ph-light ph-check ml-auto w-[1.1rem] flex-none text-center text-primary" aria-hidden="true"></i>
+							}
+						}
+					}
+				}
+			}
+			@dropdownmenu.Sub(dropdownmenu.SubProps{}) {
+				@dropdownmenu.SubTrigger(dropdownmenu.SubTriggerProps{Class: menuItemClass("profile-games-subtrigger")}) {Played year}
+				@dropdownmenu.SubContent(dropdownmenu.SubContentProps{Class: "profile-games-submenu min-w-[140px]"}) {
+					for _, o := range d.GameYearOptions {
+						@dropdownmenu.Item(dropdownmenu.ItemProps{Href: o.Href, Class: menuItemClass("profile-games-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On]), Attributes: profileBodyHxAttrs(o.Href)}) {
+							<span>{ o.Label }</span>
+							if o.On {
+								<i class="ph-light ph-check ml-auto w-[1.1rem] flex-none text-center text-primary" aria-hidden="true"></i>
+							}
+						}
+					}
+				}
+			}
+			@dropdownmenu.Separator()
+			@dropdownmenu.Item(dropdownmenu.ItemProps{Href: d.GameReviewHref, Class: menuItemClass("profile-games-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[d.GameReviewOn]), Attributes: profileBodyHxAttrs(d.GameReviewHref)}) {
+				<span>Has review</span>
+				if d.GameReviewOn {
+					<i class="ph-light ph-check ml-auto w-[1.1rem] flex-none text-center text-primary" aria-hidden="true"></i>
+				}
+			}
+		}
+		<noscript>
+			<div class="profile-games-fallback mt-2 flex flex-wrap items-center gap-1 text-[0.78rem]">
+				<span class="font-semibold">Sort:</span>
+				for _, o := range d.GameSortOptions {
+					<a href={ templ.SafeURL(o.Href) } class="rounded-[6px] px-2 py-1 text-card-foreground hover:bg-primary/15 hover:no-underline" if o.On { aria-current="true" }>{ o.Label }</a>
+				}
+				<details>
+					<summary>User rating</summary>
+					for _, o := range d.GameRatingOptions {
+						<a href={ templ.SafeURL(o.Href) } class="block rounded-[6px] px-2 py-1 text-card-foreground hover:bg-primary/15 hover:no-underline" if o.On { aria-current="true" }>{ o.Label }</a>
+					}
+				</details>
+				<details>
+					<summary>Played year</summary>
+					for _, o := range d.GameYearOptions {
+						<a href={ templ.SafeURL(o.Href) } class="block rounded-[6px] px-2 py-1 text-card-foreground hover:bg-primary/15 hover:no-underline" if o.On { aria-current="true" }>{ o.Label }</a>
+					}
+				</details>
+				<a href={ templ.SafeURL(d.GameReviewHref) } class="rounded-[6px] px-2 py-1 text-card-foreground hover:bg-primary/15 hover:no-underline" if d.GameReviewOn { aria-current="true" }>Has review</a>
+			</div>
+		</noscript>
+	}
+}
+
+templ libraryEntryDialog(row store.UserGameRow, platforms []models.Platform, csrf, returnTo string) {
+	{{ dialogID := "library-entry-" + itoa(row.Game.ID) }}
+	@dialog.Dialog(dialog.Props{ID: dialogID}) {
+		@dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("420px", "max-[400px]:p-[0.9rem]")}) {
+			@button.Button(button.Props{Class: "dialog-close absolute right-2 top-2 size-8 rounded-full bg-secondary text-[1.15rem] leading-none text-muted-foreground hover:text-card-foreground", Variant: button.VariantGhost, Size: button.SizeDefault, Attributes: dialogCloseAttrs(dialogID, "aria-label", "Close library dialog")}) {×}
+			@dialog.Title(dialog.TitleProps{Class: "mb-[0.85rem] mt-0 pr-8 text-[1.1rem]"}) {Edit library entry}
+			<p class="-mt-[0.4rem] mb-[0.85rem] text-[0.85rem] text-muted-foreground">{ row.Game.Title }</p>
+			<form class="grid gap-[0.9rem]" method="post" action="/library">
+				<input type="hidden" name="_csrf" value={ csrf }/>
+				<input type="hidden" name="game_id" value={ itoa(row.Game.ID) }/>
+				<input type="hidden" name="return_to" value={ returnTo }/>
+				{{ selPlatform := "" }}
+				if row.PlatformID != 0 {
+					{{ selPlatform = itoa(row.PlatformID) }}
+				}
+				@selectcomp.Select(selectcomp.Props{Name: "platform_id", DefaultValue: selPlatform}) {
+					@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full", Attributes: templ.Attributes{"aria-label": "Platform"}}) {
+						@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Platform —"})
+					}
+					@selectcomp.Content() {
+						@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Platform —}
+						for _, p := range platforms {
+							@selectcomp.Item(selectcomp.ItemProps{Value: itoa(p.ID)}) { { p.Name } }
+						}
+					}
+				}
+				@selectcomp.Select(selectcomp.Props{Name: "ownership", DefaultValue: row.Ownership}) {
+					@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full", Attributes: templ.Attributes{"aria-label": "Ownership"}}) {
+						@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Ownership —"})
+					}
+					@selectcomp.Content() {
+						@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Ownership —}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "owned"}) {Owned}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "digital"}) {Digital}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "physical"}) {Physical}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "rented"}) {Rented}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "borrowed"}) {Borrowed}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "subscription"}) {Subscription}
+						@selectcomp.Item(selectcomp.ItemProps{Value: "emulated"}) {Emulated}
+					}
+				}
+				@input.Input(input.Props{Name: "storefront", Type: "text", Value: row.Storefront, Placeholder: "Storefront", Attributes: templ.Attributes{"aria-label": "Storefront"}})
+				@input.Input(input.Props{Name: "edition", Type: "text", Value: row.Edition, Placeholder: "Edition", Attributes: templ.Attributes{"aria-label": "Edition"}})
+				@button.Button(button.Props{Class: "btn btn-sm btn-primary h-8", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save library entry}
+			</form>
+			if row.InLibrary {
+				<form class="mt-[0.6rem]" method="post" action="/library/remove">
+					<input type="hidden" name="_csrf" value={ csrf }/>
+					<input type="hidden" name="game_id" value={ itoa(row.Game.ID) }/>
+					<input type="hidden" name="return_to" value={ returnTo }/>
+					@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Remove from library}
+				</form>
+			}
 		}
 	}
 }

@@ -561,9 +561,14 @@ func TestIssue73LogPageFiltersAndProfileGames(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("games tab = %d", code)
 	}
-	for _, want := range []string{"Filter Game", `name="platform"`, `name="year"`, `name="tag"`, `name="ownership"`, `name="mastered"`, `name="review"`, "Open log"} {
+	for _, want := range []string{"Filter Game", `name="status"`, `name="played"`, `name="platform"`, `name="ownership"`, `name="mastered"`, "User rating", "Played year", "Has review", "Open log"} {
 		if !strings.Contains(gamesTab, want) {
 			t.Errorf("games tab missing %q", want)
+		}
+	}
+	for _, unwanted := range []string{`name="tag"`, `name="playtime"`, "Session tag", "Min playtime"} {
+		if strings.Contains(gamesTab, unwanted) {
+			t.Errorf("games tab still has removed filter %q", unwanted)
 		}
 	}
 	_, filtered := getBody(t, client, ts.URL+"/users/filteruser?tab=games&status=played")

@@ -6,7 +6,6 @@ import (
 	"luduslog/components/collapsible"
 	"luduslog/components/badge"
 	"luduslog/components/card"
-	"luduslog/components/table"
 	"strconv"
 	"luduslog/components/button"
 	"luduslog/components/input"
@@ -14,112 +13,6 @@ import (
 	"luduslog/components/textarea"
 	"luduslog/components/empty"
 )
-
-templ LibraryPage(d libraryData) {
-	@Layout(d.Page) {
-		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-			<div><h1 class="mb0 mb-0">Your library</h1><div class="muted text-muted-foreground">{ itoa(int64(len(d.Entries))) } games owned, borrowed or subscribed</div></div>
-			@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/games"}) {Add games}
-		</div>
-		if len(d.Entries) > 0 {
-			@card.Card(card.Props{Class: "table-wrap card overflow-x-auto flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-				@card.Content(card.ContentProps{Class: "px-0"}) {
-				@table.Table() {
-					@table.Header() {@table.Row() {@table.Head() {Game}@table.Head() {Platform}@table.Head() {Ownership}@table.Head() {Storefront}@table.Head() {Edition}@table.Head() {}}}
-					@table.Body() {
-						for _, entry := range d.Entries {
-							@table.Row() {
-								@table.Cell() {
-									if entry.Game != nil {
-										<a href={ templ.SafeURL("/games/" + entry.Game.Slug) }>{ entry.Game.Title }</a>
-									} else {
-										#{ itoa(entry.GameID) }
-									}
-								}
-								@table.Cell(table.CellProps{Attributes: templ.Attributes{"colspan": "4"}}) {
-									<form class="row flex flex-wrap items-center gap-[0.6rem]" method="post" action="/library">
-										<input type="hidden" name="_csrf" value={ d.CSRF }/>
-										<input type="hidden" name="game_id" value={ itoa(entry.GameID) }/>
-										<input type="hidden" name="return_to" value="/library"/>
-																				{{ selDefault4 := "" }}
-										if entry.PlatformID != nil {
-											{{ selDefault4 = ptrItoa(entry.PlatformID) }}
-										}
-										@selectcomp.Select(selectcomp.Props{Name: "platform_id", DefaultValue: selDefault4}) {
-											@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full", Attributes: templ.Attributes{"aria-label": "Platform"}}) {
-												@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Platform —"})
-											}
-											@selectcomp.Content() {
-
-											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Platform —
-}
-											for _, p := range d.Platforms {
-												@selectcomp.Item(selectcomp.ItemProps{Value: itoa(p.ID)}) {
-{ p.Name }
-}
-											}
-
-											}
-										}
-																				@selectcomp.Select(selectcomp.Props{Name: "ownership", DefaultValue: entry.Ownership}) {
-											@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full", Attributes: templ.Attributes{"aria-label": "Ownership"}}) {
-												@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Ownership —"})
-											}
-											@selectcomp.Content() {
-
-											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Ownership —
-}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "owned"}) {
-Owned
-}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "digital"}) {
-Digital
-}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "physical"}) {
-Physical
-}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "rented"}) {
-Rented
-}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "borrowed"}) {
-Borrowed
-}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "subscription"}) {
-Subscription
-}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "emulated"}) {
-Emulated
-}
-
-											}
-										}
-										@input.Input(input.Props{Name: "storefront", Type: "text", Value:  entry.Storefront , Placeholder: "Storefront", Attributes: templ.Attributes{"aria-label": "Storefront"}})
-										@input.Input(input.Props{Name: "edition", Type: "text", Value:  entry.Edition , Placeholder: "Edition", Attributes: templ.Attributes{"aria-label": "Edition"}})
-										@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Save}
-									</form>
-								}
-								@table.Cell(table.CellProps{Class: "text-right"}) {<form method="post" action="/library/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="game_id" value={ itoa(entry.GameID) }/><input type="hidden" name="return_to" value="/library"/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Remove}</form>}
-							}
-						}
-											}
-					}
-				}
-				}
-			} else {
-				@empty.Empty(empty.Props{Class: "empty border border-border"}) {
-					@empty.Header() {
-						@empty.Title() {Your library is empty}
-					@empty.Description() {Add games you own so you can filter your collection and pick covers.}
-				}
-				@empty.Content() {
-					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/games"}) {Browse games}
-				}
-			}
-		}
-	}
-}
 
 templ PostPage(d postPageData) {
 	@Layout(d.Page) {

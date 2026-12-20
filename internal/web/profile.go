@@ -43,22 +43,33 @@ type profileData struct {
 	Pages             int
 	Total             int
 
-	GameRows      []store.UserGameRow
-	GameSort      string
-	GameStatus    string
-	GamePlayed    string
-	GameRating    string
-	GamePlatform  string
-	GameYear      string
-	GameTag       string
-	GameOwnership string
-	GamePlaytime  string
-	GameMastered  bool
-	GameReviewed  bool
-	GamePlatforms []string
-	GameYears     []int
-	GameTags      []string
-	GameFiltered  int
+	GameRows              []store.UserGameRow
+	GameView              string
+	GameSort              string
+	GameDir               string
+	GameSortAsc           bool
+	GameReturnTo          string
+	GameStatus            string
+	GamePlayed            string
+	GameRating            string
+	GamePlatform          string
+	GameYear              string
+	GameOwnership         string
+	GameMastered          bool
+	GameReviewed          bool
+	GamePlatforms         []string
+	GameYears             []int
+	GameFiltered          int
+	GameToggleGamesHref   string
+	GameToggleLibraryHref string
+	GameResetHref         string
+	GameSortOptions       []sortLink
+	GameSortDirHref       string
+	GameRatingOptions     []sortLink
+	GameYearOptions       []sortLink
+	GameReviewHref        string
+	GameReviewOn          bool
+	Platforms             []models.Platform
 }
 
 type shelfSection struct {
@@ -241,19 +252,165 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 				}
 				rows = visible
 			}
-			data.GameRows, data.GamePlatforms, data.GameYears, data.GameTags = filterGameRows(rows, r)
+			q := r.URL.Query()
+			data.GameView = "games"
+			if q.Get("view") == "library" && isMe {
+				data.GameView = "library"
+				visible := rows[:0]
+				for _, row := range rows {
+					if row.InLibrary {
+						visible = append(visible, row)
+					}
+				}
+				rows = visible
+			}
+			data.GameRows, data.GamePlatforms, data.GameYears = filterGameRows(rows, r)
 			data.GameFiltered = len(data.GameRows)
-			data.GameSort = r.URL.Query().Get("sort")
-			data.GameStatus = r.URL.Query().Get("status")
-			data.GamePlayed = r.URL.Query().Get("played")
-			data.GameRating = r.URL.Query().Get("rating")
-			data.GamePlatform = r.URL.Query().Get("platform")
-			data.GameYear = r.URL.Query().Get("year")
-			data.GameTag = r.URL.Query().Get("tag")
-			data.GameOwnership = r.URL.Query().Get("ownership")
-			data.GamePlaytime = r.URL.Query().Get("playtime")
-			data.GameMastered = r.URL.Query().Get("mastered") == "1"
-			data.GameReviewed = r.URL.Query().Get("review") == "1"
+			data.GameSort = gameSortKey(q.Get("sort"))
+			data.GameDir = gameSortDir(data.GameSort, q.Get("dir"))
+			data.GameSortAsc = data.GameDir == "asc"
+			data.GameReturnTo = r.URL.RequestURI()
+			data.GameStatus = q.Get("status")
+			data.GamePlayed = q.Get("played")
+			data.GameRating = q.Get("rating")
+			data.GamePlatform = q.Get("platform")
+			data.GameYear = q.Get("year")
+			data.GameOwnership = q.Get("ownership")
+			data.GameMastered = q.Get("mastered") == "1"
+			data.GameReviewed = q.Get("review") == "1"
+			if isMe && data.GameView == "library" {
+				data.Platforms = s.st.Platforms(r.Context())
+			}
+
+			base := url.Values{}
+			base.Set("tab", "games")
+			for _, key := range []string{"status", "played", "rating", "platform", "year", "ownership", "mastered", "review"} {
+				if v := q.Get(key); v != "" {
+					base.Set(key, v)
+				}
+			}
+			if data.GameView == "library" {
+				base.Set("view", "library")
+			}
+			if data.GameSort != "recent" {
+				base.Set("sort", data.GameSort)
+			}
+			if data.GameDir != gameSortDefaultDir(data.GameSort) {
+				base.Set("dir", data.GameDir)
+			}
+			canonicalHref := func(mut func(url.Values)) string {
+				v := url.Values{}
+				for key, vals := range base {
+					v[key] = append([]string(nil), vals...)
+				}
+				if mut != nil {
+					mut(v)
+				}
+				key := gameSortKey(v.Get("sort"))
+				dir := v.Get("dir")
+				if dir != "asc" && dir != "desc" {
+					dir = gameSortDefaultDir(key)
+				}
+				if key == "recent" {
+					v.Del("sort")
+				} else {
+					v.Set("sort", key)
+				}
+				if dir == gameSortDefaultDir(key) {
+					v.Del("dir")
+				} else {
+					v.Set("dir", dir)
+				}
+				if v.Get("view") != "library" {
+					v.Del("view")
+				}
+				for k, vals := range v {
+					if len(vals) == 0 || strings.TrimSpace(vals[0]) == "" {
+						v.Del(k)
+					}
+				}
+				return "/users/" + p.Username + "?" + v.Encode()
+			}
+			data.GameToggleGamesHref = canonicalHref(func(v url.Values) { v.Del("view") })
+			data.GameToggleLibraryHref = canonicalHref(func(v url.Values) { v.Set("view", "library") })
+			data.GameResetHref = canonicalHref(func(v url.Values) {
+				for _, key := range []string{"status", "played", "rating", "platform", "year", "ownership", "mastered", "review"} {
+					v.Del(key)
+				}
+			})
+			for _, opt := range []struct{ key, label string }{
+				{"recent", "Recent"},
+				{"title", "Title"},
+				{"rating", "User rating"},
+				{"playtime", "Playtime"},
+			} {
+				key := opt.key
+				data.GameSortOptions = append(data.GameSortOptions, sortLink{
+					Label: opt.label,
+					Href: canonicalHref(func(v url.Values) {
+						if key == "recent" {
+							v.Del("sort")
+						} else {
+							v.Set("sort", key)
+						}
+						// Switching sort keys keeps the current effective direction.
+						v.Set("dir", data.GameDir)
+					}),
+					On: data.GameSort == key,
+				})
+			}
+			flipDir := "asc"
+			if data.GameDir == "asc" {
+				flipDir = "desc"
+			}
+			data.GameSortDirHref = canonicalHref(func(v url.Values) {
+				v.Set("sort", data.GameSort)
+				v.Set("dir", flipDir)
+			})
+
+			ratingCur, _ := strconv.Atoi(data.GameRating)
+			if ratingCur < 1 || ratingCur > 10 {
+				ratingCur = 0
+			}
+			scaleLabel := "5"
+			if data.StarScale == 10 {
+				scaleLabel = "10"
+			}
+			data.GameRatingOptions = append(data.GameRatingOptions, sortLink{
+				Label: "Any rating",
+				Href:  canonicalHref(func(v url.Values) { v.Del("rating") }),
+				On:    ratingCur == 0,
+			})
+			for rating := 10; rating >= 1; rating-- {
+				rr := rating
+				data.GameRatingOptions = append(data.GameRatingOptions, sortLink{
+					Label: ratingText(float64(rr), data.StarScale) + " / " + scaleLabel,
+					Href:  canonicalHref(func(v url.Values) { v.Set("rating", strconv.Itoa(rr)) }),
+					On:    ratingCur == rr,
+				})
+			}
+			yearCur, _ := strconv.Atoi(data.GameYear)
+			data.GameYearOptions = append(data.GameYearOptions, sortLink{
+				Label: "Any year",
+				Href:  canonicalHref(func(v url.Values) { v.Del("year") }),
+				On:    yearCur == 0,
+			})
+			for _, year := range data.GameYears {
+				y := year
+				data.GameYearOptions = append(data.GameYearOptions, sortLink{
+					Label: strconv.Itoa(y),
+					Href:  canonicalHref(func(v url.Values) { v.Set("year", strconv.Itoa(y)) }),
+					On:    yearCur == y,
+				})
+			}
+			data.GameReviewOn = data.GameReviewed
+			data.GameReviewHref = canonicalHref(func(v url.Values) {
+				if data.GameReviewOn {
+					v.Del("review")
+				} else {
+					v.Set("review", "1")
+				}
+			})
 		case "lists":
 			data.Lists, _ = s.st.VisibleListsFor(r.Context(), p.ID, viewerID)
 			data.Total = len(data.Lists)
@@ -284,22 +441,19 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 
 // filterGameRows applies the profile Games-tab filters and returns the option
 // lists discovered from the unfiltered rows.
-func filterGameRows(rows []store.UserGameRow, r *http.Request) (out []store.UserGameRow, platforms []string, years []int, tags []string) {
+func filterGameRows(rows []store.UserGameRow, r *http.Request) (out []store.UserGameRow, platforms []string, years []int) {
 	q := r.URL.Query()
 	status := q.Get("status")
 	played := q.Get("played")
 	rating, _ := strconv.Atoi(q.Get("rating"))
 	platform := q.Get("platform")
 	year, _ := strconv.Atoi(q.Get("year"))
-	tag := strings.ToLower(strings.TrimSpace(q.Get("tag")))
 	ownership := q.Get("ownership")
-	playtimeMin, _ := strconv.ParseFloat(q.Get("playtime"), 64)
 	mastered := q.Get("mastered") == "1"
 	reviewed := q.Get("review") == "1"
 
 	seenPlatform := map[string]bool{}
 	seenYear := map[int]bool{}
-	seenTag := map[string]bool{}
 	for _, row := range rows {
 		if row.Platform != "" && !seenPlatform[row.Platform] {
 			seenPlatform[row.Platform] = true
@@ -309,16 +463,9 @@ func filterGameRows(rows []store.UserGameRow, r *http.Request) (out []store.User
 			seenYear[row.PlayedYear] = true
 			years = append(years, row.PlayedYear)
 		}
-		for _, t := range row.Tags {
-			if t != "" && !seenTag[t] {
-				seenTag[t] = true
-				tags = append(tags, t)
-			}
-		}
 	}
 	sort.Strings(platforms)
 	sort.Sort(sort.Reverse(sort.IntSlice(years)))
-	sort.Strings(tags)
 
 	for _, row := range rows {
 		switch status {
@@ -351,22 +498,7 @@ func filterGameRows(rows []store.UserGameRow, r *http.Request) (out []store.User
 		if year > 0 && row.PlayedYear != year {
 			continue
 		}
-		if tag != "" {
-			found := false
-			for _, t := range row.Tags {
-				if strings.EqualFold(t, tag) {
-					found = true
-					break
-				}
-			}
-			if !found {
-				continue
-			}
-		}
 		if ownership != "" && row.Ownership != ownership {
-			continue
-		}
-		if playtimeMin > 0 && row.Playtime < playtimeMin {
 			continue
 		}
 		if mastered && !row.Mastered {
@@ -377,17 +509,95 @@ func filterGameRows(rows []store.UserGameRow, r *http.Request) (out []store.User
 		}
 		out = append(out, row)
 	}
-	switch q.Get("sort") {
-	case "rating":
-		sort.SliceStable(out, func(i, j int) bool { return out[i].Rating > out[j].Rating })
-	case "playtime":
-		sort.SliceStable(out, func(i, j int) bool { return out[i].Playtime > out[j].Playtime })
-	case "title":
-		sort.SliceStable(out, func(i, j int) bool {
-			return strings.ToLower(out[i].Game.Title) < strings.ToLower(out[j].Game.Title)
-		})
+
+	sortKey := gameSortKey(q.Get("sort"))
+	dir := gameSortDir(sortKey, q.Get("dir"))
+	sort.SliceStable(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		cmp := 0
+		switch sortKey {
+		case "title":
+			at, bt := strings.ToLower(a.Game.Title), strings.ToLower(b.Game.Title)
+			if at < bt {
+				cmp = -1
+			} else if at > bt {
+				cmp = 1
+			}
+		case "rating":
+			if a.Rating < b.Rating {
+				cmp = -1
+			} else if a.Rating > b.Rating {
+				cmp = 1
+			}
+		case "playtime":
+			if a.Playtime < b.Playtime {
+				cmp = -1
+			} else if a.Playtime > b.Playtime {
+				cmp = 1
+			}
+		default:
+			if a.UpdatedAt.Before(b.UpdatedAt) {
+				cmp = -1
+			} else if a.UpdatedAt.After(b.UpdatedAt) {
+				cmp = 1
+			}
+		}
+		if dir == "asc" {
+			return cmp < 0
+		}
+		return cmp > 0
+	})
+	return out, platforms, years
+}
+
+func gameSortKey(raw string) string {
+	switch raw {
+	case "title", "rating", "playtime", "recent":
+		return raw
+	default:
+		return "recent"
 	}
-	return out, platforms, years, tags
+}
+
+func gameSortDefaultDir(key string) string {
+	if key == "title" {
+		return "asc"
+	}
+	return "desc"
+}
+
+func gameSortDir(key, raw string) string {
+	if raw == "asc" || raw == "desc" {
+		return raw
+	}
+	return gameSortDefaultDir(key)
+}
+
+func libraryOwnershipLabel(v string) string {
+	switch v {
+	case "owned":
+		return "Owned"
+	case "digital":
+		return "Digital"
+	case "physical":
+		return "Physical"
+	case "rented":
+		return "Rented"
+	case "borrowed":
+		return "Borrowed"
+	case "subscription":
+		return "Subscription"
+	case "emulated":
+		return "Emulated"
+	}
+	return v
+}
+
+func gameViewLabel(view string) string {
+	if view == "library" {
+		return "Library"
+	}
+	return "Games"
 }
 
 type userLogCard struct {

@@ -19,7 +19,6 @@ import (
 	"luduslog/internal/store"
 )
 
-
 func hasCheckedInput(body, valueAttr string) bool {
 	for off := 0; ; {
 		i := strings.Index(body[off:], valueAttr)
@@ -350,7 +349,7 @@ func TestAccountMenuAndLogout(t *testing.T) {
 		t.Fatalf("home = %d", status)
 	}
 	for _, want := range []string{
-		`href="/users/alice"`, `href="/library"`,
+		`href="/users/alice?tab=games&amp;view=library"`,
 		`href="/users/alice?tab=lists"`, `href="/users/alice/stats"`,
 		`href="/settings"`, `action="/logout"`, `name="_csrf"`, "Log out",
 	} {

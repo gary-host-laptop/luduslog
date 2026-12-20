@@ -10,7 +10,7 @@ templ HomePage(d homeData) {
 	@Layout(d.Page) {
 		if d.User != nil {
 			<section class="mb-12 mt-0">
-				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Welcome back, { displayNameOf(d.User) }</h2><a class="text-[0.88rem] text-muted-foreground" href="/library">Your library →</a></div>
+				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Welcome back, { displayNameOf(d.User) }</h2><a class="text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/users/" + d.User.Username + "?tab=games&view=library") }>Your library →</a></div>
 			</section>
 		} else {
 			@card.Card(card.Props{Class: "card mt-0 p-8"}) {

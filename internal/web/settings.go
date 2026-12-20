@@ -624,17 +624,9 @@ func (s *Server) blocksPage(w http.ResponseWriter, r *http.Request) {
 	s.redirect(w, r, "/settings?tab=blocks")
 }
 
-type libraryData struct {
-	Page
-	Entries   []models.LibraryEntry
-	Platforms []models.Platform
-	Game      *models.Game
-}
-
 func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
-	entries, _ := s.st.LibraryFor(r.Context(), u.ID)
-	s.render(w, r, "library", libraryData{Page: s.page(r, "Library"), Entries: entries, Platforms: s.st.Platforms(r.Context())})
+	http.Redirect(w, r, "/users/"+u.Username+"?tab=games&view=library", http.StatusFound)
 }
 
 // safeReturnTo keeps redirects local after a library save.
@@ -668,7 +660,7 @@ func (s *Server) librarySave(w http.ResponseWriter, r *http.Request) {
 		s.redirect(w, r, to)
 		return
 	}
-	s.redirect(w, r, "/library")
+	s.redirect(w, r, "/users/"+u.Username+"?tab=games&view=library")
 }
 
 func (s *Server) libraryRemove(w http.ResponseWriter, r *http.Request) {
@@ -680,7 +672,7 @@ func (s *Server) libraryRemove(w http.ResponseWriter, r *http.Request) {
 		s.redirect(w, r, to)
 		return
 	}
-	s.redirect(w, r, "/library")
+	s.redirect(w, r, "/users/"+u.Username+"?tab=games&view=library")
 
 }
 
