@@ -1527,3 +1527,34 @@ func TestTrophyHighlightWeb(t *testing.T) {
 		t.Fatalf("stats page does not render earned trophies (%d)", code)
 	}
 }
+
+func TestPointerOpenDoesNotHighlightMenuItems(t *testing.T) {
+	files := map[string][]string{
+		"../../components/select/select.js": {
+			`initialFocus: (type) => (type === "keyboard" ? true : popupFor(content))`,
+			`content._templNav?.open(content._templOpenMethod === "keyboard")`,
+		},
+		"../../components/baseui/menu_root.js": {
+			`initialFocus: (type) => (type === "keyboard" ? true : menu.popupFor(content))`,
+		},
+		"../../components/baseui/menu.js": {
+			`popup._templNav?.open(positioner._templOpenMethod === "keyboard")`,
+		},
+		"../../components/baseui/use_list_navigation.js": {
+			`function open(focusItemOnOpen = true)`,
+			`if (!focusItemOnOpen) {`,
+		},
+	}
+	for name, wants := range files {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		src := string(data)
+		for _, want := range wants {
+			if !strings.Contains(src, want) {
+				t.Errorf("%s missing pointer-open guard %q", name, want)
+			}
+		}
+	}
+}

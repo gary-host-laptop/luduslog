@@ -80,8 +80,9 @@
     // guards around the trigger while it is open (not in a menubar, where the
     // trigger is a composite item).
     function startFocusManager(content, trigger) {
+      const interactionType = content._templOpenMethod === "programmatic" ? null : content._templOpenMethod;
       if (content._templFocus) {
-        content._templFocus.open(content._templOpenMethod === "programmatic" ? null : content._templOpenMethod);
+        content._templFocus.open(interactionType);
         return;
       }
       const onOpenChange = (open, reason, event) => requestOpenChange(content, open, { reason, event });
@@ -96,8 +97,12 @@
         floating: content,
         reference: trigger,
         modal: false,
-        openInteractionType: content._templOpenMethod === "programmatic" ? null : content._templOpenMethod,
+        openInteractionType: interactionType,
         restoreFocus: true,
+        // A pointer open focuses the menu popup itself, so the first item
+        // isn't highlighted as if it had been selected; keyboard opens still
+        // move focus to the first item.
+        initialFocus: (type) => (type === "keyboard" ? true : menu.popupFor(content)),
         previousFocusableElement: trigger,
         nextFocusableElement: content._templTriggerGuards?.focusTarget,
         onOpenChange,

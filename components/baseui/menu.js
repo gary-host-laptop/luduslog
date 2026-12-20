@@ -248,7 +248,7 @@
       const popup = popupFor(positioner);
       setInstant(positioner, popup, { ...details, open: true });
       window.templ.transition.open({ positioner, parts: [popup] });
-      popup._templNav?.open();
+      popup._templNav?.open(positioner._templOpenMethod === "keyboard");
       popup._templTypeahead?.reset();
       syncSubState(positioner);
     }

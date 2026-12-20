@@ -166,16 +166,21 @@
   // SelectPopup's FloatingFocusManager: non modal, focus returns to the
   // trigger on unmount.
   function startFocusManager(content, trigger) {
+    const interactionType = content._templOpenMethod === "programmatic" ? null : content._templOpenMethod;
     if (content._templFocus) {
-      content._templFocus.open();
+      content._templFocus.open(interactionType);
       return;
     }
     content._templFocus = window.templ.focusManager.useFloatingFocusManager({
       floating: content,
       reference: trigger,
       modal: false,
-      openInteractionType: content._templOpenMethod === "programmatic" ? null : content._templOpenMethod,
+      openInteractionType: interactionType,
       restoreFocus: true,
+      // A pointer open focuses the listbox itself, not the selected item:
+      // otherwise the selected option looks auto-selected before the pointer
+      // moves or a key is pressed.
+      initialFocus: (type) => (type === "keyboard" ? true : popupFor(content)),
       onOpenChange: (open) => requestOpenChange(content, open),
     });
   }
@@ -658,7 +663,7 @@
       trigger.setAttribute("data-popup-open", "");
       trigger.setAttribute("data-pressed", "");
       iconFor(trigger)?.setAttribute("data-popup-open", "");
-      content._templNav?.open();
+      content._templNav?.open(content._templOpenMethod === "keyboard");
       content._templTypeahead?.reset();
     };
     startAutoPositioning(content, trigger).then(finish, finish);

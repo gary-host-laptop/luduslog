@@ -173,9 +173,15 @@
     }
 
     // The source's open effects: start at the selected item, or focus the
-    // first or last item when a key or a virtual click opened the list.
-    function open() {
+    // first or last item when a key or a virtual click opened the list. A
+    // pointer open passes focusItemOnOpen = false: no item is highlighted or
+    // focused until the pointer moves over one or a key is pressed.
+    function open(focusItemOnOpen = true) {
       indexRef = selectedIndex() ?? -1;
+      if (!focusItemOnOpen) {
+        key = null;
+        return;
+      }
       if (focusItemOnOpenState && selectedIndex() != null) {
         // The selected item comes into view regardless of the modality.
         forceScrollIntoView = true;
