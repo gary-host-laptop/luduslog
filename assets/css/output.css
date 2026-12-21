@@ -905,6 +905,9 @@
   .max-h-\(--available-height\) {
     max-height: var(--available-height);
   }
+  .max-h-\[6rem\] {
+    max-height: 6rem;
+  }
   .max-h-\[9\.2rem\] {
     max-height: 9.2rem;
   }
@@ -1070,12 +1073,6 @@
   .max-w-24 {
     max-width: calc(var(--spacing) * 24);
   }
-  .max-w-\[11rem\] {
-    max-width: 11rem;
-  }
-  .max-w-\[12rem\] {
-    max-width: 12rem;
-  }
   .max-w-\[22ch\] {
     max-width: 22ch;
   }
@@ -1147,12 +1144,6 @@
   }
   .min-w-\[96px\] {
     min-width: 96px;
-  }
-  .min-w-\[140px\] {
-    min-width: 140px;
-  }
-  .min-w-\[170px\] {
-    min-width: 170px;
   }
   .min-w-\[220px\] {
     min-width: 220px;
@@ -2217,11 +2208,11 @@
   .py-2\.5 {
     padding-block: calc(var(--spacing) * 2.5);
   }
-  .py-2\.5\! {
-    padding-block: calc(var(--spacing) * 2.5) !important;
-  }
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
+  }
+  .py-3\! {
+    padding-block: calc(var(--spacing) * 3) !important;
   }
   .py-3\.5\! {
     padding-block: calc(var(--spacing) * 3.5) !important;
@@ -2787,6 +2778,9 @@
   }
   .capitalize {
     text-transform: capitalize;
+  }
+  .normal-case {
+    text-transform: none;
   }
   .uppercase {
     text-transform: uppercase;
@@ -3515,6 +3509,9 @@
       .hover\:bg-muted\/50:hover {
         background-color: color-mix(in oklab, var(--muted) 50%, transparent);
       }
+    }
+    .hover\:bg-popover:hover {
+      background-color: var(--popover);
     }
     .hover\:bg-primary\/15:hover {
       background-color: var(--primary);
@@ -4488,6 +4485,9 @@
     }
     .max-\[1000px\]\:flex-\[1_1_220px\] {
       flex: 1 1 220px;
+    }
+    .max-\[1000px\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .max-\[1000px\]\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -6134,9 +6134,6 @@
   }
   .\[\&_input\]\:absolute input {
     position: absolute;
-  }
-  .\[\&_input\]\:m-0 input {
-    margin: 0px;
   }
   .\[\&_input\]\:mt-0\! input {
     margin-top: 0px !important;

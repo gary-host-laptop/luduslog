@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -16,19 +17,23 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
 	bob, _ := st.CreateUser(ctx, "bob", "bob@example.test", "hash", false)
 	platform := mustSaveGamePlatform(t, st, "PC")
+	switchPlatform := mustSaveGamePlatform(t, st, "Switch")
 
-	alpha := mustSaveGame(t, st, &models.Game{IGDBID: -981, Slug: "alpha-quest", Title: "Alpha Quest", Category: "main_game", ReleaseStatus: "released"})
-	beta := mustSaveGame(t, st, &models.Game{IGDBID: -982, Slug: "beta-blast", Title: "Beta Blast", Category: "main_game", ReleaseStatus: "released"})
-	gamma := mustSaveGame(t, st, &models.Game{IGDBID: -983, Slug: "gamma-grind", Title: "Gamma Grind", Category: "main_game", ReleaseStatus: "released"})
-	delta := mustSaveGame(t, st, &models.Game{IGDBID: -984, Slug: "delta-drift", Title: "Delta Drift", Category: "main_game", ReleaseStatus: "released"})
+	alpha := mustSaveGame(t, st, &models.Game{IGDBID: -981, Slug: "alpha-quest", Title: "Alpha Quest", Category: "main_game", ReleaseStatus: "released", ReleaseYear: 2024, Platforms: []models.Platform{{Name: "PC"}}})
+	beta := mustSaveGame(t, st, &models.Game{IGDBID: -982, Slug: "beta-blast", Title: "Beta Blast", Category: "dlc_addon", ReleaseStatus: "released", ReleaseYear: 2025, Platforms: []models.Platform{{Name: "Switch"}}})
+	gamma := mustSaveGame(t, st, &models.Game{IGDBID: -983, Slug: "gamma-grind", Title: "Gamma Grind", Category: "main_game", ReleaseStatus: "upcoming", ReleaseYear: 2024, Platforms: []models.Platform{{Name: "PC"}}})
+	delta := mustSaveGame(t, st, &models.Game{IGDBID: -984, Slug: "delta-drift", Title: "Delta Drift", Category: "remake", ReleaseStatus: "released", ReleaseYear: 2023, Platforms: []models.Platform{{Name: "Switch"}}})
 
-	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: alpha.ID, Name: "Alpha run", Status: "completed", Rating: 9, Review: "Great", Playtime: 10, StartedAt: "2024-03-01"}); err != nil {
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: alpha.ID, Name: "Alpha run", Status: "completed", Rating: 9, Review: "Great", Playtime: 10, StartedAt: "2024-03-01", PlatformID: &platform, PlayedOnID: &platform}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: beta.ID, Name: "Beta run", Status: "played", Rating: 4, Playtime: 30, StartedAt: "2025-06-01"}); err != nil {
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: beta.ID, Name: "Beta run", Status: "played", Rating: 4, Playtime: 30, StartedAt: "2025-06-01", Mastered: true, PlatformID: &platform, PlayedOnID: &switchPlatform}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: gamma.ID, Name: "Gamma run", Status: "abandoned", Rating: 7, Playtime: 5, StartedAt: "2023-01-01"}); err != nil {
+	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: gamma.ID, Name: "Gamma run", Status: "abandoned", Rating: 7, Playtime: 5, StartedAt: "2023-01-01", PlatformID: &switchPlatform, PlayedOnID: &platform}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SetCover(ctx, alice.ID, alpha.ID, "/covers/alpha.png"); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.SaveLibraryEntry(ctx, alice.ID, alpha.ID, &platform, "owned", "Steam", "Deluxe"); err != nil {
@@ -78,11 +83,40 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 	if strings.Contains(games, "Edit library") || strings.Contains(games, "Deluxe") {
 		t.Error("games view exposed library-only controls")
 	}
-	if !strings.Contains(games, "User rating") || !strings.Contains(games, "Played year") || !strings.Contains(games, "Has review") {
-		t.Error("sort/filter menu is missing the rating, year, or review controls")
+	for _, want := range []string{
+		`name="released_platform"`, `name="played_platform"`, `name="logged_platform"`,
+		`name="status"`, `name="played"`, `name="ownership"`,
+		`name="year"`, `name="release_year"`, `name="release_status"`,
+		`name="rating"`, `name="mastered"`, `name="custom_cover"`, `name="category"`,
+		"Released on", "Played on", "Logged on", "Shelf", "Played status", "Ownership",
+		"Played year", "Release year", "Release status", "User rating", "Mastered",
+		"Uses custom cover", "Any category", "Main game",
+	} {
+		if !strings.Contains(games, want) {
+			t.Errorf("games filters missing %q", want)
+		}
 	}
-	if strings.Contains(games, `name="tag"`) || strings.Contains(games, `name="playtime"`) {
-		t.Error("removed tag/playtime filters are still present")
+	for _, unwanted := range []string{`name="tag"`, `name="playtime"`, `name="review"`, "Has review", "Session tag", "Min playtime"} {
+		if strings.Contains(games, unwanted) {
+			t.Errorf("games tab still has removed filter %q", unwanted)
+		}
+	}
+
+	// HTMX swaps must not activate the no-JS fallback controls, which would
+	// duplicate form field names after the first in-place update.
+	req, err := http.NewRequest(http.MethodGet, ts.URL+"/users/alice?tab=games", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("HX-Request", "true")
+	htmxResp, err := client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	htmxBody, _ := io.ReadAll(htmxResp.Body)
+	htmxResp.Body.Close()
+	if strings.Contains(string(htmxBody), `<select name="release_status"`) || strings.Contains(string(htmxBody), `<select name="mastered"`) {
+		t.Error("HTMX response included no-JS fallback controls")
 	}
 
 	rowMarker := func(slug, title string) string {
@@ -119,18 +153,48 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 		t.Error("direction arrow did not target the flipped rating direction")
 	}
 
-	// Rating, played-year, and review filters are inside the sort menu and apply.
-	_, byRating := getBody(t, client, ts.URL+"/users/alice?tab=games&rating=8")
-	if !strings.Contains(byRating, "Alpha Quest") || strings.Contains(byRating, "Gamma Grind") {
-		t.Error("user rating filter did not apply")
+	// The visible filter grid applies across platforms, years, status,
+	// categories, rating, mastered and custom cover.
+	contains := func(body, title string) bool { return strings.Contains(body, title) }
+	cases := []struct {
+		name  string
+		query string
+		want  []string
+		not   []string
+	}{
+		{"rating", "rating=8", []string{"Alpha Quest"}, []string{"Gamma Grind", "Beta Blast"}},
+		{"played year", "year=2024", []string{"Alpha Quest"}, []string{"Beta Blast", "Gamma Grind"}},
+		{"released platform", "released_platform=Switch", []string{"Beta Blast", "Delta Drift"}, []string{"Alpha Quest"}},
+		{"played platform", "played_platform=Switch", []string{"Beta Blast"}, []string{"Alpha Quest", "Gamma Grind"}},
+		{"logged platform", "logged_platform=PC", []string{"Alpha Quest", "Beta Blast"}, []string{"Gamma Grind"}},
+		{"release year", "release_year=2024", []string{"Alpha Quest", "Gamma Grind"}, []string{"Beta Blast"}},
+		{"release status", "release_status=upcoming", []string{"Gamma Grind"}, []string{"Alpha Quest", "Beta Blast"}},
+		{"category", "category=main_game", []string{"Alpha Quest", "Gamma Grind"}, []string{"Beta Blast", "Delta Drift"}},
+		{"category multi", "category=main_game&category=remake", []string{"Alpha Quest", "Gamma Grind", "Delta Drift"}, []string{"Beta Blast"}},
+		{"mastered only", "mastered=only", []string{"Beta Blast"}, []string{"Alpha Quest"}},
+		{"mastered none", "mastered=none", []string{"Alpha Quest", "Gamma Grind", "Delta Drift"}, []string{"Beta Blast"}},
+		{"custom cover only", "custom_cover=only", []string{"Alpha Quest"}, []string{"Gamma Grind"}},
+		{"custom cover none", "custom_cover=none", []string{"Beta Blast", "Gamma Grind", "Delta Drift"}, []string{"Alpha Quest"}},
+		{"review removed", "review=1", []string{"Alpha Quest", "Beta Blast", "Gamma Grind", "Delta Drift"}, nil},
 	}
-	_, byYear := getBody(t, client, ts.URL+"/users/alice?tab=games&year=2024")
-	if !strings.Contains(byYear, "Alpha Quest") || strings.Contains(byYear, "Beta Blast") || strings.Contains(byYear, "Gamma Grind") {
-		t.Error("played year filter did not apply")
+	for _, tc := range cases {
+		_, body := getBody(t, client, ts.URL+"/users/alice?tab=games&"+tc.query)
+		for _, title := range tc.want {
+			if !contains(body, title) {
+				t.Errorf("%s: missing %q", tc.name, title)
+			}
+		}
+		for _, title := range tc.not {
+			if contains(body, title) {
+				t.Errorf("%s: unexpected %q", tc.name, title)
+			}
+		}
 	}
-	_, byReview := getBody(t, client, ts.URL+"/users/alice?tab=games&review=1")
-	if !strings.Contains(byReview, "Alpha Quest") || strings.Contains(byReview, "Beta Blast") {
-		t.Error("has review filter did not apply")
+
+	// Reset clears filters while keeping the view and sort direction.
+	_, resetBody := getBody(t, client, ts.URL+"/users/alice?tab=games&view=library&sort=title&dir=desc&mastered=only")
+	if !strings.Contains(resetBody, "/users/alice?dir=desc&amp;sort=title&amp;tab=games&amp;view=library") {
+		t.Error("reset did not preserve view and sort direction")
 	}
 
 	// Another viewer gets the public Games view: no library toggle or edit controls.

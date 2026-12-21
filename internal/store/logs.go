@@ -1649,28 +1649,32 @@ func (s *Store) RemoveLibraryEntry(ctx context.Context, userID, gameID int64) er
 // UserGameRow is one game on the profile Games tab: shelf flags, the primary
 // rating, totals, and the latest log's played status.
 type UserGameRow struct {
-	Game         *models.Game
-	Shelf        string
-	Played       int
-	Playing      bool
-	Backlog      bool
-	Wishlist     bool
-	Rating       float64
-	Playtime     float64
-	Mastered     bool
-	HasReview    bool
-	Drafts       int
-	Logs         int
-	LastLogID    int64
-	PlayedStatus string
-	Ownership    string
-	Platform     string
-	PlatformID   int64
-	Storefront   string
-	Edition      string
-	InLibrary    bool
-	PlayedYear   int
-	UpdatedAt    time.Time
+	Game              *models.Game
+	Shelf             string
+	Played            int
+	Playing           bool
+	Backlog           bool
+	Wishlist          bool
+	Rating            float64
+	Playtime          float64
+	Mastered          bool
+	HasReview         bool
+	Drafts            int
+	Logs              int
+	LastLogID         int64
+	PlayedStatus      string
+	Ownership         string
+	Platform          string
+	PlatformID        int64
+	Storefront        string
+	Edition           string
+	InLibrary         bool
+	PlayedYear        int
+	ReleasedPlatforms []string
+	PlayedPlatforms   []string
+	LoggedPlatforms   []string
+	CustomCover       bool
+	UpdatedAt         time.Time
 }
 
 // UserGameRows returns every game the user has a status, log or library entry
@@ -1696,7 +1700,8 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 		COALESCE((SELECT le.storefront FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
 		COALESCE((SELECT le.edition FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
 		COALESCE((SELECT le.platform_id FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),0),
-		COALESCE((SELECT 1 FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),0)
+		COALESCE((SELECT 1 FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),0),
+		COALESCE((SELECT 1 FROM covers c WHERE c.user_id=x.user_id AND c.game_id=x.game_id AND c.url<>'' LIMIT 1),0)
 		FROM (SELECT user_id,game_id FROM statuses WHERE user_id=?
 			UNION SELECT user_id,game_id FROM library_entries WHERE user_id=?
 			UNION SELECT user_id,game_id FROM logs WHERE user_id=? AND deleted_at IS NULL) x
@@ -1706,18 +1711,18 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 	var out []UserGameRow
 	for rows.Next() {
 		var row UserGameRow
-		var mastered, review, inLibrary int
+		var mastered, review, inLibrary, customCover int
 		var updated, playedStatus, ownership, platform, storefront, edition string
 		var platformID int64
 		g, err := scanGameWith(rows, &row.Shelf, &row.Played, &updated,
 			&row.Rating, &row.Playtime, &mastered, &review, &row.Drafts, &row.Logs, &row.LastLogID,
 			&playedStatus, &ownership, &platform, &row.PlayedYear,
-			&storefront, &edition, &platformID, &inLibrary)
+			&storefront, &edition, &platformID, &inLibrary, &customCover)
 		if err != nil {
+			rows.Close()
 			return nil, err
 		}
 		row.Game = g
@@ -1737,8 +1742,75 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 		row.Storefront = storefront
 		row.Edition = edition
 		row.InLibrary = inLibrary == 1
+		row.CustomCover = customCover == 1
 		row.UpdatedAt = parseTime(updated)
 		out = append(out, row)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+	if len(out) == 0 {
+		return out, nil
+	}
+	// Platform associations live in three places: the catalog's released-on
+	// platforms, and the log's played-on / release platforms. Load them in
+	// three grouped lookups so the filter options and matching use the same
+	// names.
+	released, err := s.userGamePlatformMap(ctx, `SELECT gp.game_id, p.name
+		FROM game_platforms gp JOIN platforms p ON p.id=gp.platform_id
+		WHERE gp.game_id IN (SELECT game_id FROM statuses WHERE user_id=?
+			UNION SELECT game_id FROM library_entries WHERE user_id=?
+			UNION SELECT game_id FROM logs WHERE user_id=? AND deleted_at IS NULL)
+		ORDER BY p.name`, userID)
+	if err != nil {
+		return nil, err
+	}
+	played, err := s.userGamePlatformMap(ctx, `SELECT DISTINCT l.game_id, p.name
+		FROM logs l JOIN platforms p ON p.id=l.played_on_id
+		WHERE l.user_id=? AND l.deleted_at IS NULL AND l.played_on_id IS NOT NULL
+		ORDER BY p.name`, userID)
+	if err != nil {
+		return nil, err
+	}
+	logged, err := s.userGamePlatformMap(ctx, `SELECT DISTINCT l.game_id, p.name
+		FROM logs l JOIN platforms p ON p.id=l.platform_id
+		WHERE l.user_id=? AND l.deleted_at IS NULL AND l.platform_id IS NOT NULL
+		ORDER BY p.name`, userID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		id := out[i].Game.ID
+		out[i].ReleasedPlatforms = released[id]
+		out[i].PlayedPlatforms = played[id]
+		out[i].LoggedPlatforms = logged[id]
+	}
+	return out, nil
+}
+
+func (s *Store) userGamePlatformMap(ctx context.Context, query string, userID int64) (map[int64][]string, error) {
+	args := []any{userID}
+	if strings.Count(query, "?") == 3 {
+		args = []any{userID, userID, userID}
+	}
+	rows, err := s.DB.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[int64][]string{}
+	for rows.Next() {
+		var gameID int64
+		var name string
+		if err := rows.Scan(&gameID, &name); err != nil {
+			return nil, err
+		}
+		if name == "" {
+			continue
+		}
+		out[gameID] = append(out[gameID], name)
 	}
 	return out, rows.Err()
 }

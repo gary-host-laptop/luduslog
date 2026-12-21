@@ -9,7 +9,8 @@ import (
 	"luduslog/components/button"
 	"luduslog/components/input"
 	selectcomp "luduslog/components/select"
-	"luduslog/components/checkbox"
+	"luduslog/components/slider"
+	"luduslog/components/togglegroup"
 	"luduslog/components/linktabs"
 	"luduslog/components/buttongroup"
 	"luduslog/components/progress"
@@ -392,6 +393,18 @@ templ ProfilePage(d profileData) {
 				@linktabs.Link(linktabs.LinkProps{Href: "/users/" + d.Profile.Username + "?tab=lists", Active: d.Tab == "lists", Attributes: templ.Attributes{"hx-get": "/users/" + d.Profile.Username + "?tab=lists"}}) {Lists}
 				@linktabs.Link(linktabs.LinkProps{Href: "/users/" + d.Profile.Username + "?tab=trophies", Active: d.Tab == "trophies", Attributes: templ.Attributes{"hx-get": "/users/" + d.Profile.Username + "?tab=trophies"}}) {Trophies}
 				@linktabs.Link(linktabs.LinkProps{Href: "/users/" + d.Profile.Username + "/stats"}) {Stats}
+				if d.Tab == "games" {
+					<div class="profile-games-sort-wrap ml-auto flex items-center gap-1">
+						@profileGamesSortMenu(d)
+						@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground hover:border-primary hover:bg-secondary hover:text-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground!", Variant: button.VariantGhost, Size: button.SizeDefault, Href: d.GameSortDirHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameSortDirHref), templ.Attributes{"aria-label": sortDirAria(d.GameSortAsc), "title": sortDirTitle(d.GameSortAsc)})}) {
+							if d.GameSortAsc {
+								<span>↑</span>
+							} else {
+								<span>↓</span>
+							}
+						}
+					</div>
+				}
 			}
 
 			if d.Tab == "trophies" {
@@ -544,94 +557,299 @@ templ ProfilePage(d profileData) {
 				</section>
 			} else if d.Tab == "games" {
 				<section class="section mb-12 profile-games">
-					@card.Card(card.Props{Class: "profile-games-toolbar card my-4 rounded-[10px] border border-border bg-card px-3! py-2.5! text-sm text-card-foreground shadow-sm"}) {
+					@card.Card(card.Props{Class: "profile-games-toolbar card my-4 rounded-[10px] border border-border bg-card px-3! py-3! text-sm text-card-foreground shadow-sm"}) {
 						@card.Content(card.ContentProps{Class: "contents px-0"}) {
-							<div class="profile-games-controls flex flex-wrap items-center gap-2">
-								if d.IsMe {
-									<div class="profile-games-view inline-flex items-center gap-0.5 rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label="Profile games view">
-										@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleGamesHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}) {Games}
-										@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleLibraryHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}) {Library}
-									</div>
+							<form class="profile-games-form contents" method="get" action={ templ.SafeURL("/users/" + d.Profile.Username) } data-profile-games-filters data-rating-scale={ itoa(int64(d.StarScale)) } hx-get={ templ.SafeURL("/users/" + d.Profile.Username) } hx-target="#profile-body" hx-select="#profile-body" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#profile-body" hx-trigger="submit">
+								<input type="hidden" name="tab" value="games"/>
+								if d.GameView == "library" {
+									<input type="hidden" name="view" value="library"/>
 								}
-								<span class="profile-games-count text-[0.78rem] text-muted-foreground">{ itoa(int64(d.GameFiltered)) } { plural(d.GameFiltered, "game", "games") } shown</span>
-								<form class="contents" method="get" action={ templ.SafeURL("/users/" + d.Profile.Username) } hx-get={ templ.SafeURL("/users/" + d.Profile.Username) } hx-target="#profile-body" hx-select="#profile-body" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#profile-body" hx-trigger="change, submit">
-									<input type="hidden" name="tab" value="games"/>
-									if d.GameView == "library" {
-										<input type="hidden" name="view" value="library"/>
+								if d.GameSort != "recent" {
+									<input type="hidden" name="sort" value={ d.GameSort }/>
+								}
+								if d.GameDir != gameSortDefaultDir(d.GameSort) {
+									<input type="hidden" name="dir" value={ d.GameDir }/>
+								}
+								<div class="profile-games-controls flex flex-wrap items-center gap-2">
+									if d.IsMe {
+										<div class="profile-games-view inline-flex items-center gap-0.5 rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label="Profile games view">
+											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleGamesHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}) {Games}
+											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleLibraryHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}) {Library}
+										</div>
 									}
-									if d.GameSort != "recent" {
-										<input type="hidden" name="sort" value={ d.GameSort }/>
-									}
-									if d.GameDir != gameSortDefaultDir(d.GameSort) {
-										<input type="hidden" name="dir" value={ d.GameDir }/>
-									}
-									@selectcomp.Select(selectcomp.Props{ID: "game-status-select", Name: "status", DefaultValue: d.GameStatus}) {
-										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-status", Class: "profile-games-filter-select max-w-[11rem]", Attributes: templ.Attributes{"aria-label": "Shelf"}}) {
-											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any shelf"})
-										}
-										@selectcomp.Content() {
-											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Any shelf}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "played"}) {Played}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "playing"}) {Playing}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "backlog"}) {Backlog}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "wishlist"}) {Wishlist}
-										}
-									}
-									@selectcomp.Select(selectcomp.Props{ID: "game-played-select", Name: "played", DefaultValue: d.GamePlayed}) {
-										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-played", Class: "profile-games-filter-select max-w-[12rem]", Attributes: templ.Attributes{"aria-label": "Played status"}}) {
-											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any played status", DefaultLabel: playedStatusLabel(d.GamePlayed)})
-										}
-										@selectcomp.Content() {
-											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Any played status}
-											for _, s := range playedStatuses() {
-												@selectcomp.Item(selectcomp.ItemProps{Value: s}) { { playedStatusLabel(s) } }
-											}
-										}
-									}
-									@selectcomp.Select(selectcomp.Props{ID: "game-ownership-select", Name: "ownership", DefaultValue: d.GameOwnership}) {
-										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-ownership", Class: "profile-games-filter-select max-w-[11rem]", Attributes: templ.Attributes{"aria-label": "Ownership"}}) {
-											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any ownership"})
-										}
-										@selectcomp.Content() {
-											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Any ownership}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "owned"}) {Owned}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "digital"}) {Digital}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "physical"}) {Physical}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "rented"}) {Rented}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "borrowed"}) {Borrowed}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "subscription"}) {Subscription}
-											@selectcomp.Item(selectcomp.ItemProps{Value: "emulated"}) {Emulated}
-										}
-									}
-									@selectcomp.Select(selectcomp.Props{ID: "game-platform-select", Name: "platform", DefaultValue: d.GamePlatform}) {
-										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-platform", Class: "profile-games-filter-select max-w-[12rem]", Attributes: templ.Attributes{"aria-label": "Platform"}}) {
-											@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any platform", DefaultLabel: d.GamePlatform})
-										}
-										@selectcomp.Content() {
-											@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Any platform}
-											for _, p := range d.GamePlatforms {
-												@selectcomp.Item(selectcomp.ItemProps{Value: p}) { { p } }
-											}
-										}
-									}
-									@field.Label(field.LabelProps{Class: "check m-0 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[0.8rem] font-medium [&_input]:m-0"}) {
-										@checkbox.Checkbox(checkbox.Props{ID: "game-mastered", Name: "mastered", Value: "1", DefaultChecked: d.GameMastered})
-										Mastered
-									}
-									@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Apply}
-								</form>
-								<div class="profile-games-sort-wrap ml-auto flex items-center gap-1">
-									@profileGamesSortMenu(d)
-									@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-transparent px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground!", Variant: button.VariantGhost, Size: button.SizeDefault, Href: d.GameSortDirHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameSortDirHref), templ.Attributes{"aria-label": sortDirAria(d.GameSortAsc), "title": sortDirTitle(d.GameSortAsc)})}) {
-										if d.GameSortAsc {
-											<span>↑</span>
-										} else {
-											<span>↓</span>
-										}
-									}
+									<span class="profile-games-count text-[0.78rem] text-muted-foreground">{ itoa(int64(d.GameFiltered)) } { plural(d.GameFiltered, "game", "games") } shown</span>
+									<div class="profile-games-toolbar-actions ml-auto flex items-center gap-1.5">
+										@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: d.GameResetHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameResetHref), templ.Attributes{"aria-label": "Reset filters"})}) {Reset}
+										@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Apply}
+									</div>
 								</div>
-								@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: d.GameResetHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameResetHref), templ.Attributes{"aria-label": "Reset filters"})}) {Reset}
-							</div>
+								<div class="profile-games-filter-grid mt-3 grid grid-cols-4 items-start gap-x-4 gap-y-3 max-[1000px]:grid-cols-2 max-[640px]:grid-cols-1">
+									<div class="profile-games-filter-col grid gap-2" data-filter-col="platform">
+										<div class="text-[0.7rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Platform</div>
+										{{ releasedItems := []selectcomp.ItemData{{Value: "", Label: "Any platform"}} }}
+										for _, p := range d.GameReleasedPlatforms {
+											{{ releasedItems = append(releasedItems, selectcomp.ItemData{Value: p, Label: p}) }}
+										}
+										{{ playedItems := []selectcomp.ItemData{{Value: "", Label: "Any platform"}} }}
+										for _, p := range d.GamePlayedPlatforms {
+											{{ playedItems = append(playedItems, selectcomp.ItemData{Value: p, Label: p}) }}
+										}
+										{{ loggedItems := []selectcomp.ItemData{{Value: "", Label: "Any platform"}} }}
+										for _, p := range d.GameLoggedPlatforms {
+											{{ loggedItems = append(loggedItems, selectcomp.ItemData{Value: p, Label: p}) }}
+										}
+										<label class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" for="game-released-platform">
+											<span>Released on</span>
+											@selectcomp.Select(selectcomp.Props{ID: "game-released-platform-select", DefaultValue: d.GameReleasedPlatform, Items: releasedItems}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-released-platform", Class: "profile-games-filter-select w-full", Attributes: templ.Attributes{"data-profile-field": "released_platform", "aria-label": "Released on"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any platform"})
+												}
+												@selectcomp.Content() {
+													for _, it := range releasedItems {
+														@selectcomp.Item(selectcomp.ItemProps{Value: it.Value, Label: profileItemLabel(it)}) { { profileItemLabel(it) } }
+													}
+												}
+											}
+										if !d.IsHX {
+											@profileFilterFallback("released_platform", d.GameReleasedPlatform, releasedItems)
+										}
+										</label>
+										<label class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" for="game-played-platform">
+											<span>Played on</span>
+											@selectcomp.Select(selectcomp.Props{ID: "game-played-platform-select", DefaultValue: d.GamePlayedPlatform, Items: playedItems}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-played-platform", Class: "profile-games-filter-select w-full", Attributes: templ.Attributes{"data-profile-field": "played_platform", "aria-label": "Played on"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any platform"})
+												}
+												@selectcomp.Content() {
+													for _, it := range playedItems {
+														@selectcomp.Item(selectcomp.ItemProps{Value: it.Value, Label: profileItemLabel(it)}) { { profileItemLabel(it) } }
+													}
+												}
+											}
+										if !d.IsHX {
+											@profileFilterFallback("played_platform", d.GamePlayedPlatform, playedItems)
+										}
+										</label>
+										<label class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" for="game-logged-platform">
+											<span>Logged on</span>
+											@selectcomp.Select(selectcomp.Props{ID: "game-logged-platform-select", DefaultValue: d.GameLoggedPlatform, Items: loggedItems}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-logged-platform", Class: "profile-games-filter-select w-full", Attributes: templ.Attributes{"data-profile-field": "logged_platform", "aria-label": "Logged on"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any platform"})
+												}
+												@selectcomp.Content() {
+													for _, it := range loggedItems {
+														@selectcomp.Item(selectcomp.ItemProps{Value: it.Value, Label: profileItemLabel(it)}) { { profileItemLabel(it) } }
+													}
+												}
+											}
+										if !d.IsHX {
+											@profileFilterFallback("logged_platform", d.GameLoggedPlatform, loggedItems)
+										}
+										</label>
+									</div>
+									<div class="profile-games-filter-col grid gap-2" data-filter-col="log">
+										<div class="text-[0.7rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Log</div>
+										{{ shelfItems := []selectcomp.ItemData{{Value: "", Label: "Any shelf"}, {Value: "played", Label: "Played"}, {Value: "playing", Label: "Playing"}, {Value: "backlog", Label: "Backlog"}, {Value: "wishlist", Label: "Wishlist"}} }}
+										{{ playedStatusItems := []selectcomp.ItemData{{Value: "", Label: "Any played status"}} }}
+										for _, ps := range playedStatuses() {
+											{{ playedStatusItems = append(playedStatusItems, selectcomp.ItemData{Value: ps, Label: playedStatusLabel(ps)}) }}
+										}
+										{{ ownershipItems := []selectcomp.ItemData{{Value: "", Label: "Any ownership"}, {Value: "owned", Label: "Owned"}, {Value: "digital", Label: "Digital"}, {Value: "physical", Label: "Physical"}, {Value: "rented", Label: "Rented"}, {Value: "borrowed", Label: "Borrowed"}, {Value: "subscription", Label: "Subscription"}, {Value: "emulated", Label: "Emulated"}} }}
+										<label class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" for="game-status">
+											<span>Shelf</span>
+											@selectcomp.Select(selectcomp.Props{ID: "game-status-select", DefaultValue: d.GameStatus, Items: shelfItems}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-status", Class: "profile-games-filter-select w-full", Attributes: templ.Attributes{"data-profile-field": "status", "aria-label": "Shelf"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any shelf"})
+												}
+												@selectcomp.Content() {
+													for _, it := range shelfItems {
+														@selectcomp.Item(selectcomp.ItemProps{Value: it.Value, Label: profileItemLabel(it)}) { { profileItemLabel(it) } }
+													}
+												}
+											}
+										if !d.IsHX {
+											@profileFilterFallback("status", d.GameStatus, shelfItems)
+										}
+										</label>
+										<label class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" for="game-played">
+											<span>Played status</span>
+											@selectcomp.Select(selectcomp.Props{ID: "game-played-select", DefaultValue: d.GamePlayed, Items: playedStatusItems}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-played", Class: "profile-games-filter-select w-full", Attributes: templ.Attributes{"data-profile-field": "played", "aria-label": "Played status"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any played status"})
+												}
+												@selectcomp.Content() {
+													for _, it := range playedStatusItems {
+														@selectcomp.Item(selectcomp.ItemProps{Value: it.Value, Label: profileItemLabel(it)}) { { profileItemLabel(it) } }
+													}
+												}
+											}
+										if !d.IsHX {
+											@profileFilterFallback("played", d.GamePlayed, playedStatusItems)
+										}
+										</label>
+										<label class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" for="game-ownership">
+											<span>Ownership</span>
+											@selectcomp.Select(selectcomp.Props{ID: "game-ownership-select", DefaultValue: d.GameOwnership, Items: ownershipItems}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-ownership", Class: "profile-games-filter-select w-full", Attributes: templ.Attributes{"data-profile-field": "ownership", "aria-label": "Ownership"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any ownership"})
+												}
+												@selectcomp.Content() {
+													for _, it := range ownershipItems {
+														@selectcomp.Item(selectcomp.ItemProps{Value: it.Value, Label: profileItemLabel(it)}) { { profileItemLabel(it) } }
+													}
+												}
+											}
+										if !d.IsHX {
+											@profileFilterFallback("ownership", d.GameOwnership, ownershipItems)
+										}
+										</label>
+									</div>
+									<div class="profile-games-filter-col grid gap-2" data-filter-col="release">
+										<div class="text-[0.7rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Release</div>
+										{{ playedYearItems := []selectcomp.ItemData{{Value: "", Label: "Any year"}} }}
+										for _, y := range d.GamePlayedYears {
+											{{ playedYearItems = append(playedYearItems, selectcomp.ItemData{Value: itoa(int64(y)), Label: itoa(int64(y))}) }}
+										}
+										{{ releaseYearItems := []selectcomp.ItemData{{Value: "", Label: "Any year"}} }}
+										for _, y := range d.GameReleaseYears {
+											{{ releaseYearItems = append(releaseYearItems, selectcomp.ItemData{Value: itoa(int64(y)), Label: itoa(int64(y))}) }}
+										}
+										<label class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" for="game-year">
+											<span>Played year</span>
+											@selectcomp.Select(selectcomp.Props{ID: "game-year-select", DefaultValue: d.GamePlayedYear, Items: playedYearItems}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-year", Class: "profile-games-filter-select w-full", Attributes: templ.Attributes{"data-profile-field": "year", "aria-label": "Played year"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any year"})
+												}
+												@selectcomp.Content() {
+													for _, it := range playedYearItems {
+														@selectcomp.Item(selectcomp.ItemProps{Value: it.Value, Label: profileItemLabel(it)}) { { profileItemLabel(it) } }
+													}
+												}
+											}
+										if !d.IsHX {
+											@profileFilterFallback("year", d.GamePlayedYear, playedYearItems)
+										}
+										</label>
+										<label class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" for="game-release-year">
+											<span>Release year</span>
+											@selectcomp.Select(selectcomp.Props{ID: "game-release-year-select", DefaultValue: d.GameReleaseYear, Items: releaseYearItems}) {
+												@selectcomp.Trigger(selectcomp.TriggerProps{ID: "game-release-year", Class: "profile-games-filter-select w-full", Attributes: templ.Attributes{"data-profile-field": "release_year", "aria-label": "Release year"}}) {
+													@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Any year"})
+												}
+												@selectcomp.Content() {
+													for _, it := range releaseYearItems {
+														@selectcomp.Item(selectcomp.ItemProps{Value: it.Value, Label: profileItemLabel(it)}) { { profileItemLabel(it) } }
+													}
+												}
+											}
+										if !d.IsHX {
+											@profileFilterFallback("release_year", d.GameReleaseYear, releaseYearItems)
+										}
+										</label>
+										<div class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" data-filter-seg>
+											<span>Release status</span>
+											<input type="hidden" name="release_status" value={ d.GameReleaseStatus } data-filter-toggle-input/>
+											{{ releaseSpacing := 1 }}
+											{{ releaseValue := []string{} }}
+											if d.GameReleaseStatus != "" {
+												{{ releaseValue = []string{d.GameReleaseStatus} }}
+											}
+											@togglegroup.ToggleGroup(togglegroup.Props{Class: "grid w-full grid-cols-2", Variant: togglegroup.VariantOutline, Size: togglegroup.SizeDefault, Spacing: &releaseSpacing, DefaultValue: releaseValue, Attributes: templ.Attributes{"data-filter-toggle-group": true, "aria-label": "Release status"}}) {
+												@togglegroup.Item(togglegroup.ItemProps{Value: "upcoming", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-2 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}) {Upcoming}
+												@togglegroup.Item(togglegroup.ItemProps{Value: "released", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-2 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}) {Released}
+											}
+										</div>
+									</div>
+									<div class="profile-games-filter-col grid gap-2" data-filter-col="category">
+										<div class="text-[0.7rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Category</div>
+										{{ categoryTriggerLabel := "Any category" }}
+										if len(d.GameCategories) == 1 {
+											{{ categoryTriggerLabel = categoryLabel(d.GameCategories[0]) }}
+										} else if len(d.GameCategories) > 1 {
+											{{ categoryTriggerLabel = itoa(int64(len(d.GameCategories))) + " categories" }}
+										}
+										<div class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground">
+											@dropdownmenu.DropdownMenu(dropdownmenu.Props{ID: "profile-category-menu"}) {
+												{{ categoryTrigger := dropdownmenu.Trigger(ctx) }}
+												@button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "profile-games-category-trigger h-8 w-full justify-between gap-1.5 rounded-[6px] border-border bg-popover px-2.5 text-[0.82rem] font-medium text-card-foreground hover:bg-popover hover:text-card-foreground aria-expanded:border-primary", Attributes: mergeAttrs(categoryTrigger, templ.Attributes{"data-category-picker": true, "aria-label": "Category"})}) {
+													<span class="truncate" data-category-label>{ categoryTriggerLabel }</span>
+													<span class="text-[0.7rem] text-muted-foreground" aria-hidden="true">▾</span>
+												}
+												@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignStart, SideOffset: 4, Class: "profile-games-category-menu min-w-0"}) {
+													for _, c := range d.GameCategoryOptions {
+														@dropdownmenu.CheckboxItem(dropdownmenu.CheckboxItemProps{DefaultChecked: containsStr(d.GameCategories, c), Class: menuItemClass("profile-games-category-option pr-8"), Attributes: templ.Attributes{"data-category-item": true, "data-category-value": c}}) {
+															{ categoryLabel(c) }
+														}
+													}
+													if len(d.GameCategoryOptions) == 0 {
+														@dropdownmenu.Item(dropdownmenu.ItemProps{Disabled: true, Class: menuItemClass("text-muted-foreground")}) {No categories}
+													}
+												}
+											}
+											<div data-category-inputs class="contents">
+												for _, c := range d.GameCategories {
+													<input type="hidden" name="category" value={ c }/>
+												}
+											</div>
+											if !d.IsHX {
+											<noscript>
+												<div class="mt-1 flex max-h-[6rem] flex-col gap-0.5 overflow-y-auto">
+													for _, c := range d.GameCategoryOptions {
+														<label class="flex cursor-pointer items-center gap-1.5 text-[0.78rem] font-normal text-card-foreground">
+															<input type="checkbox" name="category" value={ c } checked?={ containsStr(d.GameCategories, c) }/>
+															<span>{ categoryLabel(c) }</span>
+														</label>
+													}
+												</div>
+											</noscript>
+											}
+										</div>
+										<div class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" data-profile-rating>
+											<span>User rating <span class="font-normal normal-case text-muted-foreground" data-rating-label>{ profileRatingFilterLabel(d.GameRating, d.StarScale) }</span></span>
+											{{ ratingStars := 0.0 }}
+											if d.GameRating != "" {
+												{{ ratingStars = atof(d.GameRating) / 2 }}
+											}
+											<div class="range-slider relative mt-1 [&_[data-slot=slider-thumb]::after]:absolute [&_[data-slot=slider-thumb]::after]:-inset-2 [&_[data-slot=slider-thumb]]:relative" data-profile-rating-slider>
+												@slider.Slider(slider.Props{ID: "profile-rating-range", Min: 0, Max: 5, Step: 0.5, DefaultValue: []float64{ratingStars}, Class: "rating-slider w-full", Attributes: templ.Attributes{"aria-label": "Minimum user rating"}})
+											</div>
+											<input type="hidden" name="rating" value={ d.GameRating } data-rating-input/>
+										</div>
+										<div class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" data-filter-seg>
+											<span>Mastered</span>
+											<input type="hidden" name="mastered" value={ d.GameMastered } data-filter-toggle-input/>
+											{{ masteredSpacing := 1 }}
+											{{ masteredValue := []string{} }}
+											if d.GameMastered == "" {
+												{{ masteredValue = []string{"any"} }}
+											} else {
+												{{ masteredValue = []string{d.GameMastered} }}
+											}
+											@togglegroup.ToggleGroup(togglegroup.Props{Class: "grid w-full grid-cols-3", Variant: togglegroup.VariantOutline, Size: togglegroup.SizeDefault, Spacing: &masteredSpacing, DefaultValue: masteredValue, Attributes: templ.Attributes{"data-filter-toggle-group": true, "aria-label": "Mastered"}}) {
+												@togglegroup.Item(togglegroup.ItemProps{Value: "any", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}) {Any}
+												@togglegroup.Item(togglegroup.ItemProps{Value: "only", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}) {Only}
+												@togglegroup.Item(togglegroup.ItemProps{Value: "none", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}) {None}
+											}
+										</div>
+										<div class="grid gap-1 text-[0.72rem] font-medium text-muted-foreground" data-filter-seg>
+											<span>Uses custom cover</span>
+											<input type="hidden" name="custom_cover" value={ d.GameCustomCover } data-filter-toggle-input/>
+											{{ coverSpacing := 1 }}
+											{{ coverValue := []string{} }}
+											if d.GameCustomCover == "" {
+												{{ coverValue = []string{"any"} }}
+											} else {
+												{{ coverValue = []string{d.GameCustomCover} }}
+											}
+											@togglegroup.ToggleGroup(togglegroup.Props{Class: "grid w-full grid-cols-3", Variant: togglegroup.VariantOutline, Size: togglegroup.SizeDefault, Spacing: &coverSpacing, DefaultValue: coverValue, Attributes: templ.Attributes{"data-filter-toggle-group": true, "aria-label": "Uses custom cover"}}) {
+												@togglegroup.Item(togglegroup.ItemProps{Value: "any", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}) {Any}
+												@togglegroup.Item(togglegroup.ItemProps{Value: "only", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}) {Only}
+												@togglegroup.Item(togglegroup.ItemProps{Value: "none", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}) {None}
+											}
+										</div>
+									</div>
+								</div>
+							</form>
 						}
 					}
 					<div class="game-log-list mt-2">
@@ -809,19 +1027,29 @@ templ ProfilePage(d profileData) {
 	}
 }
 
+templ profileFilterFallback(name, value string, items []selectcomp.ItemData) {
+	<noscript>
+		<select name={ name } class="h-8 w-full rounded-[6px] border border-border bg-popover px-2 text-[0.8rem] text-card-foreground">
+			for _, it := range items {
+				<option value={ it.Value } selected?={ it.Value == value }>{ profileItemLabel(it) }</option>
+			}
+		</select>
+	</noscript>
+}
+
 templ profileGamesSortMenu(d profileData) {
 	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
 		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
-		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-sort sort-picker sort-picker-trigger inline-grid h-8 cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground aria-expanded:border-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-sort-picker": true, "aria-label": "Sort and filter games", "title": "Sort and filter games"})}) {
+		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-sort sort-picker sort-picker-trigger inline-grid h-8 cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground aria-expanded:border-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-sort-picker": true, "aria-label": "Sort games", "title": "Sort games"})}) {
 			<span class="sort-picker-sizer invisible col-start-1 row-start-1 grid [&>span]:col-start-1 [&>span]:row-start-1" aria-hidden="true">
 				for _, o := range d.GameSortOptions {
-					<span>{ o.Label }</span>
+					<span>{ "Sort: " + o.Label }</span>
 				}
 			</span>
 			<span class="sort-picker-current col-start-1 row-start-1 truncate text-left">
 				for _, o := range d.GameSortOptions {
 					if o.On {
-						{ o.Label }
+						<span>Sort: { o.Label }</span>
 					}
 				}
 			</span>
@@ -837,63 +1065,17 @@ templ profileGamesSortMenu(d profileData) {
 					}
 				}
 			}
-			@dropdownmenu.Separator()
-			@dropdownmenu.Label(dropdownmenu.LabelProps{Class: "px-2 py-1 text-[0.68rem] font-bold uppercase tracking-[0.04em] text-muted-foreground"}) {Filter}
-			@dropdownmenu.Sub(dropdownmenu.SubProps{}) {
-				@dropdownmenu.SubTrigger(dropdownmenu.SubTriggerProps{Class: menuItemClass("profile-games-subtrigger")}) {User rating}
-				@dropdownmenu.SubContent(dropdownmenu.SubContentProps{Class: "profile-games-submenu min-w-[170px]"}) {
-					for _, o := range d.GameRatingOptions {
-						@dropdownmenu.Item(dropdownmenu.ItemProps{Href: o.Href, Class: menuItemClass("profile-games-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On]), Attributes: profileBodyHxAttrs(o.Href)}) {
-							<span>{ o.Label }</span>
-							if o.On {
-								<i class="ph-light ph-check ml-auto w-[1.1rem] flex-none text-center text-primary" aria-hidden="true"></i>
-							}
-						}
-					}
-				}
-			}
-			@dropdownmenu.Sub(dropdownmenu.SubProps{}) {
-				@dropdownmenu.SubTrigger(dropdownmenu.SubTriggerProps{Class: menuItemClass("profile-games-subtrigger")}) {Played year}
-				@dropdownmenu.SubContent(dropdownmenu.SubContentProps{Class: "profile-games-submenu min-w-[140px]"}) {
-					for _, o := range d.GameYearOptions {
-						@dropdownmenu.Item(dropdownmenu.ItemProps{Href: o.Href, Class: menuItemClass("profile-games-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On]), Attributes: profileBodyHxAttrs(o.Href)}) {
-							<span>{ o.Label }</span>
-							if o.On {
-								<i class="ph-light ph-check ml-auto w-[1.1rem] flex-none text-center text-primary" aria-hidden="true"></i>
-							}
-						}
-					}
-				}
-			}
-			@dropdownmenu.Separator()
-			@dropdownmenu.Item(dropdownmenu.ItemProps{Href: d.GameReviewHref, Class: menuItemClass("profile-games-option" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[d.GameReviewOn]), Attributes: profileBodyHxAttrs(d.GameReviewHref)}) {
-				<span>Has review</span>
-				if d.GameReviewOn {
-					<i class="ph-light ph-check ml-auto w-[1.1rem] flex-none text-center text-primary" aria-hidden="true"></i>
-				}
-			}
 		}
-		<noscript>
+		if !d.IsHX {
+											<noscript>
 			<div class="profile-games-fallback mt-2 flex flex-wrap items-center gap-1 text-[0.78rem]">
 				<span class="font-semibold">Sort:</span>
 				for _, o := range d.GameSortOptions {
 					<a href={ templ.SafeURL(o.Href) } class="rounded-[6px] px-2 py-1 text-card-foreground hover:bg-primary/15 hover:no-underline" if o.On { aria-current="true" }>{ o.Label }</a>
 				}
-				<details>
-					<summary>User rating</summary>
-					for _, o := range d.GameRatingOptions {
-						<a href={ templ.SafeURL(o.Href) } class="block rounded-[6px] px-2 py-1 text-card-foreground hover:bg-primary/15 hover:no-underline" if o.On { aria-current="true" }>{ o.Label }</a>
-					}
-				</details>
-				<details>
-					<summary>Played year</summary>
-					for _, o := range d.GameYearOptions {
-						<a href={ templ.SafeURL(o.Href) } class="block rounded-[6px] px-2 py-1 text-card-foreground hover:bg-primary/15 hover:no-underline" if o.On { aria-current="true" }>{ o.Label }</a>
-					}
-				</details>
-				<a href={ templ.SafeURL(d.GameReviewHref) } class="rounded-[6px] px-2 py-1 text-card-foreground hover:bg-primary/15 hover:no-underline" if d.GameReviewOn { aria-current="true" }>Has review</a>
 			</div>
 		</noscript>
+											}
 	}
 }
 

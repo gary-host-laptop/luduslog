@@ -661,6 +661,115 @@
   initGamesFilters();
   document.body.addEventListener("htmx:afterSwap", initGamesFilters);
 
+  // Profile Games-tab filters: rating slider hidden field, tri-state toggle
+  // groups, and the category multi-select menu feeding hidden inputs.
+  function profileCategoryForm(el) {
+    return el && el.closest ? el.closest("[data-profile-games-filters]") : null;
+  }
+
+  function syncProfileCategoryLabel(form) {
+    if (!form) return;
+    var label = form.querySelector("[data-category-label]");
+    if (!label) return;
+    var inputs = form.querySelectorAll("[data-category-inputs] input[name=category]");
+    if (inputs.length === 0) {
+      label.textContent = "Any category";
+    } else if (inputs.length === 1) {
+      var value = inputs[0].value;
+      var item = document.querySelector('[data-category-item][data-category-value="' + value + '"]');
+      label.textContent = item ? item.textContent.trim() : value;
+    } else {
+      label.textContent = inputs.length + " categories";
+    }
+  }
+
+  document.addEventListener("dropdownmenu-checked-change", function (evt) {
+    var item = evt.target instanceof Element ? evt.target.closest("[data-category-item]") : null;
+    if (!item) return;
+    var form = profileCategoryForm(item);
+    // Menu content is portaled out of the form, so fall back to the one form
+    // on the current profile page.
+    if (!form) form = document.querySelector("[data-profile-games-filters]");
+    if (!form) return;
+    var holder = form.querySelector("[data-category-inputs]");
+    if (!holder) return;
+    var value = item.getAttribute("data-category-value");
+    var checked = evt.detail ? !!evt.detail.checked : !item.hasAttribute("data-checked");
+    var existing = null;
+    holder.querySelectorAll('input[name="category"]').forEach(function (input) {
+      if (input.value === value) existing = input;
+    });
+    if (checked && !existing) {
+      var input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "category";
+      input.value = value;
+      holder.appendChild(input);
+    } else if (!checked && existing) {
+      existing.remove();
+    }
+    syncProfileCategoryLabel(form);
+  });
+
+  function initProfileGamesFilters() {
+    var forms = document.querySelectorAll("[data-profile-games-filters]");
+    forms.forEach(function (form) {
+      if (form.getAttribute("data-profile-filters-ready") === "1") return;
+      form.setAttribute("data-profile-filters-ready", "1");
+      // The selects render without a name so the no-JS fallback selects are
+      // the only named controls; hand the name to the runtime-owned input.
+      form.querySelectorAll("[data-profile-field]").forEach(function (trigger) {
+        var input = trigger.nextElementSibling;
+        while (input && input.tagName !== "INPUT") input = input.nextElementSibling;
+        if (input && !input.name) input.name = trigger.getAttribute("data-profile-field");
+      });
+      syncProfileCategoryLabel(form);
+
+      var range = form.querySelector("[data-profile-rating-slider]");
+      if (range) {
+        var sliderRoot = range.querySelector('[data-slot="slider"]');
+        var hiddenRating = form.querySelector("[data-rating-input]");
+        var ratingLabel = form.querySelector("[data-rating-label]");
+        var scale = Number(form.getAttribute("data-rating-scale")) || 5;
+        var syncRating = function (values) {
+          var stars = Number(values && values.length ? values[0] : 0);
+          if (isNaN(stars) || stars < 0) stars = 0;
+          var rating = Math.round(stars * 2 * 10) / 10;
+          if (hiddenRating) hiddenRating.value = rating > 0 ? String(rating) : "";
+          if (ratingLabel) {
+            if (rating <= 0) {
+              ratingLabel.textContent = "";
+            } else if (scale === 10) {
+              ratingLabel.textContent = String(rating) + "+";
+            } else {
+              ratingLabel.textContent = String(stars) + "+★";
+            }
+          }
+        };
+        if (sliderRoot) {
+          sliderRoot.addEventListener("slider-change", function (evt) {
+            syncRating(evt.detail && evt.detail.values);
+          });
+          if (window.templ && window.templ.slider) syncRating(window.templ.slider.values(sliderRoot));
+        }
+      }
+
+      form.querySelectorAll("[data-filter-seg]").forEach(function (seg) {
+        var input = seg.querySelector("[data-filter-toggle-input]");
+        var group = seg.querySelector("[data-filter-toggle-group]");
+        if (!input || !group) return;
+        group.addEventListener("toggle-group-value-change", function (evt) {
+          var value = evt.detail && evt.detail.value;
+          var first = value && value.length ? value[0] : "";
+          input.value = first === "any" ? "" : first;
+        });
+      });
+    });
+  }
+
+  initProfileGamesFilters();
+  document.body.addEventListener("htmx:afterSwap", initProfileGamesFilters);
+
   // Journal calendar. The server renders the current month; this keeps day
   // selection, month paging and the per-day session forms in sync afterwards.
   var journalCalendar = document.querySelector("[data-journal-calendar]");

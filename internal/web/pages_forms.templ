@@ -425,6 +425,8 @@ var gameCategories = []string{"dlc_addon", "expansion", "standalone_expansion", 
 
 func categoryLabel(c string) string {
 	switch c {
+	case "main_game":
+		return "Main game"
 	case "dlc_addon":
 		return "DLC add-on"
 	case "standalone_expansion":

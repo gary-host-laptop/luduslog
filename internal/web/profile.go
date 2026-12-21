@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	selectcomp "luduslog/components/select"
 	"luduslog/internal/models"
 	"luduslog/internal/store"
 )
@@ -45,6 +46,7 @@ type profileData struct {
 
 	GameRows              []store.UserGameRow
 	GameView              string
+	IsHX                  bool
 	GameSort              string
 	GameDir               string
 	GameSortAsc           bool
@@ -52,23 +54,28 @@ type profileData struct {
 	GameStatus            string
 	GamePlayed            string
 	GameRating            string
-	GamePlatform          string
-	GameYear              string
 	GameOwnership         string
-	GameMastered          bool
-	GameReviewed          bool
-	GamePlatforms         []string
-	GameYears             []int
+	GameReleasedPlatform  string
+	GamePlayedPlatform    string
+	GameLoggedPlatform    string
+	GamePlayedYear        string
+	GameReleaseYear       string
+	GameReleaseStatus     string
+	GameCategories        []string
+	GameMastered          string
+	GameCustomCover       string
+	GameReleasedPlatforms []string
+	GamePlayedPlatforms   []string
+	GameLoggedPlatforms   []string
+	GamePlayedYears       []int
+	GameReleaseYears      []int
+	GameCategoryOptions   []string
 	GameFiltered          int
 	GameToggleGamesHref   string
 	GameToggleLibraryHref string
 	GameResetHref         string
 	GameSortOptions       []sortLink
 	GameSortDirHref       string
-	GameRatingOptions     []sortLink
-	GameYearOptions       []sortLink
-	GameReviewHref        string
-	GameReviewOn          bool
 	Platforms             []models.Platform
 }
 
@@ -211,6 +218,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 		Page:           s.page(r, p.Username),
 		Profile:        p,
 		Tab:            tab,
+		IsHX:           r.Header.Get("HX-Request") == "true",
 		IsMe:           isMe,
 		IsFollowing:    following,
 		Pending:        following && !approved,
@@ -264,30 +272,58 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 				}
 				rows = visible
 			}
-			data.GameRows, data.GamePlatforms, data.GameYears = filterGameRows(rows, r)
+			filters := parseProfileGameFilters(q)
+			filtered, opts := applyProfileGameFilters(rows, filters, gameSortKey(q.Get("sort")), gameSortDir(gameSortKey(q.Get("sort")), q.Get("dir")))
+			data.GameRows = filtered
 			data.GameFiltered = len(data.GameRows)
+			data.GameReleasedPlatforms = opts.ReleasedPlatforms
+			data.GamePlayedPlatforms = opts.PlayedPlatforms
+			data.GameLoggedPlatforms = opts.LoggedPlatforms
+			data.GamePlayedYears = opts.PlayedYears
+			data.GameReleaseYears = opts.ReleaseYears
+			data.GameCategoryOptions = opts.Categories
 			data.GameSort = gameSortKey(q.Get("sort"))
 			data.GameDir = gameSortDir(data.GameSort, q.Get("dir"))
 			data.GameSortAsc = data.GameDir == "asc"
 			data.GameReturnTo = r.URL.RequestURI()
-			data.GameStatus = q.Get("status")
-			data.GamePlayed = q.Get("played")
-			data.GameRating = q.Get("rating")
-			data.GamePlatform = q.Get("platform")
-			data.GameYear = q.Get("year")
-			data.GameOwnership = q.Get("ownership")
-			data.GameMastered = q.Get("mastered") == "1"
-			data.GameReviewed = q.Get("review") == "1"
+			data.GameStatus = filters.Shelf
+			data.GamePlayed = filters.PlayedStatus
+			data.GameRating = filters.Rating
+			data.GameOwnership = filters.Ownership
+			data.GameReleasedPlatform = filters.ReleasedPlatform
+			data.GamePlayedPlatform = filters.PlayedPlatform
+			data.GameLoggedPlatform = filters.LoggedPlatform
+			data.GamePlayedYear = filters.PlayedYear
+			data.GameReleaseYear = filters.ReleaseYear
+			data.GameReleaseStatus = filters.ReleaseStatus
+			data.GameCategories = filters.Categories
+			data.GameMastered = filters.Mastered
+			data.GameCustomCover = filters.CustomCover
 			if isMe && data.GameView == "library" {
 				data.Platforms = s.st.Platforms(r.Context())
 			}
 
 			base := url.Values{}
 			base.Set("tab", "games")
-			for _, key := range []string{"status", "played", "rating", "platform", "year", "ownership", "mastered", "review"} {
-				if v := q.Get(key); v != "" {
-					base.Set(key, v)
+			setBase := func(key, val string) {
+				if val != "" {
+					base.Set(key, val)
 				}
+			}
+			setBase("status", filters.Shelf)
+			setBase("played", filters.PlayedStatus)
+			setBase("rating", filters.Rating)
+			setBase("ownership", filters.Ownership)
+			setBase("released_platform", filters.ReleasedPlatform)
+			setBase("played_platform", filters.PlayedPlatform)
+			setBase("logged_platform", filters.LoggedPlatform)
+			setBase("year", filters.PlayedYear)
+			setBase("release_year", filters.ReleaseYear)
+			setBase("release_status", filters.ReleaseStatus)
+			setBase("mastered", filters.Mastered)
+			setBase("custom_cover", filters.CustomCover)
+			for _, c := range filters.Categories {
+				base.Add("category", c)
 			}
 			if data.GameView == "library" {
 				base.Set("view", "library")
@@ -334,7 +370,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			data.GameToggleGamesHref = canonicalHref(func(v url.Values) { v.Del("view") })
 			data.GameToggleLibraryHref = canonicalHref(func(v url.Values) { v.Set("view", "library") })
 			data.GameResetHref = canonicalHref(func(v url.Values) {
-				for _, key := range []string{"status", "played", "rating", "platform", "year", "ownership", "mastered", "review"} {
+				for _, key := range []string{"status", "played", "rating", "ownership", "released_platform", "played_platform", "logged_platform", "year", "release_year", "release_status", "mastered", "custom_cover", "category"} {
 					v.Del(key)
 				}
 			})
@@ -367,50 +403,6 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 				v.Set("sort", data.GameSort)
 				v.Set("dir", flipDir)
 			})
-
-			ratingCur, _ := strconv.Atoi(data.GameRating)
-			if ratingCur < 1 || ratingCur > 10 {
-				ratingCur = 0
-			}
-			scaleLabel := "5"
-			if data.StarScale == 10 {
-				scaleLabel = "10"
-			}
-			data.GameRatingOptions = append(data.GameRatingOptions, sortLink{
-				Label: "Any rating",
-				Href:  canonicalHref(func(v url.Values) { v.Del("rating") }),
-				On:    ratingCur == 0,
-			})
-			for rating := 10; rating >= 1; rating-- {
-				rr := rating
-				data.GameRatingOptions = append(data.GameRatingOptions, sortLink{
-					Label: ratingText(float64(rr), data.StarScale) + " / " + scaleLabel,
-					Href:  canonicalHref(func(v url.Values) { v.Set("rating", strconv.Itoa(rr)) }),
-					On:    ratingCur == rr,
-				})
-			}
-			yearCur, _ := strconv.Atoi(data.GameYear)
-			data.GameYearOptions = append(data.GameYearOptions, sortLink{
-				Label: "Any year",
-				Href:  canonicalHref(func(v url.Values) { v.Del("year") }),
-				On:    yearCur == 0,
-			})
-			for _, year := range data.GameYears {
-				y := year
-				data.GameYearOptions = append(data.GameYearOptions, sortLink{
-					Label: strconv.Itoa(y),
-					Href:  canonicalHref(func(v url.Values) { v.Set("year", strconv.Itoa(y)) }),
-					On:    yearCur == y,
-				})
-			}
-			data.GameReviewOn = data.GameReviewed
-			data.GameReviewHref = canonicalHref(func(v url.Values) {
-				if data.GameReviewOn {
-					v.Del("review")
-				} else {
-					v.Set("review", "1")
-				}
-			})
 		case "lists":
 			data.Lists, _ = s.st.VisibleListsFor(r.Context(), p.ID, viewerID)
 			data.Total = len(data.Lists)
@@ -439,36 +431,163 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "profile", data)
 }
 
-// filterGameRows applies the profile Games-tab filters and returns the option
-// lists discovered from the unfiltered rows.
-func filterGameRows(rows []store.UserGameRow, r *http.Request) (out []store.UserGameRow, platforms []string, years []int) {
-	q := r.URL.Query()
-	status := q.Get("status")
-	played := q.Get("played")
-	rating, _ := strconv.Atoi(q.Get("rating"))
-	platform := q.Get("platform")
-	year, _ := strconv.Atoi(q.Get("year"))
-	ownership := q.Get("ownership")
-	mastered := q.Get("mastered") == "1"
-	reviewed := q.Get("review") == "1"
+// profileGameFilters is the normalized Games-tab filter state parsed from the
+// query string. Single-value keys use the last non-empty value so a no-JS
+// fallback control placed after a hidden mirror wins.
+type profileGameFilters struct {
+	Shelf            string
+	PlayedStatus     string
+	Rating           string
+	Ownership        string
+	ReleasedPlatform string
+	PlayedPlatform   string
+	LoggedPlatform   string
+	PlayedYear       string
+	ReleaseYear      string
+	ReleaseStatus    string
+	Mastered         string
+	CustomCover      string
+	Categories       []string
+}
 
-	seenPlatform := map[string]bool{}
-	seenYear := map[int]bool{}
-	for _, row := range rows {
-		if row.Platform != "" && !seenPlatform[row.Platform] {
-			seenPlatform[row.Platform] = true
-			platforms = append(platforms, row.Platform)
-		}
-		if row.PlayedYear > 0 && !seenYear[row.PlayedYear] {
-			seenYear[row.PlayedYear] = true
-			years = append(years, row.PlayedYear)
+type profileGameOptions struct {
+	ReleasedPlatforms []string
+	PlayedPlatforms   []string
+	LoggedPlatforms   []string
+	PlayedYears       []int
+	ReleaseYears      []int
+	Categories        []string
+}
+
+func lastQueryValue(q url.Values, key string) string {
+	vals := q[key]
+	for i := len(vals) - 1; i >= 0; i-- {
+		if v := strings.TrimSpace(vals[i]); v != "" {
+			return v
 		}
 	}
-	sort.Strings(platforms)
-	sort.Sort(sort.Reverse(sort.IntSlice(years)))
+	return ""
+}
 
+func triStateFilter(raw string) string {
+	switch raw {
+	case "only", "1":
+		return "only"
+	case "none":
+		return "none"
+	}
+	return ""
+}
+
+func parseProfileGameFilters(q url.Values) profileGameFilters {
+	f := profileGameFilters{
+		Shelf:            lastQueryValue(q, "status"),
+		PlayedStatus:     lastQueryValue(q, "played"),
+		Ownership:        lastQueryValue(q, "ownership"),
+		ReleasedPlatform: lastQueryValue(q, "released_platform"),
+		PlayedPlatform:   lastQueryValue(q, "played_platform"),
+		LoggedPlatform:   lastQueryValue(q, "logged_platform"),
+		ReleaseStatus:    lastQueryValue(q, "release_status"),
+		Mastered:         triStateFilter(lastQueryValue(q, "mastered")),
+		CustomCover:      triStateFilter(lastQueryValue(q, "custom_cover")),
+	}
+	if f.ReleaseStatus != "upcoming" && f.ReleaseStatus != "released" {
+		f.ReleaseStatus = ""
+	}
+	rating, _ := strconv.Atoi(lastQueryValue(q, "rating"))
+	if rating >= 1 && rating <= 10 {
+		f.Rating = strconv.Itoa(rating)
+	}
+	year, _ := strconv.Atoi(lastQueryValue(q, "year"))
+	if year > 0 {
+		f.PlayedYear = strconv.Itoa(year)
+	}
+	releaseYear, _ := strconv.Atoi(lastQueryValue(q, "release_year"))
+	if releaseYear > 0 {
+		f.ReleaseYear = strconv.Itoa(releaseYear)
+	}
+	seen := map[string]bool{}
+	for _, raw := range q["category"] {
+		for _, c := range strings.Split(raw, ",") {
+			c = strings.TrimSpace(c)
+			if c == "" || seen[c] {
+				continue
+			}
+			seen[c] = true
+			f.Categories = append(f.Categories, c)
+		}
+	}
+	sort.Strings(f.Categories)
+	return f
+}
+
+func profileReleaseBucket(g *models.Game) string {
+	if g == nil {
+		return ""
+	}
+	if date := strings.TrimSpace(g.ReleaseDate); date != "" {
+		if date <= time.Now().Format("2006-01-02") {
+			return "released"
+		}
+		return "upcoming"
+	}
+	switch g.ReleaseStatus {
+	case "released":
+		return "released"
+	case "upcoming", "early_access", "rumored":
+		return "upcoming"
+	}
+	return ""
+}
+
+// applyProfileGameFilters applies the profile Games-tab filters and returns the
+// option lists discovered from the unfiltered rows.
+func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sortKey, dir string) (out []store.UserGameRow, opts profileGameOptions) {
+	seenReleased := map[string]bool{}
+	seenPlayed := map[string]bool{}
+	seenLogged := map[string]bool{}
+	seenPlayedYear := map[int]bool{}
+	seenReleaseYear := map[int]bool{}
+	seenCategory := map[string]bool{}
+	addPlatforms := func(dst *[]string, seen map[string]bool, names []string) {
+		for _, name := range names {
+			if name != "" && !seen[name] {
+				seen[name] = true
+				*dst = append(*dst, name)
+			}
+		}
+	}
 	for _, row := range rows {
-		switch status {
+		addPlatforms(&opts.ReleasedPlatforms, seenReleased, row.ReleasedPlatforms)
+		addPlatforms(&opts.PlayedPlatforms, seenPlayed, row.PlayedPlatforms)
+		addPlatforms(&opts.LoggedPlatforms, seenLogged, row.LoggedPlatforms)
+		if row.PlayedYear > 0 && !seenPlayedYear[row.PlayedYear] {
+			seenPlayedYear[row.PlayedYear] = true
+			opts.PlayedYears = append(opts.PlayedYears, row.PlayedYear)
+		}
+		if row.Game != nil && row.Game.ReleaseYear > 0 && !seenReleaseYear[row.Game.ReleaseYear] {
+			seenReleaseYear[row.Game.ReleaseYear] = true
+			opts.ReleaseYears = append(opts.ReleaseYears, row.Game.ReleaseYear)
+		}
+		if row.Game != nil && row.Game.Category != "" && !seenCategory[row.Game.Category] {
+			seenCategory[row.Game.Category] = true
+			opts.Categories = append(opts.Categories, row.Game.Category)
+		}
+	}
+	sort.Strings(opts.ReleasedPlatforms)
+	sort.Strings(opts.PlayedPlatforms)
+	sort.Strings(opts.LoggedPlatforms)
+	sort.Sort(sort.Reverse(sort.IntSlice(opts.PlayedYears)))
+	sort.Sort(sort.Reverse(sort.IntSlice(opts.ReleaseYears)))
+	sort.Slice(opts.Categories, func(i, j int) bool {
+		return categoryLabel(opts.Categories[i]) < categoryLabel(opts.Categories[j])
+	})
+
+	rating, _ := strconv.Atoi(f.Rating)
+	playedYear, _ := strconv.Atoi(f.PlayedYear)
+	releaseYear, _ := strconv.Atoi(f.ReleaseYear)
+	for _, row := range rows {
+		switch f.Shelf {
 		case "played":
 			if row.Played < 1 {
 				continue
@@ -486,32 +605,59 @@ func filterGameRows(rows []store.UserGameRow, r *http.Request) (out []store.User
 				continue
 			}
 		}
-		if played != "" && row.PlayedStatus != played {
+		if f.PlayedStatus != "" && row.PlayedStatus != f.PlayedStatus {
 			continue
 		}
 		if rating > 0 && row.Rating < float64(rating) {
 			continue
 		}
-		if platform != "" && row.Platform != platform {
+		if f.Ownership != "" && row.Ownership != f.Ownership {
 			continue
 		}
-		if year > 0 && row.PlayedYear != year {
+		if f.ReleasedPlatform != "" && !containsStr(row.ReleasedPlatforms, f.ReleasedPlatform) {
 			continue
 		}
-		if ownership != "" && row.Ownership != ownership {
+		if f.PlayedPlatform != "" && !containsStr(row.PlayedPlatforms, f.PlayedPlatform) {
 			continue
 		}
-		if mastered && !row.Mastered {
+		if f.LoggedPlatform != "" && !containsStr(row.LoggedPlatforms, f.LoggedPlatform) {
 			continue
 		}
-		if reviewed && !row.HasReview {
+		if playedYear > 0 && row.PlayedYear != playedYear {
 			continue
+		}
+		if releaseYear > 0 && (row.Game == nil || row.Game.ReleaseYear != releaseYear) {
+			continue
+		}
+		if f.ReleaseStatus != "" && profileReleaseBucket(row.Game) != f.ReleaseStatus {
+			continue
+		}
+		if len(f.Categories) > 0 && (row.Game == nil || !containsStr(f.Categories, row.Game.Category)) {
+			continue
+		}
+		switch f.Mastered {
+		case "only":
+			if !row.Mastered {
+				continue
+			}
+		case "none":
+			if row.Mastered {
+				continue
+			}
+		}
+		switch f.CustomCover {
+		case "only":
+			if !row.CustomCover {
+				continue
+			}
+		case "none":
+			if row.CustomCover {
+				continue
+			}
 		}
 		out = append(out, row)
 	}
 
-	sortKey := gameSortKey(q.Get("sort"))
-	dir := gameSortDir(sortKey, q.Get("dir"))
 	sort.SliceStable(out, func(i, j int) bool {
 		a, b := out[i], out[j]
 		cmp := 0
@@ -547,7 +693,20 @@ func filterGameRows(rows []store.UserGameRow, r *http.Request) (out []store.User
 		}
 		return cmp > 0
 	})
-	return out, platforms, years
+	return out, opts
+}
+
+func profileItemLabel(it selectcomp.ItemData) string {
+	s, _ := it.Label.(string)
+	return s
+}
+
+func profileRatingFilterLabel(raw string, scale int) string {
+	rating, _ := strconv.Atoi(raw)
+	if rating < 1 || rating > 10 {
+		return ""
+	}
+	return ratingText(float64(rating), scale) + "+★"
 }
 
 func gameSortKey(raw string) string {

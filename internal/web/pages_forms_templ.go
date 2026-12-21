@@ -3693,6 +3693,8 @@ var gameCategories = []string{"dlc_addon", "expansion", "standalone_expansion", 
 
 func categoryLabel(c string) string {
 	switch c {
+	case "main_game":
+		return "Main game"
 	case "dlc_addon":
 		return "DLC add-on"
 	case "standalone_expansion":
@@ -3768,7 +3770,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 			var templ_7745c5c3_Var187 string
 			templ_7745c5c3_Var187, templ_7745c5c3_Err = templ.JoinStringErrs(displayNameOf(d.Profile))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 471, Col: 51}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 473, Col: 51}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var187))
 			if templ_7745c5c3_Err != nil {
@@ -3781,7 +3783,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 			var templ_7745c5c3_Var188 string
 			templ_7745c5c3_Var188, templ_7745c5c3_Err = templ.JoinStringErrs(d.Game.Title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 471, Col: 71}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 473, Col: 71}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var188))
 			if templ_7745c5c3_Err != nil {
@@ -3794,7 +3796,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 			var templ_7745c5c3_Var189 string
 			templ_7745c5c3_Var189, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/users/" + d.Profile.Username)).ResolveURL(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 473, Col: 60}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 475, Col: 60}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var189)
 			if templ_7745c5c3_Err != nil {
@@ -3807,7 +3809,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 			var templ_7745c5c3_Var190 string
 			templ_7745c5c3_Var190, templ_7745c5c3_Err = templ.JoinStringErrs(displayNameOf(d.Profile))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 473, Col: 89}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 475, Col: 89}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var190))
 			if templ_7745c5c3_Err != nil {
@@ -3820,7 +3822,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 			var templ_7745c5c3_Var191 string
 			templ_7745c5c3_Var191, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/games/" + d.Game.Slug)).ResolveURL(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 474, Col: 56}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 476, Col: 56}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var191)
 			if templ_7745c5c3_Err != nil {
@@ -3833,7 +3835,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 			var templ_7745c5c3_Var192 string
 			templ_7745c5c3_Var192, templ_7745c5c3_Err = templ.JoinStringErrs(d.Game.Title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 474, Col: 73}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 476, Col: 73}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var192))
 			if templ_7745c5c3_Err != nil {
@@ -3932,7 +3934,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var197 string
 					templ_7745c5c3_Var197, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/users/" + d.Profile.Username)).ResolveURL(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 491, Col: 61}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 493, Col: 61}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var197)
 					if templ_7745c5c3_Err != nil {
@@ -3945,7 +3947,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var198 string
 					templ_7745c5c3_Var198, templ_7745c5c3_Err = templ.JoinStringErrs(displayNameOf(d.Profile))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 491, Col: 98}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 493, Col: 98}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var198))
 					if templ_7745c5c3_Err != nil {
@@ -3958,7 +3960,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var199 string
 					templ_7745c5c3_Var199, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/games/" + d.Game.Slug)).ResolveURL(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 492, Col: 103}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 494, Col: 103}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var199)
 					if templ_7745c5c3_Err != nil {
@@ -3971,7 +3973,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var200 string
 					templ_7745c5c3_Var200, templ_7745c5c3_Err = templ.JoinStringErrs(d.Game.Title)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 492, Col: 120}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 494, Col: 120}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var200))
 					if templ_7745c5c3_Err != nil {
@@ -3984,7 +3986,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var201 string
 					templ_7745c5c3_Var201, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/games/" + d.Game.Slug)).ResolveURL(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 494, Col: 53}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 496, Col: 53}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var201)
 					if templ_7745c5c3_Err != nil {
@@ -3997,7 +3999,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var202 string
 					templ_7745c5c3_Var202, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(userCoverURL(d.Profile, d.Game))).ResolveURL(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 494, Col: 336}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 496, Col: 336}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var202)
 					if templ_7745c5c3_Err != nil {
@@ -4010,7 +4012,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var203 string
 					templ_7745c5c3_Var203, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Cover of " + d.Game.Title).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 494, Col: 371}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 496, Col: 371}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var203)
 					if templ_7745c5c3_Err != nil {
@@ -4068,7 +4070,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 							var templ_7745c5c3_Var206 string
 							templ_7745c5c3_Var206, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(d.Status.Played)))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 502, Col: 247}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 504, Col: 247}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var206))
 							if templ_7745c5c3_Err != nil {
@@ -4101,7 +4103,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 							var templ_7745c5c3_Var208 string
 							templ_7745c5c3_Var208, templ_7745c5c3_Err = templ.JoinStringErrs(shelfLabel(d.Status.Shelf))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 505, Col: 108}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 507, Col: 108}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var208))
 							if templ_7745c5c3_Err != nil {
@@ -4134,7 +4136,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 							var templ_7745c5c3_Var210 string
 							templ_7745c5c3_Var210, templ_7745c5c3_Err = templ.JoinStringErrs(ratingText(d.Rating, d.StarScale))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 508, Col: 236}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 510, Col: 236}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var210))
 							if templ_7745c5c3_Err != nil {
@@ -4147,7 +4149,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 							var templ_7745c5c3_Var211 string
 							templ_7745c5c3_Var211, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(ratingScaleMax(d.StarScale))))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 508, Col: 283}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 510, Col: 283}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var211))
 							if templ_7745c5c3_Err != nil {
@@ -4180,7 +4182,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 							var templ_7745c5c3_Var213 string
 							templ_7745c5c3_Var213, templ_7745c5c3_Err = templ.JoinStringErrs(hoursFmt(d.Playtime))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 511, Col: 226}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 513, Col: 226}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var213))
 							if templ_7745c5c3_Err != nil {
@@ -4240,7 +4242,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var216 string
 					templ_7745c5c3_Var216, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/users/" + d.Profile.Username + "/logs/" + d.Game.Slug)).ResolveURL(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 519, Col: 128}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 521, Col: 128}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var216)
 					if templ_7745c5c3_Err != nil {
@@ -4554,7 +4556,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 										var templ_7745c5c3_Var233 string
 										templ_7745c5c3_Var233, templ_7745c5c3_Err = templ.JoinStringErrs(playedStatusLabel(s))
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 558, Col: 22}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 560, Col: 22}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var233))
 										if templ_7745c5c3_Err != nil {
@@ -4750,7 +4752,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var240 string
 					templ_7745c5c3_Var240, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(d.Filtered)))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 578, Col: 105}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 580, Col: 105}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var240))
 					if templ_7745c5c3_Err != nil {
@@ -4763,7 +4765,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 					var templ_7745c5c3_Var241 string
 					templ_7745c5c3_Var241, templ_7745c5c3_Err = templ.JoinStringErrs(plural(d.Filtered, "log", "logs"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 578, Col: 143}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 580, Col: 143}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var241))
 					if templ_7745c5c3_Err != nil {
@@ -4824,7 +4826,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var244 string
 								templ_7745c5c3_Var244, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(reviewPath(log))).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 590, Col: 164}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 592, Col: 164}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var244)
 								if templ_7745c5c3_Err != nil {
@@ -4837,7 +4839,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var245 string
 								templ_7745c5c3_Var245, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(userCoverURL(d.Profile, d.Game))).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 590, Col: 224}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 592, Col: 224}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var245)
 								if templ_7745c5c3_Err != nil {
@@ -4850,7 +4852,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var246 string
 								templ_7745c5c3_Var246, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Cover of " + d.Game.Title).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 590, Col: 259}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 592, Col: 259}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var246)
 								if templ_7745c5c3_Err != nil {
@@ -4868,7 +4870,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var247 string
 								templ_7745c5c3_Var247, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/games/" + d.Game.Slug)).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 592, Col: 172}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 594, Col: 172}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var247)
 								if templ_7745c5c3_Err != nil {
@@ -4881,7 +4883,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var248 string
 								templ_7745c5c3_Var248, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(userCoverURL(d.Profile, d.Game))).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 592, Col: 232}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 594, Col: 232}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var248)
 								if templ_7745c5c3_Err != nil {
@@ -4894,7 +4896,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var249 string
 								templ_7745c5c3_Var249, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Cover of " + d.Game.Title).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 592, Col: 267}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 594, Col: 267}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var249)
 								if templ_7745c5c3_Err != nil {
@@ -4912,7 +4914,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 							var templ_7745c5c3_Var250 string
 							templ_7745c5c3_Var250, templ_7745c5c3_Err = templ.JoinStringErrs(timeAgo(log.CreatedAt))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 596, Col: 38}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 598, Col: 38}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var250))
 							if templ_7745c5c3_Err != nil {
@@ -4937,7 +4939,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var252 string
 								templ_7745c5c3_Var252, templ_7745c5c3_Err = templ.JoinStringErrs(playedStatusLabel(log.Status))
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 597, Col: 114}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 599, Col: 114}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var252))
 								if templ_7745c5c3_Err != nil {
@@ -5044,7 +5046,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 									var templ_7745c5c3_Var256 string
 									templ_7745c5c3_Var256, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(reviewPath(log))).ResolveURL(ctx)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 614, Col: 50}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 616, Col: 50}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var256)
 									if templ_7745c5c3_Err != nil {
@@ -5057,7 +5059,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 									var templ_7745c5c3_Var257 string
 									templ_7745c5c3_Var257, templ_7745c5c3_Err = templ.JoinStringErrs(log.Name)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 614, Col: 63}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 616, Col: 63}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var257))
 									if templ_7745c5c3_Err != nil {
@@ -5071,7 +5073,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 									var templ_7745c5c3_Var258 string
 									templ_7745c5c3_Var258, templ_7745c5c3_Err = templ.JoinStringErrs(log.Name)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 616, Col: 20}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 618, Col: 20}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var258))
 									if templ_7745c5c3_Err != nil {
@@ -5095,7 +5097,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var259 string
 								templ_7745c5c3_Var259, templ_7745c5c3_Err = templ.JoinStringErrs(log.StartedAt)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 622, Col: 38}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 624, Col: 38}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var259))
 								if templ_7745c5c3_Err != nil {
@@ -5114,7 +5116,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var260 string
 								templ_7745c5c3_Var260, templ_7745c5c3_Err = templ.JoinStringErrs(log.FinishedAt)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 625, Col: 40}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 627, Col: 40}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var260))
 								if templ_7745c5c3_Err != nil {
@@ -5133,7 +5135,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var261 string
 								templ_7745c5c3_Var261, templ_7745c5c3_Err = templ.JoinStringErrs(log.PlatformName)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 628, Col: 42}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 630, Col: 42}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var261))
 								if templ_7745c5c3_Err != nil {
@@ -5152,7 +5154,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var262 string
 								templ_7745c5c3_Var262, templ_7745c5c3_Err = templ.JoinStringErrs(log.PlayedOnName)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 631, Col: 43}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 633, Col: 43}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var262))
 								if templ_7745c5c3_Err != nil {
@@ -5171,7 +5173,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var263 string
 								templ_7745c5c3_Var263, templ_7745c5c3_Err = templ.JoinStringErrs(hoursFmt(log.Playtime))
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 634, Col: 39}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 636, Col: 39}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var263))
 								if templ_7745c5c3_Err != nil {
@@ -5198,7 +5200,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var264 string
 								templ_7745c5c3_Var264, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(entry.SessionCount)))
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 640, Col: 132}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 642, Col: 132}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var264))
 								if templ_7745c5c3_Err != nil {
@@ -5211,7 +5213,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var265 string
 								templ_7745c5c3_Var265, templ_7745c5c3_Err = templ.JoinStringErrs(plural(entry.SessionCount, "session", "sessions"))
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 640, Col: 186}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 642, Col: 186}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var265))
 								if templ_7745c5c3_Err != nil {
@@ -5224,7 +5226,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var266 string
 								templ_7745c5c3_Var266, templ_7745c5c3_Err = templ.JoinStringErrs(hoursFmt(entry.SessionHours))
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 640, Col: 269}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 642, Col: 269}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var266))
 								if templ_7745c5c3_Err != nil {
@@ -5243,7 +5245,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 										var templ_7745c5c3_Var267 string
 										templ_7745c5c3_Var267, templ_7745c5c3_Err = templ.JoinStringErrs(firstStr(sess.Days))
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 645, Col: 34}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 647, Col: 34}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var267))
 										if templ_7745c5c3_Err != nil {
@@ -5253,7 +5255,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 										var templ_7745c5c3_Var268 string
 										templ_7745c5c3_Var268, templ_7745c5c3_Err = templ.JoinStringErrs(sess.StartedOn)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 647, Col: 29}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 649, Col: 29}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var268))
 										if templ_7745c5c3_Err != nil {
@@ -5263,7 +5265,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 										var templ_7745c5c3_Var269 string
 										templ_7745c5c3_Var269, templ_7745c5c3_Err = templ.JoinStringErrs(dateFmt(sess.CreatedAt))
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 649, Col: 38}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 651, Col: 38}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var269))
 										if templ_7745c5c3_Err != nil {
@@ -5282,7 +5284,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 										var templ_7745c5c3_Var270 string
 										templ_7745c5c3_Var270, templ_7745c5c3_Err = templ.JoinStringErrs(truncate(plainText(sess.Note), 220))
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 653, Col: 55}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 655, Col: 55}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var270))
 										if templ_7745c5c3_Err != nil {
@@ -5329,7 +5331,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var272 string
 								templ_7745c5c3_Var272, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + itoa(log.ID) + "/sessions")).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 660, Col: 71}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 662, Col: 71}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var272)
 								if templ_7745c5c3_Err != nil {
@@ -5352,7 +5354,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var273 string
 								templ_7745c5c3_Var273, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(reviewPath(log))).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 665, Col: 49}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 667, Col: 49}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var273)
 								if templ_7745c5c3_Err != nil {
@@ -5370,7 +5372,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 							var templ_7745c5c3_Var274 string
 							templ_7745c5c3_Var274, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + itoa(log.ID) + "/sessions")).ResolveURL(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 667, Col: 70}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 669, Col: 70}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var274)
 							if templ_7745c5c3_Err != nil {
@@ -5388,7 +5390,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var275 string
 								templ_7745c5c3_Var275, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + itoa(log.ID) + "/edit")).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 669, Col: 67}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 671, Col: 67}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var275)
 								if templ_7745c5c3_Err != nil {
@@ -5401,7 +5403,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var276 string
 								templ_7745c5c3_Var276, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + itoa(log.ID) + "/delete")).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 670, Col: 88}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 672, Col: 88}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var276)
 								if templ_7745c5c3_Err != nil {
@@ -5414,7 +5416,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var277 string
 								templ_7745c5c3_Var277, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 671, Col: 58}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 673, Col: 58}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var277)
 								if templ_7745c5c3_Err != nil {
@@ -5539,7 +5541,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var283 string
 								templ_7745c5c3_Var283, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/games/" + d.Game.Slug + "/log?new=1")).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 687, Col: 70}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 689, Col: 70}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var283)
 								if templ_7745c5c3_Err != nil {
@@ -5553,7 +5555,7 @@ func UserGameLogsPage(d userGameLogData) templ.Component {
 								var templ_7745c5c3_Var284 string
 								templ_7745c5c3_Var284, templ_7745c5c3_Err = templ.JoinStringErrs(displayNameOf(d.Profile))
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 689, Col: 33}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 691, Col: 33}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var284))
 								if templ_7745c5c3_Err != nil {
@@ -5635,7 +5637,7 @@ func listGameOptionResults(q string, results []listGameOption) templ.Component {
 					var templ_7745c5c3_Var287 string
 					templ_7745c5c3_Var287, templ_7745c5c3_Err = templruntime.NewAttributeExpression(g.Cover).ResolveURL(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 703, Col: 132}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 705, Col: 132}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var287)
 					if templ_7745c5c3_Err != nil {
@@ -5648,7 +5650,7 @@ func listGameOptionResults(q string, results []listGameOption) templ.Component {
 					var templ_7745c5c3_Var288 string
 					templ_7745c5c3_Var288, templ_7745c5c3_Err = templ.JoinStringErrs(g.Title)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 705, Col: 23}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 707, Col: 23}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var288))
 					if templ_7745c5c3_Err != nil {
@@ -5666,7 +5668,7 @@ func listGameOptionResults(q string, results []listGameOption) templ.Component {
 						var templ_7745c5c3_Var289 string
 						templ_7745c5c3_Var289, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(g.Year)))
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 707, Col: 70}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_forms.templ`, Line: 709, Col: 70}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var289))
 						if templ_7745c5c3_Err != nil {
