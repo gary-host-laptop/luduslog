@@ -7,9 +7,11 @@ games on a five-star or ten-point scale, write reviews, keep journals and
 sessions, build lists, and follow other players across the fediverse.
 
 It is a single Go binary with an embedded SQLite database, server-rendered HTML,
-and progressive enhancement with htmx and hyperscript. Every page and form works
-with JavaScript disabled. There is no build step, no CDN, and no external
-service required to run it.
+and progressive enhancement with htmx, hyperscript, and a small local script.
+Every page and form works with JavaScript disabled. All styles, scripts, and
+icons are local: there is no CDN and no external service required to run it.
+Generated templates and CSS are committed, so a plain Go build works. Changing
+the UI needs the templ tool and Tailwind CSS (see the build task below).
 
 ## Quick start
 
@@ -31,27 +33,46 @@ Build a binary:
 CGO_ENABLED=0 go build -o luduslog ./cmd/luduslog
 ```
 
+If you change `.templ` files or Tailwind sources, run `task build` (or
+`go tool templ generate ./components ./internal/web && npm run build:css`) to
+regenerate the committed assets.
+
 ## Features
 
-- **Games** with editions, bundles, platforms, genres, companies, relations,
-  covers, release dates, and IGDB-backed metadata.
-- **Logging** with statuses (played count, playing, backlog, wishlist,
-  abandoned, replayed), ratings, reviews with spoilers, replay/mastered flags,
-  platforms, ownership, dates, playtime, difficulty, and drafts.
+- **Games** with editions, bundles, platforms, tags, companies and countries,
+  relations, covers, release dates, shelves, and IGDB-backed metadata.
+- **Feed** for reviews, play sessions, and posts, with replies, likes, boosts,
+  reports, and a composer for sessions, reviews, and replies.
+- **Logging and ratings** per playthrough: statuses (played count, playing,
+  backlog, wishlist, abandoned, replayed), a five-star or ten-point scale with
+  one rating per game, review titles and bodies with spoilers, replay/mastered
+  flags, platforms, ownership, dates, playtime, difficulty, and drafts.
+- **Log editor** with Log, Journal, Review, and Library tabs; custom cover URL,
+  collection details (platform, ownership, storefront, edition), add to lists,
+  and delete-all.
 - **Journals and sessions** with calendar, activity and list journal views,
-  multi-day play sessions, notes, tags, and privacy.
-- **Library** views for playing, backlog, wishlist, completed, and abandoned.
-- **Reviews and comments** with mentions and safe Markdown.
-- **Lists and folders**, ordered and ranked, public/unlisted/private.
-- **Profiles** with favourites, badges, stats, yearly recaps, social links, and
-  followers.
-- **Notifications**, blocking, reporting, moderation roles (user/mod/admin), and an admin area with audit logging.
+  multi-day play sessions, notes, and privacy.
+- **Library** views and profile shelves for playing, backlog, wishlist, played,
+  and abandoned games.
+- **Reviews and comments** with mentions, safe Markdown, likes, replies, and
+  boosts.
+- **Lists and folders**, ordered and ranked, with covers, tags, display modes,
+  public/unlisted/private visibility, likes, and a game picker.
+- **Profiles** with display names, shelves, favourites, yearly goal, badges,
+  stats, yearly recaps, social links, followers, and a separated Library view.
+- **Notifications**, blocking, reporting, moderation roles (user/mod/admin), and
+  a moderation queue in the admin area with audit logging.
+- **Admin and catalog tools**: editable instance settings for safe, non-secret
+  values; federation controls and domain blocks; a game catalog editor.
 - **Uploaded avatars and headers** with PNG/JPEG/WebP validation, local re-encoding, and automatic resizing.
-- **Editable instance settings** for safe, non-secret values; secrets stay in the config file or environment.
 - **Imports and exports**: Backloggd JSON/CSV import with IGDB catalog fill, JSON/CSV export, and a backup command.
-- **ActivityPub**: actors, WebFinger, NodeInfo, HTTP signatures, inbox/outbox,
-  followers/following collections, notes for reviews, and game activity
-  collections.
+- **Security**: CSRF protection, secure session cookies on HTTPS, rate-limited
+  login, validated uploads, safe Markdown, strict federation URL checks, and
+  email header validation.
+- **ActivityPub**: actors, WebFinger, NodeInfo, HTTP signatures, a signed
+  delivery queue, inbox/outbox, followers/following collections, remote actor
+  cache, domain blocks, audience-aware collections, notes for reviews, and game
+  activity collections. Federation can be disabled or limited to an allowlist.
 
 ## Commands
 
@@ -63,9 +84,11 @@ CGO_ENABLED=0 go build -o luduslog ./cmd/luduslog
 | `luduslog admin create <user> <email> [password]` | Create an admin account. |
 | `luduslog backup <file.db>` | Write a consistent SQLite backup. |
 | `luduslog export-user <user> [out.json]` | Export a user's logs and lists. |
-| `luduslog igdb sync [--limit N] [--offset N]` | Import/update games from IGDB in pages of 500. |
+| `luduslog igdb sync [--limit N] [--offset N]` | Import/update games from IGDB (default page size 200). |
 | `luduslog igdb fetch --id N \| --slug S \| --search "title"` | Fetch one game on demand. |
-| `luduslog import backloggd <export> --user <name>` | Import a Backloggd library, fetching missing games from IGDB. |
+| `luduslog import backloggd <export> --user <name> [--no-fetch]` | Import a Backloggd library, fetching missing games from IGDB. |
+| `luduslog version` | Print the version. |
+| `luduslog help` | Print command usage. |
 
 All commands accept `-config path/to/config.toml`.
 
