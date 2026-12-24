@@ -48,7 +48,7 @@ func gameLikeFromMap(m map[string]any) gameLikeData {
 templ GameLike(d gameLikeData) {
 	<form class="game-like inline-flex" method="post" action={ templ.SafeURL("/games/" + d.Slug + "/like") } hx-post={ templ.SafeURL("/games/" + d.Slug + "/like") } hx-target="this" hx-swap="outerHTML">
 		<input type="hidden" name="_csrf" value={ d.CSRF }/>
-		@button.Button(button.Props{Class:  "heart inline-grid size-[2.4rem] cursor-pointer place-items-center rounded-full border border-border bg-secondary p-0 text-[1.1rem] leading-none text-muted-foreground hover:border-muted-foreground hover:text-card-foreground" + map[bool]string{true: " on border-[color-mix(in_srgb,var(--danger)_45%,var(--border))]! bg-[color-mix(in_srgb,var(--danger)_12%,var(--secondary))]! text-[var(--danger)]!", false: ""}[d.Liked] , Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(d.Liked) , "aria-label":  map[bool]string{true: "Unlike", false: "Like"}[d.Liked] + " this game" , "title":  map[bool]string{true: "Unlike", false: "Like"}[d.Liked] + " this game" }}) {<i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}
+		@button.Button(button.Props{Class:  "heart inline-grid size-[2.4rem] cursor-pointer place-items-center rounded-full border border-border bg-secondary p-0 text-[1.1rem] leading-none text-muted-foreground" + map[bool]string{true: " on border-[color-mix(in_srgb,var(--danger)_45%,var(--border))]! bg-[color-mix(in_srgb,var(--danger)_12%,var(--secondary))]! text-[var(--danger)]!", false: ""}[d.Liked] , Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(d.Liked) , "aria-label":  map[bool]string{true: "Unlike", false: "Like"}[d.Liked] + " this game" , "title":  map[bool]string{true: "Unlike", false: "Like"}[d.Liked] + " this game" }}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>}
 	</form>
 }
 
@@ -123,16 +123,16 @@ templ GamePage(d gameData) {
 					if d.LoggedIn {
 						<div class="game-library-card relative flex min-w-0 flex-col justify-center gap-[0.6rem] px-4 py-[0.9rem] has-[.game-user-rating]:pt-[3.2rem]">
 							<div class="library-card-top absolute left-2 right-2 top-2 z-[1] flex items-center justify-between gap-2">
-								<span class="played-count inline-flex items-center gap-[0.3rem] whitespace-nowrap text-[0.76rem] leading-none text-muted-foreground [&_.icon]:text-[0.95em] [&_strong]:text-[0.82rem] [&_strong]:text-card-foreground" aria-label={ "Played " + itoa(int64(d.Status.Played)) + " times" } title={ "Played " + itoa(int64(d.Status.Played)) + " times" }><i class="ph-light ph-check-circle icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i><span>Played</span><strong>{ itoa(int64(d.Status.Played)) }</strong></span>
+								<span class="played-count inline-flex items-center gap-[0.3rem] whitespace-nowrap text-[0.76rem] leading-none text-muted-foreground [&_.icon]:text-[0.95em] [&_strong]:text-[0.82rem] [&_strong]:text-card-foreground" aria-label={ "Played " + itoa(int64(d.Status.Played)) + " times" } title={ "Played " + itoa(int64(d.Status.Played)) + " times" }><i class={ phosphorClass("light", "check-circle", "") } aria-hidden="true"></i><span>Played</span><strong>{ itoa(int64(d.Status.Played)) }</strong></span>
 								@GameLike(gameLikeData{Slug: d.Game.Slug, Liked: d.Status.Liked, Likes: d.Game.Likes, CSRF: d.CSRF})
 							</div>
 							@QuickRate(d.Game.Slug, d.UserRating, d.StarScale, d.CSRF)
 							<div class="game-log-actions grid gap-[0.4rem]">
-								@button.Button(button.Props{Class: "btn btn-primary btn-block w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/games/" + d.Game.Slug + "/log"}) {<i class="ph-light ph-notebook icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>{ logButtonLabel(d.UserLog) }}
+								@button.Button(button.Props{Class: "btn btn-primary btn-block w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/games/" + d.Game.Slug + "/log"}) {<i class={ phosphorClass("light", "notebook", "") } aria-hidden="true"></i>{ logButtonLabel(d.UserLog) }}
 							</div>
 							<div class="game-library-actions flex flex-col gap-[0.35rem] [&_.btn]:w-full [&_.btn]:text-[0.8rem]">
-								@button.Button(button.Props{Class: "btn btn-sm btn-block game-action-open w-full", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: dialogTriggerAttrs("game-list-dialog")}) {<i class="ph-light ph-list-plus icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Add to a list}
-								@button.Button(button.Props{Class: "btn btn-sm btn-block game-action-open w-full", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: dialogTriggerAttrs("game-library-dialog")}) {<i class="ph-light ph-books icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+								@button.Button(button.Props{Class: "btn btn-sm btn-block game-action-open w-full", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: dialogTriggerAttrs("game-list-dialog")}) {<i class={ phosphorClass("light", "list-plus", "") } aria-hidden="true"></i>Add to a list}
+								@button.Button(button.Props{Class: "btn btn-sm btn-block game-action-open w-full", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: dialogTriggerAttrs("game-library-dialog")}) {<i class={ phosphorClass("light", "books", "") } aria-hidden="true"></i>
 									if d.Owned != nil {
 										<span>Edit library entry</span>
 									} else {
@@ -190,23 +190,22 @@ Platform —
 											if d.Owned != nil {
 												{{ own = d.Owned.Ownership }}
 											}
-											@nativeselect.Option(nativeselect.OptionProps{Value: ""}) {
-Ownership —
-}@nativeselect.Option(nativeselect.OptionProps{Value: "owned", Selected:  own == "owned" }) {
-Owned
-}@nativeselect.Option(nativeselect.OptionProps{Value: "digital", Selected:  own == "digital" }) {
-Digital
-}@nativeselect.Option(nativeselect.OptionProps{Value: "physical", Selected:  own == "physical" }) {
-Physical
-}@nativeselect.Option(nativeselect.OptionProps{Value: "rented", Selected:  own == "rented" }) {
-Rented
-}@nativeselect.Option(nativeselect.OptionProps{Value: "borrowed", Selected:  own == "borrowed" }) {
-Borrowed
-}@nativeselect.Option(nativeselect.OptionProps{Value: "subscription", Selected:  own == "subscription" }) {
-Subscription
-}@nativeselect.Option(nativeselect.OptionProps{Value: "emulated", Selected:  own == "emulated" }) {
-Emulated
-}
+											@nativeselect.Option(nativeselect.OptionProps{Value: ""}) {Ownership —}
+											@nativeselect.Option(nativeselect.OptionProps{Value: "owned", Selected: own == "owned"}) {Owned}
+											@nativeselect.Option(nativeselect.OptionProps{Value: "borrowed", Selected: own == "borrowed"}) {Borrowed}
+											@nativeselect.Option(nativeselect.OptionProps{Value: "rented", Selected: own == "rented"}) {Rented}
+											@nativeselect.Option(nativeselect.OptionProps{Value: "subscription", Selected: own == "subscription"}) {Subscription}
+											@nativeselect.Option(nativeselect.OptionProps{Value: "watched", Selected: own == "watched"}) {Watched}
+										}
+										@nativeselect.NativeSelect(nativeselect.Props{Name: "medium", Class: "w-full", Attributes: templ.Attributes{"aria-label": "Medium"}}) {
+											{{ med := "" }}
+											if d.Owned != nil {
+												{{ med = d.Owned.Medium }}
+											}
+											@nativeselect.Option(nativeselect.OptionProps{Value: ""}) {Medium —}
+											@nativeselect.Option(nativeselect.OptionProps{Value: "physical", Selected: med == "physical"}) {Physical}
+											@nativeselect.Option(nativeselect.OptionProps{Value: "digital", Selected: med == "digital"}) {Digital}
+											@nativeselect.Option(nativeselect.OptionProps{Value: "lost_sold", Selected: med == "lost_sold"}) {Lost/Sold}
 										}
 										@input.Input(input.Props{Name: "storefront", Type: "text", Value:  ownedStorefront(d.Owned) , Placeholder: "Storefront", Attributes: templ.Attributes{"aria-label": "Storefront"}})
 										@input.Input(input.Props{Name: "edition", Type: "text", Value:  ownedEdition(d.Owned) , Placeholder: "Edition", Attributes: templ.Attributes{"aria-label": "Edition"}})
@@ -220,7 +219,7 @@ Emulated
 						</div>
 					} else {
 						<div class="game-library-card relative flex min-w-0 flex-col justify-center gap-[0.6rem] px-4 py-[0.9rem]">
-							<div class="library-card-top absolute left-2 right-2 top-2 z-[1] flex items-center justify-between gap-2"><span class="game-like like-count-only inline-grid size-[2.4rem] place-items-center self-center rounded-full border border-border bg-secondary text-[0.9rem] leading-none text-muted-foreground [&_.icon]:text-[1.1rem] inline-flex items-center gap-[0.35rem]" aria-label={ itoa(int64(d.Game.Likes)) + " likes" } title={ itoa(int64(d.Game.Likes)) + " likes" }><i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i></span></div>
+							<div class="library-card-top absolute left-2 right-2 top-2 z-[1] flex items-center justify-between gap-2"><span class="game-like like-count-only inline-grid size-[2.4rem] place-items-center self-center rounded-full border border-border bg-secondary text-[0.9rem] leading-none text-muted-foreground [&_.icon]:text-[1.1rem] inline-flex items-center gap-[0.35rem]" aria-label={ itoa(int64(d.Game.Likes)) + " likes" } title={ itoa(int64(d.Game.Likes)) + " likes" }><i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i></span></div>
 							@button.Button(button.Props{Class: "btn btn-primary btn-block w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/login"}) {Log in to track this game}
 						</div>
 					}
@@ -245,12 +244,12 @@ Emulated
 							} else {
 								<span>—</span>
 							}
-						</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class="ph-light ph-star icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>avg. rating</span></div>
-						<div><strong>{ itoa(int64(d.Game.Plays)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class="ph-light ph-check-circle icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>played</span></div>
-						<div><strong id="game-stat-playing">{ itoa(int64(d.Game.Playing)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class="ph-light ph-play icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>playing</span></div>
-						<div><strong id="game-stat-backlogs">{ itoa(int64(d.Game.Backlogs)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class="ph-light ph-stack icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>backlog</span></div>
-						<div><strong id="game-stat-wishlists">{ itoa(int64(d.Game.Wishlists)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>wishlist</span></div>
-						<div><strong id="game-like-count">{ itoa(int64(d.Game.Likes)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>likes</span></div>
+						</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class={ phosphorClass("light", "star", "") } aria-hidden="true"></i>avg. rating</span></div>
+						<div><strong>{ itoa(int64(d.Game.Plays)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class={ phosphorClass("light", "check-circle", "") } aria-hidden="true"></i>played</span></div>
+						<div><strong id="game-stat-playing">{ itoa(int64(d.Game.Playing)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class={ phosphorClass("light", "play", "") } aria-hidden="true"></i>playing</span></div>
+						<div><strong id="game-stat-backlogs">{ itoa(int64(d.Game.Backlogs)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class={ phosphorClass("light", "stack", "") } aria-hidden="true"></i>backlog</span></div>
+						<div><strong id="game-stat-wishlists">{ itoa(int64(d.Game.Wishlists)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>wishlist</span></div>
+						<div><strong id="game-like-count">{ itoa(int64(d.Game.Likes)) }</strong><span class="stat-label inline-flex items-center gap-[0.28rem] [&_.icon]:text-[0.9em] min-w-0 [overflow-wrap:anywhere]"><i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>likes</span></div>
 					</div>
 
 					if len(d.Game.Tags) > 0 {
@@ -296,7 +295,7 @@ Emulated
 								{{ main := beatParts(d.Game.TimeToBeat.Hastily) }}
 								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 									<span class="sr-only">{ beatTime(d.Game.TimeToBeat.Hastily) }</span>
-									<i class="ph-light ph-flag-checkered icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+									<i class={ phosphorClass("light", "flag-checkered", "") } aria-hidden="true"></i>
 									if main.Hours > 0 {
 										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Hours)) }H</strong></span>
 									}
@@ -308,7 +307,7 @@ Emulated
 								{{ extras := beatParts(d.Game.TimeToBeat.Normally) }}
 								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 									<span class="sr-only">{ beatTime(d.Game.TimeToBeat.Normally) }</span>
-									<i class="ph-light ph-compass icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+									<i class={ phosphorClass("light", "compass", "") } aria-hidden="true"></i>
 									if extras.Hours > 0 {
 										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Hours)) }H</strong></span>
 									}
@@ -320,7 +319,7 @@ Emulated
 								{{ complete := beatParts(d.Game.TimeToBeat.Completely) }}
 								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 									<span class="sr-only">{ beatTime(d.Game.TimeToBeat.Completely) }</span>
-									<i class="ph-light ph-trophy icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+									<i class={ phosphorClass("light", "trophy", "") } aria-hidden="true"></i>
 									if complete.Hours > 0 {
 										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Hours)) }H</strong></span>
 									}
@@ -338,7 +337,7 @@ Emulated
 			if d.LoggedIn {
 				@dialog.Dialog(dialog.Props{ID: "game-list-dialog"}) {
 @dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("", "max-[400px]:p-[0.9rem]"), Attributes: templ.Attributes{"lit": "game-list-dialog-title"}}) {
-					@button.Button(button.Props{Class: "dialog-close absolute right-2 top-2 size-8 rounded-full bg-secondary text-[1.15rem] leading-none text-muted-foreground hover:text-card-foreground", Variant: button.VariantGhost, Size: button.SizeDefault, Attributes: dialogCloseAttrs("game-list-dialog", "aria-label", "Close add to list dialog")}) {×}
+					@button.Button(button.Props{Class: "dialog-close absolute right-2 top-2 size-8 rounded-full bg-secondary text-[1.15rem] leading-none text-muted-foreground", Variant: button.VariantGhost, Size: button.SizeDefault, Attributes: dialogCloseAttrs("game-list-dialog", "aria-label", "Close add to list dialog")}) {×}
 					<h2 class="mb-[0.85rem] mt-0 pr-8 text-[1.1rem]" id="game-list-dialog-title">Add to a list</h2>
 					if len(d.MyLists) > 0 {
 						<form method="post" action={ templ.SafeURL("/games/" + d.Game.Slug + "/lists") }>
@@ -369,7 +368,7 @@ Emulated
 
 				@dialog.Dialog(dialog.Props{ID: "game-library-dialog"}) {
 @dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("", "max-[400px]:p-[0.9rem]"), Attributes: templ.Attributes{"lit": "game-library-dialog-title"}}) {
-					@button.Button(button.Props{Class: "dialog-close absolute right-2 top-2 size-8 rounded-full bg-secondary text-[1.15rem] leading-none text-muted-foreground hover:text-card-foreground", Variant: button.VariantGhost, Size: button.SizeDefault, Attributes: dialogCloseAttrs("game-library-dialog", "aria-label", "Close library dialog")}) {×}
+					@button.Button(button.Props{Class: "dialog-close absolute right-2 top-2 size-8 rounded-full bg-secondary text-[1.15rem] leading-none text-muted-foreground", Variant: button.VariantGhost, Size: button.SizeDefault, Attributes: dialogCloseAttrs("game-library-dialog", "aria-label", "Close library dialog")}) {×}
 					<h2 class="mb-[0.85rem] mt-0 pr-8 text-[1.1rem]" id="game-library-dialog-title">
 						if d.Owned != nil {
 							<span>Edit library entry</span>
@@ -401,33 +400,36 @@ Platform —
 
 							}
 						}
-												{{ own := "" }}
+						{{ own := "" }}
 						if d.Owned != nil {
-						{{ own = d.Owned.Ownership }}
+							{{ own = d.Owned.Ownership }}
 						}
 						@selectcomp.Select(selectcomp.Props{Name: "ownership", DefaultValue: own}) {
 							@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full", Attributes: templ.Attributes{"aria-label": "Ownership"}}) {
 								@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Ownership —"})
 							}
 							@selectcomp.Content() {
-@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-Ownership —
-}@selectcomp.Item(selectcomp.ItemProps{Value: "owned"}) {
-Owned
-}@selectcomp.Item(selectcomp.ItemProps{Value: "digital"}) {
-Digital
-}@selectcomp.Item(selectcomp.ItemProps{Value: "physical"}) {
-Physical
-}@selectcomp.Item(selectcomp.ItemProps{Value: "rented"}) {
-Rented
-}@selectcomp.Item(selectcomp.ItemProps{Value: "borrowed"}) {
-Borrowed
-}@selectcomp.Item(selectcomp.ItemProps{Value: "subscription"}) {
-Subscription
-}@selectcomp.Item(selectcomp.ItemProps{Value: "emulated"}) {
-Emulated
-}
-
+								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Ownership —}
+								@selectcomp.Item(selectcomp.ItemProps{Value: "owned"}) {Owned}
+								@selectcomp.Item(selectcomp.ItemProps{Value: "borrowed"}) {Borrowed}
+								@selectcomp.Item(selectcomp.ItemProps{Value: "rented"}) {Rented}
+								@selectcomp.Item(selectcomp.ItemProps{Value: "subscription"}) {Subscription}
+								@selectcomp.Item(selectcomp.ItemProps{Value: "watched"}) {Watched}
+							}
+						}
+						{{ med := "" }}
+						if d.Owned != nil {
+							{{ med = d.Owned.Medium }}
+						}
+						@selectcomp.Select(selectcomp.Props{Name: "medium", DefaultValue: med}) {
+							@selectcomp.Trigger(selectcomp.TriggerProps{Class: "w-full", Attributes: templ.Attributes{"aria-label": "Medium"}}) {
+								@selectcomp.Value(selectcomp.ValueProps{Placeholder: "Medium —"})
+							}
+							@selectcomp.Content() {
+								@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {Medium —}
+								@selectcomp.Item(selectcomp.ItemProps{Value: "physical"}) {Physical}
+								@selectcomp.Item(selectcomp.ItemProps{Value: "digital"}) {Digital}
+								@selectcomp.Item(selectcomp.ItemProps{Value: "lost_sold"}) {Lost/Sold}
 							}
 						}
 						@input.Input(input.Props{Name: "storefront", Type: "text", Value:  ownedStorefront(d.Owned) , Placeholder: "Storefront", Attributes: templ.Attributes{"aria-label": "Storefront"}})
@@ -447,21 +449,21 @@ Emulated
 
 			{{ relTabs := relatedTabsFor(d.Game) }}
 			if len(relTabs) > 0 {
-				{{ relatedTabClass := "related-tab h-auto flex-none rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] font-medium text-muted-foreground shadow-none hover:bg-secondary hover:text-card-foreground focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground data-active:bg-primary/15 data-active:text-card-foreground after:hidden" }}
-				@tabs.Tabs(tabs.Props{ID: "related", Class: "section related-games group block gap-0 my-12", DefaultValue: relTabs[0].Key, Attributes: templ.Attributes{"data-related-tabs": true}}) {
-					<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Related games</h2></div>
+				{{ relatedTabClass := "related-tab h-auto flex-none rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] font-medium text-muted-foreground shadow-none hover:bg-secondary hover:text-foreground focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground data-active:bg-primary/15 data-active:text-card-foreground after:hidden" }}
+				@tabs.Tabs(tabs.Props{ID: "related", Class: "related-games group block gap-0 my-12", DefaultValue: relTabs[0].Key, Attributes: templ.Attributes{"data-related-tabs": true}}) {
+					<div class={ pageHeaderClass() }><h2>Related games</h2></div>
 					<div class="related-tabbar mb-3 hidden items-center gap-3 group-data-[enhanced]:flex">
-						@tabs.List(tabs.ListProps{Variant: tabs.VariantLine, Class: "related-tabs m-0 flex h-auto w-auto min-w-0 flex-1 flex-wrap items-center justify-center gap-[0.35rem] rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto", Attributes: templ.Attributes{"aria-label": "Related games"}}) {
+						@tabs.List(tabs.ListProps{Variant: tabs.VariantLine, Class: "related-tabs m-0 flex h-auto w-auto min-w-0 flex-1 flex-wrap items-center justify-start! gap-[0.35rem] rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto", Attributes: templ.Attributes{"aria-label": "Related games"}}) {
 							for _, tab := range relTabs {
 								@tabs.Trigger(tabs.TriggerProps{Value: tab.Key, Class: relatedTabClass, Attributes: templ.Attributes{"data-see-all":  "/games/" + d.Game.Slug + "/related/" + tab.Key }}) {@templ.Raw(tab.Label)}
 							}
 						}
-						<a class="more related-see-all ml-auto flex-none text-[0.88rem] text-muted-foreground hover:text-card-foreground [&[hidden]]:hidden" data-related-see-all href={ templ.SafeURL(relTabs[0].SeeAll) }>See all</a>
+						<a class="more related-see-all ml-auto flex-none text-[0.88rem] text-muted-foreground hover:text-foreground [&[hidden]]:hidden" data-related-see-all href={ templ.SafeURL(relTabs[0].SeeAll) }>See all</a>
 					</div>
 					for _, tab := range relTabs {
-						<div class="related-group mt-4" id={ "related-panel-" + tab.Key } role="tabpanel" data-slot="tabs-content" data-templ-value={ tab.Key } aria-labelledby={ "related-tab-" + tab.Key }>
+						<div class="related-group mt-0" id={ "related-panel-" + tab.Key } role="tabpanel" data-slot="tabs-content" data-templ-value={ tab.Key } aria-labelledby={ "related-tab-" + tab.Key }>
 							<div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden">
-								<h3 class="mb-[0.4rem] mt-0 text-[0.9rem] uppercase tracking-[0.04em] text-muted-foreground">@templ.Raw(tab.GroupLabel)</h3>
+								<h3 class="mb-[0.4rem] mt-0 text-[0.9rem] tracking-[0.04em] text-muted-foreground">@templ.Raw(tab.GroupLabel)</h3>
 								@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/games/" + d.Game.Slug + "/related/" + tab.Key}) {See all}
 							</div>
 							if tab.Role {
@@ -479,8 +481,8 @@ Emulated
 			}
 
 			if len(d.Friends) > 0 {
-				<section class="section friends-activity my-12" id="friends-activity">
-					<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Friends' activity</h2></div>
+				<section class="friends-activity my-12" id="friends-activity">
+					<div class={ pageHeaderClass() }><h2>Friends' activity</h2></div>
 					<ul class="friend-activity-list m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2 p-0">
 						for _, f := range d.Friends {
 							<li class="friend-activity-row">
@@ -541,8 +543,8 @@ Emulated
 			}
 
 			if len(d.Game.Screenshots) > 0 || len(d.Game.Videos) > 0 {
-				<section class="section media-section my-12">
-					<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Media</h2></div>
+				<section class="media-section my-12">
+					<div class={ pageHeaderClass() }><h2>Media</h2></div>
 					if len(d.Game.Screenshots) > 0 {
 						<div class="screenshot-grid grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-[0.8rem] max-[640px]:grid-cols-2 max-[640px]:gap-[0.45rem]">
 							for i, shot := range d.Game.Screenshots {
@@ -585,21 +587,21 @@ Emulated
 			}
 
 			if len(d.Game.Contents) > 0 {
-				<section class="section my-12">
-					<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Included in this bundle</h2></div>
+				<section class="my-12">
+					<div class={ pageHeaderClass() }><h2>Included in this bundle</h2></div>
 					@gameGrid(d.Game.Contents)
 				</section>
 			}
 
-			<section class="section my-12">
-				<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Reviews</h2>
+			<section class="my-12">
+				<div class={ pageHeaderClass() }><h2>Reviews</h2>
 					if d.ReviewTotal > 0 {
 						<a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/games/" + d.Game.Slug + "/reviews") }>All { itoa(int64(d.ReviewTotal)) } →</a>
 					}
 				</div>
 				if len(d.Reviews) > 0 {
 					for _, l := range d.Reviews {
-						@card.Card(card.Props{Class: "review-card mb1 rounded-[10px] border border-border bg-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] mb-[0.6rem]"}) {
+						@card.Card(card.Props{Class: "review-card rounded-[10px] border border-border bg-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] mb-[0.6rem]"}) {
 							@card.Content(card.ContentProps{Class: "contents px-0"}) {
 							<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
 								if l.User != nil {
@@ -607,7 +609,7 @@ Emulated
 								}
 								@templ.Raw(starsMarkup(l.Rating, d.StarScale)) { timeAgo(l.CreatedAt) }
 							</div>
-							<h3 class="mt1 mt-[0.6rem]"><a href={ templ.SafeURL(reviewPath(l)) }>
+							<h3 class="mt-[0.6rem]"><a href={ templ.SafeURL(reviewPath(l)) }>
 								if l.ReviewTitle != "" {
 									{ l.ReviewTitle }
 								} else if l.Game != nil {
@@ -634,8 +636,8 @@ Emulated
 			</section>
 
 			if len(d.Lists) > 0 {
-				<section class="section my-12">
-					<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Appears in lists</h2></div>
+				<section class="my-12">
+					<div class={ pageHeaderClass() }><h2>Appears in lists</h2></div>
 					<div class="grid grid-3 grid-cols-3 gap-5 max-[860px]:grid-cols-1">
 						for _, l := range d.Lists {
 							<a class="list-card list-card-compact flex h-full min-w-0 flex-col gap-[0.55rem] border-b border-border pb-4 text-foreground hover:text-foreground hover:no-underline [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere] grid grid-cols-[var(--cover-stack)_minmax(0,1fr)] items-center gap-[0.9rem] rounded-[10px] border bg-card p-4 [--cover-w:48px] [--cover-h:64px] max-[700px]:[--cover-w:42px] max-[700px]:[--cover-h:56px] [&_.list-card-title]:line-clamp-2 [&_.list-card-title]:text-[0.95rem] max-[420px]:[--cover-w:36px] max-[420px]:[--cover-h:48px]" href={ templ.SafeURL("/users/" + l.User.Username + "/lists/" + l.Slug) }>
@@ -752,7 +754,7 @@ templ QuickRate(slug string, userRating float64, starScale int, csrf string) {
 			<div class="quick-rate-control relative flex items-center justify-center">
 				<span class="rating-clear-slot absolute bottom-0 left-[-12px] top-0 grid w-[calc(50%-59px)] place-items-center gap-5">
 					if userRating > 0 {
-						@button.Button(button.Props{Class: "quick-rate-clear inline-grid size-[18px] place-items-center rounded-full bg-secondary p-0 text-[0.72rem] leading-none text-muted-foreground opacity-0 transition-opacity duration-100 pointer-events-none hover:border-muted-foreground hover:text-card-foreground [.rating-clear-slot:focus-within_&]:pointer-events-auto [.rating-clear-slot:focus-within_&]:opacity-100 [.rating-clear-slot:hover_&]:pointer-events-auto [.rating-clear-slot:hover_&]:opacity-100 [&_.icon]:text-[0.72rem]", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"name": "clear", "value": "1", "aria-label": "Clear rating"}}) {<i class="ph-light ph-x" aria-hidden="true"></i>}
+						@button.Button(button.Props{Class: "quick-rate-clear inline-grid size-[18px] place-items-center rounded-full bg-secondary p-0 text-[0.72rem] leading-none text-muted-foreground opacity-0 transition-opacity duration-100 pointer-events-none hover:border-primary hover:text-foreground [.rating-clear-slot:focus-within_&]:pointer-events-auto [.rating-clear-slot:focus-within_&]:opacity-100 [.rating-clear-slot:hover_&]:pointer-events-auto [.rating-clear-slot:hover_&]:opacity-100 [&_.icon]:text-[0.72rem]", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"name": "clear", "value": "1", "aria-label": "Clear rating"}}) {<i class="ph-light ph-x" aria-hidden="true"></i>}
 					}
 				</span>
 				<fieldset class="quick-rate m-0 flex w-[140px] max-w-full min-w-0 flex-[0_0_140px] flex-row-reverse justify-end border-0 p-0 [container-type:inline-size] [&_legend]:mb-[0.15rem] [&_input]:absolute [&_input]:size-0 [&_input]:opacity-0 [&_.quick-half]:m-0 [&_.quick-half]:block [&_.quick-half]:h-[20cqw] [&_.quick-half]:w-auto [&_.quick-half]:flex-1 [&_.quick-half]:cursor-pointer [&_.quick-half]:overflow-hidden [&_.quick-half]:text-border [&_.quick-half_.ph-star]:block [&_.quick-half_.ph-star]:size-[20cqw] [&_.quick-half_.ph-star]:text-[20cqw] [&_.quick-half_.ph-star]:leading-none [&_.quick-half.right_.ph-star]:-ml-[10cqw] [&_label:hover_.ph-star]:text-[var(--warn)] [&_label:hover~label_.ph-star]:text-[var(--warn)] [&_input:checked~label_.ph-star]:text-[var(--warn)] [&_input:focus-visible+.quick-half]:rounded-[2px] [&_input:focus-visible+.quick-half]:outline [&_input:focus-visible+.quick-half]:outline-2 [&_input:focus-visible+.quick-half]:outline-offset-1 [&_input:focus-visible+.quick-half]:outline-primary [&_.quick-half.dropping_.ph-star]:opacity-35" aria-label={ quickRateAria(starScale) }>

@@ -22,7 +22,7 @@ templ LoginPage(d authPage) {
 					}
 				}
 			}
-			<form class="stack grid gap-[0.9rem]" method="post" action="/login">
+			<form class={ formStackClass() } method="post" action="/login">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				<input type="hidden" name="next" value={ d.Next }/>
 				@field.Field(field.Props{}) {
@@ -40,7 +40,7 @@ templ LoginPage(d authPage) {
 				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
 					Log in
 				}
-				<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between text-[0.85rem]">
+				<div class="flex flex-wrap items-center gap-[0.6rem] justify-between text-[0.85rem]">
 					<a href="/forgot">Forgot password?</a>
 					<a href="/register">Create an account</a>
 				</div>
@@ -63,7 +63,7 @@ templ RegisterPage(d authPage) {
 					}
 				}
 			}
-			<form class="stack grid gap-[0.9rem]" method="post" action="/register">
+			<form class={ formStackClass() } method="post" action="/register">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "username"}) {
@@ -117,7 +117,7 @@ templ ForgotPage(d authPage) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			<h1>Reset your password</h1>
 			<p class="muted text-muted-foreground">Enter the email on your account and we'll send a reset link if it exists.</p>
-			<form class="stack grid gap-[0.9rem]" method="post" action="/forgot">
+			<form class={ formStackClass() } method="post" action="/forgot">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "email"}) {
@@ -147,7 +147,7 @@ templ ResetPage(d authPage) {
 					}
 				}
 			}
-			<form class="stack grid gap-[0.9rem]" method="post" action="/reset">
+			<form class={ formStackClass() } method="post" action="/reset">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				<input type="hidden" name="token" value={ d.Query.Get("token") }/>
 				@field.Field(field.Props{}) {
@@ -287,8 +287,8 @@ templ AboutPage(p Page) {
 
 templ FollowsPage(d followsData) {
 	@Layout(d.Page) {
-		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-			<h1 class="mb0 mb-0">{ d.Title }</h1>
+		<div class={ pageHeaderClass() }>
+			<h1 class="mb-0">{ d.Title }</h1>
 			<a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/users/" + d.Profile.Username) }>Back to profile →</a>
 		</div>
 		@card.Card(card.Props{Class: "card"}) {

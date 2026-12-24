@@ -19,9 +19,9 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 	platform := mustSaveGamePlatform(t, st, "PC")
 	switchPlatform := mustSaveGamePlatform(t, st, "Switch")
 
-	alpha := mustSaveGame(t, st, &models.Game{IGDBID: -981, Slug: "alpha-quest", Title: "Alpha Quest", Category: "main_game", ReleaseStatus: "released", ReleaseYear: 2024, Platforms: []models.Platform{{Name: "PC"}}})
-	beta := mustSaveGame(t, st, &models.Game{IGDBID: -982, Slug: "beta-blast", Title: "Beta Blast", Category: "dlc_addon", ReleaseStatus: "released", ReleaseYear: 2025, Platforms: []models.Platform{{Name: "Switch"}}})
-	gamma := mustSaveGame(t, st, &models.Game{IGDBID: -983, Slug: "gamma-grind", Title: "Gamma Grind", Category: "main_game", ReleaseStatus: "upcoming", ReleaseYear: 2024, Platforms: []models.Platform{{Name: "PC"}}})
+	alpha := mustSaveGame(t, st, &models.Game{IGDBID: -981, Slug: "alpha-quest", Title: "Alpha Quest", Category: "main_game", ReleaseStatus: "released", ReleaseYear: 2024, Platforms: []models.Platform{{Name: "PC"}}, Tags: []string{"indie", "puzzle"}})
+	beta := mustSaveGame(t, st, &models.Game{IGDBID: -982, Slug: "beta-blast", Title: "Beta Blast", Category: "dlc_addon", ReleaseStatus: "released", ReleaseYear: 2025, Platforms: []models.Platform{{Name: "Switch"}}, Tags: []string{"indie", "coop"}})
+	gamma := mustSaveGame(t, st, &models.Game{IGDBID: -983, Slug: "gamma-grind", Title: "Gamma Grind", Category: "main_game", ReleaseStatus: "upcoming", ReleaseYear: 2024, Platforms: []models.Platform{{Name: "PC"}}, Tags: []string{"puzzle"}})
 	delta := mustSaveGame(t, st, &models.Game{IGDBID: -984, Slug: "delta-drift", Title: "Delta Drift", Category: "remake", ReleaseStatus: "released", ReleaseYear: 2023, Platforms: []models.Platform{{Name: "Switch"}}})
 
 	if _, err := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: alpha.ID, Name: "Alpha run", Status: "completed", Rating: 9, Review: "Great", Playtime: 10, StartedAt: "2024-03-01", PlatformID: &platform, PlayedOnID: &platform}); err != nil {
@@ -36,13 +36,13 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 	if err := st.SetCover(ctx, alice.ID, alpha.ID, "/covers/alpha.png"); err != nil {
 		t.Fatal(err)
 	}
-	if err := st.SaveLibraryEntry(ctx, alice.ID, alpha.ID, &platform, "owned", "Steam", "Deluxe"); err != nil {
+	if err := st.SaveLibraryEntry(ctx, alice.ID, alpha.ID, &platform, "owned", "physical", "Steam", "Deluxe"); err != nil {
 		t.Fatal(err)
 	}
-	if err := st.SaveLibraryEntry(ctx, alice.ID, beta.ID, nil, "digital", "GOG", "Standard"); err != nil {
+	if err := st.SaveLibraryEntry(ctx, alice.ID, beta.ID, nil, "owned", "digital", "GOG", "Standard"); err != nil {
 		t.Fatal(err)
 	}
-	if err := st.SaveLibraryEntry(ctx, alice.ID, delta.ID, nil, "rented", "", ""); err != nil {
+	if err := st.SaveLibraryEntry(ctx, alice.ID, delta.ID, nil, "rented", "", "", ""); err != nil {
 		t.Fatal(err)
 	}
 
@@ -62,7 +62,7 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 	// Library view shows only owned entries with their metadata and edit dialog.
 	_, library := getBody(t, client, ts.URL+"/users/alice?tab=games&view=library")
 	for _, want := range []string{
-		"Alpha Quest", "Beta Blast", "Delta Drift", "Steam", "Deluxe", "GOG", "Standard", "Rented",
+		"Alpha Quest", "Beta Blast", "Delta Drift", "Steam", "Deluxe", "GOG", "Standard", "Rented", "Physical", "Digital",
 		"Edit library", `action="/library"`, `action="/library/remove"`,
 		`value="/users/alice?tab=games&amp;view=library"`,
 		"profile-games-view-btn",
@@ -85,18 +85,18 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 	}
 	for _, want := range []string{
 		`name="released_platform"`, `name="played_platform"`, `name="logged_platform"`,
-		`name="status"`, `name="played"`, `name="ownership"`,
+		`name="status"`, `name="played"`, `name="ownership"`, `name="medium"`,
 		`name="year"`, `name="release_year"`, `name="release_status"`,
-		`name="rating"`, `name="mastered"`, `name="custom_cover"`, `name="category"`,
-		"Released on", "Played on", "Logged on", "Shelf", "Played status", "Ownership",
+		`name="rating"`, `name="mastered"`, `name="custom_cover"`, `name="category"`, `name="tag"`,
+		"Released on", "Played on", "Logged on", "Shelf", "Played status", "Ownership", "Medium",
 		"Played year", "Release year", "Release status", "User rating", "Mastered",
-		"Uses custom cover", "Any category", "Main game",
+		"Uses custom cover", "Any category", "Main game", "Tags", "Any tag", "coop",
 	} {
 		if !strings.Contains(games, want) {
 			t.Errorf("games filters missing %q", want)
 		}
 	}
-	for _, unwanted := range []string{`name="tag"`, `name="playtime"`, `name="review"`, "Has review", "Session tag", "Min playtime"} {
+	for _, unwanted := range []string{`name="playtime"`, `name="review"`, "Has review", "Session tag", "Min playtime"} {
 		if strings.Contains(games, unwanted) {
 			t.Errorf("games tab still has removed filter %q", unwanted)
 		}
@@ -163,6 +163,8 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 		not   []string
 	}{
 		{"rating", "rating=8", []string{"Alpha Quest"}, []string{"Gamma Grind", "Beta Blast"}},
+		{"ownership", "ownership=rented", []string{"Delta Drift"}, []string{"Alpha Quest", "Beta Blast"}},
+		{"medium", "medium=digital", []string{"Beta Blast"}, []string{"Alpha Quest", "Delta Drift"}},
 		{"played year", "year=2024", []string{"Alpha Quest"}, []string{"Beta Blast", "Gamma Grind"}},
 		{"released platform", "released_platform=Switch", []string{"Beta Blast", "Delta Drift"}, []string{"Alpha Quest"}},
 		{"played platform", "played_platform=Switch", []string{"Beta Blast"}, []string{"Alpha Quest", "Gamma Grind"}},
@@ -171,6 +173,8 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 		{"release status", "release_status=upcoming", []string{"Gamma Grind"}, []string{"Alpha Quest", "Beta Blast"}},
 		{"category", "category=main_game", []string{"Alpha Quest", "Gamma Grind"}, []string{"Beta Blast", "Delta Drift"}},
 		{"category multi", "category=main_game&category=remake", []string{"Alpha Quest", "Gamma Grind", "Delta Drift"}, []string{"Beta Blast"}},
+		{"tag", "tag=indie", []string{"Alpha Quest", "Beta Blast"}, []string{"Gamma Grind", "Delta Drift"}},
+		{"tag multi", "tag=indie&tag=puzzle", []string{"Alpha Quest"}, []string{"Beta Blast", "Gamma Grind", "Delta Drift"}},
 		{"mastered only", "mastered=only", []string{"Beta Blast"}, []string{"Alpha Quest"}},
 		{"mastered none", "mastered=none", []string{"Alpha Quest", "Gamma Grind", "Delta Drift"}, []string{"Beta Blast"}},
 		{"custom cover only", "custom_cover=only", []string{"Alpha Quest"}, []string{"Gamma Grind"}},

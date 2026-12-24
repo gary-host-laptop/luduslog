@@ -371,6 +371,7 @@ type GameFilter struct {
 	Mastered        bool
 	HasMastered     bool
 	Ownership       string
+	Medium          string
 	PlayedYear      int
 	CustomCover     bool
 	Statuses        []string
@@ -495,6 +496,10 @@ func (f GameFilter) where(ctx context.Context, s *Store) (string, []any) {
 		if f.Ownership != "" {
 			conds = append(conds, "EXISTS(SELECT 1 FROM library_entries le WHERE le.game_id=g.id AND le.user_id=? AND le.ownership=?)")
 			args = append(args, f.UserID, f.Ownership)
+		}
+		if f.Medium != "" {
+			conds = append(conds, "EXISTS(SELECT 1 FROM library_entries le WHERE le.game_id=g.id AND le.user_id=? AND le.medium=?)")
+			args = append(args, f.UserID, f.Medium)
 		}
 		if f.PlayedYear > 0 {
 			conds = append(conds, "EXISTS(SELECT 1 FROM logs l JOIN play_sessions ps ON ps.log_id=l.id JOIN play_session_days psd ON psd.session_id=ps.id WHERE l.game_id=g.id AND l.user_id=? AND substr(psd.day,1,4)=?)")

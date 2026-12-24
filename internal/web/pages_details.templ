@@ -12,6 +12,7 @@ import (
 	selectcomp "luduslog/components/select"
 	"luduslog/components/textarea"
 	"luduslog/components/empty"
+	"luduslog/components/tageditor"
 )
 
 templ PostPage(d postPageData) {
@@ -30,7 +31,7 @@ templ PostPage(d postPageData) {
 						<a href={ templ.SafeURL("/games/" + p.Game.Slug) }>{ p.Game.Title }</a>
 					}
 				</div>
-				<h1 class="mt2 mt-[1.2rem]">
+				<h1 class="mt-[1.2rem]">
 					if p.Log != nil && p.Log.Name != "" {
 						{ p.Log.Name }
 					} else if p.Game != nil {
@@ -40,7 +41,7 @@ templ PostPage(d postPageData) {
 					}
 				</h1>
 				if p.Game != nil {
-					<div class="row mt2 flex flex-wrap items-start gap-[1.2rem] mt-[1.2rem]">
+					<div class="flex flex-wrap items-start gap-[1.2rem] mt-[1.2rem]">
 						<a href={ templ.SafeURL("/games/" + p.Game.Slug) } class="flex-none"><img src={ coverURL(p.Game) } alt="" class="w-[110px] rounded-[8px]"/></a>
 						<div>
 							<div class="muted text-muted-foreground"><a href={ templ.SafeURL("/games/" + p.Game.Slug) }>{ p.Game.Title }</a>
@@ -54,16 +55,16 @@ templ PostPage(d postPageData) {
 								}
 							</div>
 							if p.Log != nil && p.Log.Rating > 0 {
-								<div class="mt1 mt-[0.6rem]">@templ.Raw(starsMarkup(p.Log.Rating, d.StarScale)) <span class="muted text-muted-foreground">{ ratingText(p.Log.Rating, d.StarScale) }/{ map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span></div>
+								<div class="mt-[0.6rem]">@templ.Raw(starsMarkup(p.Log.Rating, d.StarScale)) <span class="muted text-muted-foreground">{ ratingText(p.Log.Rating, d.StarScale) }/{ map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span></div>
 							}
 						</div>
 					</div>
 				}
 				if p.Body != "" {
-					@proseBlock("mt2") {@mdRaw(p.Body)}
+					@proseBlock("") {@mdRaw(p.Body)}
 				}
 				if p.Session != nil {
-					<div class="log-head mt2 flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650] mt-[1.2rem]">
+					<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650] mt-[1.2rem]">
 						if p.Session.StartedOn != "" {
 							<span>{ p.Session.StartedOn }
 								if p.Session.EndedOn != "" {
@@ -76,10 +77,10 @@ templ PostPage(d postPageData) {
 						}
 					</div>
 				}
-				<div class="post-actions mt2 mt-[0.7rem] flex flex-wrap items-center gap-3 border-t border-border pt-[0.3rem] leading-none [&_form]:m-0 [&_form]:flex [&_form]:items-center [&_.linklike]:min-h-6 [&_.linklike]:leading-none [&_.linklike_.icon]:inline-grid [&_.linklike_.icon]:h-6 [&_.linklike_.icon]:place-items-center [&_.linklike_.icon]:text-[1.25em] [&_.linklike_.icon]:leading-6 mt-[1.2rem]">
+				<div class="post-actions mt-[0.7rem] flex flex-wrap items-center gap-3 border-t border-border pt-[0.3rem] leading-none [&_form]:m-0 [&_form]:flex [&_form]:items-center [&_.linklike]:min-h-6 [&_.linklike]:leading-none [&_.linklike_.icon]:inline-grid [&_.linklike_.icon]:h-6 [&_.linklike_.icon]:place-items-center [&_.linklike_.icon]:text-[1.25em] [&_.linklike_.icon]:leading-6 mt-[1.2rem]">
 					<form class="inline-form inline" method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/like") }>
 						<input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="return_to" value={ d.Path }/>
-						@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Liked] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Liked) }}) {<i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Like
+						@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Liked] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Liked) }}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>Like
 							if p.Likes > 0 {
 								· { itoa(int64(p.Likes)) }
 							}
@@ -87,13 +88,13 @@ templ PostPage(d postPageData) {
 					</form>
 					<form class="inline-form inline" method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/boost") }>
 						<input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="return_to" value={ d.Path }/>
-						@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Boosted] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Boosted) }}) {<i class="ph-light ph-repeat icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Boost
+						@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Boosted] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Boosted) }}) {<i class={ phosphorClass("light", "repeat", "") } aria-hidden="true"></i>Boost
 							if p.Boosts > 0 {
 								· { itoa(int64(p.Boosts)) }
 							}
 						}
 					</form>
-					<a class="linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" href="#comments"><i class="ph-light ph-chat-circle icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+					<a class="linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" href="#comments"><i class={ phosphorClass("light", "chat-circle", "") } aria-hidden="true"></i>
 						if p.Comments > 0 {
 							{ itoa(int64(p.Comments)) }
 						} else {
@@ -102,10 +103,10 @@ templ PostPage(d postPageData) {
 					</a>
 					@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
 						{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
-						@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeIconSm, Class: "post-more relative ml-auto grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 leading-none text-muted-foreground hover:bg-secondary hover:text-card-foreground focus-visible:bg-secondary focus-visible:text-card-foreground focus-visible:outline-none", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"title": "More actions", "aria-label": "More actions"})}) {<i class="ph-light ph-dots-three icon inline-block flex-none align-[-0.1em] text-[1.15rem] leading-none" aria-hidden="true"></i>}
+						@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeIconSm, Class: "post-more relative ml-auto grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 leading-none text-muted-foreground focus-visible:bg-secondary focus-visible:text-card-foreground focus-visible:outline-none", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"title": "More actions", "aria-label": "More actions"})}) {<i class="ph-light ph-dots-three icon inline-block flex-none align-[-0.1em] text-[1.15rem] leading-none" aria-hidden="true"></i>}
 						@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignEnd, SideOffset: 8, Class: "w-[180px]"}) {
 							@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/report?target_type=post&target_id=" + itoa(p.ID) + "&return_to=" + d.Path, Class: menuItemClass("menu-action")}) {
-								<i class="ph-light ph-flag icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Report
+								<i class={ phosphorClass("light", "flag", "") } aria-hidden="true"></i>Report
 							}
 							if d.User != nil && d.User.ID == p.UserID {
 								<form method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/delete") } onsubmit={ templ.JSUnsafeFuncCall("return confirm('Delete this post?')") }>
@@ -132,9 +133,9 @@ templ PostPage(d postPageData) {
 				}
 			}
 		}
-		<section class="section my-12" id="comments">
-			<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Comments</h2><span class="muted text-muted-foreground">{ itoa(int64(len(d.Comments))) }</span></div>
-			@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+		<section class="my-12" id="comments">
+			<div class={ pageHeaderClass() }><h2>Comments</h2><span class="muted text-muted-foreground">{ itoa(int64(len(d.Comments))) }</span></div>
+			@card.Card(card.Props{Class: appCardClass("card")}) {
 				@card.Content(card.ContentProps{Class: "px-0"}) {
 				@postComments(postCommentsProps{Comments: d.Comments, CanReply: d.CanReply, CSRF: d.CSRF, SubjectType: "post", SubjectID: d.Post.ID, Path: d.Path, Open: true})
 				}
@@ -154,122 +155,127 @@ templ ReviewPage(d reviewData) {
 	@Layout(d.Page) {
 		if d.Log != nil {
 			{{ l := d.Log }}
-			@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-				@card.Content(card.ContentProps{Class: "contents px-0"}) {
-				<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
-					<a class="review-author byline-author inline-flex items-center gap-[0.45rem]" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarView(l.User, "md") <strong>{ displayNameOf(l.User) }</strong></a>
-					<span>{ timeAgo(l.CreatedAt) }</span>
-					if l.Spoiler {
-						@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoilers}
-					}
-					<span class="review-like ml-auto self-start [&_form]:m-0">
-						if d.Liked {
-							<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike review-like-btn on gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary gap-[0.4rem]", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed": "true", "aria-label": "Unlike this review"}}) {<span>Liked · { itoa(int64(d.Likes)) }</span><i class="ph-fill ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
-						} else if d.CanReply {
-							<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike review-like-btn gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary gap-[0.4rem]", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed": "false", "aria-label": "Like this review"}}) {<span>Like · { itoa(int64(d.Likes)) }</span><i class="ph-light ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
-						} else {
-							<span class="like-count-only inline-flex items-center gap-[0.35rem]">{ itoa(int64(d.Likes)) }<i class="ph-light ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i></span>
-						}
-					</span>
-				</div>
-				if l.Game != nil {
-					<div class="row mt2 flex flex-wrap items-start gap-[1.2rem] mt-[1.2rem]">
-						<a href={ templ.SafeURL("/games/" + l.Game.Slug) } class="flex-none"><img src={ coverURL(l.Game) } alt="" class="w-[110px] rounded-[8px]"/></a>
-						<div>
-							<h1 class="mb-[0.15rem]">
-								if l.ReviewTitle != "" {
-									{ l.ReviewTitle }
+			<div class="review-layout grid grid-cols-[240px_minmax(0,1fr)] items-start gap-[1.5rem] max-[760px]:grid-cols-1">
+				@card.Card(card.Props{Class: "card review-summary-card flex flex-col gap-0 rounded-[10px] border border-border bg-card px-4 py-4 text-sm text-card-foreground shadow-sm max-[760px]:max-w-[280px]"}) {
+					@card.Content(card.ContentProps{Class: "contents px-0"}) {
+					<div class="grid gap-[0.7rem]">
+						<div class="flex min-w-0 items-center justify-between gap-[0.5rem]">
+							if l.Game != nil {
+								<a class="min-w-0 break-words text-[1.1rem] font-bold leading-[1.2]" href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a>
+							} else {
+								<strong class="min-w-0 break-words text-[1.1rem] leading-[1.2]">{ l.Name }</strong>
+							}
+							<span class="review-like ml-auto flex-none [&_form]:m-0">
+								if d.Liked {
+									<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike review-like-btn on gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary gap-[0.4rem]", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed": "true", "aria-label": "Unlike this review"}}) {<span>{ itoa(int64(d.Likes)) }</span><i class="ph-fill ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
+								} else if d.CanReply {
+									<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike review-like-btn gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary gap-[0.4rem]", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed": "false", "aria-label": "Like this review"}}) {<span>{ itoa(int64(d.Likes)) }</span><i class="ph-light ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
 								} else {
-									Review of { l.Game.Title }
+									<span class="like-count-only inline-flex items-center gap-[0.35rem]">{ itoa(int64(d.Likes)) }<i class="ph-light ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i></span>
 								}
-							</h1>
-							<div class="muted text-muted-foreground"><a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a>
-								if l.PlatformName != "" {
-									· { l.PlatformName }
-								}
-								if l.Playtime > 0 {
-									· { hoursFmt(l.Playtime) }
-								}
-							</div>
-							<div class="mt1 mt-[0.6rem]">@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span class="muted text-muted-foreground">{ ratingText(l.Rating, d.StarScale) }/{ map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span> · @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ l.Status }}</div>
+							</span>
+						</div>
+						if l.Game != nil {
+							<a href={ templ.SafeURL("/games/" + l.Game.Slug) } class="block w-full"><img src={ coverURL(l.Game) } alt="" class="block aspect-[3/4] w-full rounded-[6px] border border-border bg-secondary object-cover"/></a>
+						}
+						<div class="grid min-w-0 gap-[0.4rem]">
+							if l.Playtime > 0 {
+								<span class="muted text-[0.82rem] text-muted-foreground">{ hoursFmt(l.Playtime) } played</span>
+							}
+							if l.Game != nil && l.PlatformName != "" {
+								<span class="muted text-[0.82rem] text-muted-foreground">{ l.PlatformName }</span>
+							}
+							if l.Rating > 0 {
+								<div class="flex flex-wrap items-center gap-x-[0.35rem] gap-y-[0.15rem] text-[0.82rem] text-muted-foreground">@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span class="muted text-muted-foreground">{ ratingText(l.Rating, d.StarScale) }/{ map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span></div>
+							}
+							if l.Status != "" || l.Spoiler {
+								<div class="flex flex-wrap items-center gap-[0.35rem]">
+									if l.Status != "" {
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ l.Status }}
+									}
+									if l.Spoiler {
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoilers}
+									}
+								</div>
+							}
 						</div>
 					</div>
-				} else {
-					<h1 class="mt2 mt-[1.2rem]">
-						if l.ReviewTitle != "" {
-							{ l.ReviewTitle }
-						} else {
-							{ l.Name }
-						}
-					</h1>
+					}
 				}
-				@proseBlock("mt2 mt-[1.2rem]") {
-					if l.Spoiler {
-						@collapsible.Collapsible(collapsible.Props{ID: "log-spoiler", DefaultOpen: true, Class: "spoiler-warning"}) {
-							{{ spoilerTrigger := collapsible.Trigger(ctx) }}
-							@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Class: "cursor-pointer border-0 bg-transparent p-0 text-left text-[0.86rem] font-[650] text-muted-foreground hover:text-card-foreground", Attributes: spoilerTrigger}) {Spoiler warning}
-							@collapsible.Content(collapsible.ContentProps{Class: "mt-[0.5rem]"}) {
-								@mdRaw(l.Review)
+				<div class="review-content min-w-0">
+					<div class="review-heading mb-[0.35rem] flex items-start justify-between gap-[0.75rem]">
+						<h1 class="m-0 min-w-0 text-[1.5rem] leading-[1.2]">
+							if l.ReviewTitle != "" {
+								{ l.ReviewTitle }
+							} else if l.Game != nil {
+								Review of { l.Game.Title }
+							} else {
+								{ l.Name }
+							}
+						</h1>
+						if d.IsOwner {
+							<a class="log-actions review-edit inline-flex h-7 flex-none items-center justify-center rounded-[6px] border border-border bg-background px-2.5 text-[0.8rem] font-medium text-card-foreground no-underline transition-colors hover:border-primary hover:text-foreground" href={ templ.SafeURL("/logs/" + itoa(l.ID) + "/edit?tab=review") }>Edit</a>
+						}
+					</div>
+					<div class="review-byline mb-[1rem] flex flex-wrap items-center gap-[0.55rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
+						<a class="review-author byline-author inline-flex min-w-0 items-center gap-[0.45rem]" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarView(l.User, "sm") <strong class="min-w-0 break-words">{ displayNameOf(l.User) }</strong></a>
+						<span>{ timeAgo(l.CreatedAt) }</span>
+					</div>
+					@proseBlock("mt-[0.5rem]") {
+						if l.Spoiler {
+							@collapsible.Collapsible(collapsible.Props{ID: "log-spoiler", DefaultOpen: true, Class: "spoiler-warning"}) {
+								{{ spoilerTrigger := collapsible.Trigger(ctx) }}
+								@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Class: "cursor-pointer border-0 bg-transparent p-0 text-left text-[0.86rem] font-[650] text-muted-foreground hover:text-foreground", Attributes: spoilerTrigger}) {Spoiler warning}
+								@collapsible.Content(collapsible.ContentProps{Class: "mt-[0.5rem]"}) {
+									@mdRaw(l.Review)
+								}
+							}
+						} else {
+							@mdRaw(l.Review)
+						}
+					}
+					<section class="review-comments mt-[2rem] border-t border-border pt-[1rem]">
+						@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+							<div class="section-head flex items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+								<h2>Comments</h2>
+								if d.CanReply {
+									@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"form": "comment-form"}}) {Post comment}
+								}
+							</div>
+							@card.Content(card.ContentProps{Class: "px-0"}) {
+								if d.CanReply {
+									<form id="comment-form" class={ formStackClass() } method="post" action="/comments">
+										<input type="hidden" name="_csrf" value={ d.CSRF }/>
+										<input type="hidden" name="subject_type" value="log"/>
+										<input type="hidden" name="subject_id" value={ itoa(d.Log.ID) }/>
+										<input type="hidden" name="return_to" value={ d.Path }/>
+										@textarea.Textarea(textarea.Props{ID: "comment-body", Name: "body", Placeholder: "Add a comment", Rows: 3, Attributes: templ.Attributes{"required": true, "maxlength": "5000", "aria-label": "Add a comment"}})
+									</form>
+								} else {
+									<a href={ templ.SafeURL("/login?next=" + d.Path) }>Log in</a> to join the conversation.
+								}
 							}
 						}
-					} else {
-						@mdRaw(l.Review)
-					}
-				}
-				if d.IsOwner {
-					<div class="log-actions mt-2 flex flex-wrap items-center gap-[0.75rem] text-[0.82rem] text-muted-foreground [&_form]:m-0">
-						<a href={ templ.SafeURL("/logs/" + itoa(l.ID) + "/edit") }>Edit</a>
-						<a href={ templ.SafeURL("/logs/" + itoa(l.ID) + "/sessions") }>Sessions</a>
-						<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/delete") } onsubmit={ templ.JSUnsafeFuncCall("return confirm('Delete this log?')") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete}</form>
-					</div>
-				}
-				}
-			}
-		}
-		<section class="section my-12">
-			<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>Comments</h2><span class="muted text-muted-foreground">{ itoa(int64(len(d.Comments))) }</span></div>
-			if len(d.Comments) > 0 {
-				@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-					@card.Content(card.ContentProps{Class: "px-0"}) {
-					for _, c := range d.Comments {
-						@commentView(c, postCommentsProps{CanReply: d.CanReply, CSRF: d.CSRF, SubjectType: "log", SubjectID: d.SubjectID, Path: d.Path})
-					}
-					}
-				}
-			}
-			if d.CanReply {
-				@card.Card(card.Props{Class: "card mt1 stack flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 mt-[0.6rem] grid gap-[0.9rem]"}) {
-				@card.Content(card.ContentProps{Class: "px-0"}) {
-				<form class="stack grid gap-[0.9rem]" method="post" action="/comments">
-					<input type="hidden" name="_csrf" value={ d.CSRF }/>
-					<input type="hidden" name="subject_type" value="log"/>
-					<input type="hidden" name="subject_id" value={ itoa(d.Log.ID) }/>
-					<input type="hidden" name="return_to" value={ d.Path }/>
-					@field.Label(field.LabelProps{For: "comment-body"}) {Add a comment}
-					@textarea.Textarea(textarea.Props{ID: "comment-body", Name: "body", Placeholder: "Be kind. Markdown works.", Rows: 3, Attributes: templ.Attributes{"required": true, "maxlength": "5000"}})
-					<div>@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Post comment}</div>
-				</form>
-				}
-				}
-			} else {
-				@card.Card(card.Props{Class: "card mt1 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 mt-[0.6rem]"}) {@card.Content(card.ContentProps{Class: "px-0"}) {<a href={ templ.SafeURL("/login?next=" + d.Path) }>Log in</a> to join the conversation.}}
-			}
-		</section>
-		if len(d.MoreBy) > 0 {
-			<section class="section my-12">
-				<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2>More from { displayNameOf(d.Log.User) }</h2></div>
-				for _, l := range d.MoreBy {
-					@logRow(l, d.StarScale)
-				}
-			</section>
+						if len(d.Comments) > 0 {
+							@card.Card(card.Props{Class: "card mt-[0.9rem] flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+								@card.Content(card.ContentProps{Class: "px-0"}) {
+								for _, c := range d.Comments {
+									@commentView(c, postCommentsProps{CanReply: d.CanReply, CSRF: d.CSRF, SubjectType: "log", SubjectID: d.SubjectID, Path: d.Path})
+								}
+								}
+							}
+						}
+					</section>
+				</div>
+			</div>
 		}
 	}
 }
 
 templ SessionsPage(d sessionsData) {
 	@Layout(d.Page) {
-		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-			<div><h1 class="mb0 mb-0">Play sessions</h1><div class="muted text-muted-foreground">
+		<div class={ pageHeaderClass() }>
+			<div><h1 class="mb-0">Play sessions</h1><div class="muted text-muted-foreground">
 				if d.Game != nil {
 					{ d.Game.Title }
 				}
@@ -281,9 +287,9 @@ templ SessionsPage(d sessionsData) {
 			<section>
 				if len(d.Sessions) > 0 {
 					for _, s := range d.Sessions {
-						@card.Card(card.Props{Class: "card mb1 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 mb-[0.6rem]"}) {
+						@card.Card(card.Props{Class: appCardClass("card", "mb-[0.6rem]")}) {
 							@card.Content(card.ContentProps{Class: "px-0"}) {
-							<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between"><strong>
+							<div class="flex flex-wrap items-center gap-[0.6rem] justify-between"><strong>
 								if s.StartedOn != "" {
 									{ s.StartedOn }
 								} else {
@@ -295,7 +301,7 @@ templ SessionsPage(d sessionsData) {
 							</strong><span>{ hoursFmt(s.Playtime) }</span></div>
 							<div class="muted text-muted-foreground">{ notePrivacyLabel(s.NotePrivacy) }</div>
 							if s.Note != "" {
-								@proseBlock("mt1") {@mdRaw(s.Note)}
+								@proseBlock("") {@mdRaw(s.Note)}
 							}
 							if len(s.Days) > 0 {
 								<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
@@ -311,18 +317,18 @@ templ SessionsPage(d sessionsData) {
 									}
 								</div>
 							}
-							@collapsible.Collapsible(collapsible.Props{Class: "mt1 mt-[0.6rem]"}) {
+							@collapsible.Collapsible(collapsible.Props{Class: "mt-[0.6rem]"}) {
 								{{ editSessionTrigger := collapsible.Trigger(ctx) }}
-								@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Class: "cursor-pointer border-0 bg-transparent p-0 text-left text-[0.86rem] font-[650] text-muted-foreground hover:text-card-foreground", Attributes: editSessionTrigger}) {Edit session}
+								@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Class: "cursor-pointer border-0 bg-transparent p-0 text-left text-[0.86rem] font-[650] text-muted-foreground hover:text-foreground", Attributes: editSessionTrigger}) {Edit session}
 								@collapsible.Content() {
-								<form class="stack mt1 grid gap-[0.9rem] mt-[0.6rem]" method="post" action={ templ.SafeURL("/sessions/" + itoa(s.ID) + "/edit") }>
+								<form class={ formStackClass("mt-[0.6rem]") } method="post" action={ templ.SafeURL("/sessions/" + itoa(s.ID) + "/edit") }>
 									<input type="hidden" name="_csrf" value={ d.CSRF }/>
 									@field.Field(field.Props{}) {
 										@field.Label(field.LabelProps{For:  "note-" + itoa(s.ID) }) {What happened?}@textarea.Textarea(textarea.Props{ID:  "note-" + itoa(s.ID) , Name: "note", Rows: 3}) {
 { s.Note }
 }
 									}
-									<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+									<div class={ formRowClass() }>
 										@field.Field(field.Props{}) {
 											@field.Label(field.LabelProps{For:  "playtime-" + itoa(s.ID) }) {Hours}@input.Input(input.Props{ID:  "playtime-" + itoa(s.ID) , Name: "playtime", Type: "number", Value:  formatFloat(s.Playtime) , Attributes: templ.Attributes{"step": "0.1", "min": "0"}})
 										}
@@ -360,13 +366,14 @@ Private
 										@input.Input(input.Props{Name: "days", Type: "date"})@input.Input(input.Props{Name: "days", Type: "date"})
 									}
 									@field.Field(field.Props{}) {
-										@field.Label(field.LabelProps{For:  "tags-" + itoa(s.ID) }) {Tags <span class="muted text-muted-foreground">(comma separated)</span>}@input.Input(input.Props{ID:  "tags-" + itoa(s.ID) , Name: "tags", Type: "text", Value:  joinStrings(s.Tags, ", ") })
+										@field.Label(field.LabelProps{For: "tags-" + itoa(s.ID)}) {Tags}
+										@tageditor.TagEditor(tageditor.Props{ID: "session-tag-editor-" + itoa(s.ID), Name: "tags", InputID: "tags-" + itoa(s.ID), Values: s.Tags})
 									}
 									@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Save session}
 								</form>
 								}
 							}
-							<form method="post" action={ templ.SafeURL("/sessions/" + itoa(s.ID) + "/delete") } class="mt1 mt-[0.6rem]"><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete session}</form>
+							<form method="post" action={ templ.SafeURL("/sessions/" + itoa(s.ID) + "/delete") } class="mt-[0.6rem]"><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete session}</form>
 							}
 						}
 					}
@@ -379,15 +386,15 @@ Private
 					}
 				}
 			</section>
-			@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Card(card.Props{Class: appCardClass("card")}) {
 				@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<h2>Add a session</h2>}}
 				@card.Content(card.ContentProps{Class: "px-0"}) {
-				<form class="stack grid gap-[0.9rem]" method="post" action={ templ.SafeURL("/logs/" + itoa(d.Log.ID) + "/sessions") }>
+				<form class={ formStackClass() } method="post" action={ templ.SafeURL("/logs/" + itoa(d.Log.ID) + "/sessions") }>
 					<input type="hidden" name="_csrf" value={ d.CSRF }/>
 					@field.Field(field.Props{}) {
 						@field.Label(field.LabelProps{For: "note"}) {What happened?}@textarea.Textarea(textarea.Props{ID: "note", Name: "note", Placeholder: "Beat the third boss, found the hidden path…", Rows: 3})
 					}
-					<div class="form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
+					<div class={ formRowClass() }>
 						@field.Field(field.Props{}) {
 							@field.Label(field.LabelProps{For: "playtime"}) {Hours}@input.Input(input.Props{ID: "playtime", Name: "playtime", Type: "number", Placeholder: "1.5", Attributes: templ.Attributes{"step": "0.1", "min": "0"}})
 						}
@@ -419,7 +426,8 @@ Private
 						}
 					}
 					@field.Field(field.Props{}) {
-						@field.Label(field.LabelProps{For: "tags"}) {Tags <span class="muted text-muted-foreground">(comma separated)</span>}@input.Input(input.Props{ID: "tags", Name: "tags", Type: "text", Placeholder: "boss, co-op, stream"})
+						@field.Label(field.LabelProps{For: "tags"}) {Tags}
+						@tageditor.TagEditor(tageditor.Props{ID: "add-session-tag-editor", Name: "tags", InputID: "tags", Placeholder: "boss, co-op, stream"})
 					}
 					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Add session}
 				</form>

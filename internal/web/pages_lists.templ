@@ -63,7 +63,7 @@ templ feedIdentity(d feedComposerData) {
 }
 
 templ sortDirLink(href, dir string) {
-	<span class="sort-dir ml-[0.2rem] inline-flex">@button.Button(button.Props{Class: "sort-btn sort-dir-btn rounded-[6px] border-transparent px-[0.55rem] py-[0.3rem] text-[0.82rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! h-[2.1rem] min-w-8 text-center text-[0.9rem] [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantGhost, Size: button.SizeDefault, Href: href, Attributes: templ.Attributes{"aria-label":  map[bool]string{true: "Sorting ascending; click to sort descending", false: "Sorting descending; click to sort ascending"}[dir == "asc"] , "title":  map[bool]string{true: "Ascending · click to reverse", false: "Descending · click to reverse"}[dir == "asc"] }}) {
+	<span class="sort-dir ml-[0.2rem] inline-flex">@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: href, Attributes: templ.Attributes{"aria-label":  map[bool]string{true: "Sorting ascending; click to sort descending", false: "Sorting descending; click to sort ascending"}[dir == "asc"] , "title":  map[bool]string{true: "Ascending · click to reverse", false: "Descending · click to reverse"}[dir == "asc"] }}) {
 		if dir == "asc" {
 			↑
 		} else {
@@ -74,9 +74,9 @@ templ sortDirLink(href, dir string) {
 
 templ ReviewsPage(d reviewsData) {
 	@Layout(d.Page) {
-		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+		<div class={ pageHeaderClass() }>
 			<div>
-				<h1 class="mb0 mb-0">
+				<h1 class="mb-0">
 					if d.Game != nil {
 						Reviews of { d.Game.Title }
 					} else {
@@ -91,13 +91,13 @@ templ ReviewsPage(d reviewsData) {
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=friends&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "friends"}) {Friends}
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=following&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "following"}) {Following}
 			<div class="review-sort my-0 ml-auto flex items-center gap-[0.2rem] py-[0.2rem] max-[640px]:ml-0 max-[640px]:flex-basis-full max-[640px]:justify-end" role="group" aria-label="Review sorting">
-				<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Sort</span>
+				<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold tracking-[0.04em] text-muted-foreground">Sort</span>
 				@sortMenu(d.SortOptions, "")
 				@sortDirLink(d.SortDirHref, d.Dir)
 			</div>
 		}
 		if d.Game != nil {
-			<div class="mb2 mb-[1.2rem]"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>← Back to { d.Game.Title }</a></div>
+			<div class="mb-[1.2rem]"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>← Back to { d.Game.Title }</a></div>
 		}
 		if len(d.Reviews) > 0 {
 			<div class="review-list [&>.review-card-cover:nth-child(even)]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.review-card-main]:text-right [&>.review-card-cover:nth-child(even)_.log-head]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.log-actions]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.byline-author]:flex-row-reverse">
@@ -117,7 +117,7 @@ templ ReviewsPage(d reviewsData) {
 									<span class="muted text-muted-foreground">· <a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></span>
 								}
 							</div>
-							<h2 class="mt1 mt-[0.6rem] text-[1.2rem]"><a href={ templ.SafeURL(reviewPath(l)) }>
+							<h2 class="mt-[0.6rem] text-[1.2rem]"><a href={ templ.SafeURL(reviewPath(l)) }>
 								if l.ReviewTitle != "" {
 									{ l.ReviewTitle }
 								} else if l.Game != nil {
@@ -175,8 +175,8 @@ templ ReviewsPage(d reviewsData) {
 
 templ ListsDiscoverPage(d listsData) {
 	@Layout(d.Page) {
-		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-			<div><h1 class="mb0 mb-0">Lists</h1><div class="muted text-muted-foreground">{ itoa(int64(d.Total)) } lists · Collections made by the community</div></div>
+		<div class={ pageHeaderClass() }>
+			<div><h1 class="mb-0">Lists</h1><div class="muted text-muted-foreground">{ itoa(int64(d.Total)) } lists · Collections made by the community</div></div>
 			if d.User != nil {
 				@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/lists/new"}) {New list}
 			}
@@ -186,7 +186,7 @@ templ ListsDiscoverPage(d listsData) {
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=friends&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "friends"}) {Friends}
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=following&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "following"}) {Following}
 			<div class="review-sort my-0 ml-auto flex items-center gap-[0.2rem] py-[0.2rem] max-[640px]:ml-0 max-[640px]:flex-basis-full max-[640px]:justify-end" role="group" aria-label="List sorting">
-				<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Sort</span>
+				<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold tracking-[0.04em] text-muted-foreground">Sort</span>
 				@sortMenu(d.SortOptions, "")
 				@sortDirLink(d.SortDirHref, d.Dir)
 			</div>

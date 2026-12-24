@@ -11,12 +11,14 @@ import (
 	"luduslog/components/slider"
 	"luduslog/components/togglegroup"
 	"luduslog/components/skeleton"
+	"luduslog/components/icon"
+	"luduslog/components/tageditor"
 )
 
 templ GamesPage(d gamesData) {
 	@Layout(d.Page) {
-		<div class="section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-			<div><h1 class="mb0 mb-0">Games</h1><div class="muted text-muted-foreground">{ itoa(int64(d.Total)) } titles in the catalog</div></div>
+		<div class={ pageHeaderClass() }>
+			<div><h1 class="mb-0">Games</h1><div class="muted text-muted-foreground">{ itoa(int64(d.Total)) } titles in the catalog</div></div>
 		</div>
 		@gamesLayoutBody(d)
 	}
@@ -36,7 +38,7 @@ templ gamesLayoutBody(d gamesData) {
 			</div>
 			@skeleton.Skeleton(skeleton.Props{Class: "h-4 w-2/3"})
 		</div>
-		@card.Card(card.Props{Class: "filters card sticky top-[84px] z-[5] [&_details]:py-2 [&_summary]:cursor-pointer [&_summary]:text-[0.86rem] [&_summary]:font-[650] [&_.check]:my-[0.18rem] [&_.check]:text-[0.84rem] [&_.check]:font-[450] flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+		@card.Card(card.Props{Class: "filters card sticky top-[84px] z-[5] overflow-visible! [&_details]:py-2 [&_summary]:cursor-pointer [&_summary]:text-[0.86rem] [&_summary]:font-[650] [&_.check]:my-[0.18rem] [&_.check]:text-[0.84rem] [&_.check]:font-[450] flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			<form method="get" action="/games" data-games-filters data-rating-scale={ itoa(int64(d.StarScale)) }
 				hx-get="/games" hx-target="#games-layout" hx-select="#games-layout"
@@ -44,18 +46,18 @@ templ gamesLayoutBody(d gamesData) {
 				<input type="hidden" name="q" value={ d.Q }/>
 				<input type="hidden" name="sort" value={ d.Sort }/>
 				<input type="hidden" name="dir" value={ d.Dir }/>
-				<div class="row between filter-head flex flex-wrap items-center gap-[0.6rem] justify-between mb-[0.2rem]">
+				<div class="filter-head flex flex-wrap items-center gap-[0.6rem] justify-between mb-[0.2rem]">
 					<strong>Filters</strong>
 					<div class="filter-head-actions flex items-center gap-3">
 						<a href="/games" class="muted text-muted-foreground text-[0.8rem]"
 							hx-get="/games" hx-target="#games-layout" hx-select="#games-layout"
 							hx-swap="outerHTML" hx-push-url="true" hx-indicator="#games-layout">Reset</a>
-						@button.Button(button.Props{Class: "btn btn-primary btn-sm", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Apply}
+						@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Apply}
 					</div>
 				</div>
 
 				@field.Field(field.Props{Class: "filter-field py-[0.55rem]"}) {
-					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex items-baseline justify-between gap-2 text-[0.86rem] font-[650] [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
+					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex h-4 items-baseline justify-between gap-2 text-[0.86rem] font-[650] leading-4 [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
 						Rating <span class="muted text-muted-foreground" data-rating-label></span>
 					}
 					<div class="range-slider relative mt-[0.5rem] [&_[data-slot=slider-thumb]::after]:absolute [&_[data-slot=slider-thumb]::after]:-inset-2 [&_[data-slot=slider-thumb]]:relative" data-range-slider>
@@ -77,7 +79,7 @@ templ gamesLayoutBody(d gamesData) {
 				}
 
 				@field.Field(field.Props{Class: "filter-field py-[0.55rem]"}) {
-					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex items-baseline justify-between gap-2 text-[0.86rem] font-[650] [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
+					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex h-4 items-baseline justify-between gap-2 text-[0.86rem] font-[650] leading-4 [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
 						Release
 					}
 					<div class="form-row filter-years grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1">
@@ -85,22 +87,22 @@ templ gamesLayoutBody(d gamesData) {
 						@yearPicker("to", d.YearTo, "To", d.YearGroups)
 					</div>
 					<input type="hidden" name="release" value={ d.Release } data-release-input/>
-					{{ spacing := 0 }}
-					@togglegroup.ToggleGroup(togglegroup.Props{Class: "filter-seg mt1 grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1 mt-[0.6rem]", Variant: togglegroup.VariantOutline, Size: togglegroup.SizeDefault, Spacing: &spacing, DefaultValue: filterValue(d.Release), Attributes: templ.Attributes{"data-release-group": true, "aria-label": "Release status"}}) {
-						@togglegroup.Item(togglegroup.ItemProps{Value: "released", Class: "filter-seg-btn h-[2.0625rem] cursor-pointer rounded-[6px] border border-border bg-transparent px-2 py-[0.38rem] text-[0.82rem] text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary", Attributes: templ.Attributes{"data-release-option": "released"}}) {Released}
-						@togglegroup.Item(togglegroup.ItemProps{Value: "upcoming", Class: "filter-seg-btn h-[2.0625rem] cursor-pointer rounded-[6px] border border-border bg-transparent px-2 py-[0.38rem] text-[0.82rem] text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary", Attributes: templ.Attributes{"data-release-option": "upcoming"}}) {Upcoming}
+					{{ spacing := 2 }}
+					@togglegroup.ToggleGroup(togglegroup.Props{Class: "filter-seg grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1 mt-[0.6rem]", Variant: togglegroup.VariantOutline, Size: togglegroup.SizeDefault, Spacing: &spacing, DefaultValue: filterValue(d.Release), Attributes: templ.Attributes{"data-release-group": true, "aria-label": "Release status"}}) {
+						@togglegroup.Item(togglegroup.ItemProps{Value: "released", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-transparent px-2 py-0 text-[0.82rem] text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary", Attributes: templ.Attributes{"data-release-option": "released"}}) {Released}
+						@togglegroup.Item(togglegroup.ItemProps{Value: "upcoming", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-transparent px-2 py-0 text-[0.82rem] text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary", Attributes: templ.Attributes{"data-release-option": "upcoming"}}) {Upcoming}
 					}
 				}
 
 				@field.Field(field.Props{Class: "filter-field py-[0.55rem]"}) {
-					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex items-baseline justify-between gap-2 text-[0.86rem] font-[650] [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
+					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex h-4 items-baseline justify-between gap-2 text-[0.86rem] font-[650] leading-4 [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
 						Platform <span class="muted text-muted-foreground" data-combo-count></span>
 					}
 					@collapsible.Collapsible(collapsible.Props{ID: "filter-platform", Class: "filter-combo group relative border-b-0 p-0", Attributes: templ.Attributes{"data-filter-combo": true}}) {
 						{{ comboTrigger := collapsible.Trigger(ctx) }}
-						@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "filter-combo-toggle flex h-[2.0625rem] w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-border bg-secondary px-[0.55rem] py-[0.38rem] text-[0.84rem] font-medium", Attributes: comboTrigger}) {<span>Choose platforms</span><span class="filter-combo-caret text-[0.7rem] text-muted-foreground transition-transform group-data-[open]:rotate-180">▾</span>}
+						@button.Button(button.Props{Variant: button.VariantControl, Size: button.SizeDefault, Class: "filter-combo-toggle flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.84rem] font-medium", Attributes: comboTrigger}) {<span>Choose platforms</span><span class="filter-combo-caret text-[0.7rem] text-muted-foreground transition-transform group-data-[open]:rotate-180">▾</span>}
 						@collapsible.Content(collapsible.ContentProps{Class: "filter-combo-panel absolute left-0 right-0 top-[calc(100%+0.35rem)] z-30 rounded-[6px] border border-border bg-card p-[0.45rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)]"}) {
-							@input.Input(input.Props{Type: "search", Placeholder: "Search platforms…", Class: "filter-combo-search mb-[0.3rem] h-[2.0625rem] w-full py-[0.2rem] text-[0.82rem]", Attributes: templ.Attributes{"aria-label": "Search platforms", "data-combo-search": true, "autocomplete": "off"}})
+							@input.Input(input.Props{Type: "search", Placeholder: "Search platforms…", Class: "filter-combo-search mb-[0.3rem] h-8 w-full py-[0.2rem] text-[0.82rem]", Attributes: templ.Attributes{"aria-label": "Search platforms", "data-combo-search": true, "autocomplete": "off"}})
 							<div class="filter-combo-list max-h-[9.2rem] overflow-y-auto [&_.check]:my-[0.1rem] [&_.check[hidden]]:hidden">
 								for _, p := range d.Facets.Platforms {
 									@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1", Attributes: templ.Attributes{"data-combo-item": true}}) {@checkbox.Checkbox(checkbox.Props{Name: "platform", Value: itoa(p.ID), DefaultChecked: containsStr(d.Platforms, itoa(p.ID))}) <span>{ p.Name }</span>}
@@ -110,7 +112,7 @@ templ gamesLayoutBody(d gamesData) {
 						}
 						<noscript>
 							<div class="filter-combo-panel static rounded-[6px] border border-border bg-card p-[0.45rem]">
-								@input.Input(input.Props{Type: "search", Placeholder: "Search platforms…", Class: "filter-combo-search mb-[0.3rem] h-[2.0625rem] w-full py-[0.2rem] text-[0.82rem]", Attributes: templ.Attributes{"aria-label": "Search platforms", "data-combo-search": true, "autocomplete": "off"}})
+								@input.Input(input.Props{Type: "search", Placeholder: "Search platforms…", Class: "filter-combo-search mb-[0.3rem] h-8 w-full py-[0.2rem] text-[0.82rem]", Attributes: templ.Attributes{"aria-label": "Search platforms", "data-combo-search": true, "autocomplete": "off"}})
 								<div class="filter-combo-list max-h-[9.2rem] overflow-y-auto [&_.check]:my-[0.1rem] [&_.check[hidden]]:hidden">
 									for _, p := range d.Facets.Platforms {
 										@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1", Attributes: templ.Attributes{"data-combo-item": true}}) {@checkbox.Checkbox(checkbox.Props{Name: "platform", Value: itoa(p.ID), DefaultChecked: containsStr(d.Platforms, itoa(p.ID))}) <span>{ p.Name }</span>}
@@ -123,45 +125,26 @@ templ gamesLayoutBody(d gamesData) {
 				}
 
 				@field.Field(field.Props{Class: "filter-field py-[0.55rem]"}) {
-					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex items-baseline justify-between gap-2 text-[0.86rem] font-[650] [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
-						Tags <span class="muted text-muted-foreground" data-combo-count></span>
+					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex h-4 items-baseline justify-between gap-2 text-[0.86rem] font-[650] leading-4 [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
+						Tags
 					}
-					@collapsible.Collapsible(collapsible.Props{ID: "filter-tags", Class: "filter-combo group relative border-b-0 p-0", Attributes: templ.Attributes{"data-filter-combo": true, "data-tag-combo": true}}) {
-						{{ tagTrigger := collapsible.Trigger(ctx) }}
-						@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "filter-combo-toggle flex h-[2.0625rem] w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-border bg-secondary px-[0.55rem] py-[0.38rem] text-[0.84rem] font-medium", Attributes: tagTrigger}) {<span>Choose tags</span><span class="filter-combo-caret text-[0.7rem] text-muted-foreground transition-transform group-data-[open]:rotate-180">▾</span>}
-						@collapsible.Content(collapsible.ContentProps{Class: "filter-combo-panel absolute left-0 right-0 top-[calc(100%+0.35rem)] z-30 rounded-[6px] border border-border bg-card p-[0.45rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)]"}) {
-							@input.Input(input.Props{Type: "search", Placeholder: "Search tags…", Class: "filter-combo-search mb-[0.3rem] h-[2.0625rem] w-full py-[0.2rem] text-[0.82rem]", Attributes: templ.Attributes{"aria-label": "Search tags", "data-combo-search": true, "autocomplete": "off"}})
-							<div class="filter-combo-list max-h-[9.2rem] overflow-y-auto [&_.check]:my-[0.1rem] [&_.check[hidden]]:hidden">
+					@tageditor.TagEditor(tageditor.Props{ID: "games-tag-editor", Name: "tag", Placeholder: "Search tags…", Values: d.Tags})
+					<noscript>
+						<div class="filter-combo-panel static mt-1 rounded-[6px] border border-border bg-card p-[0.45rem]">
+							<div class="filter-combo-list max-h-[9.2rem] overflow-y-auto [&_.check]:my-[0.1rem]">
 								for _, t := range d.Facets.Tags {
-									@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1", Attributes: templ.Attributes{"data-combo-item": true}}) {@checkbox.Checkbox(checkbox.Props{Name: "tag", Value: t.Name, DefaultChecked: containsStr(d.Tags, t.Name)}) <span>{ t.Name }</span> <span class="muted text-muted-foreground">({ itoa(int64(t.Count)) })</span>}
+									@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "tag", Value: t.Name}) <span>{ t.Name }</span> <span class="muted text-muted-foreground">({ itoa(int64(t.Count)) })</span>}
 								}
 							</div>
-							<div class="filter-combo-empty muted py-[0.2rem] text-[0.82rem] text-muted-foreground" data-combo-empty hidden>No tags match</div>
-						}
-						<noscript>
-							<div class="filter-combo-panel static rounded-[6px] border border-border bg-card p-[0.45rem]">
-								@input.Input(input.Props{Type: "search", Placeholder: "Search tags…", Class: "filter-combo-search mb-[0.3rem] h-[2.0625rem] w-full py-[0.2rem] text-[0.82rem]", Attributes: templ.Attributes{"aria-label": "Search tags", "data-combo-search": true, "autocomplete": "off"}})
-								<div class="filter-combo-list max-h-[9.2rem] overflow-y-auto [&_.check]:my-[0.1rem] [&_.check[hidden]]:hidden">
-									for _, t := range d.Facets.Tags {
-										@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1", Attributes: templ.Attributes{"data-combo-item": true}}) {@checkbox.Checkbox(checkbox.Props{Name: "tag", Value: t.Name, DefaultChecked: containsStr(d.Tags, t.Name)}) <span>{ t.Name }</span> <span class="muted text-muted-foreground">({ itoa(int64(t.Count)) })</span>}
-									}
-								</div>
-								<div class="filter-combo-empty muted py-[0.2rem] text-[0.82rem] text-muted-foreground" data-combo-empty hidden>No tags match</div>
-							</div>
-						</noscript>
-					}
-					<div class={ "filter-selected-tags mt-[0.55rem] flex min-h-[1.6rem] flex-wrap gap-[0.35rem] [&.is-empty]:before:text-[0.76rem] [&.is-empty]:before:text-muted-foreground [&.is-empty]:before:content-['No_tags_selected']" + map[bool]string{true: " is-empty", false: ""}[len(d.Tags) == 0] } data-selected-tags aria-live="polite">
-						for _, tag := range d.Tags {
-							@button.Button(button.Props{Class: "pill filter-tag-pill h-5 w-fit gap-1 overflow-hidden rounded-4xl border-transparent bg-secondary px-2 py-0.5 text-xs text-secondary-foreground gap-[0.3rem] hover:border-primary", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-remove-tag":  tag }}) { { tag } <span aria-hidden="true">×</span>}
-						}
-					</div>
+						</div>
+					</noscript>
 				}
 			</form>
 			}
 		}
 		<div>
-			<div class="games-toolbar relative grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] items-center gap-x-5 gap-y-2 border-b border-border pb-[0.35rem] mb-[1.35rem] max-[1000px]:flex max-[1000px]:flex-wrap max-[1000px]:justify-between max-[1000px]:gap-x-4 max-[1000px]:gap-y-2 max-[640px]:items-stretch [&_.review-sort]:absolute! [&_.review-sort]:right-0! [&_.review-sort]:top-0! [&_.review-sort]:m-0! [&_.review-sort]:h-[2.1rem]! max-[1000px]:[&_.review-sort]:static! max-[1000px]:[&_.review-sort]:ml-auto! max-[640px]:[&_.review-sort]:ml-0! max-[640px]:[&_.review-sort]:flex-basis-auto! max-[640px]:[&_.review-sort]:justify-start!">
-				<form method="get" action="/games" class="games-search col-span-2 flex min-w-0 items-center gap-[0.4rem] max-[1000px]:max-w-[390px] max-[1000px]:flex-[1_1_220px] max-[640px]:max-w-none max-[640px]:flex-basis-full [&_input[type=search]]:h-[2.1rem] [&_input[type=search]]:min-w-0 [&_input[type=search]]:flex-1 [&_input[type=search]]:w-auto [&_input[type=search]]:py-0" role="search"
+			<div class="games-toolbar relative grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] items-center gap-x-5 gap-y-2 border-b border-border pb-[0.35rem] mb-[1.35rem] max-[1000px]:flex max-[1000px]:flex-wrap max-[1000px]:justify-between max-[1000px]:gap-x-4 max-[1000px]:gap-y-2 max-[640px]:items-stretch [&_.review-sort]:absolute! [&_.review-sort]:right-0! [&_.review-sort]:top-0! [&_.review-sort]:m-0! [&_.review-sort]:h-8! max-[1000px]:[&_.review-sort]:static! max-[1000px]:[&_.review-sort]:ml-auto! max-[640px]:[&_.review-sort]:ml-0! max-[640px]:[&_.review-sort]:flex-basis-auto! max-[640px]:[&_.review-sort]:justify-start!">
+				<form method="get" action="/games" class="games-search col-span-2 flex min-w-0 items-center gap-[0.4rem] max-[1000px]:max-w-[390px] max-[1000px]:flex-[1_1_220px] max-[640px]:max-w-none max-[640px]:flex-basis-full [&_input[type=search]]:h-8 [&_input[type=search]]:min-w-0 [&_input[type=search]]:flex-1 [&_input[type=search]]:w-auto [&_input[type=search]]:py-0" role="search"
 					hx-get="/games" hx-target="#games-layout" hx-select="#games-layout"
 					hx-swap="outerHTML" hx-push-url="true" hx-indicator="#games-layout">
 					<input type="hidden" name="sort" value={ d.Sort }/>
@@ -169,13 +152,13 @@ templ gamesLayoutBody(d gamesData) {
 					@field.Label(field.LabelProps{Class: "sr-only w-px", For: "games-search-input"}) {Search games}
 					@input.Input(input.Props{ID: "games-search-input", Name: "q", Type: "search", Value:  d.Q , Placeholder: "Search titles…"})
 					if d.CanEditCatalog {
-						@button.Button(button.Props{Class: "btn games-add size-[2.1rem]! flex-none! p-0! text-[1.15rem]! leading-none", Variant: button.VariantOutline, Size: button.SizeIconSm, Href: "/games/new", Attributes: templ.Attributes{"aria-label": "New game", "title": "New game"}}) {+}
+						@button.Button(button.Props{Class: "btn games-add flex-none p-0", Variant: button.VariantOutline, Size: button.SizeIcon, Href: "/games/new", Attributes: templ.Attributes{"aria-label": "New game", "title": "New game"}}) {@icon.Plus()}
 					}
 				</form>
-				<div class="review-sort my-0 ml-auto flex items-center gap-[0.2rem] py-[0.2rem] max-[640px]:ml-0 max-[640px]:flex-basis-full max-[640px]:justify-end" role="group" aria-label="Sort games">
-					<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold uppercase tracking-[0.04em] text-muted-foreground">Sort</span>
+				<div class="review-sort my-0 ml-auto flex items-center gap-[0.2rem] py-[0.2rem] max-[640px]:ml-0 max-[640px]:flex-basis-full max-[640px]:justify-end py-0" role="group" aria-label="Sort games">
+					<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold tracking-[0.04em] text-muted-foreground">Sort</span>
 					@sortMenu(d.SortOptions, "#games-layout")
-					<span class="sort-dir ml-[0.2rem] inline-flex">@button.Button(button.Props{Class: "sort-btn sort-dir-btn rounded-[6px] border-transparent px-[0.55rem] py-[0.3rem] text-[0.82rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! h-[2.1rem] min-w-8 text-center text-[0.9rem] [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantGhost, Size: button.SizeDefault, Href: d.SortDirHref, Attributes: templ.Attributes{"aria-label":  sortDirAria(d.SortDirAsc) , "title":  sortDirTitle(d.SortDirAsc) }}) {
+					<span class="sort-dir ml-[0.2rem] inline-flex">@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: d.SortDirHref, Attributes: templ.Attributes{"aria-label":  sortDirAria(d.SortDirAsc) , "title":  sortDirTitle(d.SortDirAsc) }}) {
 						if d.SortDirAsc {
 							↑
 						} else {
@@ -205,7 +188,7 @@ templ gamesLayoutBody(d gamesData) {
 templ yearPicker(name, value, placeholder string, groups []yearGroup) {
 	@collapsible.Collapsible(collapsible.Props{ID: "year-" + name, Class: "filter-year group relative border-b-0 p-0", Attributes: templ.Attributes{"data-year-picker": true, "data-placeholder": placeholder}}) {
 		{{ yearTrigger := collapsible.Trigger(ctx) }}
-		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "filter-combo-toggle filter-year-toggle flex h-[2.0625rem] w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-border bg-secondary px-[0.55rem] py-[0.38rem] text-[0.84rem] font-medium", Attributes: yearTrigger}) {<span data-year-label>
+		@button.Button(button.Props{Variant: button.VariantControl, Size: button.SizeDefault, Class: "filter-combo-toggle filter-year-toggle flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.84rem] font-medium", Attributes: yearTrigger}) {<span data-year-label>
 			if value != "" {
 				{ value }
 			} else {
@@ -214,14 +197,14 @@ templ yearPicker(name, value, placeholder string, groups []yearGroup) {
 		</span><span class="filter-combo-caret text-[0.7rem] text-muted-foreground transition-transform group-data-[open]:rotate-180" aria-hidden="true">▾</span>}
 		@collapsible.Content(collapsible.ContentProps{Class: "filter-year-panel absolute left-0 top-[calc(100%+0.35rem)] z-30 flex h-[10.5rem] w-[10.5rem] flex-col gap-[0.3rem] rounded-[6px] border border-border bg-card p-[0.45rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] min-[641px]:[.filter-year:last-child_&]:left-auto min-[641px]:[.filter-year:last-child_&]:right-0"}) {
 			<div class="filter-year-head flex items-center justify-between gap-[0.35rem] text-[0.78rem] font-[650]">
-				@button.Button(button.Props{Class: "filter-year-arrow inline-grid size-[1.35rem] place-items-center rounded-[6px] bg-secondary p-0 text-[0.85rem] leading-none hover:enabled:border-primary disabled:cursor-default disabled:opacity-35", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-year-prev": true, "aria-label": "Earlier decade"}}) {‹}
+				@button.Button(button.Props{Class: "filter-year-arrow inline-grid size-8 place-items-center rounded-[6px] bg-secondary p-0 text-[0.85rem] leading-none disabled:cursor-default disabled:opacity-35", Variant: button.VariantControl, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-year-prev": true, "aria-label": "Earlier decade"}}) {‹}
 				<span data-year-decade></span>
-				@button.Button(button.Props{Class: "filter-year-arrow inline-grid size-[1.35rem] place-items-center rounded-[6px] bg-secondary p-0 text-[0.85rem] leading-none hover:enabled:border-primary disabled:cursor-default disabled:opacity-35", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-year-next": true, "aria-label": "Later decade"}}) {›}
+				@button.Button(button.Props{Class: "filter-year-arrow inline-grid size-8 place-items-center rounded-[6px] bg-secondary p-0 text-[0.85rem] leading-none disabled:cursor-default disabled:opacity-35", Variant: button.VariantControl, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-year-next": true, "aria-label": "Later decade"}}) {›}
 			</div>
 			<div class="filter-year-grid grid flex-1 auto-rows-fr grid-cols-4 gap-1" data-year-grid>
 				for _, g := range groups {
 					for _, y := range g.Years {
-						@button.Button(button.Props{Class: "filter-year-btn rounded-[4px] bg-secondary p-0 text-[0.74rem] hover:border-primary [&.on]:border-primary [&.on]:bg-primary/15 [&.on]:font-[650] [&.on]:text-primary [&[hidden]]:hidden", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-year":  itoa(int64(y)) , "hidden": true}}) { { itoa(int64(y)) }}
+						@button.Button(button.Props{Class: "filter-year-btn rounded-[4px] bg-secondary p-0 text-[0.74rem] [&.on]:border-primary [&.on]:bg-primary/15 [&.on]:font-[650] [&.on]:text-primary [&[hidden]]:hidden", Variant: button.VariantControl, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-year":  itoa(int64(y)) , "hidden": true}}) { { itoa(int64(y)) }}
 					}
 				}
 			</div>

@@ -150,7 +150,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		`class="game-cover-pane`,
 		`class="game-library-card`,
 		`shelf-menu shelf-played`, `data-shelf-menu`, `name="shelf"`,
-		`Not on a shelf`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
+		`Unshelved`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
 		`value="played"`, `aria-current="true"`, `shelf-option-icon`,
 		`href="/games/cover-panel/log"`,
 		`>Logs</a>`,
@@ -253,7 +253,7 @@ func TestGameCoverPanelWeb(t *testing.T) {
 		t.Fatal("status bar form closing tag missing")
 	}
 	statusHTML := body[statusStart : statusStart+statusEnd]
-	for _, want := range []string{`shelf-menu shelf-played`, `name="shelf"`, `Not on a shelf`, `value="playing"`, `value="backlog"`, `value="wishlist"`} {
+	for _, want := range []string{`shelf-menu shelf-played`, `name="shelf"`, `Unshelved`, `value="playing"`, `value="backlog"`, `value="wishlist"`} {
 		if !strings.Contains(statusHTML, want) {
 			t.Fatalf("status bar missing %q", want)
 		}
@@ -500,6 +500,13 @@ func TestFavouriteGamesWeb(t *testing.T) {
 	}
 	if got := st.FavoriteGames(ctx, alice.ID, 10); len(got) != 5 {
 		t.Fatalf("favourites = %d, want 5", len(got))
+	}
+	_, favSettings := getBody(t, client, ts.URL+"/settings")
+	if got := strings.Count(favSettings, "ph-caret-left"); got != 4 {
+		t.Fatalf("favourite left arrows = %d, want 4", got)
+	}
+	if got := strings.Count(favSettings, "ph-caret-right"); got != 4 {
+		t.Fatalf("favourite right arrows = %d, want 4", got)
 	}
 	if err := st.SetOverviewWidgets(ctx, alice.ID, "favourites", "", nil, nil); err != nil {
 		t.Fatal(err)
@@ -801,7 +808,7 @@ func TestPreferencesLayoutAndPreservedFields(t *testing.T) {
 		}
 	}
 	order := []string{
-		`<h2 class="mb0 `,
+		`<h2 class="mb-0"`,
 		">Save</button>",
 		`for="yearly_goal"`,
 		`for="star_scale"`,
@@ -831,7 +838,7 @@ func TestPreferencesLayoutAndPreservedFields(t *testing.T) {
 	if got := strings.Count(privacy, ">Save</button>"); got != 1 {
 		t.Errorf("privacy should render one Save button, got %d", got)
 	}
-	titleAt := strings.Index(privacy, `<h2 class="mb0 `)
+	titleAt := strings.Index(privacy, `<h2 class="mb-0"`)
 	saveAt := strings.Index(privacy, ">Save</button>")
 	firstSectionAt := strings.Index(privacy, "Profile access")
 	if titleAt < 0 || saveAt < titleAt || firstSectionAt < saveAt {
@@ -959,16 +966,21 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 		t.Error("default Overview rendered a widget row")
 	}
 	_, settings := getBody(t, client, ts.URL+"/settings")
-	for _, want := range []string{`id="overview-widgets"`, `action="/settings/overview-widgets"`, `name="overview_widget_1"`, `name="featured_review_id"`, "Widget List"} {
+	for _, want := range []string{`id="highlights"`, `id="overview-widgets"`, `id="profile-form"`, `action="/settings/profile"`, `form="profile-form"`, `name="overview_widget_1"`, `name="widget_1_review_id"`, `name="widget_2_review_id"`, `name="widget_1_list_id"`, `name="widget_2_list_id"`, "Widget List"} {
 		if !strings.Contains(settings, want) {
 			t.Errorf("widget settings missing %q", want)
 		}
 	}
+	for _, gone := range []string{"Overview widgets", "Highlighted trophy", "Empty slots render nothing", "Selecting \u201cNo trophy\u201d clears it.", "Pick up to five games"} {
+		if strings.Contains(settings, gone) {
+			t.Errorf("old widget settings copy still present: %q", gone)
+		}
+	}
 
-	if got := postStatus(t, plain, ts.URL+"/settings/overview-widgets", url.Values{
-		"_csrf": {sess.CSRF}, "overview_widget_1": {"favourites"}, "overview_widget_2": {"review"}, "featured_review_id": {itoa(review.ID)},
+	if got := postStatus(t, plain, ts.URL+"/settings/highlights", url.Values{
+		"_csrf": {sess.CSRF}, "overview_widget_1": {"favourites"}, "overview_widget_2": {"review"}, "widget_2_review_id": {itoa(review.ID)}, "badge": {""},
 	}); got != http.StatusSeeOther {
-		t.Fatalf("save widgets = %d", got)
+		t.Fatalf("save highlights = %d", got)
 	}
 	_, body = getBody(t, client, ts.URL+"/users/widgetalice")
 	favPos := strings.Index(body, "<h2>Favourite games</h2>")
@@ -1013,7 +1025,7 @@ func TestOverviewWidgetsWeb(t *testing.T) {
 	adultGame, _ := st.SaveGame(ctx, &models.Game{IGDBID: -722, Slug: "widget-adult", Title: "Widget Adult", Adult: true, ReleaseStatus: "released"})
 	adultReview, _ := st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: adultGame.ID, Name: "Adult run", ReviewTitle: "Adult thoughts", Review: "Adult body", Status: "played"})
 	if got := postStatus(t, plain, ts.URL+"/settings/overview-widgets", url.Values{
-		"_csrf": {sess.CSRF}, "overview_widget_1": {"review"}, "featured_review_id": {itoa(adultReview.ID)},
+		"_csrf": {sess.CSRF}, "overview_widget_1": {"review"}, "widget_1_review_id": {itoa(adultReview.ID)},
 	}); got != http.StatusSeeOther {
 		t.Fatalf("save adult review widget = %d", got)
 	}
@@ -1208,10 +1220,13 @@ func TestReviewLikePlacementAndEmptyComments(t *testing.T) {
 	client, sess := authedClient(t, ts, st, bob)
 	plain := noRedirectClient(client)
 	_, body := getBody(t, client, reviewURL)
-	for _, want := range []string{`class="review-like `, `ph-light ph-heart`, "Like · 0", `<span class="muted `, `>0</span>`} {
+	for _, want := range []string{`class="review-like `, `ph-light ph-heart`, `<span>0</span><i class="ph-light ph-heart review-heart`, `<span class="muted `, `>0</span>`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("review page missing %q", want)
 		}
+	}
+	if strings.Contains(body, "Like ·") || strings.Contains(body, "Liked ·") {
+		t.Error("review like control still renders the Like word")
 	}
 	reviewCard := strings.SplitN(body, "<h2>Comments</h2>", 2)[0]
 	if strings.Contains(body, "No comments yet.") {
@@ -1225,7 +1240,7 @@ func TestReviewLikePlacementAndEmptyComments(t *testing.T) {
 		t.Fatalf("like = %d", got)
 	}
 	_, body = getBody(t, client, reviewURL)
-	if !strings.Contains(body, "ph-fill ph-heart") || !strings.Contains(body, "Liked · 1") {
+	if !strings.Contains(body, "ph-fill ph-heart") || !strings.Contains(body, `<span>1</span><i class="ph-fill ph-heart review-heart`) {
 		t.Fatal("liked review did not use the filled heart")
 	}
 	if strings.Contains(body, "ph-heart-fill") {
@@ -1441,7 +1456,7 @@ func TestTrophyHighlightWeb(t *testing.T) {
 		t.Fatalf("settings = %d", code)
 	}
 	for _, want := range []string{
-		`id="trophy"`, `action="/settings/trophy"`, `value="n00b"`, "No trophy",
+		`id="trophy"`, `id="profile-form"`, `action="/settings/profile"`, `form="profile-form"`, `value="n00b"`, "No trophy",
 	} {
 		if !strings.Contains(settings, want) {
 			t.Errorf("settings missing %q", want)
@@ -1461,7 +1476,7 @@ func TestTrophyHighlightWeb(t *testing.T) {
 	}
 
 	// Selecting an earned trophy highlights it on the read-only profile.
-	if got := postStatus(t, plain, ts.URL+"/settings/trophy", url.Values{"_csrf": {sess.CSRF}, "badge": {"n00b"}}); got != http.StatusSeeOther {
+	if got := postStatus(t, plain, ts.URL+"/settings/highlights", url.Values{"_csrf": {sess.CSRF}, "overview_widget_1": {""}, "overview_widget_2": {""}, "badge": {"n00b"}}); got != http.StatusSeeOther {
 		t.Fatalf("highlight trophy = %d", got)
 	}
 	updated, _ = st.UserByID(ctx, alice.ID)

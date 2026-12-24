@@ -109,6 +109,12 @@ func TestGamePagePolish(t *testing.T) {
 	if !strings.Contains(related, `data-see-all="/games/polished-game/related/series"`) {
 		t.Error("active tab has no See all target")
 	}
+	if !strings.Contains(related, "justify-start!") {
+		t.Error("related tabs are not left-aligned with the section heading")
+	}
+	if !strings.Contains(related, `class="related-group mt-0"`) {
+		t.Error("related group adds double spacing below the tab bar")
+	}
 
 	// Larger time-to-beat layout hooks remain present.
 	for _, want := range []string{`class="time-block`, "ph-flag-checkered", "ph-compass", "ph-trophy", ">5h 30m<", ">15h<"} {

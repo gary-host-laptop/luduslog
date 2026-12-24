@@ -353,11 +353,48 @@ func (s *Server) listForm(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "list_form", data)
 }
 
-func listInputFrom(r *http.Request, userID int64) store.ListInput {
+func splitListTags(raw string) []string {
+	out := []string{}
+	seen := map[string]bool{}
+	for _, tag := range strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == '\n' || r == '\r' }) {
+		tag = strings.TrimSpace(tag)
+		if tag == "" {
+			continue
+		}
+		key := strings.ToLower(tag)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, tag)
+	}
+	return out
+}
+
+func splitFormTags(r *http.Request, name string) []string {
+	_ = r.ParseForm()
+	var out []string
+	for _, raw := range r.Form[name] {
+		out = append(out, splitListTags(raw)...)
+	}
+	return out
+}
+
+func (s *Server) listInputFrom(r *http.Request, userID int64) store.ListInput {
 	tags := []string{}
-	for _, t := range strings.Split(r.FormValue("tags"), ",") {
-		if t = strings.TrimSpace(t); t != "" {
-			tags = append(tags, t)
+	rawTags := splitFormTags(r, "tags")
+	if len(rawTags) > 0 {
+		if allowed, err := s.st.ListTagsForViewer(r.Context(), userID); err == nil {
+			seen := map[string]bool{}
+			for _, tag := range rawTags {
+				key := strings.ToLower(tag)
+				canonical, ok := allowed[key]
+				if !ok || seen[key] {
+					continue
+				}
+				seen[key] = true
+				tags = append(tags, canonical)
+			}
 		}
 	}
 	return store.ListInput{
@@ -443,7 +480,7 @@ func fillListFormDraft(data *listFormData, in store.ListInput, games []listGameP
 
 func (s *Server) listCreate(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
-	in := listInputFrom(r, u.ID)
+	in := s.listInputFrom(r, u.ID)
 	data := defaultListFormData(s.page(r, "New list"), "/lists/new")
 	games, ids, err := s.resolveListGames(r)
 	if err != nil {
@@ -530,7 +567,7 @@ func (s *Server) listUpdate(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	in := listInputFrom(r, u.ID)
+	in := s.listInputFrom(r, u.ID)
 	games, ids, err := s.resolveListGames(r)
 	data := listFormFromList(s.page(r, "Edit "+l.Title), l)
 	if err != nil {
@@ -796,6 +833,23 @@ type listGameOption struct {
 	Title string
 	Cover string
 	Year  int
+}
+
+func (s *Server) listTagSearch(w http.ResponseWriter, r *http.Request) {
+	var viewerID int64
+	if u := currentUser(r); u != nil {
+		viewerID = u.ID
+	}
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	results := []string{}
+	if q != "" {
+		matches, err := s.st.ListTagSuggestions(r.Context(), viewerID, q, 20)
+		if err == nil {
+			results = matches
+		}
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_ = json.NewEncoder(w).Encode(results)
 }
 
 func (s *Server) listGameSearch(w http.ResponseWriter, r *http.Request) {

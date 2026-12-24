@@ -30,7 +30,7 @@ func TestIssue81ShelfDropdown(t *testing.T) {
 	status := body[start : start+end]
 	for _, want := range []string{
 		`shelf-menu shelf-none`, `data-shelf-menu`, `name="shelf"`,
-		`Not on a shelf`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
+		`Unshelved`, `value="playing"`, `value="played"`, `value="backlog"`, `value="wishlist"`,
 		`value=""`, `aria-current="true"`, `shelf-option-icon`,
 	} {
 		if !strings.Contains(status, want) {

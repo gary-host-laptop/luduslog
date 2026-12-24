@@ -42,16 +42,15 @@ func TestIssue73EditorPage(t *testing.T) {
 		`name="time_to_master_hours"`, `name="time_to_master_minutes"`, `name="sync_sessions"`,
 		`name="difficulty"`, `name="replay"`, `name="mastered"`,
 		`class="game-strip `, `action="/games/editor-game/status"`, `action="/games/editor-game/game"`,
-		`name="shelf"`, `name="played"`,
-		`name="cover_url"`, `action="/logs/` + itoa(first.ID) + `/delete-all"`,
+		`name="shelf"`, `name="played"`, `data-played-stepper`, `data-played-step="-1"`, `data-played-step="1"`, `data-played-input`,
 		">Log</button>", ">Log</h2>", "Edit this particular log",
 		">Review</h2>", `log-review-form card `,
 		"Journal", ">Session</h2>", `data-journal-calendar`, `data-calendar-month`, `data-calendar-year`,
 		`data-calendar-prev`, `data-calendar-next`, `id="session-day-dialog"`, `data-session-save-switch`,
-		"Custom cover", "Delete all data", "Nintendo 3DS",
+		"Nintendo 3DS",
 		`action="/logs/` + itoa(first.ID) + `/edit"`,
 		`action="/logs/` + itoa(first.ID) + `/review"`,
-		`formaction="/logs/` + itoa(first.ID) + `/delete"`,
+		`action="/logs/` + itoa(first.ID) + `/delete"`,
 		`href="/logs/` + itoa(first.ID) + `/edit?tab=logs" aria-current="page"`,
 		`href="/logs/` + itoa(second.ID) + `/edit?tab=logs"`,
 		`class="log-chip log-chip-add `, "Add log",
@@ -130,7 +129,7 @@ func TestIssue73EditorPage(t *testing.T) {
 	}
 
 	// Delete all data clears logs, sessions, library and status.
-	if err := st.SaveLibraryEntry(ctx, user.ID, game.ID, &platform, "owned", "Steam", "Deluxe"); err != nil {
+	if err := st.SaveLibraryEntry(ctx, user.ID, game.ID, &platform, "owned", "physical", "Steam", "Deluxe"); err != nil {
 		t.Fatal(err)
 	}
 	if got := postStatus(t, noRedirectClient(client), ts.URL+"/logs/"+itoa(second.ID)+"/delete-all", url.Values{
@@ -200,25 +199,34 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 		name string
 		html string
 	}{{"logs", logs}, {"library", library}} {
-		for _, want := range []string{`log-sheet`, `class="log-band `, `log-fields`} {
+		for _, want := range []string{`log-sheet`, `log-fields`} {
 			if !strings.Contains(panel.html, want) {
 				t.Errorf("%s panel missing %q", panel.name, want)
 			}
 		}
 	}
-	card := strings.Index(logs, `log-sheet log-sheet-card `)
-	button := strings.Index(logs, `data-slot="button-group"`)
-	if card < 0 || button <= card {
-		t.Error("the Logs content card must not contain the save button")
+	if !strings.Contains(logs, `class="log-band `) {
+		t.Error("logs panel missing its band")
 	}
-	if strings.Contains(library, `log-sheet log-sheet-card `) {
-		t.Error("the Library panel should not use the Logs content card")
+	card := strings.Index(logs, `log-sheet log-sheet-card `)
+	actions := strings.Index(logs, `class="log-panel-actions `)
+	if card < 0 || actions < 0 || actions > card {
+		t.Error("the Log save and delete actions should sit in the Log header, not below the card")
+	}
+	if strings.Contains(logs, `data-slot="button-group"`) {
+		t.Error("the Log actions should not use a joined button group")
+	}
+	if !strings.Contains(library, `log-sheet log-sheet-card `) {
+		t.Error("the Library panel should use the editor content card")
+	}
+	if strings.Contains(library, `name="cover_url"`) || strings.Contains(library, "Custom cover") {
+		t.Error("the Library panel should not render the custom cover field yet")
 	}
 	if !strings.Contains(logs, `name="sync_sessions"`) {
 		t.Error("logs panel missing the session playtime option")
 	}
-	if !strings.Contains(library, `class="log-band-actions `) {
-		t.Error("library panel missing its actions")
+	if !strings.Contains(library, `class="log-panel-actions `) || !strings.Contains(library, `form="library-form"`) {
+		t.Error("library panel missing its header save action")
 	}
 	for _, want := range []string{`log-title-field`, `class="log-rating-row `, `class="log-toggle-row `, `class="log-duration-pair `, `focus-visible:ring-0!`, `name="primary_rating"`} {
 		if !strings.Contains(logs, want) {
@@ -265,9 +273,9 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 			t.Errorf("Logs panel still has separate section %s", gone)
 		}
 	}
-	for _, want := range []string{`log-field log-field-wide `, `class="log-band log-danger `} {
-		if !strings.Contains(library, want) {
-			t.Errorf("library panel missing %q", want)
+	for _, gone := range []string{"Add to list", "Delete all data", "<h2>Your copy</h2>", "Your copy's edition label"} {
+		if strings.Contains(library, gone) {
+			t.Errorf("library panel still renders %q", gone)
 		}
 	}
 	strip := body[strings.Index(body, `class="game-strip `):logsStart]
@@ -281,8 +289,14 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if !strings.Contains(header, `data-game-save`) || !strings.Contains(header, `data-game-save-status`) {
 		t.Error("the Times played form is not set up to save on change")
 	}
+	if !strings.Contains(header, `class="game-played-stepper `) || strings.Contains(header, `data-slot="button-group"`) {
+		t.Error("the Times played counter is not a single integrated control")
+	}
 	if strings.Index(header, `class="log-editor-actions `) > strings.Index(header, `class="game-strip `) {
 		t.Error("the game strip is not below the header actions")
+	}
+	if strings.Index(header, "<h1") > strings.Index(header, "log-editor-crumb") {
+		t.Error("the game title/year/log crumb is not below the log title")
 	}
 	if strings.Contains(header, "Save review") {
 		t.Error("the header still has a Save review button")
@@ -540,7 +554,7 @@ func TestIssue73LogPageFiltersAndProfileGames(t *testing.T) {
 	ctx := context.Background()
 	user, _ := st.CreateUser(ctx, "filteruser", "filteruser@example.test", "hash", false)
 	platform := mustSaveGamePlatform(t, st, "Switch")
-	game := mustSaveGame(t, st, &models.Game{IGDBID: -7303, Slug: "filter-game", Title: "Filter Game", Category: "main_game", ReleaseStatus: "released", Platforms: []models.Platform{{Name: "Switch"}}})
+	game := mustSaveGame(t, st, &models.Game{IGDBID: -7303, Slug: "filter-game", Title: "Filter Game", Category: "main_game", ReleaseStatus: "released", Platforms: []models.Platform{{Name: "Switch"}}, Tags: []string{"coop"}})
 	if _, err := st.CreateLog(ctx, store.LogInput{UserID: user.ID, GameID: game.ID, Name: "Completed run", Status: "completed", Rating: 9, Review: "great", PlatformID: &platform}); err != nil {
 		t.Fatal(err)
 	}
@@ -561,12 +575,12 @@ func TestIssue73LogPageFiltersAndProfileGames(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("games tab = %d", code)
 	}
-	for _, want := range []string{"Filter Game", `name="status"`, `name="played"`, `name="released_platform"`, `name="played_platform"`, `name="logged_platform"`, `name="ownership"`, `name="mastered"`, `name="custom_cover"`, `name="release_year"`, `name="release_status"`, `name="category"`, "User rating", "Played year", "Release year", "Release status", "Open log"} {
+	for _, want := range []string{"Filter Game", `name="status"`, `name="played"`, `name="released_platform"`, `name="played_platform"`, `name="logged_platform"`, `name="ownership"`, `name="mastered"`, `name="custom_cover"`, `name="release_year"`, `name="release_status"`, `name="category"`, `name="tag"`, "User rating", "Played year", "Release year", "Release status", "Tags", "Open log"} {
 		if !strings.Contains(gamesTab, want) {
 			t.Errorf("games tab missing %q", want)
 		}
 	}
-	for _, unwanted := range []string{`name="tag"`, `name="playtime"`, `name="review"`, "Has review", "Session tag", "Min playtime"} {
+	for _, unwanted := range []string{`name="playtime"`, `name="review"`, "Has review", "Session tag", "Min playtime"} {
 		if strings.Contains(gamesTab, unwanted) {
 			t.Errorf("games tab still has removed filter %q", unwanted)
 		}
@@ -587,7 +601,7 @@ func TestIssue73ExportImportRoundTrip(t *testing.T) {
 	log, err := st.CreateLog(ctx, store.LogInput{
 		UserID: user.ID, GameID: game.ID, Name: "Export title", Status: "completed", Rating: 7,
 		Review: "Full body", Spoiler: true, Replay: true, Mastered: true, Difficulty: "hard",
-		PlatformID: &platform, PlayedOnID: &platform, Ownership: "owned", Storefront: "Steam",
+		PlatformID: &platform, PlayedOnID: &platform, Ownership: "owned", Medium: "digital", Storefront: "Steam",
 		StartedAt: "2024-02-01", FinishedAt: "2024-02-09", TimeToFinish: 12, TimeToMaster: 30,
 		Playtime: 14, SyncSessions: true, Language: "Japanese",
 	})
@@ -634,7 +648,7 @@ func TestIssue73ExportImportRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	if restored.Name != "Export title" || restored.Rating != 7 || restored.Status != "completed" ||
-		restored.PlayedOnID == nil || *restored.PlayedOnID != platform || restored.Ownership != "owned" ||
+		restored.PlayedOnID == nil || *restored.PlayedOnID != platform || restored.Ownership != "owned" || restored.Medium != "digital" ||
 		restored.Storefront != "Steam" || restored.Language != "Japanese" || !restored.SyncSessions ||
 		restored.StartedAt != "2024-02-01" || restored.FinishedAt != "2024-02-09" || restored.TimeToFinish != 12 {
 		t.Fatalf("restored log lost fields: %+v", restored)

@@ -103,7 +103,7 @@ func logHasFeedDetail(l *models.Log) bool {
 	if l.PlatformID != nil || l.PlayedOnID != nil || l.EditionGameID != nil {
 		return true
 	}
-	if l.Ownership != "" || l.Storefront != "" || l.Difficulty != "" || l.Language != "" {
+	if l.Ownership != "" || l.Medium != "" || l.Storefront != "" || l.Difficulty != "" || l.Language != "" {
 		return true
 	}
 	return false

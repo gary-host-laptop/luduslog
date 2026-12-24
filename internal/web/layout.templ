@@ -26,18 +26,18 @@ templ Layout(p Page) {
 			<link rel="icon" href="/static/avatar.svg" type="image/svg+xml"/>
 			@components.Scripts()
 		</head>
-		<body class="style-nova">
+		<body>
 			<a class="absolute -left-[9999px] focus:left-4 focus:top-4 focus:z-[100] focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md" href="#main">Skip to content</a>
 			<header class="bg-popover border-b border-border sticky top-0 z-40">
 				<div class="max-w-[1180px] mx-auto px-6 h-16 flex items-center gap-6 max-[760px]:h-auto max-[760px]:min-h-16 max-[760px]:flex-wrap max-[760px]:gap-x-3 max-[760px]:gap-y-2 max-[760px]:py-[0.55rem]">
 					<a class="font-extrabold text-[1.15rem] text-foreground tracking-[-0.02em] flex items-center gap-2 hover:no-underline max-[760px]:order-1 max-[760px]:text-base" href="/"><span class="size-[26px] rounded-[7px] bg-primary text-primary-foreground grid place-items-center text-[15px] font-black" aria-hidden="true">L</span>{ p.Instance.Name }</a>
 					<nav class="flex gap-1 flex-1 flex-wrap max-[760px]:hidden" aria-label="Main">
 						if p.User != nil {
-							<a href="/feed" class={ navClass(p.Path == "/feed") }><i class="ph-light ph-newspaper icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Feed</a>
+							<a href="/feed" class={ navClass(p.Path == "/feed") }><i class={ phosphorClass("light", "newspaper", "") } aria-hidden="true"></i>Feed</a>
 						}
-						<a href="/games" class={ navClass(hasPrefixStr(p.Path, "/games")) }><i class="ph-light ph-game-controller icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Games</a>
-						<a href="/reviews" class={ navClass(hasPrefixStr(p.Path, "/reviews")) }><i class="ph-light ph-scroll icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Reviews</a>
-						<a href="/lists" class={ navClass(p.Path == "/lists") }><i class="ph-light ph-list icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Lists</a>
+						<a href="/games" class={ navClass(hasPrefixStr(p.Path, "/games")) }><i class={ phosphorClass("light", "game-controller", "") } aria-hidden="true"></i>Games</a>
+						<a href="/reviews" class={ navClass(hasPrefixStr(p.Path, "/reviews")) }><i class={ phosphorClass("light", "scroll", "") } aria-hidden="true"></i>Reviews</a>
+						<a href="/lists" class={ navClass(p.Path == "/lists") }><i class={ phosphorClass("light", "list", "") } aria-hidden="true"></i>Lists</a>
 					</nav>
 					<form class="flex-1 max-w-[260px] m-0 max-[760px]:order-3 max-[760px]:flex-[1_0_100%] max-[760px]:max-w-none" action="/search" method="get" role="search">
 						<span class="flex items-center gap-2 w-full bg-secondary border border-border text-foreground rounded-full px-[0.85rem] py-[0.42rem] transition-colors focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
@@ -60,14 +60,14 @@ templ Layout(p Page) {
 								}
 								<nav class="flex flex-col gap-1" aria-label="Mobile">
 									if p.User != nil {
-										<a class={ navClass(p.Path == "/feed") + " justify-start" } href="/feed"><i class="ph-light ph-newspaper icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Feed</a>
+										<a class={ navClass(p.Path == "/feed") + " justify-start" } href="/feed"><i class={ phosphorClass("light", "newspaper", "") } aria-hidden="true"></i>Feed</a>
 									}
-									<a class={ navClass(hasPrefixStr(p.Path, "/games")) + " justify-start" } href="/games"><i class="ph-light ph-game-controller icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Games</a>
-									<a class={ navClass(hasPrefixStr(p.Path, "/reviews")) + " justify-start" } href="/reviews"><i class="ph-light ph-scroll icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Reviews</a>
-									<a class={ navClass(p.Path == "/lists") + " justify-start" } href="/lists"><i class="ph-light ph-list icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Lists</a>
+									<a class={ navClass(hasPrefixStr(p.Path, "/games")) + " justify-start" } href="/games"><i class={ phosphorClass("light", "game-controller", "") } aria-hidden="true"></i>Games</a>
+									<a class={ navClass(hasPrefixStr(p.Path, "/reviews")) + " justify-start" } href="/reviews"><i class={ phosphorClass("light", "scroll", "") } aria-hidden="true"></i>Reviews</a>
+									<a class={ navClass(p.Path == "/lists") + " justify-start" } href="/lists"><i class={ phosphorClass("light", "list", "") } aria-hidden="true"></i>Lists</a>
 									if p.User != nil {
-										<a class={ navClass(p.Path == "/notifications") + " justify-start" } href="/notifications"><i class="ph-light ph-bell icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Notifications</a>
-										<a class={ navClass(hasPrefixStr(p.Path, "/settings")) + " justify-start" } href="/settings"><i class="ph-light ph-gear icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Settings</a>
+										<a class={ navClass(p.Path == "/notifications") + " justify-start" } href="/notifications"><i class={ phosphorClass("light", "bell", "") } aria-hidden="true"></i>Notifications</a>
+										<a class={ navClass(hasPrefixStr(p.Path, "/settings")) + " justify-start" } href="/settings"><i class={ phosphorClass("light", "gear", "") } aria-hidden="true"></i>Settings</a>
 									}
 								</nav>
 							}
@@ -75,7 +75,7 @@ templ Layout(p Page) {
 						if p.User != nil {
 							@tooltip.Tooltip() {
 								{{ tip := tooltip.Trigger(ctx) }}
-								<a { tip... } class="relative bg-transparent border border-border text-foreground rounded-full size-9 grid place-items-center cursor-pointer no-underline transition-colors hover:border-primary hover:bg-primary/15 hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2" href="/notifications" aria-label={ "Notifications (" + itoa(int64(p.Unread)) + " unread)" }><i class="ph-light ph-bell" aria-hidden="true"></i>
+								<a { tip... } class="relative bg-transparent border border-border text-foreground rounded-full size-9 grid place-items-center cursor-pointer no-underline transition-colors hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2" href="/notifications" aria-label={ "Notifications (" + itoa(int64(p.Unread)) + " unread)" }><i class="ph-light ph-bell" aria-hidden="true"></i>
 									if p.Unread > 0 {
 										<span class="absolute -top-1 -right-1 bg-destructive text-white rounded-full text-[0.65rem] min-w-[17px] h-[17px] grid place-items-center px-1 font-bold">{ itoa(int64(p.Unread)) }</span>
 									}
@@ -84,7 +84,7 @@ templ Layout(p Page) {
 							}
 							@dropdownmenu.DropdownMenu(dropdownmenu.Props{ID: "account-menu"}) {
 								{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
-								@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeIconSm, Class: "relative bg-transparent border border-border text-foreground rounded-full size-9 p-0 grid place-items-center cursor-pointer no-underline transition-colors hover:border-primary hover:bg-primary/15 hover:text-card-foreground focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"aria-label": "Account menu"})}) {<img class="size-8 rounded-full object-cover bg-secondary" src={ avatarURL(p.User) } alt=""/>}
+								@button.Button(button.Props{Variant: button.VariantControl, Size: button.SizeIconSm, Class: "relative bg-transparent border border-border text-foreground rounded-full size-9 p-0 grid place-items-center cursor-pointer no-underline transition-colors focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"aria-label": "Account menu"})}) {<img class="size-8 rounded-full object-cover bg-secondary" src={ avatarURL(p.User) } alt=""/>}
 								@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignEnd, SideOffset: 8, Class: "w-[220px] max-[760px]:w-[min(260px,calc(100vw-2rem))]"}) {
 									@dropdownmenu.Label(dropdownmenu.LabelProps{Class: "block px-2 pt-[0.35rem] pb-[0.55rem] text-card-foreground min-w-0"}) {
 										<div class="flex items-center gap-[0.45rem] min-w-0">
@@ -194,7 +194,7 @@ templ Layout(p Page) {
 			</footer>
 			<script src="/static/htmx.min.js" defer></script>
 			<script src="/static/hyperscript.min.js" defer></script>
-			<script src="/static/app.js?v=44" defer></script>
+			<script src="/static/app.js?v=45" defer></script>
 		</body>
 	</html>
 }

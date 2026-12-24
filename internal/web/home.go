@@ -137,6 +137,7 @@ func (s *Server) gamesIndex(w http.ResponseWriter, r *http.Request) {
 		MaxRating:       atof(q.Get("max_rating")),
 		Statuses:        nonEmpty(q["status"]),
 		Ownership:       q.Get("ownership"),
+		Medium:          q.Get("medium"),
 		Sort:            q.Get("sort"),
 		Dir:             q.Get("dir"),
 		FriendsOnly:     q.Get("friends") == "1",

@@ -431,10 +431,26 @@ func TestReviewTitlesWeb(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("review tab = %d", code)
 	}
-	for _, want := range []string{`name="review_title"`, `maxlength="200"`, "highlighted review widget"} {
+	for _, want := range []string{
+		`name="review_title"`, `maxlength="200"`, "highlighted review widget",
+		`>A full review body</textarea>`, `>Title</label>`, `>Body</label>`, ` Spoilers</label>`,
+		`grid grid-cols-2 items-start gap-4 max-[640px]:grid-cols-1`, `name="spoiler"`, `name="draft"`, "Save as draft", "View review",
+	} {
 		if !strings.Contains(form, want) {
 			t.Errorf("review tab missing %q", want)
 		}
+	}
+	for _, unwanted := range []string{"Review title", "(optional)", "(Markdown)", "Contains spoilers", `class="log-inline-options `} {
+		if strings.Contains(form, unwanted) {
+			t.Errorf("review tab still renders %q", unwanted)
+		}
+	}
+	spoilersAt := strings.Index(form, " Spoilers</label>")
+	draftAt := strings.Index(form, "Save as draft")
+	viewAt := strings.Index(form, "View review")
+	bodyAt := strings.Index(form, `for="review"`)
+	if spoilersAt < 0 || draftAt < 0 || viewAt < 0 || bodyAt < 0 || !(spoilersAt < draftAt && draftAt < viewAt && viewAt < bodyAt) {
+		t.Errorf("Save as draft and View review are not beside Spoilers: spoilers=%d draft=%d view=%d body=%d", spoilersAt, draftAt, viewAt, bodyAt)
 	}
 	reviewPath := "/users/titlealice/reviews/" + itoa(log.ID)
 	for _, path := range []string{
@@ -875,7 +891,7 @@ func TestCSVExport(t *testing.T) {
 	review := `He said "hi", then left`
 	st.CreateLog(ctx, store.LogInput{UserID: alice.ID, GameID: game.ID, Review: review, Status: "played", Rating: 8})
 	st.CreateList(ctx, store.ListInput{UserID: alice.ID, Title: "CSV List", Privacy: "public"})
-	st.SaveLibraryEntry(ctx, alice.ID, game.ID, nil, "owned", "Steam", "Deluxe")
+	st.SaveLibraryEntry(ctx, alice.ID, game.ID, nil, "owned", "physical", "Steam", "Deluxe")
 	client, _ := authedClient(t, ts, st, alice)
 
 	resp, err := client.Get(ts.URL + "/settings/export?format=csv")
@@ -899,8 +915,8 @@ func TestCSVExport(t *testing.T) {
 	if rows[0][0] != "kind" || rows[1][0] != "log" || rows[2][0] != "list" || rows[3][0] != "library" {
 		t.Fatalf("unexpected csv kinds: %v", rows)
 	}
-	if rows[1][12] != review {
-		t.Fatalf("review escaping round-trip = %q", rows[1][12])
+	if rows[1][13] != review {
+		t.Fatalf("review escaping round-trip = %q", rows[1][13])
 	}
 }
 

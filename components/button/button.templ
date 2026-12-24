@@ -10,6 +10,7 @@ const (
 	VariantDefault     Variant = "default"
 	VariantDestructive Variant = "destructive"
 	VariantOutline     Variant = "outline"
+	VariantControl     Variant = "control"
 	VariantSecondary   Variant = "secondary"
 	VariantGhost       Variant = "ghost"
 	VariantLink        Variant = "link"
@@ -47,7 +48,14 @@ type Props struct {
 
 // 1:1 base/ui/button.tsx: structure lives here, the look comes from the
 // active style-*.css via the classes.
-const baseClasses = "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-[6px] border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+// ControlHoverClasses is the shared hover treatment for neutral bordered
+// controls (buttons, pickers, filter triggers): the border highlights primary,
+// the text brightens to foreground, and expanded/open triggers reuse the same
+// border highlight. Background stays as-is so selected/pressed tinting remains
+// visually distinct from hover.
+const ControlHoverClasses = "hover:border-primary hover:text-foreground aria-expanded:border-primary aria-expanded:text-foreground data-open:border-primary data-[state=open]:border-primary"
+
+const baseClasses = "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-[6px] border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap no-underline transition-all outline-none select-none hover:no-underline disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0"
 
 templ Button(props ...Props) {
 	{{ var p Props }}
@@ -126,13 +134,15 @@ func (b Props) variantClasses() string {
 	case VariantDestructive:
 		return "bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30"
 	case VariantOutline:
-		return "border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground"
+		return "border-border bg-background text-card-foreground " + ControlHoverClasses + " dark:bg-input/30 dark:border-input"
+	case VariantControl:
+		return ControlHoverClasses
 	case VariantSecondary:
 		return "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground"
 	case VariantGhost:
 		return "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground"
 	case VariantLink:
-		return "text-primary underline-offset-4 hover:underline"
+		return "text-primary"
 	default:
 		return "bg-primary text-primary-foreground hover:bg-primary/80"
 	}

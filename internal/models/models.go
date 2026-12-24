@@ -193,6 +193,7 @@ type Log struct {
 	PlayedOnID    *int64
 	PlayedOnName  string
 	Ownership     string
+	Medium        string
 	Storefront    string
 	EditionGameID *int64
 	EditionName   string
@@ -237,6 +238,7 @@ type LibraryEntry struct {
 	PlatformID *int64
 	Platform   string
 	Ownership  string
+	Medium     string
 	Storefront string
 	Edition    string
 	CreatedAt  time.Time

@@ -55,6 +55,7 @@ type profileData struct {
 	GamePlayed            string
 	GameRating            string
 	GameOwnership         string
+	GameMedium            string
 	GameReleasedPlatform  string
 	GamePlayedPlatform    string
 	GameLoggedPlatform    string
@@ -62,6 +63,7 @@ type profileData struct {
 	GameReleaseYear       string
 	GameReleaseStatus     string
 	GameCategories        []string
+	GameTags              []string
 	GameMastered          string
 	GameCustomCover       string
 	GameReleasedPlatforms []string
@@ -70,6 +72,7 @@ type profileData struct {
 	GamePlayedYears       []int
 	GameReleaseYears      []int
 	GameCategoryOptions   []string
+	GameTagOptions        []string
 	GameFiltered          int
 	GameToggleGamesHref   string
 	GameToggleLibraryHref string
@@ -94,10 +97,12 @@ type overviewWidget struct {
 }
 
 type calendarDay struct {
-	Day     int
-	Date    string
-	InMonth bool
-	Played  bool
+	Day      int
+	Date     string
+	InMonth  bool
+	Played   bool
+	Started  bool
+	Finished bool
 }
 
 type journalCalendar struct {
@@ -110,6 +115,12 @@ type journalCalendar struct {
 // buildJournalCalendar lays out one month (Monday first) and marks the days a
 // session was logged on.
 func buildJournalCalendar(days []store.PlayDay, at time.Time) *journalCalendar {
+	return buildJournalCalendarWithDates(days, at, "", "")
+}
+
+// buildJournalCalendarWithDates also marks a playthrough's started and
+// finished dates.
+func buildJournalCalendarWithDates(days []store.PlayDay, at time.Time, started, finished string) *journalCalendar {
 	played := make(map[string]bool, len(days))
 	for _, d := range days {
 		played[d.Day] = true
@@ -126,11 +137,14 @@ func buildJournalCalendar(days []store.PlayDay, at time.Time) *journalCalendar {
 		row := make([]calendarDay, 0, 7)
 		for d := 0; d < 7; d++ {
 			day := start.AddDate(0, 0, w*7+d)
+			date := day.Format("2006-01-02")
 			row = append(row, calendarDay{
-				Day:     day.Day(),
-				Date:    day.Format("2006-01-02"),
-				InMonth: day.Month() == first.Month(),
-				Played:  played[day.Format("2006-01-02")],
+				Day:      day.Day(),
+				Date:     date,
+				InMonth:  day.Month() == first.Month(),
+				Played:   played[date],
+				Started:  started != "" && date == started,
+				Finished: finished != "" && date == finished,
 			})
 		}
 		cal.Weeks = append(cal.Weeks, row)
@@ -282,6 +296,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			data.GamePlayedYears = opts.PlayedYears
 			data.GameReleaseYears = opts.ReleaseYears
 			data.GameCategoryOptions = opts.Categories
+			data.GameTagOptions = opts.Tags
 			data.GameSort = gameSortKey(q.Get("sort"))
 			data.GameDir = gameSortDir(data.GameSort, q.Get("dir"))
 			data.GameSortAsc = data.GameDir == "asc"
@@ -290,6 +305,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			data.GamePlayed = filters.PlayedStatus
 			data.GameRating = filters.Rating
 			data.GameOwnership = filters.Ownership
+			data.GameMedium = filters.Medium
 			data.GameReleasedPlatform = filters.ReleasedPlatform
 			data.GamePlayedPlatform = filters.PlayedPlatform
 			data.GameLoggedPlatform = filters.LoggedPlatform
@@ -297,6 +313,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			data.GameReleaseYear = filters.ReleaseYear
 			data.GameReleaseStatus = filters.ReleaseStatus
 			data.GameCategories = filters.Categories
+			data.GameTags = filters.Tags
 			data.GameMastered = filters.Mastered
 			data.GameCustomCover = filters.CustomCover
 			if isMe && data.GameView == "library" {
@@ -314,6 +331,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			setBase("played", filters.PlayedStatus)
 			setBase("rating", filters.Rating)
 			setBase("ownership", filters.Ownership)
+			setBase("medium", filters.Medium)
 			setBase("released_platform", filters.ReleasedPlatform)
 			setBase("played_platform", filters.PlayedPlatform)
 			setBase("logged_platform", filters.LoggedPlatform)
@@ -324,6 +342,9 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			setBase("custom_cover", filters.CustomCover)
 			for _, c := range filters.Categories {
 				base.Add("category", c)
+			}
+			for _, t := range filters.Tags {
+				base.Add("tag", t)
 			}
 			if data.GameView == "library" {
 				base.Set("view", "library")
@@ -370,7 +391,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			data.GameToggleGamesHref = canonicalHref(func(v url.Values) { v.Del("view") })
 			data.GameToggleLibraryHref = canonicalHref(func(v url.Values) { v.Set("view", "library") })
 			data.GameResetHref = canonicalHref(func(v url.Values) {
-				for _, key := range []string{"status", "played", "rating", "ownership", "released_platform", "played_platform", "logged_platform", "year", "release_year", "release_status", "mastered", "custom_cover", "category"} {
+				for _, key := range []string{"status", "played", "rating", "ownership", "released_platform", "played_platform", "logged_platform", "year", "release_year", "release_status", "mastered", "custom_cover", "category", "tag"} {
 					v.Del(key)
 				}
 			})
@@ -439,6 +460,7 @@ type profileGameFilters struct {
 	PlayedStatus     string
 	Rating           string
 	Ownership        string
+	Medium           string
 	ReleasedPlatform string
 	PlayedPlatform   string
 	LoggedPlatform   string
@@ -448,6 +470,7 @@ type profileGameFilters struct {
 	Mastered         string
 	CustomCover      string
 	Categories       []string
+	Tags             []string
 }
 
 type profileGameOptions struct {
@@ -457,6 +480,7 @@ type profileGameOptions struct {
 	PlayedYears       []int
 	ReleaseYears      []int
 	Categories        []string
+	Tags              []string
 }
 
 func lastQueryValue(q url.Values, key string) string {
@@ -484,6 +508,7 @@ func parseProfileGameFilters(q url.Values) profileGameFilters {
 		Shelf:            lastQueryValue(q, "status"),
 		PlayedStatus:     lastQueryValue(q, "played"),
 		Ownership:        lastQueryValue(q, "ownership"),
+		Medium:           lastQueryValue(q, "medium"),
 		ReleasedPlatform: lastQueryValue(q, "released_platform"),
 		PlayedPlatform:   lastQueryValue(q, "played_platform"),
 		LoggedPlatform:   lastQueryValue(q, "logged_platform"),
@@ -518,6 +543,16 @@ func parseProfileGameFilters(q url.Values) profileGameFilters {
 		}
 	}
 	sort.Strings(f.Categories)
+	seenTags := map[string]bool{}
+	for _, raw := range q["tag"] {
+		t := strings.TrimSpace(raw)
+		if t == "" || seenTags[t] {
+			continue
+		}
+		seenTags[t] = true
+		f.Tags = append(f.Tags, t)
+	}
+	sort.Strings(f.Tags)
 	return f
 }
 
@@ -549,6 +584,7 @@ func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sor
 	seenPlayedYear := map[int]bool{}
 	seenReleaseYear := map[int]bool{}
 	seenCategory := map[string]bool{}
+	seenTag := map[string]bool{}
 	addPlatforms := func(dst *[]string, seen map[string]bool, names []string) {
 		for _, name := range names {
 			if name != "" && !seen[name] {
@@ -573,6 +609,12 @@ func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sor
 			seenCategory[row.Game.Category] = true
 			opts.Categories = append(opts.Categories, row.Game.Category)
 		}
+		for _, t := range row.Tags {
+			if t != "" && !seenTag[t] {
+				seenTag[t] = true
+				opts.Tags = append(opts.Tags, t)
+			}
+		}
 	}
 	sort.Strings(opts.ReleasedPlatforms)
 	sort.Strings(opts.PlayedPlatforms)
@@ -582,6 +624,7 @@ func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sor
 	sort.Slice(opts.Categories, func(i, j int) bool {
 		return categoryLabel(opts.Categories[i]) < categoryLabel(opts.Categories[j])
 	})
+	sort.Strings(opts.Tags)
 
 	rating, _ := strconv.Atoi(f.Rating)
 	playedYear, _ := strconv.Atoi(f.PlayedYear)
@@ -614,6 +657,9 @@ func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sor
 		if f.Ownership != "" && row.Ownership != f.Ownership {
 			continue
 		}
+		if f.Medium != "" && row.Medium != f.Medium {
+			continue
+		}
 		if f.ReleasedPlatform != "" && !containsStr(row.ReleasedPlatforms, f.ReleasedPlatform) {
 			continue
 		}
@@ -633,6 +679,16 @@ func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sor
 			continue
 		}
 		if len(f.Categories) > 0 && (row.Game == nil || !containsStr(f.Categories, row.Game.Category)) {
+			continue
+		}
+		tagMatch := true
+		for _, t := range f.Tags {
+			if !containsStr(row.Tags, t) {
+				tagMatch = false
+				break
+			}
+		}
+		if !tagMatch {
 			continue
 		}
 		switch f.Mastered {
@@ -736,18 +792,26 @@ func libraryOwnershipLabel(v string) string {
 	switch v {
 	case "owned":
 		return "Owned"
-	case "digital":
-		return "Digital"
-	case "physical":
-		return "Physical"
 	case "rented":
 		return "Rented"
 	case "borrowed":
 		return "Borrowed"
 	case "subscription":
 		return "Subscription"
-	case "emulated":
-		return "Emulated"
+	case "watched":
+		return "Watched"
+	}
+	return v
+}
+
+func libraryMediumLabel(v string) string {
+	switch v {
+	case "physical":
+		return "Physical"
+	case "digital":
+		return "Digital"
+	case "lost_sold":
+		return "Lost/Sold"
 	}
 	return v
 }
@@ -969,7 +1033,6 @@ type reviewData struct {
 	Likes       int
 	IsOwner     bool
 	Related     []models.Game
-	MoreBy      []*models.Log
 	CanReply    bool
 	SubjectType string
 	SubjectID   int64
@@ -1006,7 +1069,6 @@ func (s *Server) reviewPage(w http.ResponseWriter, r *http.Request) {
 		CanReply:    viewer != nil,
 		SubjectType: "log",
 		SubjectID:   id,
-		MoreBy:      reviewsByUser(s.st, r, l.UserID, 3),
 	}
 	if viewer != nil {
 		data.Liked = s.st.HasLikedLog(r.Context(), id, viewer.ID)
@@ -1015,11 +1077,6 @@ func (s *Server) reviewPage(w http.ResponseWriter, r *http.Request) {
 		data.Related, _ = s.st.RelatedGames(r.Context(), l.GameID, 6)
 	}
 	s.render(w, r, "review", data)
-}
-
-func reviewsByUser(st *store.Store, r *http.Request, userID int64, n int) []*models.Log {
-	logs, _, _ := st.UserLogs(r.Context(), userID, true, n, 0)
-	return logs
 }
 
 // reviewPath is the canonical permalink for a log's review. Reviews belong to

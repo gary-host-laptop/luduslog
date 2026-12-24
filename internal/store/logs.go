@@ -10,7 +10,7 @@ import (
 )
 
 const logCols = `l.id,l.user_id,l.game_id,l.name,l.review_title,l.rating,l.review,l.spoiler,l.status,l.replay,l.mastered,
-l.difficulty,l.platform_id,l.played_on_id,l.ownership,l.storefront,l.edition_game_id,COALESCE(l.started_at,''),
+l.difficulty,l.platform_id,l.played_on_id,l.ownership,l.medium,l.storefront,l.edition_game_id,COALESCE(l.started_at,''),
 COALESCE(l.finished_at,''),l.time_to_finish,l.time_to_extras,l.time_to_master,l.playtime,l.sync_sessions,l.primary_rating,
 l.language,l.draft,l.auto_created,l.created_at,l.updated_at`
 
@@ -20,7 +20,7 @@ func scanLog(row scanner) (*models.Log, error) {
 	var platform, playedOn, edition sql.NullInt64
 	var created, updated string
 	err := row.Scan(&l.ID, &l.UserID, &l.GameID, &l.Name, &l.ReviewTitle, &l.Rating, &l.Review, &spoiler, &l.Status, &replay,
-		&mastered, &l.Difficulty, &platform, &playedOn, &l.Ownership, &l.Storefront, &edition, &l.StartedAt,
+		&mastered, &l.Difficulty, &platform, &playedOn, &l.Ownership, &l.Medium, &l.Storefront, &edition, &l.StartedAt,
 		&l.FinishedAt, &l.TimeToFinish, &l.TimeToExtras, &l.TimeToMaster, &l.Playtime, &sync, &primary, &l.Language, &draft,
 		&autoCreated, &created, &updated)
 	if err != nil {
@@ -110,6 +110,7 @@ type LogInput struct {
 	PlatformID    *int64
 	PlayedOnID    *int64
 	Ownership     string
+	Medium        string
 	Storefront    string
 	EditionGameID *int64
 	StartedAt     string
@@ -202,11 +203,11 @@ func (s *Store) CreateLog(ctx context.Context, in LogInput) (*models.Log, error)
 	now := Now()
 	rating, primary := logRatingInput(in)
 	res, err := s.DB.ExecContext(ctx, `INSERT INTO logs(user_id,game_id,name,review_title,rating,review,spoiler,status,replay,mastered,
-		difficulty,platform_id,played_on_id,ownership,storefront,edition_game_id,started_at,finished_at,time_to_finish,
+		difficulty,platform_id,played_on_id,ownership,medium,storefront,edition_game_id,started_at,finished_at,time_to_finish,
 		time_to_extras,time_to_master,playtime,sync_sessions,primary_rating,language,draft,auto_created,created_at,updated_at)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		in.UserID, in.GameID, in.Name, in.ReviewTitle, rating, in.Review, b2i(in.Spoiler), NormalizePlayedStatus(in.statusOr()), b2i(in.Replay),
-		b2i(in.Mastered), in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Storefront, in.EditionGameID,
+		b2i(in.Mastered), in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Medium, in.Storefront, in.EditionGameID,
 		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToExtras, in.TimeToMaster, in.Playtime,
 		b2i(in.SyncSessions), b2i(primary), in.Language, b2i(in.Draft), b2i(in.AutoCreated), now, now)
 	if err != nil {
@@ -225,13 +226,26 @@ func (s *Store) CreateLog(ctx context.Context, in LogInput) (*models.Log, error)
 	return s.LogByID(ctx, id)
 }
 
+// UpdateLogDates updates only the playthrough's started/finished dates.
+func (s *Store) UpdateLogDates(ctx context.Context, id, userID int64, startedAt, finishedAt string) error {
+	res, err := s.DB.ExecContext(ctx, `UPDATE logs SET started_at=?, finished_at=?, updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL`,
+		nullStr(startedAt), nullStr(finishedAt), Now(), id, userID)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 func (s *Store) UpdateLog(ctx context.Context, id int64, in LogInput) (*models.Log, error) {
 	rating, primary := logRatingInput(in)
 	_, err := s.DB.ExecContext(ctx, `UPDATE logs SET name=?,review_title=?,rating=?,review=?,spoiler=?,status=?,replay=?,mastered=?,
-		difficulty=?,platform_id=?,played_on_id=?,ownership=?,storefront=?,edition_game_id=?,started_at=?,finished_at=?,
+		difficulty=?,platform_id=?,played_on_id=?,ownership=?,medium=?,storefront=?,edition_game_id=?,started_at=?,finished_at=?,
 		time_to_finish=?,time_to_extras=?,time_to_master=?,playtime=?,sync_sessions=?,primary_rating=?,language=?,draft=?,updated_at=? WHERE id=? AND user_id=?`,
 		in.Name, in.ReviewTitle, rating, in.Review, b2i(in.Spoiler), NormalizePlayedStatus(in.statusOr()), b2i(in.Replay), b2i(in.Mastered),
-		in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Storefront, in.EditionGameID,
+		in.Difficulty, in.PlatformID, in.PlayedOnID, in.Ownership, in.Medium, in.Storefront, in.EditionGameID,
 		nullStr(in.StartedAt), nullStr(in.FinishedAt), in.TimeToFinish, in.TimeToExtras, in.TimeToMaster, in.Playtime,
 		b2i(in.SyncSessions), b2i(primary), in.Language, b2i(in.Draft), Now(), id, in.UserID)
 	if err != nil {
@@ -1574,7 +1588,7 @@ func (s *Store) PlayDays(ctx context.Context, userID, gameID int64) ([]string, e
 // ---- library ----
 
 func (s *Store) LibraryFor(ctx context.Context, userID int64) ([]models.LibraryEntry, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT id,user_id,game_id,platform_id,ownership,storefront,edition,created_at
+	rows, err := s.DB.QueryContext(ctx, `SELECT id,user_id,game_id,platform_id,ownership,medium,storefront,edition,created_at
 		FROM library_entries WHERE user_id=? ORDER BY created_at DESC`, userID)
 	if err != nil {
 		return nil, err
@@ -1584,7 +1598,7 @@ func (s *Store) LibraryFor(ctx context.Context, userID int64) ([]models.LibraryE
 		var e models.LibraryEntry
 		var platform sql.NullInt64
 		var created string
-		rows.Scan(&e.ID, &e.UserID, &e.GameID, &platform, &e.Ownership, &e.Storefront, &e.Edition, &created)
+		rows.Scan(&e.ID, &e.UserID, &e.GameID, &platform, &e.Ownership, &e.Medium, &e.Storefront, &e.Edition, &created)
 		if platform.Valid {
 			e.PlatformID = &platform.Int64
 		}
@@ -1614,9 +1628,9 @@ func (s *Store) LibraryEntry(ctx context.Context, userID, gameID int64) (*models
 	var e models.LibraryEntry
 	var platform sql.NullInt64
 	var created string
-	err := s.DB.QueryRowContext(ctx, `SELECT id,user_id,game_id,platform_id,ownership,storefront,edition,created_at
+	err := s.DB.QueryRowContext(ctx, `SELECT id,user_id,game_id,platform_id,ownership,medium,storefront,edition,created_at
 		FROM library_entries WHERE user_id=? AND game_id=?`, userID, gameID).
-		Scan(&e.ID, &e.UserID, &e.GameID, &platform, &e.Ownership, &e.Storefront, &e.Edition, &created)
+		Scan(&e.ID, &e.UserID, &e.GameID, &platform, &e.Ownership, &e.Medium, &e.Storefront, &e.Edition, &created)
 	if err == sql.ErrNoRows {
 		return nil, ErrNotFound
 	}
@@ -1630,14 +1644,14 @@ func (s *Store) LibraryEntry(ctx context.Context, userID, gameID int64) (*models
 	return &e, nil
 }
 
-func (s *Store) SaveLibraryEntry(ctx context.Context, userID, gameID int64, platformID *int64, ownership, storefront, edition string) error {
-	_, err := s.DB.ExecContext(ctx, `INSERT INTO library_entries(user_id,game_id,platform_id,ownership,storefront,edition,created_at)
-		VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING`, userID, gameID, platformID, ownership, storefront, edition, Now())
+func (s *Store) SaveLibraryEntry(ctx context.Context, userID, gameID int64, platformID *int64, ownership, medium, storefront, edition string) error {
+	_, err := s.DB.ExecContext(ctx, `INSERT INTO library_entries(user_id,game_id,platform_id,ownership,medium,storefront,edition,created_at)
+		VALUES(?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING`, userID, gameID, platformID, ownership, medium, storefront, edition, Now())
 	if err != nil {
 		return err
 	}
-	_, err = s.DB.ExecContext(ctx, `UPDATE library_entries SET platform_id=?,ownership=?,storefront=?,edition=? WHERE user_id=? AND game_id=?`,
-		platformID, ownership, storefront, edition, userID, gameID)
+	_, err = s.DB.ExecContext(ctx, `UPDATE library_entries SET platform_id=?,ownership=?,medium=?,storefront=?,edition=? WHERE user_id=? AND game_id=?`,
+		platformID, ownership, medium, storefront, edition, userID, gameID)
 	return err
 }
 
@@ -1664,6 +1678,7 @@ type UserGameRow struct {
 	LastLogID         int64
 	PlayedStatus      string
 	Ownership         string
+	Medium            string
 	Platform          string
 	PlatformID        int64
 	Storefront        string
@@ -1673,6 +1688,7 @@ type UserGameRow struct {
 	ReleasedPlatforms []string
 	PlayedPlatforms   []string
 	LoggedPlatforms   []string
+	Tags              []string
 	CustomCover       bool
 	UpdatedAt         time.Time
 }
@@ -1693,6 +1709,7 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 		COALESCE((SELECT l.id FROM logs l WHERE l.user_id=x.user_id AND l.game_id=x.game_id AND l.deleted_at IS NULL ORDER BY l.updated_at DESC LIMIT 1),0),
 		COALESCE((SELECT l.status FROM logs l WHERE l.user_id=x.user_id AND l.game_id=x.game_id AND l.deleted_at IS NULL ORDER BY l.updated_at DESC LIMIT 1),''),
 		COALESCE((SELECT le.ownership FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
+		COALESCE((SELECT le.medium FROM library_entries le WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
 		COALESCE((SELECT p.name FROM library_entries le JOIN platforms p ON p.id=le.platform_id
 			WHERE le.user_id=x.user_id AND le.game_id=x.game_id LIMIT 1),''),
 		COALESCE((SELECT MAX(CAST(substr(COALESCE(l.started_at,l.finished_at,st.played_at),1,4) AS INTEGER))
@@ -1715,11 +1732,11 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 	for rows.Next() {
 		var row UserGameRow
 		var mastered, review, inLibrary, customCover int
-		var updated, playedStatus, ownership, platform, storefront, edition string
+		var updated, playedStatus, ownership, medium, platform, storefront, edition string
 		var platformID int64
 		g, err := scanGameWith(rows, &row.Shelf, &row.Played, &updated,
 			&row.Rating, &row.Playtime, &mastered, &review, &row.Drafts, &row.Logs, &row.LastLogID,
-			&playedStatus, &ownership, &platform, &row.PlayedYear,
+			&playedStatus, &ownership, &medium, &platform, &row.PlayedYear,
 			&storefront, &edition, &platformID, &inLibrary, &customCover)
 		if err != nil {
 			rows.Close()
@@ -1737,6 +1754,7 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 			row.PlayedStatus = NormalizePlayedStatus(playedStatus)
 		}
 		row.Ownership = ownership
+		row.Medium = medium
 		row.Platform = platform
 		row.PlatformID = platformID
 		row.Storefront = storefront
@@ -1781,11 +1799,21 @@ func (s *Store) UserGameRows(ctx context.Context, userID int64) ([]UserGameRow, 
 	if err != nil {
 		return nil, err
 	}
+	tags, err := s.userGamePlatformMap(ctx, `SELECT gt.game_id, gt.tag
+		FROM game_tags gt
+		WHERE gt.game_id IN (SELECT game_id FROM statuses WHERE user_id=?
+			UNION SELECT game_id FROM library_entries WHERE user_id=?
+			UNION SELECT game_id FROM logs WHERE user_id=? AND deleted_at IS NULL)
+		ORDER BY gt.tag`, userID)
+	if err != nil {
+		return nil, err
+	}
 	for i := range out {
 		id := out[i].Game.ID
 		out[i].ReleasedPlatforms = released[id]
 		out[i].PlayedPlatforms = played[id]
 		out[i].LoggedPlatforms = logged[id]
+		out[i].Tags = tags[id]
 	}
 	return out, nil
 }

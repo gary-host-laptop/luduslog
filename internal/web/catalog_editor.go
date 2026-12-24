@@ -201,10 +201,13 @@ func parseGameInput(r *http.Request) catalog.GameInput {
 }
 
 func formLines(r *http.Request, name string) []string {
+	_ = r.ParseForm()
 	var out []string
-	for _, line := range strings.Split(r.FormValue(name), "\n") {
-		if v := strings.TrimSpace(line); v != "" {
-			out = append(out, v)
+	for _, raw := range r.Form[name] {
+		for _, line := range strings.Split(raw, "\n") {
+			if v := strings.TrimSpace(line); v != "" {
+				out = append(out, v)
+			}
 		}
 	}
 	return out

@@ -96,6 +96,34 @@ func (s *Server) settingsProfile(w http.ResponseWriter, r *http.Request) {
 		s.redirect(w, r, "/settings")
 		return
 	}
+	hasHighlights := formFieldPresent(r, "overview_widget_1", "overview_widget_2", "widget_1_review_id", "widget_2_review_id", "widget_1_list_id", "widget_2_list_id")
+	badgeValues, hasBadge := r.PostForm["badge"]
+	badgeKey := ""
+	if hasBadge && len(badgeValues) > 0 {
+		badgeKey = strings.TrimSpace(badgeValues[0])
+	}
+	var highlightSel overviewWidgetSelection
+	if hasHighlights {
+		var msg string
+		highlightSel, msg = s.parseOverviewWidgets(r, u)
+		if msg != "" {
+			s.flash(w, r, "error", msg)
+			s.redirect(w, r, "/settings#overview-widgets")
+			return
+		}
+	}
+	if hasBadge {
+		allowed, err := s.featuredBadgeAllowed(r.Context(), u.ID, badgeKey)
+		if err != nil {
+			s.serverError(w, r, err)
+			return
+		}
+		if !allowed {
+			s.flash(w, r, "error", "Choose one of your earned trophies.")
+			s.redirect(w, r, "/settings#trophy")
+			return
+		}
+	}
 	avatar, err := s.readImageUpload(r, "avatar_upload", "avatar")
 	if err != nil {
 		s.flash(w, r, "error", err.Error())
@@ -182,69 +210,139 @@ func (s *Server) settingsProfile(w http.ResponseWriter, r *http.Request) {
 	if oldHeader != newHeader {
 		s.deleteUpload(oldHeader, "header", u.ID)
 	}
+	if hasHighlights {
+		if err := s.st.SetOverviewWidgets(r.Context(), u.ID, highlightSel.w1, highlightSel.w2, highlightSel.reviewID, highlightSel.listID); err != nil {
+			s.serverError(w, r, err)
+			return
+		}
+	}
+	if hasBadge {
+		if err := s.st.SetFeaturedBadge(r.Context(), u.ID, badgeKey); err != nil {
+			s.serverError(w, r, err)
+			return
+		}
+	}
 	s.flash(w, r, "success", "Profile updated.")
 	s.redirect(w, r, "/settings")
 }
 
-func (s *Server) settingsOverviewWidgets(w http.ResponseWriter, r *http.Request) {
-	u := currentUser(r)
-	w1 := strings.ToLower(strings.TrimSpace(r.FormValue("overview_widget_1")))
-	w2 := strings.ToLower(strings.TrimSpace(r.FormValue("overview_widget_2")))
-	allowed := map[string]bool{"": true, "favourites": true, "review": true, "list": true}
-	if !allowed[w1] || !allowed[w2] {
-		s.flash(w, r, "error", "Choose a valid Overview widget for each slot.")
-		s.redirect(w, r, "/settings#overview-widgets")
-		return
+func formFieldPresent(r *http.Request, names ...string) bool {
+	for _, name := range names {
+		if _, ok := r.PostForm[name]; ok {
+			return true
+		}
 	}
-	if w1 != "" && w1 == w2 {
-		s.flash(w, r, "error", "Choose two different Overview widgets.")
-		s.redirect(w, r, "/settings#overview-widgets")
-		return
+	return false
+}
+
+func widgetContentValue(r *http.Request, w1, w2, kind, slot1Field, slot2Field, legacyField string) string {
+	find := func(name string) (string, bool) {
+		values, ok := r.PostForm[name]
+		if !ok {
+			return "", false
+		}
+		if len(values) == 0 {
+			return "", true
+		}
+		return strings.TrimSpace(values[0]), true
+	}
+	if w1 == kind {
+		if value, ok := find(slot1Field); ok {
+			return value
+		}
+	}
+	if w2 == kind {
+		if value, ok := find(slot2Field); ok {
+			return value
+		}
+	}
+	if value, ok := find(legacyField); ok {
+		return value
+	}
+	if value, _ := find(slot1Field); value != "" {
+		return value
+	}
+	value, _ := find(slot2Field)
+	return value
+}
+
+type overviewWidgetSelection struct {
+	w1, w2           string
+	reviewID, listID *int64
+}
+
+func (s *Server) parseOverviewWidgets(r *http.Request, user *models.User) (overviewWidgetSelection, string) {
+	_ = r.ParseForm()
+	sel := overviewWidgetSelection{
+		w1: strings.ToLower(strings.TrimSpace(r.FormValue("overview_widget_1"))),
+		w2: strings.ToLower(strings.TrimSpace(r.FormValue("overview_widget_2"))),
+	}
+	allowed := map[string]bool{"": true, "favourites": true, "review": true, "list": true}
+	if !allowed[sel.w1] || !allowed[sel.w2] {
+		return sel, "Choose a valid Overview widget for each slot."
+	}
+	if sel.w1 != "" && sel.w1 == sel.w2 {
+		return sel, "Choose two different Overview widgets."
 	}
 
-	var reviewID, listID *int64
-	reviewRaw := strings.TrimSpace(r.FormValue("featured_review_id"))
+	reviewRaw := widgetContentValue(r, sel.w1, sel.w2, "review", "widget_1_review_id", "widget_2_review_id", "featured_review_id")
 	if reviewRaw != "" {
 		id, err := strconv.ParseInt(reviewRaw, 10, 64)
 		if err != nil || id <= 0 {
-			s.flash(w, r, "error", "Choose one of your published reviews.")
-			s.redirect(w, r, "/settings#overview-widgets")
-			return
+			return sel, "Choose one of your published reviews."
 		}
 		review, err := s.st.LogByID(r.Context(), id)
-		if err != nil || review.UserID != u.ID || review.Review == "" || review.Draft {
-			s.flash(w, r, "error", "Choose one of your published reviews.")
-			s.redirect(w, r, "/settings#overview-widgets")
-			return
+		if err != nil || review.UserID != user.ID || review.Review == "" || review.Draft {
+			return sel, "Choose one of your published reviews."
 		}
-		reviewID = &id
-	} else if w1 == "review" || w2 == "review" {
-		s.flash(w, r, "error", "Choose a published review to feature.")
-		s.redirect(w, r, "/settings#overview-widgets")
-		return
+		sel.reviewID = &id
+	} else if sel.w1 == "review" || sel.w2 == "review" {
+		return sel, "Choose a published review to feature."
 	}
 
-	listRaw := strings.TrimSpace(r.FormValue("featured_list_id"))
+	listRaw := widgetContentValue(r, sel.w1, sel.w2, "list", "widget_1_list_id", "widget_2_list_id", "featured_list_id")
 	if listRaw != "" {
 		id, err := strconv.ParseInt(listRaw, 10, 64)
 		if err != nil || id <= 0 {
-			s.flash(w, r, "error", "Choose one of your visible lists.")
-			s.redirect(w, r, "/settings#overview-widgets")
-			return
+			return sel, "Choose one of your visible lists."
 		}
 		list, err := s.st.ListByID(r.Context(), id, false)
-		if err != nil || list.UserID != u.ID {
-			s.flash(w, r, "error", "Choose one of your visible lists.")
-			s.redirect(w, r, "/settings#overview-widgets")
-			return
+		if err != nil || list.UserID != user.ID {
+			return sel, "Choose one of your visible lists."
 		}
-		listID = &id
-	} else if w1 == "list" || w2 == "list" {
-		s.flash(w, r, "error", "Choose a list to feature.")
+		sel.listID = &id
+	} else if sel.w1 == "list" || sel.w2 == "list" {
+		return sel, "Choose a list to feature."
+	}
+	return sel, ""
+}
+
+func (s *Server) featuredBadgeAllowed(ctx context.Context, userID int64, key string) (bool, error) {
+	if key == "" {
+		return true, nil
+	}
+	s.st.CheckBadges(ctx, userID)
+	badges, err := s.st.BadgesFor(ctx, userID)
+	if err != nil {
+		return false, err
+	}
+	for _, b := range badges {
+		if b.Key == key {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (s *Server) settingsOverviewWidgets(w http.ResponseWriter, r *http.Request) {
+	u := currentUser(r)
+	sel, msg := s.parseOverviewWidgets(r, u)
+	if msg != "" {
+		s.flash(w, r, "error", msg)
 		s.redirect(w, r, "/settings#overview-widgets")
 		return
 	}
-	if err := s.st.SetOverviewWidgets(r.Context(), u.ID, w1, w2, reviewID, listID); err != nil {
+	if err := s.st.SetOverviewWidgets(r.Context(), u.ID, sel.w1, sel.w2, sel.reviewID, sel.listID); err != nil {
 		s.serverError(w, r, err)
 		return
 	}
@@ -252,28 +350,57 @@ func (s *Server) settingsOverviewWidgets(w http.ResponseWriter, r *http.Request)
 	s.redirect(w, r, "/settings#overview-widgets")
 }
 
-func (s *Server) settingsTrophy(w http.ResponseWriter, r *http.Request) {
+func (s *Server) settingsHighlights(w http.ResponseWriter, r *http.Request) {
 	u := currentUser(r)
-	key := strings.TrimSpace(r.FormValue("badge"))
-	if key != "" {
-		s.st.CheckBadges(r.Context(), u.ID)
-		badges, err := s.st.BadgesFor(r.Context(), u.ID)
+	sel, msg := s.parseOverviewWidgets(r, u)
+	if msg != "" {
+		s.flash(w, r, "error", msg)
+		s.redirect(w, r, "/settings#overview-widgets")
+		return
+	}
+	badgeValues, hasBadge := r.PostForm["badge"]
+	badgeKey := ""
+	if hasBadge && len(badgeValues) > 0 {
+		badgeKey = strings.TrimSpace(badgeValues[0])
+	}
+	if hasBadge {
+		allowed, err := s.featuredBadgeAllowed(r.Context(), u.ID, badgeKey)
 		if err != nil {
 			s.serverError(w, r, err)
 			return
 		}
-		earned := false
-		for _, b := range badges {
-			if b.Key == key {
-				earned = true
-				break
-			}
-		}
-		if !earned {
+		if !allowed {
 			s.flash(w, r, "error", "Choose one of your earned trophies.")
 			s.redirect(w, r, "/settings#trophy")
 			return
 		}
+	}
+	if err := s.st.SetOverviewWidgets(r.Context(), u.ID, sel.w1, sel.w2, sel.reviewID, sel.listID); err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	if hasBadge {
+		if err := s.st.SetFeaturedBadge(r.Context(), u.ID, badgeKey); err != nil {
+			s.serverError(w, r, err)
+			return
+		}
+	}
+	s.flash(w, r, "success", "Highlights saved.")
+	s.redirect(w, r, "/settings#highlights")
+}
+
+func (s *Server) settingsTrophy(w http.ResponseWriter, r *http.Request) {
+	u := currentUser(r)
+	key := strings.TrimSpace(r.FormValue("badge"))
+	allowed, err := s.featuredBadgeAllowed(r.Context(), u.ID, key)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	if !allowed {
+		s.flash(w, r, "error", "Choose one of your earned trophies.")
+		s.redirect(w, r, "/settings#trophy")
+		return
 	}
 	if err := s.st.SetFeaturedBadge(r.Context(), u.ID, key); err != nil {
 		s.serverError(w, r, err)
@@ -653,7 +780,7 @@ func (s *Server) librarySave(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if gameID > 0 {
-		s.st.SaveLibraryEntry(r.Context(), u.ID, gameID, platform, r.FormValue("ownership"), r.FormValue("storefront"), r.FormValue("edition"))
+		s.st.SaveLibraryEntry(r.Context(), u.ID, gameID, platform, r.FormValue("ownership"), r.FormValue("medium"), r.FormValue("storefront"), r.FormValue("edition"))
 		s.flash(w, r, "success", "Library updated.")
 	}
 	if to := safeReturnTo(r.FormValue("return_to")); to != "" {
@@ -706,6 +833,7 @@ type exportLog struct {
 	Platform      string          `json:"platform"`
 	PlayedOn      string          `json:"played_on"`
 	Ownership     string          `json:"ownership"`
+	Medium        string          `json:"medium"`
 	Storefront    string          `json:"storefront"`
 	Edition       string          `json:"edition"`
 	StartedAt     string          `json:"started_at"`
@@ -735,6 +863,7 @@ type exportLibrary struct {
 	GameSlug   string `json:"game_slug"`
 	Platform   string `json:"platform"`
 	Ownership  string `json:"ownership"`
+	Medium     string `json:"medium"`
 	Storefront string `json:"storefront"`
 	Edition    string `json:"edition"`
 }
@@ -762,7 +891,7 @@ func (s *Server) exportData(w http.ResponseWriter, r *http.Request) {
 		e := exportLog{
 			Game: gameTitle(l.Game), GameSlug: gameSlug(l.Game), Name: l.Name, Rating: l.Rating, Review: l.Review,
 			Spoiler: l.Spoiler, Status: l.Status, Replay: l.Replay, Mastered: l.Mastered, Difficulty: l.Difficulty,
-			Platform: l.PlatformName, PlayedOn: l.PlayedOnName, Ownership: l.Ownership, Storefront: l.Storefront,
+			Platform: l.PlatformName, PlayedOn: l.PlayedOnName, Ownership: l.Ownership, Medium: l.Medium, Storefront: l.Storefront,
 			Edition: l.EditionName, StartedAt: l.StartedAt, FinishedAt: l.FinishedAt, TimeToFinish: l.TimeToFinish,
 			TimeToExtras: l.TimeToExtras, TimeToMaster: l.TimeToMaster, Playtime: l.Playtime, SyncSessions: l.SyncSessions,
 			PrimaryRating: l.PrimaryRating, Language: l.Language, Draft: l.Draft, CreatedAt: l.CreatedAt,
@@ -777,7 +906,7 @@ func (s *Server) exportData(w http.ResponseWriter, r *http.Request) {
 	for _, entry := range library {
 		libs = append(libs, exportLibrary{
 			Game: gameTitle(entry.Game), GameSlug: gameSlug(entry.Game), Platform: entry.Platform,
-			Ownership: entry.Ownership, Storefront: entry.Storefront, Edition: entry.Edition,
+			Ownership: entry.Ownership, Medium: entry.Medium, Storefront: entry.Storefront, Edition: entry.Edition,
 		})
 	}
 	out["logs"] = el
@@ -794,7 +923,7 @@ func (s *Server) exportCSV(w http.ResponseWriter, u *models.User, logs []*models
 	w.Header().Set("Content-Disposition", `attachment; filename="luduslog-`+u.Username+`.csv"`)
 	cw := csv.NewWriter(w)
 	defer cw.Flush()
-	cw.Write([]string{"kind", "game", "list", "rating", "status", "playtime_hours", "started_at", "finished_at", "platform", "ownership", "storefront", "edition", "notes"})
+	cw.Write([]string{"kind", "game", "list", "rating", "status", "playtime_hours", "started_at", "finished_at", "platform", "ownership", "medium", "storefront", "edition", "notes"})
 	for _, l := range logs {
 		game, name := "", ""
 		if l.Game != nil {
@@ -806,18 +935,18 @@ func (s *Server) exportCSV(w http.ResponseWriter, u *models.User, logs []*models
 		cw.Write([]string{
 			"log", name, "", strconv.FormatFloat(l.Rating, 'f', -1, 64), l.Status,
 			strconv.FormatFloat(l.Playtime, 'f', -1, 64), l.StartedAt, l.FinishedAt,
-			l.PlatformName, l.Ownership, l.Storefront, l.EditionName, l.Review,
+			l.PlatformName, l.Ownership, l.Medium, l.Storefront, l.EditionName, l.Review,
 		})
 	}
 	for _, l := range lists {
-		cw.Write([]string{"list", "", l.Title, "", l.Privacy, "", "", "", "", "", "", "", l.Description})
+		cw.Write([]string{"list", "", l.Title, "", l.Privacy, "", "", "", "", "", "", "", "", l.Description})
 	}
 	for _, e := range library {
 		game := ""
 		if e.Game != nil {
 			game = e.Game.Title
 		}
-		cw.Write([]string{"library", game, "", "", "", "", "", "", e.Platform, e.Ownership, e.Storefront, e.Edition, ""})
+		cw.Write([]string{"library", game, "", "", "", "", "", "", e.Platform, e.Ownership, e.Medium, e.Storefront, e.Edition, ""})
 	}
 }
 
@@ -898,7 +1027,7 @@ func (s *Server) importLuduslogExport(r *http.Request, u *models.User, payload l
 			UserID: u.ID, GameID: g.ID, Name: e.Name, Rating: e.Rating, Review: e.Review,
 			Spoiler: e.Spoiler, Status: store.NormalizePlayedStatus(e.Status), Replay: e.Replay,
 			Mastered: e.Mastered, Difficulty: e.Difficulty, PlatformID: s.platformIDByName(ctx, e.Platform),
-			PlayedOnID: s.platformIDByName(ctx, e.PlayedOn), Ownership: e.Ownership, Storefront: e.Storefront,
+			PlayedOnID: s.platformIDByName(ctx, e.PlayedOn), Ownership: e.Ownership, Medium: e.Medium, Storefront: e.Storefront,
 			StartedAt: e.StartedAt, FinishedAt: e.FinishedAt, TimeToFinish: e.TimeToFinish,
 			TimeToExtras: e.TimeToExtras, TimeToMaster: e.TimeToMaster, Playtime: e.Playtime, SyncSessions: e.SyncSessions,
 			Language: e.Language, Draft: e.Draft,
@@ -962,8 +1091,8 @@ func (s *Server) importLuduslogExport(r *http.Request, u *models.User, payload l
 		f.playing = f.playing || in.Status == "playing"
 		f.backlog = f.backlog || in.Status == "backlog"
 		f.wishlist = f.wishlist || in.Status == "wishlist"
-		if in.Ownership != "" {
-			s.st.SaveLibraryEntry(ctx, u.ID, g.ID, in.PlatformID, in.Ownership, in.Storefront, e.Edition)
+		if in.Ownership != "" || in.Medium != "" {
+			s.st.SaveLibraryEntry(ctx, u.ID, g.ID, in.PlatformID, in.Ownership, in.Medium, in.Storefront, e.Edition)
 		}
 	}
 	// Log writes mirror the rating as they go; set the chosen one last so an
@@ -984,7 +1113,7 @@ func (s *Server) importLuduslogExport(r *http.Request, u *models.User, payload l
 			missing++
 			continue
 		}
-		if err := s.st.SaveLibraryEntry(ctx, u.ID, g.ID, s.platformIDByName(ctx, entry.Platform), entry.Ownership, entry.Storefront, entry.Edition); err != nil {
+		if err := s.st.SaveLibraryEntry(ctx, u.ID, g.ID, s.platformIDByName(ctx, entry.Platform), entry.Ownership, entry.Medium, entry.Storefront, entry.Edition); err != nil {
 			return added, updated, sessions, missing, err
 		}
 	}

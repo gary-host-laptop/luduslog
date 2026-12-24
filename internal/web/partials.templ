@@ -34,7 +34,7 @@ type shelfOptionDef struct {
 
 func shelfOptions(current string) []shelfOptionDef {
 	return []shelfOptionDef{
-		{"", "Not on a shelf", "ph-x", current == ""},
+		{"", "Unshelved", "ph-x", current == ""},
 		{"playing", "Playing", "ph-play", current == "playing"},
 		{"played", "Played", "ph-check-circle", current == "played"},
 		{"backlog", "Backlog", "ph-stack", current == "backlog"},
@@ -45,7 +45,7 @@ func shelfOptions(current string) []shelfOptionDef {
 templ shelfMenu(name, current, formID string) {
 	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
 		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
-		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "shelf-menu " + shelfClass(current) + " shelf-trigger flex w-full cursor-pointer items-center gap-[0.4rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.38rem] text-[0.78rem] leading-[1.2] text-card-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-shelf-menu": true})}) {
+		@button.Button(button.Props{Variant: button.VariantControl, Size: button.SizeDefault, Class: "shelf-menu " + shelfClass(current) + " shelf-trigger flex w-full cursor-pointer items-center gap-[0.4rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.38rem] text-[0.78rem] leading-[1.2] text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-shelf-menu": true})}) {
 			<i class={ "ph-light " + shelfIcon(current) + " shelf-icon inline-block w-[1.1rem] flex-none text-center align-[-0.1em] text-[0.95rem] leading-none text-muted-foreground" } aria-hidden="true"></i>
 			<span class="shelf-trigger-label truncate">{ shelfLabel(current) }</span>
 			<i class="ph-light ph-caret-down shelf-caret ml-auto text-[0.8rem] text-muted-foreground transition-transform aria-expanded:rotate-180" aria-hidden="true"></i>
@@ -66,7 +66,7 @@ templ shelfMenu(name, current, formID string) {
 		<noscript>
 			<div class="flex flex-wrap gap-1">
 				for _, o := range shelfOptions(current) {
-					@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "shelf-option flex items-center gap-2 rounded-[6px] border border-border bg-secondary px-[0.55rem] py-[0.45rem] text-[0.8rem] leading-[1.2] text-card-foreground" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On], Attributes: templ.Attributes{"name": name, "value": o.Value, "aria-current": map[bool]string{true: "true", false: "false"}[o.On]}}) { { o.Label } }
+					@button.Button(button.Props{Variant: button.VariantControl, Size: button.SizeDefault, Type: button.TypeSubmit, Class: "shelf-option flex items-center gap-2 rounded-[6px] border border-border bg-secondary px-[0.55rem] py-[0.45rem] text-[0.8rem] leading-[1.2] text-card-foreground" + map[bool]string{true: " on bg-primary/15 font-semibold", false: ""}[o.On], Attributes: templ.Attributes{"name": name, "value": o.Value, "aria-current": map[bool]string{true: "true", false: "false"}[o.On]}}) { { o.Label } }
 				}
 			</div>
 		</noscript>
@@ -105,7 +105,7 @@ func shelfLabel(current string) string {
 	case "wishlist":
 		return "Wishlist"
 	}
-	return "Not on a shelf"
+	return "Unshelved"
 }
 
 templ gameCard(g models.Game) {
@@ -182,7 +182,7 @@ templ reviewPreview(l *models.Log) {
 			if l.Spoiler {
 				@collapsible.Collapsible(collapsible.Props{Class: "spoiler-warning"}) {
 					{{ spoilerTrigger := collapsible.Trigger(ctx) }}
-					@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Class: "cursor-pointer border-0 bg-transparent p-0 text-left text-[0.86rem] font-[650] text-muted-foreground hover:text-card-foreground", Attributes: spoilerTrigger}) {This review contains spoilers}
+					@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Class: "cursor-pointer border-0 bg-transparent p-0 text-left text-[0.86rem] font-[650] text-muted-foreground hover:text-foreground", Attributes: spoilerTrigger}) {This review contains spoilers}
 					@collapsible.Content(collapsible.ContentProps{Class: "mt-[0.4rem]"}) {
 						{ truncate(plainText(l.Review), 500) }
 					}
@@ -510,14 +510,14 @@ templ postInteractions(item models.TimelineItem) {
 		<div data-post-actions class="mt-[0.7rem] flex flex-wrap items-center gap-3 border-t border-border py-[0.3rem] leading-none [margin-inline:calc(-1*var(--timeline-pad,0px))] [padding-inline:var(--timeline-pad,0px)]" data-post={ itoa(p.ID) }>
 			<a class="linklike post-reply inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" href={ templ.SafeURL("/posts/" + itoa(p.ID) + "#comments") } title="Reply" aria-label="Reply" data-composer-reply data-post-id={ itoa(p.ID) }
 				if p.User != nil { data-username={ p.User.Username } }
-			><i class="ph-light ph-arrow-left icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+			><i class={ phosphorClass("light", "arrow-left", "") } aria-hidden="true"></i>
 				if p.Comments > 0 {
 					{ itoa(int64(p.Comments)) }
 				}
 			</a>
 			<form class="m-0 flex items-center" method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/like") } hx-post={ "/posts/" + itoa(p.ID) + "/like" }>
 				<input type="hidden" name="_csrf" value={ item.CSRF }/><input type="hidden" name="return_to" value={ item.Path }/>
-				@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Liked] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Liked) , "title": "Like"}}) {<i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+				@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Liked] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Liked) , "title": "Like"}}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>
 					if p.Likes > 0 {
 						{ itoa(int64(p.Likes)) }
 					}
@@ -525,7 +525,7 @@ templ postInteractions(item models.TimelineItem) {
 			</form>
 			<form class="m-0 flex items-center" method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/boost") }>
 				<input type="hidden" name="_csrf" value={ item.CSRF }/><input type="hidden" name="return_to" value={ item.Path }/>
-				@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Boosted] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Boosted) , "title": "Boost"}}) {<i class="ph-light ph-repeat icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+				@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" + map[bool]string{true: " on", false: ""}[p.Boosted] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed":  boolText(p.Boosted) , "title": "Boost"}}) {<i class={ phosphorClass("light", "repeat", "") } aria-hidden="true"></i>
 					if p.Boosts > 0 {
 						{ itoa(int64(p.Boosts)) }
 					}
@@ -533,10 +533,10 @@ templ postInteractions(item models.TimelineItem) {
 			</form>
 			@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
 				{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
-				@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeIconSm, Class: "post-more relative ml-auto grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 leading-none text-muted-foreground hover:bg-secondary hover:text-card-foreground focus-visible:bg-secondary focus-visible:text-card-foreground focus-visible:outline-none", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"title": "More actions", "aria-label": "More actions"})}) {<i class="ph-light ph-dots-three icon inline-block flex-none align-[-0.1em] text-[1.15rem] leading-none" aria-hidden="true"></i>}
+				@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeIconSm, Class: "post-more relative ml-auto grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 leading-none text-muted-foreground focus-visible:bg-secondary focus-visible:text-card-foreground focus-visible:outline-none", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"title": "More actions", "aria-label": "More actions"})}) {<i class="ph-light ph-dots-three icon inline-block flex-none align-[-0.1em] text-[1.15rem] leading-none" aria-hidden="true"></i>}
 				@dropdownmenu.Content(dropdownmenu.ContentProps{Align: dropdownmenu.AlignEnd, SideOffset: 8, Class: "w-[180px]"}) {
 					@dropdownmenu.Item(dropdownmenu.ItemProps{Href: "/report?target_type=post&target_id=" + itoa(p.ID) + "&return_to=" + item.Path, Class: menuItemClass("menu-action")}) {
-						<i class="ph-light ph-flag icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Report
+						<i class={ phosphorClass("light", "flag", "") } aria-hidden="true"></i>Report
 					}
 					if item.ViewerID != 0 && item.ViewerID == p.UserID {
 						<form method="post" action={ templ.SafeURL("/posts/" + itoa(p.ID) + "/delete") } onsubmit="return confirm('Delete this post?')">
@@ -585,7 +585,7 @@ templ postComments(c postCommentsProps) {
 			}
 		</div>
 		if c.CanReply {
-			<form class="stack mt-[0.6rem] grid gap-[0.9rem]" method="post" action="/comments">
+			<form class={ formStackClass("mt-[0.6rem]") } method="post" action="/comments">
 				<input type="hidden" name="_csrf" value={ c.CSRF }/>
 				<input type="hidden" name="subject_type" value={ c.SubjectType }/>
 				<input type="hidden" name="subject_id" value={ itoa(c.SubjectID) }/>
@@ -617,7 +617,7 @@ templ postComment(comment *models.Comment, c postCommentsProps) {
 				}
 			</div>
 			if pc.CanReply {
-				<form id={ "reply-" + itoa(comment.ID) } hidden class="stack mt-[0.6rem] grid gap-[0.9rem]" method="post" action="/comments">
+				<form id={ "reply-" + itoa(comment.ID) } hidden class={ formStackClass("mt-[0.6rem]") } method="post" action="/comments">
 					<input type="hidden" name="_csrf" value={ pc.CSRF }/>
 					<input type="hidden" name="subject_type" value={ pc.SubjectType }/>
 					<input type="hidden" name="subject_id" value={ itoa(pc.SubjectID) }/>
@@ -690,7 +690,7 @@ templ timelineKindPicker(s timelineStream) {
 	}
 	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
 		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
-		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "sort-picker sort-picker-trigger inline-grid h-[2.1rem] cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground aria-expanded:border-primary", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-sort-picker": true})}) {
+		@button.Button(button.Props{Variant: button.VariantControl, Size: button.SizeDefault, Class: "sort-picker sort-picker-trigger inline-grid h-8 cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground", Attributes: mergeAttrs(triggerAttrs, templ.Attributes{"data-sort-picker": true})}) {
 			<span class="sort-picker-sizer invisible col-start-1 row-start-1 grid [&>span]:col-start-1 [&>span]:row-start-1" aria-hidden="true"><span>All</span><span>Reviews</span><span>Sessions</span><span>Shelves</span><span>Social</span></span>
 			<span class="sort-picker-current col-start-1 row-start-1 truncate text-left">{ timelineKindLabel(s.Kind) }</span>
 			<i class="ph-light ph-caret-down col-start-2 row-start-1 text-[0.9rem]" aria-hidden="true"></i>
@@ -792,11 +792,11 @@ func ampSuffix(q string) string {
 
 templ journalCalendarView(s timelineStream) {
 	{{ cal := s.Calendar }}
-	@card.Card(card.Props{Class: "card journal-calendar mb2 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 px-4! py-[0.9rem]! [&_.section-head]:mb-3 [&_.calendar-day]:w-full mb-[1.2rem]"}) {
+	@card.Card(card.Props{Class: "card journal-calendar flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 px-4! py-[0.9rem]! [&_.section-head]:mb-3 [&_.calendar-day]:w-full mb-[1.2rem]"}) {
 		@card.Content(card.ContentProps{Class: "contents px-0"}) {
-		<div class="row between flex flex-wrap items-center gap-[0.6rem] justify-between">@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Prev}) {← { cal.Prev }}<strong>{ cal.Month }</strong>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Next}) { { cal.Next } →}</div>
-		<div class="calendar-grid mt1 grid grid-cols-7 gap-[0.3rem] mt-[0.6rem]">
-			<span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Mon</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Tue</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Wed</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Thu</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Fri</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Sat</span><span class="calendar-head text-center text-[0.7rem] uppercase tracking-[0.04em] text-muted-foreground">Sun</span>
+		<div class="flex flex-wrap items-center gap-[0.6rem] justify-between">@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Prev}) {← { cal.Prev }}<strong>{ cal.Month }</strong>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Next}) { { cal.Next } →}</div>
+		<div class="calendar-grid grid grid-cols-7 gap-[0.3rem] mt-[0.6rem]">
+			<span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Mon</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Tue</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Wed</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Thu</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Fri</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Sat</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Sun</span>
 			for _, week := range cal.Weeks {
 				for _, day := range week {
 					<span class={ "calendar-day flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary" + map[bool]string{true: " played", false: ""}[day.Played] + map[bool]string{true: "", false: " out"}[day.InMonth] } if day.Played { title="Played this day" }>
@@ -817,7 +817,7 @@ templ journalCalendarView(s timelineStream) {
 templ likeButton(action, csrf string, on bool, count int) {
 	<form class="inline-form inline" method="post" action={ templ.SafeURL(action) }>
 		<input type="hidden" name="_csrf" value={ csrf }/>
-		@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary " + map[bool]string{true: "on", false: ""}[on] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {<i class="ph-light ph-heart icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>Like
+		@button.Button(button.Props{Class:  "linklike inline-flex cursor-pointer items-center gap-[0.3rem] border-0 bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary " + map[bool]string{true: "on", false: ""}[on] , Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>Like
 			if count > 0 {
 				· { itoa(int64(count)) }
 			}
@@ -844,7 +844,7 @@ templ commentView(c *models.Comment, cc postCommentsProps) {
 						@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"onclick":  templ.JSUnsafeFuncCall("document.getElementById('reply-" + itoa(c.ID) + "').hidden = !document.getElementById('reply-" + itoa(c.ID) + "').hidden") }}) {Reply}
 					}
 				</div>
-				<form id={ "reply-" + itoa(c.ID) } hidden class="stack mt1 grid gap-[0.9rem] mt-[0.6rem]" method="post" action="/comments">
+				<form id={ "reply-" + itoa(c.ID) } hidden class={ formStackClass("mt-[0.6rem]") } method="post" action="/comments">
 					<input type="hidden" name="_csrf" value={ cc.CSRF }/>
 					<input type="hidden" name="subject_type" value={ cc.SubjectType }/>
 					<input type="hidden" name="subject_id" value={ itoa(cc.SubjectID) }/>
@@ -855,7 +855,7 @@ templ commentView(c *models.Comment, cc postCommentsProps) {
 				</form>
 			}
 			for _, reply := range c.Replies {
-				<div class="mt1 mt-[0.6rem]">@commentView(reply, cc)</div>
+				<div class="mt-[0.6rem]">@commentView(reply, cc)</div>
 			}
 		</div>
 	</div>
@@ -949,7 +949,7 @@ templ listCard(l *models.List, meta string, baseURL string) {
 					<img src={ coverURL(&g) } alt="" loading="lazy"/>
 				}
 				if len(l.CoverGames) == 0 {
-					<span class="list-cover-fallback flex size-full items-center justify-center text-[1.2rem]" aria-hidden="true"><i class="ph-light ph-list icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none"></i></span>
+					<span class="list-cover-fallback flex size-full items-center justify-center text-[1.2rem]" aria-hidden="true"><i class={ phosphorClass("light", "list", "") } aria-hidden="true"></i></span>
 				}
 			</div>
 		</a>
@@ -1018,14 +1018,14 @@ templ feedComposerForm(d feedComposerData) {
 		</div>
 
 		<div class="composer-reply-banner mb-[0.7rem] flex flex-wrap items-center gap-[0.45rem] rounded-[6px] border border-primary bg-primary/15 px-[0.65rem] py-[0.55rem] text-[0.82rem] [&_.linklike]:ml-auto [&_.linklike]:text-[0.75rem]" data-composer-reply-banner role="status" hidden>
-			<i class="ph-light ph-arrow-left icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>
+			<i class={ phosphorClass("light", "arrow-left", "") } aria-hidden="true"></i>
 			<span>Replying to <strong data-composer-reply-name></strong></span>
 			@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-cancel": true}}) {Cancel reply}
 		</div>
 
 		<div class="composer-actions mb-[0.7rem] mt-[0.85rem] flex flex-wrap gap-[0.3rem]" data-composer-actions role="group" aria-label="What are you posting?">
-			@button.Button(button.Props{Class: "composer-action gap-[0.3rem] rounded-full bg-secondary px-[0.55rem] py-[0.3rem] text-[0.75rem] font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary disabled:cursor-not-allowed", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-action": "session", "aria-pressed": "true"}}) {<i class="ph-light ph-play icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i> Session}
-			@button.Button(button.Props{Class: "composer-action gap-[0.3rem] rounded-full bg-secondary px-[0.55rem] py-[0.3rem] text-[0.75rem] font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary disabled:cursor-not-allowed", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-action": "review", "aria-pressed": "false"}}) {<i class="ph-light ph-star icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i> Review}
+			@button.Button(button.Props{Class: "composer-action gap-[0.3rem] rounded-full bg-secondary px-[0.55rem] py-[0.3rem] text-[0.75rem] font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary disabled:cursor-not-allowed", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-action": "session", "aria-pressed": "true"}}) {<i class={ phosphorClass("light", "play", "") } aria-hidden="true"></i> Session}
+			@button.Button(button.Props{Class: "composer-action gap-[0.3rem] rounded-full bg-secondary px-[0.55rem] py-[0.3rem] text-[0.75rem] font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary disabled:cursor-not-allowed", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-action": "review", "aria-pressed": "false"}}) {<i class={ phosphorClass("light", "star", "") } aria-hidden="true"></i> Review}
 		</div>
 
 		<fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="review" hidden disabled>
@@ -1131,7 +1131,7 @@ templ feedComposerTargetsFragment(targets []composerTarget) {
 templ sortMenu(options []sortLink, swapTarget string) {
 	@dropdownmenu.DropdownMenu(dropdownmenu.Props{}) {
 		{{ triggerAttrs := dropdownmenu.Trigger(ctx) }}
-		@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "sort-picker sort-picker-trigger inline-grid h-[2.1rem] cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground aria-expanded:border-primary", Attributes: triggerAttrs}) {
+		@button.Button(button.Props{Variant: button.VariantControl, Size: button.SizeDefault, Class: "sort-picker sort-picker-trigger inline-grid h-8 cursor-pointer grid-cols-[minmax(0,auto)_auto] items-center gap-[0.35rem] rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.82rem] font-medium text-card-foreground", Attributes: triggerAttrs}) {
 			<span class="sort-picker-sizer invisible col-start-1 row-start-1 grid [&>span]:col-start-1 [&>span]:row-start-1" aria-hidden="true">
 				for _, o := range options {
 					<span>{ o.Label }</span>
@@ -1178,22 +1178,22 @@ templ sortMenu(options []sortLink, swapTarget string) {
 
 templ listGameSearchResults(q string, results []models.Game) {
 	if len(results) > 0 {
-		<div class="game-pick-results grid max-h-[320px] gap-1 overflow-auto rounded-[6px] border border-border bg-card p-1">
+		<div class="game-pick-results grid max-h-[320px] gap-1 overflow-auto rounded-[6px] border border-border bg-card p-1 shadow-md">
 			for _, g := range results {
-				@button.Button(button.Props{Class: "game-pick-result flex w-full gap-[0.65rem] rounded-[6px] border-transparent px-[0.45rem] py-[0.35rem] text-left text-[inherit] hover:border-border hover:bg-secondary hover:outline-none focus-visible:border-border focus-visible:bg-secondary focus-visible:outline-none", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-game-pick": true, "data-game-id":  itoa(g.ID) , "data-game-slug":  g.Slug , "data-game-title":  g.Title , "data-game-cover":  coverURL(&g) , "data-game-year":  itoa(int64(g.ReleaseYear)) }}) {
-					<img class="game-pick-cover h-[42px] w-8 flex-none rounded-[4px] border border-border bg-background object-cover" src={ coverURL(&g) } alt=""/>
-					<span class="game-pick-meta grid min-w-0 leading-[1.25] [&_strong]:overflow-hidden [&_strong]:text-ellipsis [&_strong]:whitespace-nowrap [&_strong]:text-[0.9rem] [&_.muted]:overflow-hidden [&_.muted]:text-ellipsis [&_.muted]:whitespace-nowrap [&_.muted]:text-[0.76rem]">
-						<strong>{ g.Title }</strong>
+				<button type="button" class="game-pick-result flex w-full cursor-pointer items-center justify-start gap-[0.7rem] rounded-[6px] border border-transparent bg-transparent px-[0.55rem] py-[0.45rem] text-left text-[inherit] text-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:border-primary focus-visible:text-foreground focus-visible:outline-none" data-game-pick data-game-id={ itoa(g.ID) } data-game-slug={ g.Slug } data-game-title={ g.Title } data-game-cover={ coverURL(&g) } data-game-year={ itoa(int64(g.ReleaseYear)) }>
+					<img class="game-pick-cover h-[54px] w-[40px] flex-none rounded-[5px] border border-border bg-background object-cover" src={ coverURL(&g) } alt=""/>
+					<span class="game-pick-meta grid min-w-0 flex-1 gap-[0.1rem] text-left leading-[1.25]">
+						<strong class="block overflow-hidden text-ellipsis whitespace-nowrap text-[0.95rem] font-semibold">{ g.Title }</strong>
 						if g.ReleaseYear != 0 {
-							<span class="muted text-muted-foreground">{ itoa(int64(g.ReleaseYear)) }</span>
+							<span class="muted block overflow-hidden text-ellipsis whitespace-nowrap text-[0.8rem] text-muted-foreground">{ itoa(int64(g.ReleaseYear)) }</span>
 						}
 					</span>
-				}
+				</button>
 			}
 		</div>
 	} else if q != "" {
-		<p class="muted text-muted-foreground px-[0.1rem] pt-[0.5rem]">No matching games.</p>
+		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="muted m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">No matching games.</p></div>
 	} else {
-		<p class="muted text-muted-foreground px-[0.1rem] pt-[0.5rem]">Type at least two characters to search.</p>
+		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="muted m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">Type at least two characters to search.</p></div>
 	}
 }

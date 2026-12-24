@@ -172,6 +172,10 @@ type logFormData struct {
 	Sessions          []models.Session
 	JournalDays       []string
 	JournalDay        string
+	JournalToday      string
+	JournalLatest     string
+	JournalStartedAt  string
+	JournalFinishedAt string
 	JournalMonth      int
 	JournalYear       int
 	JournalStartYear  int
@@ -330,13 +334,27 @@ func (s *Server) logEditorData(r *http.Request, u *models.User, g *models.Game, 
 	return data
 }
 
-// setJournalCalendar prepares the per-log calendar. Only this log's session
-// days are marked, and the year picker reaches back to the game's release.
+// validCalendarDay normalizes an optional stored date, dropping values that
+// cannot be placed on the calendar.
+func validCalendarDay(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if _, err := time.Parse("2006-01-02", raw); err != nil {
+		return ""
+	}
+	return raw
+}
+
+// setJournalCalendar prepares the per-log calendar. Session days, the
+// playthrough's start and finish dates and today are marked, and the year
+// picker reaches every marked day as well as the game's release.
 func setJournalCalendar(data *logFormData, releaseYear int) {
 	seen := make(map[string]bool)
 	for _, sess := range data.Sessions {
 		for _, day := range sess.Days {
-			if day != "" && !seen[day] {
+			if day = validCalendarDay(day); day != "" && !seen[day] {
 				seen[day] = true
 				data.JournalDays = append(data.JournalDays, day)
 			}
@@ -345,30 +363,65 @@ func setJournalCalendar(data *logFormData, releaseYear int) {
 	sort.Strings(data.JournalDays)
 
 	now := time.Now().UTC()
-	at := now
+	today := now.Format("2006-01-02")
+	started := validCalendarDay(logStarted(data.Log))
+	finished := validCalendarDay(logFinished(data.Log))
+	data.JournalToday = today
+	data.JournalStartedAt = started
+	data.JournalFinishedAt = finished
+
+	latest := ""
 	if len(data.JournalDays) > 0 {
-		initial := data.JournalDays[len(data.JournalDays)-1]
-		if parsed, err := time.Parse("2006-01-02", initial); err == nil {
+		latest = data.JournalDays[len(data.JournalDays)-1]
+	}
+	if started > latest {
+		latest = started
+	}
+	if finished > latest {
+		latest = finished
+	}
+	data.JournalLatest = latest
+
+	at := now
+	if latest != "" {
+		if parsed, err := time.Parse("2006-01-02", latest); err == nil {
 			at = parsed
-		} else {
-			initial = now.Format("2006-01-02")
-			data.JournalDay = initial
-		}
-		if data.JournalDay == "" {
-			data.JournalDay = initial
 		}
 	}
 	if data.JournalDay == "" {
-		data.JournalDay = at.Format("2006-01-02")
+		data.JournalDay = latest
+		if data.JournalDay == "" {
+			data.JournalDay = today
+		}
 	}
 	data.JournalYear = at.Year()
 	data.JournalMonth = int(at.Month())
 
-	data.JournalStartYear = releaseYear
-	if data.JournalStartYear <= 0 {
-		data.JournalStartYear = data.JournalYear
+	years := []int{now.Year(), at.Year()}
+	for _, day := range data.JournalDays {
+		if parsed, err := time.Parse("2006-01-02", day); err == nil {
+			years = append(years, parsed.Year())
+		}
 	}
-	data.JournalEndYear = data.JournalYear
+	for _, day := range []string{started, finished, today} {
+		if parsed, err := time.Parse("2006-01-02", day); err == nil {
+			years = append(years, parsed.Year())
+		}
+	}
+	minYear, maxYear := years[0], years[0]
+	for _, year := range years[1:] {
+		if year < minYear {
+			minYear = year
+		}
+		if year > maxYear {
+			maxYear = year
+		}
+	}
+	if releaseYear > 0 && releaseYear < minYear {
+		minYear = releaseYear
+	}
+	data.JournalStartYear = minYear
+	data.JournalEndYear = maxYear
 	if data.JournalEndYear < data.JournalStartYear {
 		data.JournalEndYear = data.JournalStartYear
 	}
@@ -377,7 +430,7 @@ func setJournalCalendar(data *logFormData, releaseYear int) {
 	for _, day := range data.JournalDays {
 		playDays = append(playDays, store.PlayDay{Day: day})
 	}
-	data.JournalCalendar = buildJournalCalendar(playDays, at)
+	data.JournalCalendar = buildJournalCalendarWithDates(playDays, at, started, finished)
 }
 
 func (s *Server) logForm(w http.ResponseWriter, r *http.Request) {
@@ -451,6 +504,7 @@ func logInputFrom(r *http.Request, u *models.User, gameID int64) store.LogInput 
 		Mastered:      r.FormValue("mastered") == "1",
 		Difficulty:    r.FormValue("difficulty"),
 		Ownership:     r.FormValue("ownership"),
+		Medium:        r.FormValue("medium"),
 		Storefront:    r.FormValue("storefront"),
 		StartedAt:     r.FormValue("started_at"),
 		FinishedAt:    r.FormValue("finished_at"),
@@ -485,9 +539,9 @@ func logInputFrom(r *http.Request, u *models.User, gameID int64) store.LogInput 
 }
 
 // syncLogLibrary keeps the ownership library in step with a saved log: an
-// ownership value on the log means the game is in the user's library.
+// ownership or medium value on the log means the game is in the user's library.
 func (s *Server) syncLogLibrary(ctx context.Context, userID, gameID int64, in store.LogInput) {
-	if in.Ownership == "" {
+	if in.Ownership == "" && in.Medium == "" {
 		return
 	}
 	edition := ""
@@ -499,7 +553,7 @@ func (s *Server) syncLogLibrary(ctx context.Context, userID, gameID int64, in st
 			}
 		}
 	}
-	s.st.SaveLibraryEntry(ctx, userID, gameID, in.PlatformID, in.Ownership, in.Storefront, edition)
+	s.st.SaveLibraryEntry(ctx, userID, gameID, in.PlatformID, in.Ownership, in.Medium, in.Storefront, edition)
 }
 
 func (s *Server) logSubmit(w http.ResponseWriter, r *http.Request) {
@@ -568,6 +622,12 @@ func (s *Server) logEdit(w http.ResponseWriter, r *http.Request) {
 	if _, ok := r.Form["rating"]; !ok {
 		in.Rating = l.Rating
 	}
+	if _, ok := r.Form["ownership"]; !ok {
+		in.Ownership = l.Ownership
+	}
+	if _, ok := r.Form["medium"]; !ok {
+		in.Medium = l.Medium
+	}
 	if _, ok := r.Form["primary_rating"]; !ok {
 		in.PrimaryRating = l.PrimaryRating
 	}
@@ -605,6 +665,73 @@ func (s *Server) logEdit(w http.ResponseWriter, r *http.Request) {
 		slug = g.Slug
 	}
 	s.redirect(w, r, "/games/"+slug+"/log?log="+itoa(id)+"&tab=logs")
+}
+
+// logDates updates only a playthrough's start and finish dates. It accepts
+// either regular form posts (redirecting back to the journal) or fetch
+// requests from the journal calendar.
+func (s *Server) logDates(w http.ResponseWriter, r *http.Request) {
+	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	u := currentUser(r)
+	l, err := s.st.LogByID(r.Context(), id)
+	if err != nil || l.UserID != u.ID {
+		if wantsFetch(r) {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "Log not found."}, "application/json")
+			return
+		}
+		s.notFound(w, r)
+		return
+	}
+	back := safeReturnTo(r.FormValue("return_to"))
+	if back == "" {
+		back = "/logs/" + itoa(id) + "/edit?tab=journal"
+	}
+	started := strings.TrimSpace(r.FormValue("started_at"))
+	finished := strings.TrimSpace(r.FormValue("finished_at"))
+	for _, day := range []string{started, finished} {
+		if day == "" {
+			continue
+		}
+		if _, err := time.Parse("2006-01-02", day); err != nil {
+			s.logDatesError(w, r, "Use a valid date.", back)
+			return
+		}
+	}
+	if started != "" && finished != "" && finished < started {
+		s.logDatesError(w, r, "Finished date can’t be before the started date.", back)
+		return
+	}
+	if err := s.st.UpdateLogDates(r.Context(), id, u.ID, started, finished); err != nil {
+		if err == store.ErrNotFound {
+			if wantsFetch(r) {
+				writeJSON(w, http.StatusNotFound, map[string]string{"error": "Log not found."}, "application/json")
+				return
+			}
+			s.notFound(w, r)
+			return
+		}
+		if wantsFetch(r) {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not save dates."}, "application/json")
+			return
+		}
+		s.serverError(w, r, err)
+		return
+	}
+	if wantsFetch(r) {
+		writeJSON(w, http.StatusOK, map[string]string{"started_at": started, "finished_at": finished}, "application/json")
+		return
+	}
+	s.flash(w, r, "success", "Playthrough dates updated.")
+	s.redirect(w, r, back)
+}
+
+func (s *Server) logDatesError(w http.ResponseWriter, r *http.Request, message, back string) {
+	if wantsFetch(r) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": message}, "application/json")
+		return
+	}
+	s.flash(w, r, "error", message)
+	s.redirect(w, r, back)
 }
 
 // gameSave changes only the game-level Times played counter from the editor's
@@ -798,9 +925,10 @@ func (s *Server) rejectSessionDays(w http.ResponseWriter, r *http.Request, fallb
 }
 
 func sessionTags(r *http.Request) []string {
+	_ = r.ParseForm()
 	var tags []string
 	for _, raw := range r.Form["tags"] {
-		for _, t := range strings.Split(raw, ",") {
+		for _, t := range strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == '\n' || r == '\r' }) {
 			if t = strings.TrimSpace(t); t != "" {
 				tags = append(tags, t)
 			}
@@ -833,12 +961,24 @@ func (s *Server) sessionUpdate(w http.ResponseWriter, r *http.Request) {
 		s.rejectSessionDays(w, r, "/logs/"+itoa(sess.LogID)+"/sessions")
 		return
 	}
+	// The journal editor no longer exposes per-session privacy or tags. Keep
+	// the values already saved on the session when those fields are absent;
+	// older clients that still submit them keep working.
+	_ = r.ParseForm()
+	notePrivacy := sess.NotePrivacy
+	if r.Form.Has("privacy") {
+		notePrivacy = sessionPrivacy(r, u)
+	}
+	tags := sess.Tags
+	if r.Form.Has("tags") {
+		tags = sessionTags(r)
+	}
 	err = s.st.UpdateSessionFor(r.Context(), id, u.ID, store.SessionInput{
 		Note:        strings.TrimSpace(r.FormValue("note")),
-		NotePrivacy: sessionPrivacy(r, u),
+		NotePrivacy: notePrivacy,
 		Playtime:    formDuration(r, "playtime"),
 		Days:        days,
-		Tags:        sessionTags(r),
+		Tags:        tags,
 	})
 	if err != nil {
 		s.notFound(w, r)

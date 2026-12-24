@@ -4,15 +4,16 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./tw-animate.css";
 @import "./shadcn-tailwind.css";
-@import "./style-nova.css";
 
 @source "../../components/**/*.templ";
 @source "../../internal/web/**/*.templ";
+@source "../../internal/web/templ_helpers.go";
 @source "../../internal/web/static/app.js";
 
 /* The app defaults to Tokyo Night; only the explicit light theme opts out. */
 @custom-variant dark (&:is(html:not([data-theme="light"]) *));
 
+/* Theme mappings for Tailwind utilities. */
 @theme inline {
   --font-heading: var(--font-sans);
   --color-background: var(--background);
@@ -38,14 +39,6 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -55,6 +48,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Theme tokens: Tokyo Night (default), light, and contrast. */
 :root {
   --radius: 10px;
   --background: #1a1b26;
@@ -80,18 +74,7 @@
   --chart-3: #e0af68;
   --chart-4: #ad8ee6;
   --chart-5: #449dab;
-  --sidebar: #13141c;
-  --sidebar-foreground: #c0caf5;
-  --sidebar-primary: #7aa2f7;
-  --sidebar-primary-foreground: #1a1b26;
-  --sidebar-accent: #24283b;
-  --sidebar-accent-foreground: #c0caf5;
-  --sidebar-border: #414868;
-  --sidebar-ring: #7aa2f7;
   --warn: #e0af68;
-  --green: #9ece6a;
-  --magenta: #ad8ee6;
-  --info: #449dab;
 }
 
 html[data-theme="light"] {
@@ -114,9 +97,6 @@ html[data-theme="light"] {
   --input: #a1a6c5;
   --ring: #2e7de9;
   --warn: #8c6c3e;
-  --green: #587539;
-  --magenta: #9854f1;
-  --info: #007197;
 }
 
 html[data-theme="contrast"] {
@@ -140,9 +120,9 @@ html[data-theme="contrast"] {
   --ring: #ffe600;
   --radius: 0px;
   --warn: #ffe600;
-  --info: #66ccff;
 }
 
+/* Base elements. */
 @layer base {
   *,
   ::before,
@@ -157,9 +137,6 @@ html[data-theme="contrast"] {
   }
   html[data-theme="light"] {
     color-scheme: light;
-  }
-  html[data-theme="contrast"] {
-    color-scheme: dark;
   }
 
   body {
@@ -178,6 +155,10 @@ html[data-theme="contrast"] {
   }
   a:hover {
     text-decoration: underline;
+  }
+  a:is([data-slot="button"], [data-slot="dropdown-menu-item"], [role="button"]) {
+    color: inherit;
+    text-decoration: none;
   }
 
   ::selection {
@@ -283,9 +264,7 @@ html[data-theme="contrast"] {
     padding: 0.45rem 0.65rem;
     resize: vertical;
   }
-  input:focus,
-  select:focus,
-  textarea:focus {
+  :is(input, select, textarea):focus {
     border-color: var(--primary);
     outline: none;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
@@ -294,17 +273,21 @@ html[data-theme="contrast"] {
     padding: 0.25rem 0.35rem;
     color: var(--muted-foreground);
     font-size: 0.85rem;
-    line-height: 1.3;
+    line-height: 1.2;
     cursor: pointer;
   }
   input[type="file"]::file-selector-button,
   input[type="file"]::-webkit-file-upload-button {
-    padding: 0.25rem 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.55rem;
     margin-right: 0.55rem;
     color: var(--foreground);
     font: inherit;
     font-size: 0.8rem;
     font-weight: 600;
+    line-height: 1;
     cursor: pointer;
     background: var(--secondary);
     border: 1px solid var(--border);
@@ -343,7 +326,8 @@ html[data-theme="contrast"] {
     transition: opacity 0.12s ease, transform 0.12s ease;
   }
   input[type="checkbox"]:checked,
-  input[type="checkbox"]:indeterminate {
+  input[type="checkbox"]:indeterminate,
+  input[type="radio"]:checked {
     background: var(--primary);
     border-color: var(--primary);
   }
@@ -368,10 +352,6 @@ html[data-theme="contrast"] {
     opacity: 0;
     transform: scale(0);
     transition: opacity 0.12s ease, transform 0.12s ease;
-  }
-  input[type="radio"]:checked {
-    background: var(--primary);
-    border-color: var(--primary);
   }
   input[type="radio"]:checked::before {
     opacity: 1;
@@ -443,6 +423,7 @@ html[data-theme="contrast"] {
   }
 }
 
+/* Motion and print. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -455,8 +436,7 @@ html[data-theme="contrast"] {
 
 @media print {
   header,
-  footer,
-  .no-print {
+  footer {
     display: none;
   }
   body {

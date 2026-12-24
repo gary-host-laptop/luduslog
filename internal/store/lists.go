@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"sort"
 	"strings"
 
 	"luduslog/internal/models"
@@ -155,6 +156,101 @@ func (s *Store) ListBySlugGlobal(ctx context.Context, slug string) (*models.List
 	}
 	s.hydrateList(ctx, l, false)
 	return l, nil
+}
+
+// ListTagsForViewer returns every distinct tag available to the viewer: tags
+// already used on their own or public/unlisted lists plus catalog game tags.
+// Keys are lowercase and existing list tag spellings take precedence.
+func (s *Store) ListTagsForViewer(ctx context.Context, viewerID int64) (map[string]string, error) {
+	rows, err := s.DB.QueryContext(ctx, `SELECT tags FROM lists
+		WHERE deleted_at IS NULL AND (user_id=? OR privacy IN ('public','unlisted'))`, viewerID)
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]string{}
+	for rows.Next() {
+		var raw string
+		if err := rows.Scan(&raw); err != nil {
+			continue
+		}
+		var tags []string
+		if json.Unmarshal([]byte(raw), &tags) != nil {
+			continue
+		}
+		for _, tag := range tags {
+			tag = strings.TrimSpace(tag)
+			if tag == "" {
+				continue
+			}
+			key := strings.ToLower(tag)
+			if _, ok := seen[key]; !ok {
+				seen[key] = tag
+			}
+		}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+
+	gameRows, err := s.DB.QueryContext(ctx, `SELECT DISTINCT tag FROM game_tags WHERE TRIM(tag) <> ''`)
+	if err != nil {
+		return nil, err
+	}
+	defer gameRows.Close()
+	for gameRows.Next() {
+		var tag string
+		if err := gameRows.Scan(&tag); err != nil {
+			continue
+		}
+		tag = strings.TrimSpace(tag)
+		if tag == "" {
+			continue
+		}
+		key := strings.ToLower(tag)
+		if _, ok := seen[key]; !ok {
+			seen[key] = tag
+		}
+	}
+	if err := gameRows.Err(); err != nil {
+		return nil, err
+	}
+	return seen, nil
+}
+
+// ListTagSuggestions returns distinct tags from lists visible to the viewer
+// matching the query.
+func (s *Store) ListTagSuggestions(ctx context.Context, viewerID int64, query string, limit int) ([]string, error) {
+	if limit <= 0 {
+		limit = 20
+	}
+	q := strings.ToLower(strings.TrimSpace(query))
+	if q == "" {
+		return []string{}, nil
+	}
+	all, err := s.ListTagsForViewer(ctx, viewerID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(all))
+	for key, tag := range all {
+		if strings.Contains(key, q) {
+			out = append(out, tag)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		li, lj := strings.ToLower(out[i]), strings.ToLower(out[j])
+		pi, pj := strings.HasPrefix(li, q), strings.HasPrefix(lj, q)
+		if pi != pj {
+			return pi
+		}
+		return li < lj
+	})
+	if len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
 }
 
 func (s *Store) ListsForUser(ctx context.Context, userID int64, includePrivate bool, limit, offset int) ([]*models.List, int) {

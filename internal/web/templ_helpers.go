@@ -23,6 +23,53 @@ func proseClasses(extra string) string {
 	return strings.TrimSpace("prose " + extra + " " + proseBase)
 }
 
+const phosphorIconBase = "icon inline-block flex-none align-[-0.1em] text-[1.05em] leading-none"
+
+func phosphorClass(weight, name, extra string) string {
+	class := "ph-" + weight + " ph-" + name
+	if extra != "" {
+		class += " " + extra
+	}
+	return class + " " + phosphorIconBase
+}
+
+const sectionHeadBase = "section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"
+
+func pageHeaderClass(extra ...string) string {
+	if len(extra) == 0 || extra[0] == "" {
+		return sectionHeadBase
+	}
+	return sectionHeadBase + " " + extra[0]
+}
+
+const formStackBase = "stack grid gap-[0.9rem]"
+
+func formStackClass(extra ...string) string {
+	if len(extra) == 0 || extra[0] == "" {
+		return formStackBase
+	}
+	return formStackBase + " " + extra[0]
+}
+
+const formRowBase = "form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1"
+
+func formRowClass(extra ...string) string {
+	if len(extra) == 0 || extra[0] == "" {
+		return formRowBase
+	}
+	return formRowBase + " " + extra[0]
+}
+
+const appCardBase = "flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"
+
+func appCardClass(prefix string, suffix ...string) string {
+	class := prefix + " " + appCardBase
+	if len(suffix) > 0 && suffix[0] != "" {
+		class += " " + suffix[0]
+	}
+	return strings.TrimSpace(class)
+}
+
 func dialogCloseAttrs(id string, kv ...string) templ.Attributes {
 	a := dialog.CloseFor(id)
 	for i := 0; i+1 < len(kv); i += 2 {
