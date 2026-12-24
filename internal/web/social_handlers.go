@@ -30,8 +30,8 @@ func (s *Server) commentCreate(w http.ResponseWriter, r *http.Request) {
 	subjectType := r.FormValue("subject_type")
 	subjectID, _ := strconv.ParseInt(r.FormValue("subject_id"), 10, 64)
 	body := strings.TrimSpace(r.FormValue("body"))
-	back := r.FormValue("return_to")
-	if back == "" || !strings.HasPrefix(back, "/") {
+	back := safeReturnTo(r.FormValue("return_to"))
+	if back == "" {
 		back = "/"
 	}
 	if subjectType != "log" && subjectType != "list" && subjectType != "profile" && subjectType != "post" {
@@ -97,8 +97,8 @@ func (s *Server) commentCreate(w http.ResponseWriter, r *http.Request) {
 func (s *Server) commentDelete(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	u := currentUser(r)
-	back := r.FormValue("return_to")
-	if back == "" || !strings.HasPrefix(back, "/") {
+	back := safeReturnTo(r.FormValue("return_to"))
+	if back == "" {
 		back = "/"
 	}
 	c, _ := s.st.CommentByID(r.Context(), id)

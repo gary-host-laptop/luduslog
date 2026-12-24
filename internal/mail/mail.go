@@ -25,6 +25,11 @@ func (m *Mailer) Send(to, subject, body string) error {
 	if from == "" {
 		from = "noreply@" + strings.TrimPrefix(strings.TrimPrefix(m.cfg.BaseURL, "https://"), "http://")
 	}
+	for _, v := range []string{to, subject, from, m.cfg.Name} {
+		if strings.ContainsAny(v, "\r\n") {
+			return fmt.Errorf("mail: header value contains a line break")
+		}
+	}
 	msg := "From: " + m.cfg.Name + " <" + from + ">\r\n" +
 		"To: " + to + "\r\n" +
 		"Subject: " + subject + "\r\n" +

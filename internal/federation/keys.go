@@ -3,6 +3,7 @@
 package federation
 
 import (
+	"context"
 	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
@@ -163,6 +164,9 @@ func FetchPublicKey(client *http.Client, keyID string) (string, error) {
 	actorURL := keyID
 	if i := strings.Index(keyID, "#"); i > 0 {
 		actorURL = keyID[:i]
+	}
+	if err := ValidateRemoteURL(context.Background(), actorURL); err != nil {
+		return "", err
 	}
 	req, err := http.NewRequest(http.MethodGet, actorURL, nil)
 	if err != nil {

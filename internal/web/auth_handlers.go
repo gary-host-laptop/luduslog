@@ -32,7 +32,7 @@ func (s *Server) loginForm(w http.ResponseWriter, r *http.Request) {
 func (s *Server) loginSubmit(w http.ResponseWriter, r *http.Request) {
 	identifier := strings.TrimSpace(r.FormValue("identifier"))
 	password := r.FormValue("password")
-	next := r.FormValue("next")
+	next := safeReturnTo(r.FormValue("next"))
 	ip := s.clientIP(r)
 	if !s.auth.RateLimit(r.Context(), "login:"+ip, 12, 15*time.Minute) {
 		page := authPage{Page: s.page(r, "Log in"), Identifier: identifier, Next: next, Error: "Too many attempts. Try again in a few minutes."}
@@ -76,7 +76,7 @@ func (s *Server) loginSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.st.CheckBadges(r.Context(), user.ID)
-	if next != "" && strings.HasPrefix(next, "/") && !strings.HasPrefix(next, "//") {
+	if next != "" {
 		s.redirect(w, r, next)
 		return
 	}

@@ -260,7 +260,7 @@ func (s *Server) listPage(w http.ResponseWriter, r *http.Request) {
 	view := listViewMode(r)
 	if v := r.URL.Query().Get("view"); v == "grid" || v == "list" || v == "table" {
 		view = v
-		http.SetCookie(w, &http.Cookie{Name: "luduslog_list_view", Value: view, Path: "/", MaxAge: 365 * 24 * 60 * 60, HttpOnly: false, SameSite: http.SameSiteLaxMode})
+		http.SetCookie(w, &http.Cookie{Name: "luduslog_list_view", Value: view, Path: "/", MaxAge: 365 * 24 * 60 * 60, HttpOnly: false, Secure: s.secureCookies(), SameSite: http.SameSiteLaxMode})
 	}
 
 	entries, err := s.st.ListEntriesSorted(r.Context(), l.ID, owner.ID, sort, dir)

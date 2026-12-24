@@ -379,6 +379,9 @@ func (s *Server) apInbox(w http.ResponseWriter, r *http.Request) {
 		if len(via) > 3 {
 			return http.ErrUseLastResponse
 		}
+		if err := federation.ValidateRemoteURL(req.Context(), req.URL.String()); err != nil {
+			return err
+		}
 		return nil
 	}}
 	err = federation.VerifyRequest(r, body, func(keyID string) (string, error) {
@@ -632,6 +635,12 @@ func (s *Server) handleRemoteCreate(r *http.Request, act *federation.InboxActivi
 func (s *Server) remoteActor(r *http.Request, client *http.Client, uri string) (*store.RemoteActor, error) {
 	if a, err := s.st.RemoteActorByURI(r.Context(), uri); err == nil && time.Since(a.FetchedAt) < 24*time.Hour {
 		return a, nil
+	}
+	if !s.federationAllowed(r.Context(), hostOf(uri)) {
+		return nil, fmt.Errorf("federation denied")
+	}
+	if err := federation.ValidateRemoteURL(r.Context(), uri); err != nil {
+		return nil, err
 	}
 	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, uri, nil)
 	if err != nil {

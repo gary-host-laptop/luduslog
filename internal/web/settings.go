@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/mail"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -728,7 +729,7 @@ func (s *Server) settingsDelete(w http.ResponseWriter, r *http.Request) {
 	}
 	s.deleteUserUploads(u.ID)
 	s.auth.DestroyUserSessions(r.Context(), u.ID, "")
-	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.secureCookies(), SameSite: http.SameSiteLaxMode})
 	s.flash(w, r, "success", "Account permanently deleted.")
 	s.redirect(w, r, "/")
 }
@@ -743,7 +744,7 @@ func (s *Server) settingsDeactivate(w http.ResponseWriter, r *http.Request) {
 	now := store.Now()
 	s.st.SetDeactivated(r.Context(), u.ID, &now)
 	s.auth.DestroyUserSessions(r.Context(), u.ID, "")
-	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.secureCookies(), SameSite: http.SameSiteLaxMode})
 	s.redirect(w, r, "/")
 }
 
@@ -756,13 +757,20 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/users/"+u.Username+"?tab=games&view=library", http.StatusFound)
 }
 
-// safeReturnTo keeps redirects local after a library save.
+// safeReturnTo keeps redirects local after a save.
 func safeReturnTo(v string) string {
 	v = strings.TrimSpace(v)
-	if strings.HasPrefix(v, "/") && !strings.HasPrefix(v, "//") {
-		return v
+	if v == "" || !strings.HasPrefix(v, "/") || strings.HasPrefix(v, "//") {
+		return ""
 	}
-	return ""
+	if strings.ContainsAny(v, "\\\r\n\t") {
+		return ""
+	}
+	u, err := url.Parse(v)
+	if err != nil || u.Scheme != "" || u.Host != "" {
+		return ""
+	}
+	return v
 }
 
 func (s *Server) librarySave(w http.ResponseWriter, r *http.Request) {

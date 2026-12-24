@@ -1222,9 +1222,12 @@
       if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
       if (link.closest("[data-unsaved-ignore]") || link.closest('[data-slot="dialog-content"]')) return;
       var href = link.getAttribute("href");
-      if (!href || href.charAt(0) === "#" || href.indexOf("javascript:") === 0) return;
+      if (!href || href.charAt(0) === "#") return;
+      var targetUrl = null;
+      try { targetUrl = new URL(href, window.location.href); } catch (err) { return; }
+      if (targetUrl.protocol !== "http:" && targetUrl.protocol !== "https:") return;
       evt.preventDefault();
-      unsavedPending = link.href;
+      unsavedPending = targetUrl.href;
       if (unsavedDialog) openTemplDialog("unsaved-dialog");
       else if (window.confirm("Leave without saving your changes?")) window.location.assign(unsavedPending);
     });

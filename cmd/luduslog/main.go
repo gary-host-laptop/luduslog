@@ -204,6 +204,10 @@ func deliveryHandler(st *store.Store, baseURL string, logger *slog.Logger) queue
 		if err != nil || key == "" {
 			return fmt.Errorf("no actor key for %d", u.ID)
 		}
+		if err := federation.ValidateRemoteURL(ctx, p.Inbox); err != nil {
+			logger.Warn("delivery skipped", "inbox", p.Inbox, "err", err)
+			return nil
+		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.Inbox, strings.NewReader(p.Payload))
 		if err != nil {
 			return err

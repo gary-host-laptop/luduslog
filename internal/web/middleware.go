@@ -67,7 +67,7 @@ func (s *Server) withSession(next http.Handler) http.Handler {
 					}
 				} else {
 					s.auth.DestroySession(r.Context(), c.Value)
-					http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1})
+					http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.secureCookies(), SameSite: http.SameSiteLaxMode})
 				}
 			}
 		}
@@ -78,7 +78,7 @@ func (s *Server) withSession(next http.Handler) http.Handler {
 				json.Unmarshal(raw, &f)
 			}
 			ctx = context.WithValue(ctx, ctxFlash, f)
-			http.SetCookie(w, &http.Cookie{Name: flashCookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+			http.SetCookie(w, &http.Cookie{Name: flashCookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.secureCookies(), SameSite: http.SameSiteLaxMode})
 		}
 		if csrf != "" {
 			ctx = context.WithValue(ctx, ctxCSRF, ctx.Value(ctxCSRF))
