@@ -1,6 +1,6 @@
 # LudusLog
 
-![](./screenshot.png)
+<img src="screenshots/home.png" alt="LudusLog home page, logged out" width="900">
 
 LudusLog is a self-hostable, federated video game diary: log what you play, rate
 games on a five-star or ten-point scale, write reviews, keep journals and
@@ -36,6 +36,31 @@ CGO_ENABLED=0 go build -o luduslog ./cmd/luduslog
 If you change `.templ` files or Tailwind sources, run `task build` (or
 `go tool templ generate ./components ./internal/web && npm run build:css`) to
 regenerate the committed assets.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><a href="screenshots/games.png"><img src="screenshots/games.png" width="420" alt="Game catalog"></a><br><sub>Game catalog</sub></td>
+    <td align="center"><a href="screenshots/game.png"><img src="screenshots/game.png" width="420" alt="Game page"></a><br><sub>Game page</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="screenshots/reviews.png"><img src="screenshots/reviews.png" width="420" alt="Reviews"></a><br><sub>Reviews</sub></td>
+    <td align="center"><a href="screenshots/lists.png"><img src="screenshots/lists.png" width="420" alt="Public lists"></a><br><sub>Public lists</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="screenshots/feed.png"><img src="screenshots/feed.png" width="420" alt="Feed and composer"></a><br><sub>Feed and composer (logged in)</sub></td>
+    <td align="center"><a href="screenshots/log-editor.png"><img src="screenshots/log-editor.png" width="420" alt="Log editor"></a><br><sub>Log editor</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="screenshots/list-editor.png"><img src="screenshots/list-editor.png" width="420" alt="List editor"></a><br><sub>List editor</sub></td>
+    <td align="center"><a href="screenshots/profile.png"><img src="screenshots/profile.png" width="420" alt="User profile"></a><br><sub>User profile</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="screenshots/login.png"><img src="screenshots/login.png" width="420" alt="Log in page"></a><br><sub>Log in page</sub></td>
+    <td></td>
+  </tr>
+</table>
 
 ## Features
 
