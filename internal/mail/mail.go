@@ -5,6 +5,7 @@ package mail
 import (
 	"fmt"
 	"log/slog"
+	"net/mail"
 	"net/smtp"
 	"strings"
 
@@ -21,6 +22,11 @@ func New(cfg config.Config, log *slog.Logger) *Mailer { return &Mailer{cfg: cfg,
 func (m *Mailer) Configured() bool { return m.cfg.SMTPHost != "" }
 
 func (m *Mailer) Send(to, subject, body string) error {
+	addr, err := mail.ParseAddress(to)
+	if err != nil {
+		return fmt.Errorf("mail: invalid recipient: %w", err)
+	}
+	to = addr.Address
 	from := m.cfg.SMTPFrom
 	if from == "" {
 		from = "noreply@" + strings.TrimPrefix(strings.TrimPrefix(m.cfg.BaseURL, "https://"), "http://")
@@ -39,10 +45,10 @@ func (m *Mailer) Send(to, subject, body string) error {
 		m.log.Info("email (SMTP not configured)", "to", to, "subject", subject, "body", body)
 		return nil
 	}
-	addr := fmt.Sprintf("%s:%d", m.cfg.SMTPHost, m.cfg.SMTPPort)
+	serverAddr := fmt.Sprintf("%s:%d", m.cfg.SMTPHost, m.cfg.SMTPPort)
 	var auth smtp.Auth
 	if m.cfg.SMTPUser != "" {
 		auth = smtp.PlainAuth("", m.cfg.SMTPUser, m.cfg.SMTPPass, m.cfg.SMTPHost)
 	}
-	return smtp.SendMail(addr, auth, from, []string{to}, []byte(msg))
+	return smtp.SendMail(serverAddr, auth, from, []string{to}, []byte(msg))
 }
