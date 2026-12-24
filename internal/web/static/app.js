@@ -1332,9 +1332,9 @@
     var composerHasGame = function () { return composerCurrent.slug !== ""; };
     var composerAction = function () {
       if (composerMode === "reply") return "/comments";
-      if (composerMode === "review") return composerHasLog() ? "/logs/" + composerCurrent.logId + "/review" : "#";
-      if (composerHasLog()) return "/logs/" + composerCurrent.logId + "/sessions";
-      return composerHasGame() ? "/games/" + composerCurrent.slug + "/sessions" : "#";
+      if (composerMode === "review") return composerHasLog() ? "/logs/" + encodeURIComponent(composerCurrent.logId) + "/review" : "#";
+      if (composerHasLog()) return "/logs/" + encodeURIComponent(composerCurrent.logId) + "/sessions";
+      return composerHasGame() ? "/games/" + encodeURIComponent(composerCurrent.slug) + "/sessions" : "#";
     };
     var composerReady = function () {
       if (composerMode === "reply") return true;
@@ -1371,8 +1371,8 @@
         button.disabled = composerMode === "reply" || (kind === "review" && !composerHasLog()) || (kind === "session" && !composerHasGame());
       });
       if (composerEditor) {
-        var href = composerHasGame() ? "/games/" + composerCurrent.slug + "/log" : "#";
-        if (composerHasGame() && composerHasLog()) href += "?log=" + composerCurrent.logId + "&tab=logs";
+        var href = composerHasGame() ? "/games/" + encodeURIComponent(composerCurrent.slug) + "/log" : "#";
+        if (composerHasGame() && composerHasLog()) href += "?log=" + encodeURIComponent(composerCurrent.logId) + "&tab=logs";
         composerEditor.setAttribute("href", href);
       }
     };
@@ -1889,6 +1889,7 @@
       if (titleEl) titleEl.textContent = button.getAttribute("data-game-title") || "";
       if (yearEl) yearEl.textContent = button.getAttribute("data-game-year") || "";
       var cover = button.getAttribute("data-game-cover") || "";
+      if (cover && !/^(https?:\/\/|\/(?!\/))/.test(cover)) cover = "";
       if (coverEl && cover) { coverEl.src = cover; coverEl.hidden = false; }
       if (display) display.classList.remove("is-empty");
       if (clearBtn) clearBtn.hidden = false;

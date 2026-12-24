@@ -760,7 +760,10 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request) {
 // safeReturnTo keeps redirects local after a save.
 func safeReturnTo(v string) string {
 	v = strings.TrimSpace(v)
-	if v == "" || !strings.HasPrefix(v, "/") || strings.HasPrefix(v, "//") {
+	if v == "" || v[0] != '/' {
+		return ""
+	}
+	if len(v) > 1 && (v[1] == '/' || v[1] == '\\') {
 		return ""
 	}
 	if strings.ContainsAny(v, "\\\r\n\t") {
