@@ -98,6 +98,23 @@ func TestGamesRatingSliderTrackInset(t *testing.T) {
 			t.Errorf("/games slider markup missing %q", want)
 		}
 	}
+	thumbAt := strings.Index(html, `data-slot="slider-thumb"`)
+	if thumbAt < 0 {
+		t.Fatal("slider thumb missing")
+	}
+	thumb := html[thumbAt:]
+	if end := strings.Index(thumb, ">"); end >= 0 {
+		thumb = thumb[:end]
+	}
+	if strings.Contains(thumb, " ring-2 ") {
+		t.Error("slider thumb still has an always-on ring")
+	}
+	if strings.Contains(thumb, "hover:ring-4") || strings.Contains(thumb, "focus-visible:ring-4") || strings.Contains(thumb, "active:ring-4") {
+		t.Error("slider thumb still has oversized state rings")
+	}
+	if !strings.Contains(thumb, "hover:ring-2") || !strings.Contains(thumb, "hover:ring-ring/25") || !strings.Contains(thumb, "focus-visible:ring-2") {
+		t.Error("slider thumb is missing the restrained hover and focus rings")
+	}
 }
 
 func TestWebfingerAndActor(t *testing.T) {

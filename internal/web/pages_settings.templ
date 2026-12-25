@@ -54,9 +54,6 @@ Highlighted list
 				}
 			}
 		}
-		<div class="text-[0.8rem]" data-widget-content="favourites">
-			<a class="text-muted-foreground hover:text-foreground" href="#favourites">Edit favourite games</a>
-		</div>
 		<div data-widget-content="review">
 			@field.Field(field.Props{}) {
 				@field.Label(field.LabelProps{For: reviewField}) {Review to highlight}
@@ -130,7 +127,7 @@ templ SettingsPage(d settingsData) {
 								}
 							}
 							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "bio"}) {Biography <span class="muted text-muted-foreground">(Markdown)</span>}@textarea.Textarea(textarea.Props{ID: "bio", Name: "bio", Rows: 4}) {
+								@field.Label(field.LabelProps{For: "bio"}) {Biography}@textarea.Textarea(textarea.Props{ID: "bio", Name: "bio", Rows: 4}) {
 { d.User.Bio }
 }
 							}
@@ -160,11 +157,8 @@ templ SettingsPage(d settingsData) {
 									@input.Input(input.Props{ID: "header_upload", Name: "header_upload", Type: "file", Attributes: templ.Attributes{"accept": "image/png,image/jpeg,image/webp"}})
 								</div>
 							</div>
-							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
-								Images are cropped and resized locally (512×512 profile picture, 1500×500 banner), and metadata such as EXIF is removed. Existing external image URLs remain visible until replaced or removed.
-							}
 							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "links"}) {Links <span class="muted text-muted-foreground">(one per line, optionally site:url)</span>}@textarea.Textarea(textarea.Props{ID: "links", Name: "links", Rows: 3}) {
+								@field.Label(field.LabelProps{For: "links"}) {Links}@textarea.Textarea(textarea.Props{ID: "links", Name: "links", Rows: 3}) {
 
 								for _, l := range d.Links {
 									{ l.Site }:{ l.URL }
@@ -176,10 +170,7 @@ templ SettingsPage(d settingsData) {
 
 						@separator.Separator()
 						<div class={ formStackClass() } id="highlights">
-							<div class={ settingsSectionHeadClass }>
-								<h2 class={ settingsSectionTitleClass }>Highlights</h2>
-								<p class={ settingsSectionDescClass }>Choose what appears on your profile Overview.</p>
-							</div>
+							<h2 class={ settingsSectionTitleClass }>Highlights</h2>
 
 								<div class="grid gap-[0.45rem]" id="trophy">
 									<h3 class={ settingsSubsectionTitleClass }>Trophy</h3>
@@ -222,10 +213,7 @@ No trophy
 								</div>
 
 							<div class="grid gap-[0.45rem]" id="favourites">
-								<div class={ settingsSectionHeadClass }>
-									<h3 class={ settingsSubsectionTitleClass }>Favourite games</h3>
-									<p class={ settingsSectionDescClass }>Shown on your Overview when Favourite games is selected as a widget.</p>
-								</div>
+								<h3 class={ settingsSubsectionTitleClass }>Favourite games</h3>
 
 							if len(d.Favorites) < 5 {
 								<div class="game-manager-search relative" data-favorite-search>
@@ -338,7 +326,7 @@ No trophy
 						<div class={ formStackClass() }>
 							@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {
 								@card.Title() {<h2 class="mb-0">Permanently delete account</h2>}
-								@card.Action() {@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "delete-account-form"}) {Delete account permanently}}
+								@card.Action() {@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "delete-account-form", Disabled: d.SoleAdmin}) {Delete account permanently}}
 							}
 							<p class="muted text-muted-foreground">This cannot be undone. It removes your logs, reviews, comments, lists, library entries, likes, follows and avatar/header uploads. You can <a href="/settings/export">export your data</a> first. Other servers in the fediverse may keep cached copies of content they received.</p>
 							if d.SoleAdmin {
@@ -349,10 +337,10 @@ No trophy
 							<form class={ formStackClass() } id="delete-account-form" method="post" action="/settings/delete" onsubmit="return confirm('Permanently delete your account? This cannot be undone.')">
 								<input type="hidden" name="_csrf" value={ d.CSRF }/>
 								@field.Field(field.Props{}) {
-									@field.Label(field.LabelProps{For: "delete-password"}) {Current password}@input.Input(input.Props{ID: "delete-password", Name: "password", Type: "password", Required: true, Attributes: templ.Attributes{"autocomplete": "current-password"}})
+									@field.Label(field.LabelProps{For: "delete-password"}) {Current password}@input.Input(input.Props{ID: "delete-password", Name: "password", Type: "password", Required: true, Disabled: d.SoleAdmin, Attributes: templ.Attributes{"autocomplete": "current-password"}})
 								}
 								@field.Field(field.Props{}) {
-									@field.Label(field.LabelProps{For: "delete-username"}) {Type <strong>{ d.User.Username }</strong> to confirm}@input.Input(input.Props{ID: "delete-username", Name: "username", Type: "text", Placeholder:  d.User.Username , Required: true, Attributes: templ.Attributes{"autocomplete": "off"}})
+									@field.Label(field.LabelProps{For: "delete-username"}) {Type <strong>{ d.User.Username }</strong> to confirm}@input.Input(input.Props{ID: "delete-username", Name: "username", Type: "text", Placeholder:  d.User.Username , Required: true, Disabled: d.SoleAdmin, Attributes: templ.Attributes{"autocomplete": "off"}})
 								}
 							</form>
 						</div>

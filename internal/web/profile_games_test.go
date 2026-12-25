@@ -104,6 +104,34 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 			t.Errorf("games tab still has removed filter %q", unwanted)
 		}
 	}
+	if strings.Contains(games, "ph-sliders-horizontal") || strings.Contains(games, " Options</button>") {
+		t.Error("games toolbar still renders the old text Options button")
+	}
+	for _, want := range []string{
+		`data-profile-options-toggle`,
+		`ph-caret-down`,
+		`h-[38px]! w-[38px]!`,
+		`aria-expanded=false`,
+		`rotate-180`,
+		`data-profile-rating-slider`,
+		`range-slider relative flex h-8 items-center`,
+	} {
+		if !strings.Contains(games, want) {
+			t.Errorf("games toolbar/filter markup missing %q", want)
+		}
+	}
+	ratingAt := strings.Index(games, `data-profile-rating`)
+	if ratingAt < 0 {
+		t.Fatal("rating filter markup missing")
+	}
+	ratingEnd := strings.Index(games[ratingAt:], `data-profile-rating-slider`)
+	if ratingEnd < 0 {
+		t.Fatal("rating filter slider missing")
+	}
+	ratingHTML := games[ratingAt : ratingAt+ratingEnd]
+	if strings.Contains(ratingHTML, "h-4") || strings.Contains(ratingHTML, "leading-4") {
+		t.Error("rating filter still uses a shorter label than the other filter fields")
+	}
 
 	// HTMX swaps must not activate the no-JS fallback controls, which would
 	// duplicate form field names after the first in-place update.

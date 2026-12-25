@@ -12,7 +12,6 @@ import (
 	"luduslog/components/slider"
 	"luduslog/components/togglegroup"
 	"luduslog/components/linktabs"
-	"luduslog/components/buttongroup"
 	"luduslog/components/progress"
 	"luduslog/components/empty"
 	"luduslog/components/pagination"
@@ -81,10 +80,8 @@ templ ListPage(d listData) {
 					<div>
 						<h1 class="mb-0">{ d.List.Title }</h1>
 					</div>
-					@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
-						if d.IsOwner {
-							@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/lists/" + itoa(d.List.ID) + "/edit"}) {Edit}
-						}
+					if d.IsOwner {
+						<a class="log-actions review-edit inline-flex h-7 flex-none items-center justify-center rounded-[6px] border border-border bg-background px-2.5 text-[0.8rem] font-medium text-card-foreground no-underline transition-colors hover:border-primary hover:text-foreground" href={ templ.SafeURL("/lists/" + itoa(d.List.ID) + "/edit") }>Edit</a>
 					}
 				</div>
 
@@ -280,6 +277,7 @@ templ ListPage(d listData) {
 						</form>
 					}
 				}
+				@commentSection(postCommentsProps{Comments: d.Comments, CanReply: d.CanReply, CSRF: d.CSRF, SubjectType: "list", SubjectID: d.List.ID, Path: d.Path})
 			</div>
 		</div>
 	}
@@ -576,7 +574,7 @@ templ ProfilePage(d profileData) {
 									<input type="hidden" name="dir" value={ d.GameDir }/>
 								}
 								<div class="profile-games-controls flex flex-wrap items-center gap-2">
-									@button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "btn btn-sm h-8 gap-1.5", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options"}}) {<i class={ phosphorClass("light", "sliders-horizontal", "") } aria-hidden="true"></i> Options}
+									@button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "btn btn-sm h-[38px]! w-[38px]! gap-0! p-0!", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options", "aria-label": "Toggle filters", "title": "Toggle filters"}}) {<i class={ phosphorClass("light", "caret-down", "transition-transform [[aria-expanded=false]_&]:rotate-180") } aria-hidden="true"></i>}
 									if d.IsMe {
 										<div class="profile-games-view inline-flex items-center gap-0.5 rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label="Profile games view">
 											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground hover:bg-transparent!"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleGamesHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}) {Games}
@@ -850,7 +848,7 @@ templ ProfilePage(d profileData) {
 										}
 									</div>
 									<div class="m-0 grid gap-1 text-[0.72rem] font-medium leading-none text-muted-foreground" data-profile-rating>
-										<span class="block h-4 whitespace-nowrap leading-4">User rating <span class="inline-block h-4 font-normal normal-case leading-4 text-muted-foreground" data-rating-label>{ profileRatingFilterLabel(d.GameRating, d.GameMaxRating, d.StarScale) }</span></span>
+										<span class="whitespace-nowrap">User rating <span class="font-normal text-muted-foreground" data-rating-label>{ profileRatingFilterLabel(d.GameRating, d.GameMaxRating, d.StarScale) }</span></span>
 										{{ ratingStars := 0.0 }}
 										if d.GameRating != "" {
 											{{ ratingStars = atof(d.GameRating) / 2 }}
@@ -859,7 +857,7 @@ templ ProfilePage(d profileData) {
 										if d.GameMaxRating != "" {
 											{{ maxRatingStars = atof(d.GameMaxRating) / 2 }}
 										}
-										<div class="range-slider relative mt-1 [&_[data-slot=slider-thumb]::after]:absolute [&_[data-slot=slider-thumb]::after]:-inset-2 [&_[data-slot=slider-thumb]]:relative" data-profile-rating-slider>
+										<div class="range-slider relative flex h-8 items-center [&_[data-slot=slider-thumb]::after]:absolute [&_[data-slot=slider-thumb]::after]:-inset-2 [&_[data-slot=slider-thumb]]:relative" data-profile-rating-slider>
 											@slider.Slider(slider.Props{ID: "profile-rating-range", Min: 0, Max: 5, Step: 0.5, DefaultValue: []float64{ratingStars, maxRatingStars}, Class: "rating-slider w-full", Attributes: templ.Attributes{"aria-label": "User rating range"}})
 										</div>
 										<input type="hidden" name="rating" value={ d.GameRating } data-rating-input/>

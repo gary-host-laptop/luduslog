@@ -71,6 +71,11 @@ func (s *Server) commentCreate(w http.ResponseWriter, r *http.Request) {
 			s.notifyContext(r, l.UserID, u.ID, "comment", "log", subjectID, r.URL.Path)
 		}
 	}
+	if subjectType == "list" {
+		if l, err := s.st.ListByID(r.Context(), subjectID, false); err == nil {
+			s.notifyContext(r, l.UserID, u.ID, "comment", "list", subjectID, back)
+		}
+	}
 	if subjectType == "post" {
 		if p, err := s.st.PostByID(r.Context(), subjectID, u.ID); err == nil {
 			inReplyTo := p.APID

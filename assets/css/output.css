@@ -906,6 +906,9 @@
   .h-\[20cqw\] {
     height: 20cqw;
   }
+  .h-\[38px\]\! {
+    height: 38px !important;
+  }
   .h-\[42px\] {
     height: 42px;
   }
@@ -1073,6 +1076,9 @@
   }
   .w-\[30px\] {
     width: 30px;
+  }
+  .w-\[38px\]\! {
+    width: 38px !important;
   }
   .w-\[40px\] {
     width: 40px;
@@ -2937,9 +2943,6 @@
   .lowercase {
     text-transform: lowercase;
   }
-  .normal-case {
-    text-transform: none;
-  }
   .uppercase {
     text-transform: uppercase;
   }
@@ -3040,12 +3043,6 @@
     --tw-ring-color: var(--foreground);
     @supports (color: color-mix(in lab, red, red)) {
       --tw-ring-color: color-mix(in oklab, var(--foreground) 10%, transparent);
-    }
-  }
-  .ring-ring\/30 {
-    --tw-ring-color: var(--ring);
-    @supports (color: color-mix(in lab, red, red)) {
-      --tw-ring-color: color-mix(in oklab, var(--ring) 30%, transparent);
     }
   }
   .outline-hidden {
@@ -3770,9 +3767,21 @@
     .hover\:underline:hover {
       text-decoration-line: underline;
     }
+    .hover\:ring-2:hover {
+      --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
     .hover\:ring-4:hover {
       --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    }
+    .hover\:ring-ring\/25:hover {
+      --tw-ring-color: var(--ring);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:ring-ring\/25:hover {
+        --tw-ring-color: color-mix(in oklab, var(--ring) 25%, transparent);
+      }
     }
     .hover\:not-disabled\:bg-secondary:hover:not(:disabled) {
       background-color: var(--secondary);
@@ -3896,6 +3905,10 @@
   .focus-visible\:ring-0\!:focus-visible {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor) !important;
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+  }
+  .focus-visible\:ring-2:focus-visible {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .focus-visible\:ring-3:focus-visible {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
@@ -7278,6 +7291,9 @@
   }
   .rating-clear-slot:hover .\[\.rating-clear-slot\:hover_\&\]\:opacity-100 {
     opacity: 100%;
+  }
+  [aria-expanded=false] .\[\[aria-expanded\=false\]_\&\]\:rotate-180 {
+    rotate: 180deg;
   }
   [data-variant=legend] + .\[\[data-variant\=legend\]\+\&\]\:-mt-1\.5 {
     margin-top: calc(var(--spacing) * -1.5);

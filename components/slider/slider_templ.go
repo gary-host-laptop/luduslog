@@ -661,7 +661,7 @@ func Slider(props ...Props) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "\" class=\"border-ring ring-ring/30 relative z-10 block size-3 shrink-0 rounded-full border bg-white shadow-sm ring-2 transition-[color,box-shadow] after:absolute after:-inset-2 select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden active:ring-4 disabled:pointer-events-none disabled:opacity-50\"><input type=\"range\" id=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "\" class=\"border-ring relative z-10 block size-3 shrink-0 rounded-full border bg-white shadow-sm transition-[color,box-shadow] after:absolute after:-inset-2 select-none hover:ring-2 hover:ring-ring/25 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50\"><input type=\"range\" id=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

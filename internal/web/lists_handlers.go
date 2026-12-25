@@ -38,6 +38,8 @@ type listData struct {
 	GaugeOffset float64
 	SortDirHref string
 	SortDirAsc  bool
+	Comments    []*models.Comment
+	CanReply    bool
 }
 
 type listViewOption struct {
@@ -281,6 +283,7 @@ func (s *Server) listPage(w http.ResponseWriter, r *http.Request) {
 	}
 	// 300-degree speedometer arc length for r=48: 2*pi*r*(300/360).
 	gaugeOffset := 251.33 * (1 - float64(progressPct)/100.0)
+	comments, _ := s.st.CommentsFor(r.Context(), "list", l.ID)
 	base := "/users/" + owner.Username + "/lists/" + l.Slug
 	data := listData{
 		Page:        s.page(r, l.Title),
@@ -300,7 +303,10 @@ func (s *Server) listPage(w http.ResponseWriter, r *http.Request) {
 		GaugeOffset: gaugeOffset,
 		SortDirHref: listPageDirHref(base, sort, dir),
 		SortDirAsc:  dir == "asc",
+		Comments:    comments,
+		CanReply:    viewer != nil,
 	}
+	data.Path = r.URL.RequestURI()
 	if isOwner {
 		data.Folders, _ = s.st.Folders(r.Context(), owner.ID)
 	}

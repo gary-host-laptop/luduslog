@@ -234,42 +234,46 @@ templ ReviewPage(d reviewData) {
 							@mdRaw(l.Review)
 						}
 					}
-					<section class="review-comments mt-[2rem] border-t border-border pt-[1rem]">
-						@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-							<div class="section-head flex items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-								<h2>Comments</h2>
-								if d.CanReply {
-									@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"form": "comment-form"}}) {Post comment}
-								}
-							</div>
-							@card.Content(card.ContentProps{Class: "px-0"}) {
-								if d.CanReply {
-									<form id="comment-form" class={ formStackClass() } method="post" action="/comments">
-										<input type="hidden" name="_csrf" value={ d.CSRF }/>
-										<input type="hidden" name="subject_type" value="log"/>
-										<input type="hidden" name="subject_id" value={ itoa(d.Log.ID) }/>
-										<input type="hidden" name="return_to" value={ d.Path }/>
-										@textarea.Textarea(textarea.Props{ID: "comment-body", Name: "body", Placeholder: "Add a comment", Rows: 3, Attributes: templ.Attributes{"required": true, "maxlength": "5000", "aria-label": "Add a comment"}})
-									</form>
-								} else {
-									<a href={ templ.SafeURL("/login?next=" + d.Path) }>Log in</a> to join the conversation.
-								}
-							}
-						}
-						if len(d.Comments) > 0 {
-							@card.Card(card.Props{Class: "card mt-[0.9rem] flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-								@card.Content(card.ContentProps{Class: "px-0"}) {
-								for _, c := range d.Comments {
-									@commentView(c, postCommentsProps{CanReply: d.CanReply, CSRF: d.CSRF, SubjectType: "log", SubjectID: d.SubjectID, Path: d.Path})
-								}
-								}
-							}
-						}
-					</section>
+					@commentSection(postCommentsProps{Comments: d.Comments, CanReply: d.CanReply, CSRF: d.CSRF, SubjectType: "log", SubjectID: d.SubjectID, Path: d.Path})
 				</div>
 			</div>
 		}
 	}
+}
+
+templ commentSection(c postCommentsProps) {
+	<section class="review-comments mt-[2rem] border-t border-border pt-[1rem]">
+		@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			<div class="section-head flex items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+				<h2>Comments</h2>
+				if c.CanReply {
+					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"form": "comment-form"}}) {Post comment}
+				}
+			</div>
+			@card.Content(card.ContentProps{Class: "px-0"}) {
+				if c.CanReply {
+					<form id="comment-form" class={ formStackClass() } method="post" action="/comments">
+						<input type="hidden" name="_csrf" value={ c.CSRF }/>
+						<input type="hidden" name="subject_type" value={ c.SubjectType }/>
+						<input type="hidden" name="subject_id" value={ itoa(c.SubjectID) }/>
+						<input type="hidden" name="return_to" value={ c.Path }/>
+						@textarea.Textarea(textarea.Props{ID: "comment-body", Name: "body", Placeholder: "Add a comment", Rows: 3, Attributes: templ.Attributes{"required": true, "maxlength": "5000", "aria-label": "Add a comment"}})
+					</form>
+				} else {
+					<a href={ templ.SafeURL("/login?next=" + c.Path) }>Log in</a> to join the conversation.
+				}
+			}
+		}
+		if len(c.Comments) > 0 {
+			@card.Card(card.Props{Class: "card mt-[0.9rem] flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+				@card.Content(card.ContentProps{Class: "px-0"}) {
+				for _, comment := range c.Comments {
+					@commentView(comment, c)
+				}
+				}
+			}
+		}
+	</section>
 }
 
 templ SessionsPage(d sessionsData) {

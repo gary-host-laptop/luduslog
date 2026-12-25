@@ -255,7 +255,7 @@ Platform —
 					if len(d.Game.Tags) > 0 {
 						<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
 							for _, tag := range d.Game.Tags {
-								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill", Href: "/games?tag=" + queryEscape(tag)}) { tag }
+								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill", Href: "/games?tag=" + queryEscape(tag)}) {{ tag }}
 							}
 						</div>
 					}
