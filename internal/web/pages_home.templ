@@ -8,11 +8,7 @@ import (
 
 templ HomePage(d homeData) {
 	@Layout(d.Page) {
-		if d.User != nil {
-			<section class="mb-12 mt-0">
-				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Welcome back, { displayNameOf(d.User) }</h2><a class="text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/users/" + d.User.Username + "?tab=games&view=library") }>Your library →</a></div>
-			</section>
-		} else {
+		if d.User == nil {
 			@card.Card(card.Props{Class: "card mt-0 p-8"}) {
 				@card.Header(card.HeaderProps{Class: "px-0"}) {
 					@card.Title() {
@@ -94,7 +90,7 @@ templ HomePage(d homeData) {
 					for _, l := range d.Reviews {
 						<article class="flex items-stretch gap-4">
 							if l.Game != nil {
-								<a class="block w-[155px] flex-none self-stretch" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img class="block h-full w-full rounded-[6px] border border-border bg-secondary object-contain hover:border-primary" src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
+								<a class="block w-[155px] flex-none self-stretch" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img class="block h-full w-full rounded-[6px] border border-border bg-secondary object-cover object-top hover:border-primary" src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
 							}
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">

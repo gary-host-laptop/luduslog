@@ -3387,7 +3387,7 @@ func GamePage(d gameData) templ.Component {
 			}
 			relTabs := relatedTabsFor(d.Game)
 			if len(relTabs) > 0 {
-				relatedTabClass := "related-tab h-auto flex-none rounded-[6px] border-0 bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] font-medium text-muted-foreground shadow-none hover:bg-secondary hover:text-foreground focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15 aria-selected:font-semibold aria-selected:text-card-foreground data-active:bg-primary/15 data-active:text-card-foreground after:hidden"
+				relatedTabClass := "related-tab h-auto flex-none rounded-[6px] border-0 bg-secondary! px-[0.8rem] py-[0.35rem] text-[0.82rem] font-medium text-muted-foreground shadow-none hover:bg-secondary! hover:text-foreground focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15! aria-selected:font-semibold aria-selected:text-card-foreground data-active:bg-primary/15! data-active:text-card-foreground after:hidden"
 				templ_7745c5c3_Var166 := templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 					templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 					templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
@@ -3436,7 +3436,7 @@ func GamePage(d gameData) templ.Component {
 						}
 						templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 215, "><h2>Related games</h2></div><div class=\"related-tabbar mb-3 hidden items-center gap-3 group-data-[enhanced]:flex\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 215, "><h2>Related games</h2></div><div class=\"related-tabbar mb-3 hidden items-center gap-3 group-data-[enhanced]/related:flex\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -3539,7 +3539,7 @@ func GamePage(d gameData) templ.Component {
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 221, "\"><div class=\"related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]:hidden\"><h3 class=\"mb-[0.4rem] mt-0 text-[0.9rem] tracking-[0.04em] text-muted-foreground\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 221, "\"><div class=\"related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]/related:hidden\"><h3 class=\"mb-[0.4rem] mt-0 text-[0.9rem] tracking-[0.04em] text-muted-foreground\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -3605,7 +3605,7 @@ func GamePage(d gameData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = tabs.Tabs(tabs.Props{ID: "related", Class: "related-games group block gap-0 my-12", DefaultValue: relTabs[0].Key, Attributes: templ.Attributes{"data-related-tabs": true}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var166), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = tabs.Tabs(tabs.Props{ID: "related", Class: "related-games group/related block gap-0 my-12", DefaultValue: relTabs[0].Key, Attributes: templ.Attributes{"data-related-tabs": true}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var166), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

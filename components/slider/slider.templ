@@ -144,8 +144,19 @@ func trackStyle(vertical bool) string {
 }
 
 type tick struct {
-	Value string
-	Major bool
+	Value    string
+	Fraction float64
+	Major    bool
+}
+
+// tickStyle places a tick at its exact value along the track area. The
+// track starts and ends one thumb radius inside the control, so fractions
+// line up with the thumb centers.
+func tickStyle(f float64, vertical bool) string {
+	if vertical {
+		return fmt.Sprintf("position:absolute;left:50%%;top:%.4f%%;transform:translate(-50%%,-50%%)", (1-f)*100)
+	}
+	return fmt.Sprintf("position:absolute;left:%.4f%%;top:50%%;transform:translate(-50%%,-50%%)", f*100)
 }
 
 // sliderTicks returns evenly spaced tick marks for each value the slider can
@@ -165,7 +176,7 @@ func sliderTicks(min, max, step float64) []tick {
 			v = 0
 		}
 		major := math.Abs(v-math.Round(v)) < 1e-6
-		ticks = append(ticks, tick{Value: fmtF(v), Major: major})
+		ticks = append(ticks, tick{Value: fmtF(v), Fraction: fraction(v, min, max), Major: major})
 	}
 	return ticks
 }
@@ -260,18 +271,19 @@ templ Slider(props ...Props) {
 					data-slot="slider-ticks"
 					aria-hidden="true"
 					class={ map[bool]string{
-						true:  "pointer-events-none absolute bottom-[6px] left-1/2 z-[1] flex -translate-x-1/2 flex-col items-center justify-between",
-						false: "pointer-events-none absolute left-[6px] right-[6px] top-1/2 z-[1] flex -translate-y-1/2 items-center justify-between",
+						true:  "pointer-events-none absolute bottom-[6px] left-1/2 top-[6px] z-[1] w-4 -translate-x-1/2",
+						false: "pointer-events-none absolute left-[6px] right-[6px] top-1/2 z-[1] h-4 -translate-y-1/2",
 					}[vertical] }
 				>
 					for _, tk := range ticks {
 						<span
 							data-tick={ tk.Value }
+							style={ tickStyle(tk.Fraction, vertical) }
 							class={ utils.CN(
-								"block shrink-0 rounded-full",
+								"block rounded-full",
 								map[bool]string{
-									true:  "bg-foreground " + map[bool]string{true: "h-[3px] w-4", false: "h-0.5 w-4"}[vertical],
-									false: "bg-foreground/75 " + map[bool]string{true: "h-[3px] w-3", false: "h-3 w-0.5"}[vertical],
+									true:  "bg-foreground " + map[bool]string{true: "h-[3px] w-4", false: "h-4 w-[3px]"}[vertical],
+									false: "bg-foreground/75 " + map[bool]string{true: "h-0.5 w-3", false: "h-3 w-0.5"}[vertical],
 								}[tk.Major],
 							) }
 						></span>

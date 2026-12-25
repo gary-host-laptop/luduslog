@@ -83,21 +83,23 @@
       const fs = values.map((v) => fraction(v, c));
       const lo = values.length > 1 ? Math.min(...fs) : 0;
       const hi = values.length > 0 ? Math.max(...fs) : 0;
+      // Thumb centers map across the track rectangle, so the range spans
+      // plain percentages of the track without extra thumb offsets.
       if (c.vertical) {
         if (values.length > 1) {
-          range.style.bottom = "calc(" + (lo * 100).toFixed(4) + "% + " + (THUMB / 2 - lo * THUMB).toFixed(2) + "px)";
-          range.style.height = "calc(" + ((hi - lo) * 100).toFixed(4) + "% - " + ((hi - lo) * THUMB).toFixed(2) + "px)";
+          range.style.bottom = (lo * 100).toFixed(4) + "%";
+          range.style.height = ((hi - lo) * 100).toFixed(4) + "%";
         } else {
           range.style.bottom = "0";
-          range.style.height = "calc(" + (hi * 100).toFixed(4) + "% + " + (THUMB / 2 - hi * THUMB).toFixed(2) + "px)";
+          range.style.height = (hi * 100).toFixed(4) + "%";
         }
       } else {
         if (values.length > 1) {
-          range.style.left = "calc(" + (lo * 100).toFixed(4) + "% + " + (THUMB / 2 - lo * THUMB).toFixed(2) + "px)";
-          range.style.width = "calc(" + ((hi - lo) * 100).toFixed(4) + "% - " + ((hi - lo) * THUMB).toFixed(2) + "px)";
+          range.style.left = (lo * 100).toFixed(4) + "%";
+          range.style.width = ((hi - lo) * 100).toFixed(4) + "%";
         } else {
           range.style.left = "0";
-          range.style.width = "calc(" + (hi * 100).toFixed(4) + "% + " + (THUMB / 2 - hi * THUMB).toFixed(2) + "px)";
+          range.style.width = (hi * 100).toFixed(4) + "%";
         }
       }
     }
@@ -130,18 +132,16 @@
     render(root);
   }
 
-  // Inverts the edge alignment: the usable span is the track minus one thumb.
+  // Thumb centers travel the full track rectangle from edge to edge.
   function valueFromPointer(root, e) {
     const c = config(root);
     const track = root.querySelector('[data-slot="slider-track"]');
     const rect = track.getBoundingClientRect();
     let f;
     if (c.vertical) {
-      const usable = rect.height - THUMB;
-      f = usable <= 0 ? 0 : (rect.bottom - THUMB / 2 - e.clientY) / usable;
+      f = rect.height <= 0 ? 0 : (rect.bottom - e.clientY) / rect.height;
     } else {
-      const usable = rect.width - THUMB;
-      f = usable <= 0 ? 0 : (e.clientX - rect.left - THUMB / 2) / usable;
+      f = rect.width <= 0 ? 0 : (e.clientX - rect.left) / rect.width;
     }
     return c.min + Math.min(1, Math.max(0, f)) * (c.max - c.min);
   }
