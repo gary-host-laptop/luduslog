@@ -80,6 +80,9 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 	if !strings.Contains(games, "Gamma Grind") {
 		t.Error("games view is missing a logged game outside the library")
 	}
+	if strings.Count(games, `data-slot="slider-thumb"`) < 2 {
+		t.Error("profile rating filter did not use the two-thumb range slider")
+	}
 	if strings.Contains(games, "Edit library") || strings.Contains(games, "Deluxe") {
 		t.Error("games view exposed library-only controls")
 	}
@@ -87,7 +90,7 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 		`name="released_platform"`, `name="played_platform"`, `name="logged_platform"`,
 		`name="status"`, `name="played"`, `name="ownership"`, `name="medium"`,
 		`name="year"`, `name="release_year"`, `name="release_status"`,
-		`name="rating"`, `name="mastered"`, `name="custom_cover"`, `name="category"`, `name="tag"`,
+		`name="rating"`, `name="max_rating"`, `name="mastered"`, `name="custom_cover"`, `name="category"`, `name="tag"`,
 		"Released on", "Played on", "Logged on", "Shelf", "Played status", "Ownership", "Medium",
 		"Played year", "Release year", "Release status", "User rating", "Mastered",
 		"Uses custom cover", "Any category", "Main game", "Tags", "Any tag", "coop",
@@ -163,6 +166,8 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 		not   []string
 	}{
 		{"rating", "rating=8", []string{"Alpha Quest"}, []string{"Gamma Grind", "Beta Blast"}},
+		{"rating max", "max_rating=7", []string{"Beta Blast", "Gamma Grind"}, []string{"Alpha Quest", "Delta Drift"}},
+		{"rating range", "rating=7&max_rating=9", []string{"Alpha Quest", "Gamma Grind"}, []string{"Beta Blast", "Delta Drift"}},
 		{"ownership", "ownership=rented", []string{"Delta Drift"}, []string{"Alpha Quest", "Beta Blast"}},
 		{"medium", "medium=digital", []string{"Beta Blast"}, []string{"Alpha Quest", "Delta Drift"}},
 		{"played year", "year=2024", []string{"Alpha Quest"}, []string{"Beta Blast", "Gamma Grind"}},

@@ -398,7 +398,7 @@ templ ProfilePage(d profileData) {
 				@linktabs.Link(linktabs.LinkProps{Href: "/users/" + d.Profile.Username + "?tab=trophies", Active: d.Tab == "trophies", Attributes: templ.Attributes{"hx-get": "/users/" + d.Profile.Username + "?tab=trophies"}}) {Trophies}
 				@linktabs.Link(linktabs.LinkProps{Href: "/users/" + d.Profile.Username + "/stats"}) {Stats}
 				if d.Tab == "games" {
-					<div class="profile-games-sort-wrap ml-auto flex items-center gap-1">
+					<div class="profile-games-sort-wrap ml-auto flex items-center gap-1" data-profile-options-region>
 						<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold tracking-[0.04em] text-muted-foreground">Sort</span>
 						@profileGamesSortMenu(d)
 						@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: d.GameSortDirHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameSortDirHref), templ.Attributes{"aria-label": sortDirAria(d.GameSortAsc), "title": sortDirTitle(d.GameSortAsc)})}) {
@@ -518,7 +518,7 @@ templ ProfilePage(d profileData) {
 					</div>
 				}
 				if d.Profile.YearlyGoal > 0 {
-					<section class="yearly-goal mb-6 mt-0" aria-labelledby="yearly-goal-title">
+					<section class="yearly-goal mb-5 mt-0" aria-labelledby="yearly-goal-title">
 						<div class="yearly-goal-head mb-2 flex items-baseline gap-3 [&_h2]:m-0 [&_h2]:text-[1.1rem]">
 							<h2 id="yearly-goal-title">Yearly goal</h2>
 							<span class="yearly-goal-count text-[0.84rem] text-muted-foreground">{ itoa(int64(d.Stats.ThisYear)) } of { itoa(int64(d.Profile.YearlyGoal)) } games</span>
@@ -527,9 +527,9 @@ templ ProfilePage(d profileData) {
 						@progress.Progress(progress.Props{Value: d.YearlyGoalPercent, Class: "goal-track gap-0 overflow-hidden rounded-full border border-border bg-secondary [&_[data-slot=progress-track]]:h-[10px] [&_[data-slot=progress-track]]:bg-secondary [&_[data-slot=progress-indicator]]:bg-primary", Attributes: templ.Attributes{"aria-label": "Yearly goal progress"}}) {}
 					</section>
 				}
-				<div class="shelf-groups my-12 grid grid-cols-3 items-start [&_.shelf-section]:mx-0 [&_.shelf-section]:min-w-0 [&_.shelf-section]:px-3 [&_.shelf-section:first-child]:pl-0 [&_.shelf-section:last-child]:pr-0 [&_.shelf-section+.shelf-section]:border-l [&_.shelf-section+.shelf-section]:border-border max-[700px]:grid-cols-1 max-[700px]:gap-8 max-[700px]:[&_.shelf-section]:p-0 max-[700px]:[&_.shelf-section+.shelf-section]:border-l-0">
+				<div class="shelf-groups my-0 mb-6 grid grid-cols-3 items-start [&_.shelf-section]:mx-0 [&_.shelf-section]:min-w-0 [&_.shelf-section]:px-3 [&_.shelf-section:first-child]:pl-0 [&_.shelf-section:last-child]:pr-0 [&_.shelf-section+.shelf-section]:border-l [&_.shelf-section+.shelf-section]:border-border max-[700px]:grid-cols-1 max-[700px]:gap-8 max-[700px]:[&_.shelf-section]:p-0 max-[700px]:[&_.shelf-section+.shelf-section]:border-l-0">
 					for _, shelf := range d.Shelves {
-						<section class="shelf-section my-12 min-w-0">
+						<section class="shelf-section my-0 min-w-0">
 							<div class={ pageHeaderClass() }><h2>{ shelf.Label }</h2><span class="muted text-muted-foreground">{ itoa(int64(shelf.Count)) } { plural(shelf.Count, "game", "games") }</span></div>
 							if len(shelf.Games) > 0 {
 								<div class="shelf-grid grid grid-cols-3 gap-4 max-[700px]:grid-cols-1">
@@ -556,7 +556,7 @@ templ ProfilePage(d profileData) {
 						</section>
 					}
 				</div>
-				<section class="my-12">
+				<section class="my-6">
 					<div class={ pageHeaderClass() }><div><h2>Activity</h2><span class="muted text-muted-foreground">What { displayNameOf(d.Profile) } has been doing</span></div></div>
 					@timelineStreamView(d.Stream)
 				</section>
@@ -576,6 +576,7 @@ templ ProfilePage(d profileData) {
 									<input type="hidden" name="dir" value={ d.GameDir }/>
 								}
 								<div class="profile-games-controls flex flex-wrap items-center gap-2">
+									@button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "btn btn-sm h-8 gap-1.5", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options"}}) {<i class={ phosphorClass("light", "sliders-horizontal", "") } aria-hidden="true"></i> Options}
 									if d.IsMe {
 										<div class="profile-games-view inline-flex items-center gap-0.5 rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label="Profile games view">
 											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground hover:bg-transparent!"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleGamesHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}) {Games}
@@ -583,12 +584,12 @@ templ ProfilePage(d profileData) {
 										</div>
 									}
 									<span class="profile-games-count text-[0.78rem] text-muted-foreground">{ itoa(int64(d.GameFiltered)) } { plural(d.GameFiltered, "game", "games") } shown</span>
-									<div class="profile-games-toolbar-actions ml-auto flex items-center gap-1.5">
+									<div class="profile-games-toolbar-actions ml-auto flex items-center gap-1.5" data-profile-options-region>
 										@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: d.GameResetHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameResetHref), templ.Attributes{"aria-label": "Reset filters"})}) {Reset}
 										@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Apply}
 									</div>
 								</div>
-								<div class="profile-games-filter-grid mt-3 grid grid-cols-4 items-start gap-x-4 gap-y-3 max-[1000px]:grid-cols-2 max-[640px]:grid-cols-1">
+								<div class="profile-games-filter-grid mt-3 grid grid-cols-4 items-start gap-x-4 gap-y-3 max-[1000px]:grid-cols-2 max-[640px]:grid-cols-1" id="profile-games-options" data-profile-options-region>
 									{{ releasedItems := []selectcomp.ItemData{{Value: "", Label: "Any platform"}} }}
 									for _, p := range d.GameReleasedPlatforms {
 										{{ releasedItems = append(releasedItems, selectcomp.ItemData{Value: p, Label: p}) }}
@@ -849,15 +850,20 @@ templ ProfilePage(d profileData) {
 										}
 									</div>
 									<div class="m-0 grid gap-1 text-[0.72rem] font-medium leading-none text-muted-foreground" data-profile-rating>
-										<span class="block h-4 whitespace-nowrap leading-4">User rating <span class="inline-block h-4 font-normal normal-case leading-4 text-muted-foreground" data-rating-label>{ profileRatingFilterLabel(d.GameRating, d.StarScale) }</span></span>
+										<span class="block h-4 whitespace-nowrap leading-4">User rating <span class="inline-block h-4 font-normal normal-case leading-4 text-muted-foreground" data-rating-label>{ profileRatingFilterLabel(d.GameRating, d.GameMaxRating, d.StarScale) }</span></span>
 										{{ ratingStars := 0.0 }}
 										if d.GameRating != "" {
 											{{ ratingStars = atof(d.GameRating) / 2 }}
 										}
+										{{ maxRatingStars := 5.0 }}
+										if d.GameMaxRating != "" {
+											{{ maxRatingStars = atof(d.GameMaxRating) / 2 }}
+										}
 										<div class="range-slider relative mt-1 [&_[data-slot=slider-thumb]::after]:absolute [&_[data-slot=slider-thumb]::after]:-inset-2 [&_[data-slot=slider-thumb]]:relative" data-profile-rating-slider>
-											@slider.Slider(slider.Props{ID: "profile-rating-range", Min: 0, Max: 5, Step: 0.5, DefaultValue: []float64{ratingStars}, Class: "rating-slider w-full", Attributes: templ.Attributes{"aria-label": "Minimum user rating"}})
+											@slider.Slider(slider.Props{ID: "profile-rating-range", Min: 0, Max: 5, Step: 0.5, DefaultValue: []float64{ratingStars, maxRatingStars}, Class: "rating-slider w-full", Attributes: templ.Attributes{"aria-label": "User rating range"}})
 										</div>
 										<input type="hidden" name="rating" value={ d.GameRating } data-rating-input/>
+										<input type="hidden" name="max_rating" value={ d.GameMaxRating } data-rating-max-input/>
 									</div>
 									<div class="col-span-3 m-0 grid gap-1 text-[0.72rem] font-medium leading-none text-muted-foreground max-[1000px]:col-span-1" data-profile-tags>
 										<span>Tags</span>

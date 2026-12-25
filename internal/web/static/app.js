@@ -777,20 +777,31 @@
       if (range) {
         var sliderRoot = range.querySelector('[data-slot="slider"]');
         var hiddenRating = form.querySelector("[data-rating-input]");
+        var hiddenMaxRating = form.querySelector("[data-rating-max-input]");
         var ratingLabel = form.querySelector("[data-rating-label]");
         var scale = Number(form.getAttribute("data-rating-scale")) || 5;
         var syncRating = function (values) {
-          var stars = Number(values && values.length ? values[0] : 0);
-          if (isNaN(stars) || stars < 0) stars = 0;
-          var rating = Math.round(stars * 2 * 10) / 10;
-          if (hiddenRating) hiddenRating.value = rating > 0 ? String(rating) : "";
+          var minStars = Number(values && values.length ? values[0] : 0);
+          var maxStars = Number(values && values.length > 1 ? values[1] : 5);
+          if (isNaN(minStars) || minStars < 0) minStars = 0;
+          if (isNaN(maxStars) || maxStars > 5) maxStars = 5;
+          var minPoints = Math.round(minStars * 2 * 10) / 10;
+          var maxPoints = Math.round(maxStars * 2 * 10) / 10;
+          if (hiddenRating) hiddenRating.value = minStars > 0 ? String(minPoints) : "";
+          if (hiddenMaxRating) hiddenMaxRating.value = maxStars < 5 ? String(maxPoints) : "";
           if (ratingLabel) {
-            if (rating <= 0) {
+            var unit = scale === 10 ? "" : "★";
+            var display = function (stars) {
+              return String(scale === 10 ? Math.round(stars * 2 * 10) / 10 : stars);
+            };
+            if (minStars <= 0 && maxStars >= 5) {
               ratingLabel.textContent = "";
-            } else if (scale === 10) {
-              ratingLabel.textContent = String(rating) + "+";
+            } else if (maxStars >= 5) {
+              ratingLabel.textContent = display(minStars) + "+" + unit;
+            } else if (minStars === maxStars) {
+              ratingLabel.textContent = display(minStars) + unit;
             } else {
-              ratingLabel.textContent = String(stars) + "+★";
+              ratingLabel.textContent = display(minStars) + "–" + display(maxStars) + unit;
             }
           }
         };
@@ -817,6 +828,32 @@
 
   initProfileGamesFilters();
   document.body.addEventListener("htmx:afterSwap", initProfileGamesFilters);
+
+  // Profile Games/Library options: collapse sort controls, actions and filters
+  // while keeping the view switch visible. Filters stay visible without JS.
+  var profileOptionsKey = "luduslog:profile-options-collapsed";
+  var profileOptionsCollapsed = function () {
+    try { return window.sessionStorage.getItem(profileOptionsKey) === "1"; } catch (err) { return false; }
+  };
+  var setProfileOptionsCollapsed = function (collapsed) {
+    try { window.sessionStorage.setItem(profileOptionsKey, collapsed ? "1" : "0"); } catch (err) {}
+  };
+  var syncProfileOptions = function () {
+    var toggle = document.querySelector("[data-profile-options-toggle]");
+    var collapsed = profileOptionsCollapsed();
+    if (toggle) toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    document.querySelectorAll("[data-profile-options-region]").forEach(function (region) {
+      region.hidden = collapsed;
+    });
+  };
+  document.addEventListener("click", function (evt) {
+    var toggle = evt.target instanceof Element ? evt.target.closest("[data-profile-options-toggle]") : null;
+    if (!toggle) return;
+    setProfileOptionsCollapsed(!profileOptionsCollapsed());
+    syncProfileOptions();
+  });
+  syncProfileOptions();
+  document.body.addEventListener("htmx:afterSwap", syncProfileOptions);
 
   // Journal calendar. The server renders the current month; this keeps day
   // selection, month paging, played/date markers and the per-day session forms

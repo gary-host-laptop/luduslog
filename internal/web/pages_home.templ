@@ -36,7 +36,7 @@ templ HomePage(d homeData) {
 					@card.Card(card.Props{Class: "card mb-[0.6rem] gap-0! rounded-[10px]! border border-border bg-card px-6! py-[1.4rem]! text-base! ring-0! shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)]! [&+&]:mt-4"}) {
 						@card.Header(card.HeaderProps{Class: "px-0"}) {
 							@card.Title() {<h3>{ n.Title }</h3>}
-							@card.Description() { timeAgo(n.CreatedAt) }
+							@card.Description() { { timeAgo(n.CreatedAt) } }
 						}
 						@card.Content(card.ContentProps{Class: "px-0"}) {
 							@proseBlock("mt-[0.6rem]") {@mdRaw(n.Body)}
@@ -90,7 +90,7 @@ templ HomePage(d homeData) {
 					for _, l := range d.Reviews {
 						<article class="flex items-stretch gap-4">
 							if l.Game != nil {
-								<a class="block w-[155px] flex-none self-stretch" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img class="block h-full w-full rounded-[6px] border border-border bg-secondary object-cover object-top hover:border-primary" src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
+								<a class="block w-[155px] flex-none self-start" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img class="block h-auto w-full rounded-[6px] border border-border bg-secondary object-contain hover:border-primary" src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
 							}
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
@@ -127,7 +127,7 @@ templ HomePage(d homeData) {
 		if len(d.Lists) > 0 {
 			<section class="my-12">
 				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Popular lists</h2><a class="text-[0.88rem] text-muted-foreground" href="/lists">All lists →</a></div>
-				<div class="grid grid-cols-2 gap-5 max-[860px]:grid-cols-1">
+				<div class="grid grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0">
 					for i := range d.Lists {
 						@listCard(d.Lists[i], "home", siteBaseURL)
 					}

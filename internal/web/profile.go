@@ -54,6 +54,7 @@ type profileData struct {
 	GameStatus            string
 	GamePlayed            string
 	GameRating            string
+	GameMaxRating         string
 	GameOwnership         string
 	GameMedium            string
 	GameReleasedPlatform  string
@@ -304,6 +305,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			data.GameStatus = filters.Shelf
 			data.GamePlayed = filters.PlayedStatus
 			data.GameRating = filters.Rating
+			data.GameMaxRating = filters.MaxRating
 			data.GameOwnership = filters.Ownership
 			data.GameMedium = filters.Medium
 			data.GameReleasedPlatform = filters.ReleasedPlatform
@@ -330,6 +332,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			setBase("status", filters.Shelf)
 			setBase("played", filters.PlayedStatus)
 			setBase("rating", filters.Rating)
+			setBase("max_rating", filters.MaxRating)
 			setBase("ownership", filters.Ownership)
 			setBase("medium", filters.Medium)
 			setBase("released_platform", filters.ReleasedPlatform)
@@ -391,7 +394,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			data.GameToggleGamesHref = canonicalHref(func(v url.Values) { v.Del("view") })
 			data.GameToggleLibraryHref = canonicalHref(func(v url.Values) { v.Set("view", "library") })
 			data.GameResetHref = canonicalHref(func(v url.Values) {
-				for _, key := range []string{"status", "played", "rating", "ownership", "released_platform", "played_platform", "logged_platform", "year", "release_year", "release_status", "mastered", "custom_cover", "category", "tag"} {
+				for _, key := range []string{"status", "played", "rating", "max_rating", "ownership", "released_platform", "played_platform", "logged_platform", "year", "release_year", "release_status", "mastered", "custom_cover", "category", "tag"} {
 					v.Del(key)
 				}
 			})
@@ -459,6 +462,7 @@ type profileGameFilters struct {
 	Shelf            string
 	PlayedStatus     string
 	Rating           string
+	MaxRating        string
 	Ownership        string
 	Medium           string
 	ReleasedPlatform string
@@ -522,6 +526,10 @@ func parseProfileGameFilters(q url.Values) profileGameFilters {
 	rating, _ := strconv.Atoi(lastQueryValue(q, "rating"))
 	if rating >= 1 && rating <= 10 {
 		f.Rating = strconv.Itoa(rating)
+	}
+	maxRating, _ := strconv.Atoi(lastQueryValue(q, "max_rating"))
+	if maxRating >= 1 && maxRating < 10 {
+		f.MaxRating = strconv.Itoa(maxRating)
 	}
 	year, _ := strconv.Atoi(lastQueryValue(q, "year"))
 	if year > 0 {
@@ -627,6 +635,7 @@ func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sor
 	sort.Strings(opts.Tags)
 
 	rating, _ := strconv.Atoi(f.Rating)
+	maxRating, _ := strconv.Atoi(f.MaxRating)
 	playedYear, _ := strconv.Atoi(f.PlayedYear)
 	releaseYear, _ := strconv.Atoi(f.ReleaseYear)
 	for _, row := range rows {
@@ -652,6 +661,9 @@ func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sor
 			continue
 		}
 		if rating > 0 && row.Rating < float64(rating) {
+			continue
+		}
+		if maxRating > 0 && (row.Rating <= 0 || row.Rating > float64(maxRating)) {
 			continue
 		}
 		if f.Ownership != "" && row.Ownership != f.Ownership {
@@ -757,12 +769,39 @@ func profileItemLabel(it selectcomp.ItemData) string {
 	return s
 }
 
-func profileRatingFilterLabel(raw string, scale int) string {
-	rating, _ := strconv.Atoi(raw)
-	if rating < 1 || rating > 10 {
+func profileRatingFilterLabel(rawMin, rawMax string, scale int) string {
+	minRating, _ := strconv.Atoi(rawMin)
+	maxRating, _ := strconv.Atoi(rawMax)
+	if minRating < 1 || minRating > 10 {
+		minRating = 0
+	}
+	if maxRating < 1 || maxRating > 10 {
+		maxRating = 10
+	}
+	if minRating > maxRating {
+		minRating = maxRating
+	}
+	if minRating == 0 && maxRating == 10 {
 		return ""
 	}
-	return ratingText(float64(rating), scale) + "+★"
+	unit := "★"
+	if scale == 10 {
+		unit = ""
+	}
+	display := func(points int) string {
+		if scale == 10 {
+			return strconv.Itoa(points)
+		}
+		return ratingText(float64(points), scale)
+	}
+	switch {
+	case maxRating == 10:
+		return display(minRating) + "+" + unit
+	case minRating == maxRating:
+		return display(minRating) + unit
+	default:
+		return display(minRating) + "–" + display(maxRating) + unit
+	}
 }
 
 func gameSortKey(raw string) string {

@@ -565,8 +565,8 @@ func Slider(props ...Props) templ.Component {
 					var templ_7745c5c3_Var19 = []any{utils.CN(
 						"block rounded-full",
 						map[bool]string{
-							true:  "bg-foreground " + map[bool]string{true: "h-[3px] w-4", false: "h-4 w-[3px]"}[vertical],
-							false: "bg-foreground/75 " + map[bool]string{true: "h-0.5 w-3", false: "h-3 w-0.5"}[vertical],
+							true:  "bg-foreground " + map[bool]string{true: "h-0.5 w-4", false: "h-4 w-0.5"}[vertical],
+							false: "bg-foreground/75 " + map[bool]string{true: "h-px w-3", false: "h-3 w-px"}[vertical],
 						}[tk.Major],
 					)}
 					templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var19...)
