@@ -30,13 +30,13 @@ func TestCanonicalListCardCSS(t *testing.T) {
 	tpl := b.String()
 	for _, want := range []string{
 		"[--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)]",
-		"flex h-full min-w-0 flex-col gap-[0.55rem]! border-x-0! border-t-0! border-b border-border pb-4",
+		"list-card h-full min-w-0 gap-[0.55rem] border-x-0 border-t-0 border-b",
 		"aspect-[3/4]",
 		"list-covers relative flex min-h-[var(--cover-h)] w-[var(--cover-stack)] flex-none items-center",
 		"list-covers-empty flex items-center justify-center rounded-[6px] border border-dashed",
 		"list-card-title m-0 line-clamp-2 text-[1.15rem] leading-[1.25]",
-		"list-card-tags pill-row mt-auto min-h-[1.6rem] flex-nowrap overflow-hidden",
-		"[&_.list-covers]:h-auto! [&_.list-covers]:min-h-0! [&_.list-covers]:w-auto!",
+		"list-card-tags mt-auto min-h-[1.6rem] flex-nowrap overflow-hidden",
+		"list-covers relative flex min-h-0 w-auto flex-none items-center",
 	} {
 		if !strings.Contains(tpl, want) {
 			t.Errorf("list card styles missing %q", want)
@@ -51,7 +51,7 @@ func cardFor(t *testing.T, body, title string) string {
 	if titleAt < 0 {
 		t.Fatalf("card %q not found", title)
 	}
-	marker := strings.LastIndex(body[:titleAt], "list-card flex h-full min-w-0")
+	marker := strings.LastIndex(body[:titleAt], "list-card h-full min-w-0")
 	if marker < 0 {
 		t.Fatalf("card %q has no list-card wrapper", title)
 	}
@@ -119,8 +119,8 @@ func TestCanonicalListCardSlots(t *testing.T) {
 			card := cardFor(t, body, title)
 			for _, want := range []string{
 				`class="list-card-title `,
-				`class="list-card-meta muted `,
-				`class="list-card-tags pill-row `,
+				`class="list-card-meta `,
+				`class="list-card-tags mt-auto min-h-[1.6rem] `,
 			} {
 				if !strings.Contains(card, want) {
 					t.Errorf("%s card %q missing %s", path, title, want)
@@ -141,7 +141,7 @@ func TestCanonicalListCardSlots(t *testing.T) {
 			}
 			titleAt := strings.Index(card, `class="list-card-title `)
 			coversAt := strings.Index(card, `class="list-covers`)
-			metaAt := strings.Index(card, `class="list-card-meta muted `)
+			metaAt := strings.Index(card, `class="list-card-meta `)
 			if titleAt < 0 || coversAt < titleAt || metaAt < coversAt {
 				t.Errorf("%s card %q is not ordered title, covers, then author", path, title)
 			}
@@ -156,7 +156,7 @@ func TestCanonicalListCardSlots(t *testing.T) {
 			t.Errorf("%s rendered %d covers, want 5", path, got)
 		}
 		t.Logf("RICH CARD: %s", richCard)
-		if !strings.Contains(richCard, `data-slot="badge"`) || !strings.Contains(richCard, ` pill"`) || !strings.Contains(richCard, `>&#43;2</span>`) {
+		if !strings.Contains(richCard, `data-slot="badge"`) || !strings.Contains(richCard, `>&#43;2</span>`) {
 			t.Errorf("%s did not clamp tags to three plus a +N pill", path)
 		}
 		if strings.Contains(richCard, "likes") {

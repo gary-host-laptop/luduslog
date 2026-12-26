@@ -111,11 +111,11 @@ templ GamePage(d gameData) {
 					}
 				</div>
 				if d.CanEditCatalog {
-					@button.Button(button.Props{Class: "icon-btn game-edit-link mt-[0.1rem] flex-none relative inline-grid size-8 place-items-center rounded-full p-0 focus-visible:outline-none", Variant: button.VariantOutline, Size: button.SizeIconSm, Href: "/games/" + d.Game.Slug + "/edit", Attributes: templ.Attributes{"aria-label": "Edit game", "title": "Edit game"}}) {<i class="ph-light ph-pencil-simple" aria-hidden="true"></i>}
+					@button.Button(button.Props{Class: "game-edit-link mt-[0.1rem] flex-none relative inline-grid size-8 place-items-center rounded-full p-0 focus-visible:outline-none", Variant: button.VariantOutline, Size: button.SizeIconSm, Href: "/games/" + d.Game.Slug + "/edit", Attributes: templ.Attributes{"aria-label": "Edit game", "title": "Edit game"}}) {<i class="ph-light ph-pencil-simple" aria-hidden="true"></i>}
 				}
 			</header>
 			<div class="game-hero grid grid-cols-[minmax(0,9fr)_minmax(0,11fr)] items-stretch gap-8 max-[1120px]:grid-cols-1 max-[1120px]:gap-5">
-				@card.Card(card.Props{Class: "game-cover-panel grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] self-start overflow-hidden rounded-[10px] border border-border bg-card p-0! gap-0! shadow-sm max-[1120px]:max-w-[560px] max-[640px]:max-w-[420px] max-[640px]:grid-cols-1"}) {
+				@card.Card(card.Props{Class: "game-cover-panel grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] self-start overflow-hidden p-0 gap-0 shadow-sm max-[1120px]:max-w-[560px] max-[640px]:max-w-[420px] max-[640px]:grid-cols-1"}) {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<div class="game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-[10px] bg-secondary max-[640px]:h-[360px] max-[640px]:aspect-auto">
 						<img class="cover absolute inset-0 m-0 block h-full w-full max-w-none rounded-none border-0 object-cover p-0 max-[640px]:object-contain" src={ cover2xURL(d.Game) } alt={ "Cover of " + d.Game.Title }/>
@@ -128,11 +128,11 @@ templ GamePage(d gameData) {
 							</div>
 							@QuickRate(d.Game.Slug, d.UserRating, d.StarScale, d.CSRF)
 							<div class="game-log-actions grid gap-[0.4rem]">
-								@button.Button(button.Props{Class: "btn btn-primary btn-block w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/games/" + d.Game.Slug + "/log"}) {<i class={ phosphorClass("light", "notebook", "") } aria-hidden="true"></i>{ logButtonLabel(d.UserLog) }}
+								@button.Button(button.Props{Class: "w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/games/" + d.Game.Slug + "/log"}) {<i class={ phosphorClass("light", "notebook", "") } aria-hidden="true"></i>{ logButtonLabel(d.UserLog) }}
 							</div>
-							<div class="game-library-actions flex flex-col gap-[0.35rem] [&_.btn]:w-full [&_.btn]:text-[0.8rem]">
-								@button.Button(button.Props{Class: "btn btn-sm btn-block game-action-open w-full", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: dialogTriggerAttrs("game-list-dialog")}) {<i class={ phosphorClass("light", "list-plus", "") } aria-hidden="true"></i>Add to a list}
-								@button.Button(button.Props{Class: "btn btn-sm btn-block game-action-open w-full", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: dialogTriggerAttrs("game-library-dialog")}) {<i class={ phosphorClass("light", "books", "") } aria-hidden="true"></i>
+							<div class="game-library-actions flex flex-col gap-[0.35rem]">
+								@button.Button(button.Props{Class: "game-action-open w-full text-[0.8rem]", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: dialogTriggerAttrs("game-list-dialog")}) {<i class={ phosphorClass("light", "list-plus", "") } aria-hidden="true"></i>Add to a list}
+								@button.Button(button.Props{Class: "game-action-open w-full text-[0.8rem]", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeButton, Attributes: dialogTriggerAttrs("game-library-dialog")}) {<i class={ phosphorClass("light", "books", "") } aria-hidden="true"></i>
 									if d.Owned != nil {
 										<span>Edit library entry</span>
 									} else {
@@ -142,7 +142,7 @@ templ GamePage(d gameData) {
 							</div>
 							@ShelfStatusForm(d.Game.Slug, d.Status.Shelf, d.CSRF)
 							<noscript>
-								<div class="game-library-actions game-library-actions-fallback mt-[0.6rem] flex flex-col gap-[0.35rem] [&_.btn]:w-full [&_.btn]:text-[0.8rem]">
+								<div class="game-library-actions game-library-actions-fallback mt-[0.6rem] flex flex-col gap-[0.35rem]">
 
 									<div class="filter-field-label text-[0.82rem] font-[650]">
 Add to a list
@@ -157,13 +157,13 @@ Add to a list
 }
 												}
 											}
-											@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Add}
+											@button.Button(button.Props{Class: "w-full text-[0.8rem]", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Add}
 										} else {
 											<p class="text-muted-foreground">You don't have any lists yet. <a href="/lists/new">Create list</a></p>
 										}
 									</form>
 																</div>
-								<div class="game-library-actions game-library-actions-fallback mt-[0.6rem] flex flex-col gap-[0.35rem] [&_.btn]:w-full [&_.btn]:text-[0.8rem]">
+								<div class="game-library-actions game-library-actions-fallback mt-[0.6rem] flex flex-col gap-[0.35rem]">
 
 									<div class="filter-field-label text-[0.82rem] font-[650]">
 if d.Owned != nil {
@@ -209,7 +209,7 @@ Platform —
 										}
 										@input.Input(input.Props{Name: "storefront", Type: "text", Value:  ownedStorefront(d.Owned) , Placeholder: "Storefront", Attributes: templ.Attributes{"aria-label": "Storefront"}})
 										@input.Input(input.Props{Name: "edition", Type: "text", Value:  ownedEdition(d.Owned) , Placeholder: "Edition", Attributes: templ.Attributes{"aria-label": "Edition"}})
-										@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Save library entry}
+										@button.Button(button.Props{Class: "w-full text-[0.8rem]", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Save library entry}
 									</form>
 									if d.Owned != nil {
 										<form class="mt-[0.6rem]" method="post" action="/library/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="game_id" value={ itoa(d.Game.ID) }/><input type="hidden" name="return_to" value={ "/games/" + d.Game.Slug }/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Remove from library}</form>
@@ -220,7 +220,7 @@ Platform —
 					} else {
 						<div class="game-library-card relative flex min-w-0 flex-col justify-center gap-[0.6rem] px-4 py-[0.9rem]">
 							<div class="library-card-top absolute left-2 right-2 top-2 z-[1] flex items-center justify-between gap-2"><span class="game-like like-count-only inline-grid size-[2.4rem] place-items-center self-center rounded-full border border-border bg-secondary text-[0.9rem] leading-none text-muted-foreground [&_.icon]:text-[1.1rem] inline-flex items-center gap-[0.35rem]" aria-label={ itoa(int64(d.Game.Likes)) + " likes" } title={ itoa(int64(d.Game.Likes)) + " likes" }><i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i></span></div>
-							@button.Button(button.Props{Class: "btn btn-primary btn-block w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/login"}) {Log in to track this game}
+							@button.Button(button.Props{Class: "w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/login"}) {Log in to track this game}
 						</div>
 					}
 					}
@@ -233,7 +233,7 @@ Platform —
 							<span>Released on { itoa(int64(d.Game.ReleaseYear)) }</span>
 						}
 						if d.Game.Adult {
-							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {18+}
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {18+}
 						}
 					</div>
 
@@ -253,9 +253,9 @@ Platform —
 					</div>
 
 					if len(d.Game.Tags) > 0 {
-						<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+						<div class="my-2 flex flex-wrap gap-[0.35rem]">
 							for _, tag := range d.Game.Tags {
-								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill", Href: "/games?tag=" + queryEscape(tag)}) {{ tag }}
+								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "", Href: "/games?tag=" + queryEscape(tag)}) {{ tag }}
 							}
 						</div>
 					}
@@ -268,10 +268,10 @@ Platform —
 					}
 
 					<div class="game-meta-cards mt-auto flex items-stretch gap-3 max-[600px]:flex-wrap">
-						@card.Card(card.Props{Class: "card game-ratings flex max-w-[240px] flex-[0_0_240px] flex-col gap-3 rounded-[10px] border border-border bg-card px-4! py-3.5! text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+						@card.Card(card.Props{Class: "game-ratings max-w-[240px] flex-[0_0_240px] gap-3 px-4 py-3.5 shadow-sm [&+&]:mt-4"}) {
 							@card.Header(card.HeaderProps{Class: "card-head mb-2 px-0"}) {
 							@card.Title() {<h2>Ratings</h2>}
-							@card.Action() {<span class="muted text-muted-foreground">{ itoa(int64(d.Game.RatingCount)) } total</span>}
+							@card.Action() {<span class="text-muted-foreground">{ itoa(int64(d.Game.RatingCount)) } total</span>}
 						}
 							if d.HistogramMax > 0 {
 								<div class="rating-chart my-0 flex h-14 items-stretch gap-[0.1rem]">
@@ -345,22 +345,22 @@ Platform —
 							<div class="dialog-options flex max-h-[min(50vh,320px)] flex-col gap-[0.45rem] overflow-y-auto">
 								@radiogroup.RadioGroup(radiogroup.Props{Name: "list_id", Required: true, Class: "gap-[0.45rem]"}) {
 									for _, l := range d.MyLists {
-										@field.Label(field.LabelProps{Class: "dialog-option flex cursor-pointer items-start gap-[0.55rem] rounded-[6px] border border-border px-[0.65rem] py-[0.55rem] has-[:checked]:border-primary [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:text-[0.9rem] [&_.muted]:text-[0.78rem]"}) {
+										@field.Label(field.LabelProps{Class: "dialog-option flex cursor-pointer items-start gap-[0.55rem] rounded-[6px] border border-border px-[0.65rem] py-[0.55rem] has-[:checked]:border-primary [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:text-[0.9rem]"}) {
 											@radiogroup.Item(radiogroup.ItemProps{Value: itoa(l.ID)})
-											<span><strong>{ l.Title }</strong><span class="muted text-muted-foreground">{ privacyLabel(l.Privacy) } · { itoa(int64(l.EntryCount)) } { plural(l.EntryCount, "game", "games") }</span></span>
+											<span><strong>{ l.Title }</strong><span class="text-[0.78rem] text-muted-foreground">{ privacyLabel(l.Privacy) } · { itoa(int64(l.EntryCount)) } { plural(l.EntryCount, "game", "games") }</span></span>
 										}
 									}
 								}
 							</div>
 							<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">
 								<a href={ templ.SafeURL("/lists/new?game=" + queryEscape(d.Game.Slug)) }>Create list</a>
-								@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Add to list}
+								@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Add to list}
 							</div>
 						</form>
 					} else {
 						<p class="text-muted-foreground">You don't have any lists yet.</p>
 						<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">
-							@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Href: "/lists/new?game=" + queryEscape(d.Game.Slug)}) {Create list}
+							@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Href: "/lists/new?game=" + queryEscape(d.Game.Slug)}) {Create list}
 						</div>
 					}
 				}
@@ -434,7 +434,7 @@ Platform —
 						}
 						@input.Input(input.Props{Name: "storefront", Type: "text", Value:  ownedStorefront(d.Owned) , Placeholder: "Storefront", Attributes: templ.Attributes{"aria-label": "Storefront"}})
 						@input.Input(input.Props{Name: "edition", Type: "text", Value:  ownedEdition(d.Owned) , Placeholder: "Edition", Attributes: templ.Attributes{"aria-label": "Edition"}})
-						@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Save library entry}
+						@button.Button(button.Props{Class: "w-full text-[0.8rem]", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Save library entry}
 					</form>
 					if d.Owned != nil {
 						<form class="mt-[0.6rem]" method="post" action="/library/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="game_id" value={ itoa(d.Game.ID) }/><input type="hidden" name="return_to" value={ "/games/" + d.Game.Slug }/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Remove from library}</form>
@@ -451,7 +451,7 @@ Platform —
 			if len(relTabs) > 0 {
 				{{ relatedTabClass := "related-tab h-auto flex-none rounded-[6px] border-0 bg-secondary! px-[0.8rem] py-[0.35rem] text-[0.82rem] font-medium text-muted-foreground shadow-none hover:bg-secondary! hover:text-foreground focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:bg-primary/15! aria-selected:font-semibold aria-selected:text-card-foreground data-active:bg-primary/15! data-active:text-card-foreground after:hidden" }}
 				@tabs.Tabs(tabs.Props{ID: "related", Class: "related-games group/related block gap-0 my-12", DefaultValue: relTabs[0].Key, Attributes: templ.Attributes{"data-related-tabs": true}}) {
-					<div class={ pageHeaderClass() }><h2>Related games</h2></div>
+					@pageHeader("") {<h2>Related games</h2>}
 					<div class="related-tabbar mb-3 hidden items-center gap-3 group-data-[enhanced]/related:flex">
 						@tabs.List(tabs.ListProps{Variant: tabs.VariantLine, Class: "related-tabs m-0 flex h-auto w-auto min-w-0 flex-1 flex-wrap items-center justify-start! gap-[0.35rem] rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto", Attributes: templ.Attributes{"aria-label": "Related games"}}) {
 							for _, tab := range relTabs {
@@ -462,9 +462,9 @@ Platform —
 					</div>
 					for _, tab := range relTabs {
 						<div class="related-group mt-0" id={ "related-panel-" + tab.Key } role="tabpanel" data-slot="tabs-content" data-templ-value={ tab.Key } aria-labelledby={ "related-tab-" + tab.Key }>
-							<div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_.btn]:flex-none [&_h3]:m-0 group-data-[enhanced]/related:hidden">
+							<div class="related-group-head mb-[0.6rem] flex items-center justify-between gap-3 [&_h3]:m-0 group-data-[enhanced]/related:hidden">
 								<h3 class="mb-[0.4rem] mt-0 text-[0.9rem] tracking-[0.04em] text-muted-foreground">@templ.Raw(tab.GroupLabel)</h3>
-								@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/games/" + d.Game.Slug + "/related/" + tab.Key}) {See all}
+								@button.Button(button.Props{Class: "flex-none", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/games/" + d.Game.Slug + "/related/" + tab.Key}) {See all}
 							</div>
 							if tab.Role {
 								<div class="grid grid-cards grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-5">
@@ -482,7 +482,7 @@ Platform —
 
 			if len(d.Friends) > 0 {
 				<section class="friends-activity my-12" id="friends-activity">
-					<div class={ pageHeaderClass() }><h2>Friends' activity</h2></div>
+					@pageHeader("") {<h2>Friends' activity</h2>}
 					<ul class="friend-activity-list m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2 p-0">
 						for _, f := range d.Friends {
 							<li class="friend-activity-row">
@@ -513,7 +513,7 @@ Platform —
 				</section>
 			}
 
-			@card.Card(card.Props{Class: "card mt-12 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Card(card.Props{Class: "mt-12 px-6 shadow-sm [&+&]:mt-4"}) {
 				@card.Header(card.HeaderProps{Class: "card-head mb-2 px-0"}) {
 					@card.Title() {<h2>Details</h2>}
 				}
@@ -538,13 +538,13 @@ Platform —
 					}
 				</dl>
 				if d.IsAdmin {
-					<div class="mt-[0.6rem]"><form class="inline" method="post" action={ templ.SafeURL("/admin/games/" + d.Game.Slug + "/refresh") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Refresh from IGDB}</form></div>
+					<div class="mt-[0.6rem]"><form class="inline" method="post" action={ templ.SafeURL("/admin/games/" + d.Game.Slug + "/refresh") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Refresh from IGDB}</form></div>
 				}
 			}
 
 			if len(d.Game.Screenshots) > 0 || len(d.Game.Videos) > 0 {
 				<section class="media-section my-12">
-					<div class={ pageHeaderClass() }><h2>Media</h2></div>
+					@pageHeader("") {<h2>Media</h2>}
 					if len(d.Game.Screenshots) > 0 {
 						<div class="screenshot-grid grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-[0.8rem] max-[640px]:grid-cols-2 max-[640px]:gap-[0.45rem]">
 							for i, shot := range d.Game.Screenshots {
@@ -588,20 +588,20 @@ Platform —
 
 			if len(d.Game.Contents) > 0 {
 				<section class="my-12">
-					<div class={ pageHeaderClass() }><h2>Included in this bundle</h2></div>
+					@pageHeader("") {<h2>Included in this bundle</h2>}
 					@gameGrid(d.Game.Contents)
 				</section>
 			}
 
 			<section class="my-12">
-				<div class={ pageHeaderClass() }><h2>Reviews</h2>
+				@pageHeader("") {<h2>Reviews</h2>
 					if d.ReviewTotal > 0 {
 						<a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/games/" + d.Game.Slug + "/reviews") }>All { itoa(int64(d.ReviewTotal)) } →</a>
 					}
-				</div>
+				}
 				if len(d.Reviews) > 0 {
 					for _, l := range d.Reviews {
-						@card.Card(card.Props{Class: "review-card rounded-[10px] border border-border bg-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] mb-[0.6rem]"}) {
+						@card.Card(card.Props{Class: "review-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] mb-[0.6rem]"}) {
 							@card.Content(card.ContentProps{Class: "contents px-0"}) {
 							<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
 								if l.User != nil {
@@ -637,7 +637,7 @@ Platform —
 
 			if len(d.Lists) > 0 {
 				<section class="my-12">
-					<div class={ pageHeaderClass() }><h2>Appears in lists</h2></div>
+					@pageHeader("") {<h2>Appears in lists</h2>}
 					<div class="grid grid-3 grid-cols-3 gap-5 max-[860px]:grid-cols-1">
 						for _, l := range d.Lists {
 							<a class="list-card list-card-compact flex h-full min-w-0 flex-col gap-[0.55rem] border-b border-border pb-4 text-foreground hover:text-foreground hover:no-underline [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere] grid grid-cols-[var(--cover-stack)_minmax(0,1fr)] items-center gap-[0.9rem] rounded-[10px] border bg-card p-4 [--cover-w:48px] [--cover-h:64px] max-[700px]:[--cover-w:42px] max-[700px]:[--cover-h:56px] [&_.list-card-title]:line-clamp-2 [&_.list-card-title]:text-[0.95rem] max-[420px]:[--cover-w:36px] max-[420px]:[--cover-h:48px]" href={ templ.SafeURL("/users/" + l.User.Username + "/lists/" + l.Slug) }>
@@ -648,7 +648,7 @@ Platform —
 										}
 									</div>
 								}
-								<div class="list-card-body flex min-w-0 flex-col"><h3 class="list-card-title m-0 line-clamp-2 text-[1.15rem] leading-[1.25] [overflow-wrap:anywhere]">{ l.Title }</h3><div class="list-card-meta muted overflow-hidden text-ellipsis whitespace-nowrap text-[0.85rem] text-muted-foreground">{ displayNameOf(l.User) } · { itoa(int64(l.EntryCount)) } { plural(l.EntryCount, "game", "games") }</div></div>
+								<div class="list-card-body flex min-w-0 flex-col"><h3 class="list-card-title m-0 line-clamp-2 text-[1.15rem] leading-[1.25] [overflow-wrap:anywhere]">{ l.Title }</h3><div class="list-card-meta overflow-hidden text-ellipsis whitespace-nowrap text-[0.85rem] text-muted-foreground">{ displayNameOf(l.User) } · { itoa(int64(l.EntryCount)) } { plural(l.EntryCount, "game", "games") }</div></div>
 							</a>
 						}
 					</div>
@@ -749,7 +749,7 @@ func quickRateFromMap(m map[string]any) quickRateData {
 
 templ QuickRate(slug string, userRating float64, starScale int, csrf string) {
 	<div class="game-user-rating text-[0.82rem]">
-		<form id="quick-rate" class="quick-rate-form m-0 [&_noscript_.btn]:mt-2" method="post" action={ templ.SafeURL("/games/" + slug + "/rate") } hx-post={ templ.SafeURL("/games/" + slug + "/rate") } hx-target="#quick-rate" hx-swap="outerHTML" hx-indicator="#quick-rate">
+		<form id="quick-rate" class="quick-rate-form m-0" method="post" action={ templ.SafeURL("/games/" + slug + "/rate") } hx-post={ templ.SafeURL("/games/" + slug + "/rate") } hx-target="#quick-rate" hx-swap="outerHTML" hx-indicator="#quick-rate">
 			<input type="hidden" name="_csrf" value={ csrf }/>
 			<div class="quick-rate-control relative flex items-center justify-center">
 				<span class="rating-clear-slot absolute bottom-0 left-[-12px] top-0 grid w-[calc(50%-59px)] place-items-center gap-5">
@@ -776,7 +776,7 @@ templ QuickRate(slug string, userRating float64, starScale int, csrf string) {
 					<span>—</span>
 				}
 			</span></div>
-			<noscript>@button.Button(button.Props{Class: "btn btn-sm btn-block quick-rate-save mt-2 w-full", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Save rating}</noscript>
+			<noscript>@button.Button(button.Props{Class: "quick-rate-save mt-2 w-full", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Save rating}</noscript>
 		</form>
 	</div>
 }

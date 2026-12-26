@@ -137,8 +137,8 @@ func TestListsDiscoverPaginationWeb(t *testing.T) {
 	client, _ := authedClient(t, ts, st, alice)
 
 	_, body := getBody(t, client, ts.URL+"/lists?tab=following&sort=date&dir=asc")
-	if strings.Count(body, "list-card flex h-full min-w-0") != 30 {
-		t.Fatalf("first page rendered %d cards", strings.Count(body, "list-card flex h-full min-w-0"))
+	if strings.Count(body, "list-card h-full min-w-0") != 30 {
+		t.Fatalf("first page rendered %d cards", strings.Count(body, "list-card h-full min-w-0"))
 	}
 	for _, want := range []string{
 		"31 lists",
@@ -154,8 +154,8 @@ func TestListsDiscoverPaginationWeb(t *testing.T) {
 	}
 
 	_, page2 := getBody(t, client, ts.URL+"/lists?tab=following&sort=date&dir=asc&page=2")
-	if strings.Count(page2, "list-card flex h-full min-w-0") != 1 {
-		t.Fatalf("second page rendered %d cards", strings.Count(page2, "list-card flex h-full min-w-0"))
+	if strings.Count(page2, "list-card h-full min-w-0") != 1 {
+		t.Fatalf("second page rendered %d cards", strings.Count(page2, "list-card h-full min-w-0"))
 	}
 	if !strings.Contains(page2, "2 / 2") {
 		t.Fatal("second page did not render pager state")

@@ -33,43 +33,6 @@ func phosphorClass(weight, name, extra string) string {
 	return class + " " + phosphorIconBase
 }
 
-const sectionHeadBase = "section-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"
-
-func pageHeaderClass(extra ...string) string {
-	if len(extra) == 0 || extra[0] == "" {
-		return sectionHeadBase
-	}
-	return sectionHeadBase + " " + extra[0]
-}
-
-const formStackBase = "stack grid gap-[0.9rem]"
-
-func formStackClass(extra ...string) string {
-	if len(extra) == 0 || extra[0] == "" {
-		return formStackBase
-	}
-	return formStackBase + " " + extra[0]
-}
-
-const formRowBase = "form-row grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1"
-
-func formRowClass(extra ...string) string {
-	if len(extra) == 0 || extra[0] == "" {
-		return formRowBase
-	}
-	return formRowBase + " " + extra[0]
-}
-
-const appCardBase = "flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"
-
-func appCardClass(prefix string, suffix ...string) string {
-	class := prefix + " " + appCardBase
-	if len(suffix) > 0 && suffix[0] != "" {
-		class += " " + suffix[0]
-	}
-	return strings.TrimSpace(class)
-}
-
 func dialogCloseAttrs(id string, kv ...string) templ.Attributes {
 	a := dialog.CloseFor(id)
 	for i := 0; i+1 < len(kv); i += 2 {
@@ -177,6 +140,8 @@ func avatarSize(size string) avatar.Size {
 	}
 }
 
+// avatarSizeClass uses important size utilities because the avatar primitive
+// supplies its own data-size sizes that the app overrides per slot.
 func avatarSizeClass(size string) string {
 	switch size {
 	case "xs":
@@ -353,11 +318,11 @@ func (s *Server) handleFor(u *models.User) string {
 func flashClass(kind string) string {
 	switch kind {
 	case "error":
-		return "border-destructive/50! text-destructive! *:text-destructive!"
+		return "border-destructive/50 text-destructive *:text-destructive"
 	case "success":
 		return "border-primary/50 text-primary"
 	case "warn":
-		return "border-chart-3/50! text-chart-3!"
+		return "border-chart-3/50 text-chart-3"
 	}
 	return ""
 }

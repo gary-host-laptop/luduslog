@@ -1,13 +1,77 @@
 package web
 
 import (
+	"luduslog/components/alert"
 	"luduslog/components/avatar"
 	"luduslog/components/badge"
+	"luduslog/components/card"
 	"luduslog/components/empty"
 	"luduslog/components/field"
 	"luduslog/components/input"
 	"luduslog/internal/models"
+	"luduslog/utils"
 )
+
+// appCard is the shared LudusLog panel: a shadcn card with page padding, a
+// subtle shadow, and top spacing when it follows another card.
+templ appCard(extra string) {
+	@card.Card(card.Props{Class: utils.CN("flex flex-col gap-4 px-6 shadow-sm [&+&]:mt-4", extra)}) {
+		{ children... }
+	}
+}
+
+// pageHeader is the shared page/section header row: a title on the left and
+// optional actions or a count on the right.
+templ pageHeader(extra string) {
+	<div class={ utils.CN("mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0", extra) }>
+		{ children... }
+	</div>
+}
+
+// checkField is a field label that wraps a checkbox and its text. The checkbox
+// primitive carries the box styling; only the row layout lives here.
+templ checkField(extra string, attrs templ.Attributes) {
+	@field.Label(field.LabelProps{Class: utils.CN("w-full m-0 flex items-start gap-[0.55rem] font-medium", extra), Attributes: attrs}) {
+		{ children... }
+	}
+}
+
+// appAlert renders a flash or page alert in the shared error, warn or info
+// colour treatment.
+templ appAlert(kind, extra string) {
+	if kind == "error" {
+		@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: utils.CN("mb-4 border-destructive/50 text-destructive *:text-destructive", extra)}) {
+			{ children... }
+		}
+	} else {
+		@alert.Alert(alert.Props{Class: utils.CN("mb-4", flashClass(kind), extra)}) {
+			{ children... }
+		}
+	}
+}
+
+// settingsCard is the settings-page panel: a little tighter than appCard and
+// closer to the card above it.
+templ settingsCard(extra string) {
+	@card.Card(card.Props{Class: utils.CN("flex flex-col gap-4 px-[1.25rem] shadow-sm [&+&]:mt-3", extra)}) {
+		{ children... }
+	}
+}
+
+// logField is the label/control field rhythm used by the log and log-editor
+// forms.
+templ logField(extra string) {
+	@field.Field(field.Props{Class: utils.CN("log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground", extra)}) {
+		{ children... }
+	}
+}
+
+// filterFieldLabel is the small label row above a filter control.
+templ filterFieldLabel(extra string) {
+	@field.Label(field.LabelProps{Class: utils.CN("mb-2 flex items-baseline justify-between gap-2 text-[0.86rem] font-[650]", extra)}) {
+		{ children... }
+	}
+}
 
 templ avatarView(u *models.User, size string) {
 	@avatarViewClass(u, size, "avatar avatar-"+size+" "+avatarSizeClass(size))
@@ -60,16 +124,17 @@ templ proseBlock(class string) {
 }
 
 // embeddedInputFocusResetClass removes the shadcn Input focus border/ring so
-// an enclosing rounded wrapper can own the single focus highlight.
-const embeddedInputFocusResetClass = "ring-0! border-0! shadow-none! focus:border-transparent! focus:ring-0! focus:shadow-none! focus:outline-none! focus-visible:border-transparent! focus-visible:ring-0! focus-visible:shadow-none! focus-visible:outline-none!"
+// an enclosing rounded wrapper can own the single focus highlight. The input
+// primitive merges Class last, so plain utilities override its base look.
+const embeddedInputFocusResetClass = "ring-0 border-0 shadow-none focus:border-transparent focus:ring-0 focus:shadow-none focus:outline-none focus-visible:border-transparent focus-visible:ring-0 focus-visible:shadow-none focus-visible:outline-none"
 
 func durationInputClass() string {
-	return "h-full! w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none border-0! bg-transparent! py-[0.3rem]! pl-[0.45rem]! pr-[0.2rem]! text-right! text-[0.78rem]! shadow-none! focus:border-transparent! focus:shadow-none! focus:outline-none! [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none " + embeddedInputFocusResetClass
+	return "h-full w-full min-w-0 appearance-none [-moz-appearance:textfield] rounded-none border-0 bg-transparent py-[0.3rem] pl-[0.45rem] pr-[0.2rem] text-right text-[0.78rem] md:text-[0.78rem] leading-[1.42857] shadow-none focus:border-transparent focus:shadow-none focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none " + embeddedInputFocusResetClass
 }
 
-const durationUnitClass = "composer-time-unit log-duration-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem]! font-normal! text-muted-foreground"
+const durationUnitClass = "composer-time-unit log-duration-unit flex-none select-none py-[0.3rem] pl-[0.15rem] pr-[0.45rem] text-[0.72rem] font-normal text-muted-foreground"
 
-const durationFieldClass = "log-duration-part composer-time-part h-8 w-full m-0! flex! min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
+const durationFieldClass = "log-duration-part composer-time-part h-8 w-full m-0 flex min-w-0 items-center rounded-[6px] border border-border bg-popover focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15"
 
 // actionDialogClass is the shared surface for compact action/confirmation
 // dialogs. It leaves positioning to the dialog Content primitive so every

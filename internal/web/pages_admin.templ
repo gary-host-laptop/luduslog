@@ -2,7 +2,6 @@ package web
 
 import (
 	"luduslog/components/field"
-	"luduslog/components/alert"
 	"luduslog/components/badge"
 	"luduslog/components/card"
 	"luduslog/components/table"
@@ -17,20 +16,20 @@ import (
 
 templ AdminPage(d adminData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><div><h1 class="mb-0">Administration</h1><div class="muted text-muted-foreground">{ d.Instance.Name } · { d.Instance.BaseURL }</div></div></div>
+		@pageHeader("") {<div><h1 class="mb-0">Administration</h1><div class="text-muted-foreground">{ d.Instance.Name } · { d.Instance.BaseURL }</div></div>}
 		@adminTabs(d.Tab, d.IsAdmin)
 		<div class="kpi-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[0.8rem]">
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "users") }</strong><span class="muted text-muted-foreground">accounts</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "games") }</strong><span class="muted text-muted-foreground">games</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "logs") }</strong><span class="muted text-muted-foreground">logs</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "reviews") }</strong><span class="muted text-muted-foreground">reviews</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "lists") }</strong><span class="muted text-muted-foreground">lists</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "reports") }</strong><span class="muted text-muted-foreground">open reports</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "remote") }</strong><span class="muted text-muted-foreground">remote actors</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "deliveries") }</strong><span class="muted text-muted-foreground">retried deliveries</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "users") }</strong><span class="text-muted-foreground">accounts</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "games") }</strong><span class="text-muted-foreground">games</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "logs") }</strong><span class="text-muted-foreground">logs</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "reviews") }</strong><span class="text-muted-foreground">reviews</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "lists") }</strong><span class="text-muted-foreground">lists</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "reports") }</strong><span class="text-muted-foreground">open reports</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "remote") }</strong><span class="text-muted-foreground">remote actors</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "deliveries") }</strong><span class="text-muted-foreground">retried deliveries</span> } }
 		</div>
 		if d.IsAdmin {
-			@card.Card(card.Props{Class: appCardClass("card my-12")}) {
+			@appCard("") {
 				@card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}) {
 					@card.Title() {<h2>Recent jobs</h2>}
 					@card.Action() {<a href="/admin/jobs">All jobs →</a>}
@@ -41,10 +40,10 @@ templ AdminPage(d adminData) {
 						@table.Body() {
 							if len(d.Jobs) > 0 {
 								for _, j := range d.Jobs {
-									@table.Row() {@table.Cell() {{ itoa(j.ID) }}@table.Cell() {{ j.Kind }}@table.Cell() {{ dateFmt(j.RunAt) }}@table.Cell() {{ itoa(int64(j.Attempts)) }}@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ truncate(j.LastErr, 80) }}}
+									@table.Row() {@table.Cell() {{ itoa(j.ID) }}@table.Cell() {{ j.Kind }}@table.Cell() {{ dateFmt(j.RunAt) }}@table.Cell() {{ itoa(int64(j.Attempts)) }}@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ truncate(j.LastErr, 80) }}}
 								}
 							} else {
-								@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground", Attributes: templ.Attributes{"colspan": "5"}}) {Queue is empty.}}
+								@table.Row() {@table.Cell(table.CellProps{Class: "text-muted-foreground", Attributes: templ.Attributes{"colspan": "5"}}) {Queue is empty.}}
 							}
 						}
 					}
@@ -52,7 +51,7 @@ templ AdminPage(d adminData) {
 			}
 		}
 		if len(d.Audit) > 0 {
-			@card.Card(card.Props{Class: appCardClass("card my-12")}) {
+			@appCard("") {
 				@card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}) {
 					@card.Title() {<h2>Recent admin changes</h2>}
 				}
@@ -61,7 +60,7 @@ templ AdminPage(d adminData) {
 						@table.Header() {@table.Row() {@table.Head() {When}@table.Head() {Actor}@table.Head() {Action}@table.Head() {Detail}}}
 						@table.Body() {
 							for _, a := range d.Audit {
-								@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ dateFmt(a.CreatedAt) }}@table.Cell() {{ a.Actor }}@table.Cell() {{ a.Action }}@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ truncate(a.Detail, 100) }}}
+								@table.Row() {@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ dateFmt(a.CreatedAt) }}@table.Cell() {{ a.Actor }}@table.Cell() {{ a.Action }}@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ truncate(a.Detail, 100) }}}
 							}
 						}
 					}
@@ -73,10 +72,10 @@ templ AdminPage(d adminData) {
 
 templ AdminUsersPage(d adminData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><h1 class="mb-0">Users</h1><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } accounts</span></div>
+		@pageHeader("") {<h1 class="mb-0">Users</h1><span class="text-muted-foreground">{ itoa(int64(d.Total)) } accounts</span>}
 		@adminTabs(d.Tab, d.IsAdmin)
-		<form class="flex flex-wrap items-center gap-[0.6rem] mb-[1.2rem]" method="get" action="/admin/users">@input.Input(input.Props{Name: "q", Type: "search", Value:  d.Query , Placeholder: "Search username or email", Attributes: templ.Attributes{"style": "max-width:320px"}})@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Search}</form>
-		@card.Card(card.Props{Class: appCardClass("table-wrap card overflow-x-auto")}) {
+		<form class="flex flex-wrap items-center gap-[0.6rem] mb-[1.2rem]" method="get" action="/admin/users">@input.Input(input.Props{Name: "q", Type: "search", Value:  d.Query , Placeholder: "Search username or email", Attributes: templ.Attributes{"style": "max-width:320px"}})@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Search}</form>
+		@appCard("table-wrap overflow-x-auto") {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			@table.Table() {
 				@table.Header() {@table.Row() {@table.Head() {User}
@@ -92,15 +91,15 @@ templ AdminUsersPage(d adminData) {
 								{{ meID = d.User.ID }}
 							}
 							@table.Row() {
-								@table.Cell() {<a href={ templ.SafeURL("/users/" + u.Username) }>{ u.Username }</a> @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ u.RoleLabel() }}
+								@table.Cell() {<a href={ templ.SafeURL("/users/" + u.Username) }>{ u.Username }</a> @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ u.RoleLabel() }}
 									if u.CatalogEditor {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {catalog editor}
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {catalog editor}
 									}
 								}
 								if d.IsAdmin {
-									@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ u.Email }
+									@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ u.Email }
 										if !u.EmailVerified {
-											@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {unverified}
+											@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {unverified}
 										}
 									}
 									@table.Cell() {
@@ -128,20 +127,20 @@ admin
 												@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}
 											</form>
 										} else {
-											<span class="muted text-muted-foreground">you</span>
+											<span class="text-muted-foreground">you</span>
 										}
 									}
 								}
 								@table.Cell() {
 									if u.DeactivatedAt != nil {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {suspended}
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {suspended}
 									} else if !u.Approved {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {pending}
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {pending}
 									} else {
 										active
 									}
 								}
-								@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ dateFmt(u.CreatedAt) }}
+								@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ dateFmt(u.CreatedAt) }}
 								@table.Cell() {
 									<form class="inline-form inline" method="post" action={ templ.SafeURL("/admin/users/" + itoa(u.ID) + "/suspend") }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="reason" value="moderation action"/>@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit}) {
 										if u.DeactivatedAt != nil {
@@ -166,7 +165,7 @@ admin
 							}
 						}
 					} else {
-						@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No users found.}}
+						@table.Row() {@table.Cell(table.CellProps{Class: "text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No users found.}}
 					}
 				}
 			}
@@ -177,17 +176,17 @@ admin
 
 templ AdminReportsPage(d adminData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><h1 class="mb-0">Reports</h1><a class="more text-[0.88rem] text-muted-foreground" href="/admin/reports?status=resolved">Resolved →</a></div>
+		@pageHeader("") {<h1 class="mb-0">Reports</h1><a class="more text-[0.88rem] text-muted-foreground" href="/admin/reports?status=resolved">Resolved →</a>}
 		@adminTabs(d.Tab, d.IsAdmin)
 		if len(d.Reports) > 0 {
 			for _, r := range d.Reports {
-				@card.Card(card.Props{Class: appCardClass("card", "mb-[0.6rem]")}) {
+				@appCard("mb-[0.6rem]") {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<div class="flex flex-wrap items-center gap-[0.6rem] justify-between">
-						<strong>{ r.Reason } @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ r.TargetType }} @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ r.Status }}</strong>
-						<span class="muted text-muted-foreground">{ timeAgo(r.CreatedAt) }</span>
+						<strong>{ r.Reason } @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ r.TargetType }} @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ r.Status }}</strong>
+						<span class="text-muted-foreground">{ timeAgo(r.CreatedAt) }</span>
 					</div>
-					<div class="muted text-muted-foreground">
+					<div class="text-muted-foreground">
 						Reported by
 						if r.Reporter != "" {
 							{ r.Reporter }
@@ -206,7 +205,7 @@ templ AdminReportsPage(d adminData) {
 							{ "@ " + r.TargetInstance }
 						}
 						if r.Forwarded {
-							· @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Flag forwarded}
+							· @badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Flag forwarded}
 						}
 					</div>
 					if r.ContentPreview != "" {
@@ -218,11 +217,11 @@ templ AdminReportsPage(d adminData) {
 					if r.Details != "" {
 						@proseBlock("") {{ r.Details }}
 					}
-					@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem] mt-[0.6rem]"}) {
-						<form method="post" action={ templ.SafeURL("/admin/reports/" + itoa(r.ID)) }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="status" value="resolved"/><input type="hidden" name="resolution" value="reviewed"/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Resolve}</form>
-						<form method="post" action={ templ.SafeURL("/admin/reports/" + itoa(r.ID)) }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="status" value="dismissed"/><input type="hidden" name="resolution" value="no action needed"/>@button.Button(button.Props{Class: "btn btn-sm btn-ghost", Variant: button.VariantGhost, Size: button.SizeSm, Type: button.TypeSubmit}) {Dismiss}</form>
+					@buttongroup.ButtonGroup(buttongroup.Props{Class: "flex-wrap gap-[0.4rem] mt-[0.6rem]"}) {
+						<form method="post" action={ templ.SafeURL("/admin/reports/" + itoa(r.ID)) }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="status" value="resolved"/><input type="hidden" name="resolution" value="reviewed"/>@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Resolve}</form>
+						<form method="post" action={ templ.SafeURL("/admin/reports/" + itoa(r.ID)) }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="status" value="dismissed"/><input type="hidden" name="resolution" value="no action needed"/>@button.Button(button.Props{Class: "btn-ghost", Variant: button.VariantGhost, Size: button.SizeSm, Type: button.TypeSubmit}) {Dismiss}</form>
 						if r.TargetType == "log" || r.TargetType == "comment" || r.TargetType == "list" || r.TargetType == "post" {
-							<form method="post" action={ templ.SafeURL("/admin/content/" + r.TargetType + "/" + itoa(r.TargetID) + "/remove") } onsubmit={ templ.JSUnsafeFuncCall("return confirm('Remove this content?')") }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="reason" value={ "reported: " + r.Reason }/>@button.Button(button.Props{Class: "btn btn-sm btn-danger", Variant: button.VariantDestructive, Size: button.SizeSm, Type: button.TypeSubmit}) {Remove content}</form>
+							<form method="post" action={ templ.SafeURL("/admin/content/" + r.TargetType + "/" + itoa(r.TargetID) + "/remove") } onsubmit={ templ.JSUnsafeFuncCall("return confirm('Remove this content?')") }><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="reason" value={ "reported: " + r.Reason }/>@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeSm, Type: button.TypeSubmit}) {Remove content}</form>
 						}
 					}
 					}
@@ -240,9 +239,9 @@ templ AdminReportsPage(d adminData) {
 
 templ AdminModlogPage(d adminData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><div><h1 class="mb-0">Moderation log</h1><div class="muted text-muted-foreground">Actions by moderators and administrators</div></div></div>
+		@pageHeader("") {<div><h1 class="mb-0">Moderation log</h1><div class="text-muted-foreground">Actions by moderators and administrators</div></div>}
 		@adminTabs(d.Tab, d.IsAdmin)
-		@card.Card(card.Props{Class: appCardClass("table-wrap card overflow-x-auto")}) {
+		@appCard("table-wrap overflow-x-auto") {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			@table.Table() {
 				@table.Header() {@table.Row() {@table.Head() {When}@table.Head() {Moderator}@table.Head() {Action}@table.Head() {Target}@table.Head() {Reason}@table.Head() {Report}}}
@@ -250,7 +249,7 @@ templ AdminModlogPage(d adminData) {
 					if len(d.Actions) > 0 {
 						for _, a := range d.Actions {
 							@table.Row() {
-								@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ dateFmt(a.CreatedAt) }}
+								@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ dateFmt(a.CreatedAt) }}
 								@table.Cell() {
 									if a.Moderator != "" {
 										{ a.Moderator }
@@ -266,7 +265,7 @@ templ AdminModlogPage(d adminData) {
 										—
 									}
 								}
-								@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ truncate(a.Reason, 120) }}
+								@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ truncate(a.Reason, 120) }}
 								@table.Cell() {
 									if a.ReportID != nil {
 										#{ itoa(*a.ReportID) }
@@ -277,7 +276,7 @@ templ AdminModlogPage(d adminData) {
 							}
 						}
 					} else {
-						@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No moderation actions yet.}}
+						@table.Row() {@table.Cell(table.CellProps{Class: "text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No moderation actions yet.}}
 					}
 				}
 			}
@@ -288,19 +287,19 @@ templ AdminModlogPage(d adminData) {
 
 templ AdminJobsPage(d adminData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><h1 class="mb-0">Job queue</h1><span class="muted text-muted-foreground">Newest runs first</span></div>
+		@pageHeader("") {<h1 class="mb-0">Job queue</h1><span class="text-muted-foreground">Newest runs first</span>}
 		@adminTabs(d.Tab, d.IsAdmin)
-		@card.Card(card.Props{Class: appCardClass("table-wrap card overflow-x-auto")}) {
+		@appCard("table-wrap overflow-x-auto") {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			@table.Table() {
 				@table.Header() {@table.Row() {@table.Head() {ID}@table.Head() {Kind}@table.Head() {Payload}@table.Head() {Run at}@table.Head() {Attempts}@table.Head() {Last error}}}
 				@table.Body() {
 					if len(d.Jobs) > 0 {
 						for _, j := range d.Jobs {
-							@table.Row() {@table.Cell() {{ itoa(j.ID) }}@table.Cell() {{ j.Kind }}@table.Cell(table.CellProps{Class: "mono muted font-mono text-muted-foreground"}) {{ truncate(j.Payload, 60) }}@table.Cell() {{ dateFmt(j.RunAt) }}@table.Cell() {{ itoa(int64(j.Attempts)) }}@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ truncate(j.LastErr, 100) }}}
+							@table.Row() {@table.Cell() {{ itoa(j.ID) }}@table.Cell() {{ j.Kind }}@table.Cell(table.CellProps{Class: "mono font-mono text-muted-foreground"}) {{ truncate(j.Payload, 60) }}@table.Cell() {{ dateFmt(j.RunAt) }}@table.Cell() {{ itoa(int64(j.Attempts)) }}@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ truncate(j.LastErr, 100) }}}
 						}
 					} else {
-						@table.Row() {@table.Cell(table.CellProps{Class: "muted text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No jobs queued.}}
+						@table.Row() {@table.Cell(table.CellProps{Class: "text-muted-foreground", Attributes: templ.Attributes{"colspan": "6"}}) {No jobs queued.}}
 					}
 				}
 			}
@@ -311,28 +310,28 @@ templ AdminJobsPage(d adminData) {
 
 templ AdminNewsPage(d adminData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><h1 class="mb-0">Instance news</h1><span class="muted text-muted-foreground">Shown on the home page</span></div>
+		@pageHeader("") {<h1 class="mb-0">Instance news</h1><span class="text-muted-foreground">Shown on the home page</span>}
 		@adminTabs(d.Tab, d.IsAdmin)
 		<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
-			@card.Card(card.Props{Class: appCardClass("card")}) {
+			@appCard("") {
 				@card.Content(card.ContentProps{Class: "contents px-0"}) {
 				<h2>Post an update</h2>
-				<form class={ formStackClass() } method="post" action="/admin/news">
+				<form class={ "grid gap-[0.9rem]" } method="post" action="/admin/news">
 					<input type="hidden" name="_csrf" value={ d.CSRF }/>
 					@field.Field(field.Props{}) {
 						@field.Label(field.LabelProps{For: "title"}) {Title}@input.Input(input.Props{ID: "title", Name: "title", Type: "text", Required: true})
 					}
 					@field.Field(field.Props{}) {
-						@field.Label(field.LabelProps{For: "body"}) {Body <span class="muted text-muted-foreground">(Markdown)</span>}@textarea.Textarea(textarea.Props{ID: "body", Name: "body", Rows: 4, Attributes: templ.Attributes{"required": true}})
+						@field.Label(field.LabelProps{For: "body"}) {Body <span class="text-muted-foreground">(Markdown)</span>}@textarea.Textarea(textarea.Props{ID: "body", Name: "body", Rows: 4, Attributes: templ.Attributes{"required": true}})
 					}
-					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Publish}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Publish}
 				</form>
 				}
 			}
 			<section>
 				if len(d.News) > 0 {
 					for _, n := range d.News {
-						@card.Card(card.Props{Class: appCardClass("card", "mb-[0.6rem]")}) { @card.Content(card.ContentProps{Class: "contents px-0"}) {<strong>{ n.Title }</strong><div class="muted text-muted-foreground">{ timeAgo(n.CreatedAt) }</div>@proseBlock("") {@mdRaw(n.Body)}} }
+						@appCard("mb-[0.6rem]") { @card.Content(card.ContentProps{Class: "contents px-0"}) {<strong>{ n.Title }</strong><div class="text-muted-foreground">{ timeAgo(n.CreatedAt) }</div>@proseBlock("") {@mdRaw(n.Body)}} }
 					}
 				} else {
 					@empty.Empty(empty.Props{Class: "empty border border-border"}) {
@@ -348,16 +347,16 @@ templ AdminNewsPage(d adminData) {
 
 templ AdminSettingsPage(d adminSettingsData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><div><h1 class="mb-0">Instance settings</h1><div class="muted text-muted-foreground">Non-secret values that can change without editing a file</div></div></div>
+		@pageHeader("") {<div><h1 class="mb-0">Instance settings</h1><div class="text-muted-foreground">Non-secret values that can change without editing a file</div></div>}
 		@adminTabs(d.Tab, d.IsAdmin)
 		if d.Error != "" {
-			@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-destructive/50! text-destructive! *:text-destructive!"}) {
+			@appAlert("error", "px-4 py-3") {
 				{ d.Error }
 			}
 		}
-		@card.Card(card.Props{Class: appCardClass("card stack", "grid gap-[0.9rem]")}) {
+		@appCard("grid gap-[0.9rem]") {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
-		<form class={ formStackClass() } method="post" action="/admin/settings">
+		<form class={ "grid gap-[0.9rem]" } method="post" action="/admin/settings">
 			<input type="hidden" name="_csrf" value={ d.CSRF }/>
 			for _, s := range d.Settings {
 				@field.Field(field.Props{}) {
@@ -382,7 +381,7 @@ templ AdminSettingsPage(d adminSettingsData) {
 							}
 						}
 					} else if s.Kind == "bool" {
-						@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{ID: "setting-" + s.Key, Name: s.Key, Value: "true", DefaultChecked: s.Value == "true"}) Enabled}
+						@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{ID: "setting-" + s.Key, Name: s.Key, Value: "true", DefaultChecked: s.Value == "true"}) Enabled}
 					} else if s.Kind == "number" {
 						@input.Input(input.Props{ID:  "setting-" + s.Key , Name:  s.Key , Type: "number", Value:  s.Value , Attributes: templ.Attributes{"min": "100", "max": "20000"}})
 					} else if s.Kind == "email" {
@@ -391,17 +390,17 @@ templ AdminSettingsPage(d adminSettingsData) {
 						@input.Input(input.Props{ID:  "setting-" + s.Key , Name:  s.Key , Type: "text", Value:  s.Value })
 					}
 					if s.Help != "" {
-						@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+						@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 							{ s.Help }
 						}
 					}
 				}
 			}
-			<div>@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save instance settings}</div>
+			<div>@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save instance settings}</div>
 		</form>
 			}
 		}
-		@card.Card(card.Props{Class: "card prose flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 mt-[1.2rem] " + proseBase}) {
+		@card.Card(card.Props{Class: "prose gap-4 border-border px-6 py-4 shadow-sm [&+&]:mt-4 mt-[1.2rem]" + proseBase}) {
 			@card.Header(card.HeaderProps{Class: "px-0"}) {
 				@card.Title() {<h2>File or environment only</h2>}
 			}
@@ -415,7 +414,7 @@ templ AdminSettingsPage(d adminSettingsData) {
 
 templ AdminFederationPage(d adminData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><h1 class="mb-0">Federation</h1><span class="muted text-muted-foreground">
+		@pageHeader("") {<h1 class="mb-0">Federation</h1><span class="text-muted-foreground">
 			if d.FederationEnabled {
 				enabled
 			} else {
@@ -424,34 +423,34 @@ templ AdminFederationPage(d adminData) {
 			if d.FederationAllowlistOnly {
 				· allowlist only
 			}
-		</span></div>
+		</span>}
 		@adminTabs(d.Tab, d.IsAdmin)
-		<div class={ formStackClass() }>
-			@card.Card(card.Props{Class: appCardClass("card")}) {
+		<div class={ "grid gap-[0.9rem]" }>
+			@appCard("") {
 				@card.Content(card.ContentProps{Class: "contents px-0"}) {
 				<h2>Instance federation</h2>
-				<p class="muted text-muted-foreground">Federation is controlled at the instance level. Per-user federation toggles have been removed.</p>
-				<form class={ formStackClass() } method="post" action="/admin/federation/settings">
+				<p class="text-muted-foreground">Federation is controlled at the instance level. Per-user federation toggles have been removed.</p>
+				<form class={ "grid gap-[0.9rem]" } method="post" action="/admin/federation/settings">
 					<input type="hidden" name="_csrf" value={ d.CSRF }/>
-					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "federation_enabled", Value: "1", DefaultChecked: d.FederationEnabled}) <span>Enable federation</span>}
-					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+					@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "federation_enabled", Value: "1", DefaultChecked: d.FederationEnabled}) <span>Enable federation</span>}
+					@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 						When off, this instance does not accept or send ActivityPub activities.
 					}
-					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "federation_allowlist_only", Value: "1", DefaultChecked: d.FederationAllowlistOnly}) <span>Allowlist-only (restricted) federation</span>}
-					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+					@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "federation_allowlist_only", Value: "1", DefaultChecked: d.FederationAllowlistOnly}) <span>Allowlist-only (restricted) federation</span>}
+					@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 						When on, only domains on the allowlist can federate. The blocklist always takes priority.
 					}
-					<div>@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save federation settings}</div>
+					<div>@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save federation settings}</div>
 				</form>
 				}
 			}
 
 			<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
-				@card.Card(card.Props{Class: appCardClass("card")}) {
+				@appCard("") {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<h2>Block a domain</h2>
-					<p class="muted text-muted-foreground">Blocked domains cannot federate inbound or outbound. Existing content is retained.</p>
-					<form class={ formStackClass() } method="post" action="/admin/federation/domain">
+					<p class="text-muted-foreground">Blocked domains cannot federate inbound or outbound. Existing content is retained.</p>
+					<form class={ "grid gap-[0.9rem]" } method="post" action="/admin/federation/domain">
 						<input type="hidden" name="_csrf" value={ d.CSRF }/>
 						@field.Field(field.Props{}) {
 							@field.Label(field.LabelProps{For: "block-domain"}) {Domain}@input.Input(input.Props{ID: "block-domain", Name: "domain", Type: "text", Placeholder: "spam.example", Required: true})
@@ -459,11 +458,11 @@ templ AdminFederationPage(d adminData) {
 						@field.Field(field.Props{}) {
 							@field.Label(field.LabelProps{For: "block-reason"}) {Reason}@input.Input(input.Props{ID: "block-reason", Name: "reason", Type: "text", Placeholder: "Spam / abuse"})
 						}
-						@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Block domain}
+						@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Block domain}
 					</form>
 					}
 				}
-				@card.Card(card.Props{Class: appCardClass("card")}) {
+				@appCard("") {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<h2>Blocked domains</h2>
 					if len(d.Domains) > 0 {
@@ -471,23 +470,23 @@ templ AdminFederationPage(d adminData) {
 							<div class="flex flex-wrap items-center gap-[0.6rem] justify-between py-[0.4rem] border-b border-border">
 								<div><strong>{ row.Domain }</strong>
 									if row.Reason != "" {
-										<div class="muted text-muted-foreground">{ row.Reason }</div>
+										<div class="text-muted-foreground">{ row.Reason }</div>
 									}
 								</div>
-								<form method="post" action="/admin/federation/domain/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="domain" value={ row.Domain }/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Unblock}</form>
+								<form method="post" action="/admin/federation/domain/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="domain" value={ row.Domain }/>@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Unblock}</form>
 							</div>
 						}
 					} else {
-						<p class="muted text-muted-foreground">No domains are blocked.</p>
+						<p class="text-muted-foreground">No domains are blocked.</p>
 					}
 					}
 				}
 
-				@card.Card(card.Props{Class: appCardClass("card")}) {
+				@appCard("") {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<h2>Allow a domain</h2>
-					<p class="muted text-muted-foreground">Use the allowlist with “Allowlist-only federation” to restrict federation to trusted instances.</p>
-					<form class={ formStackClass() } method="post" action="/admin/federation/allow">
+					<p class="text-muted-foreground">Use the allowlist with “Allowlist-only federation” to restrict federation to trusted instances.</p>
+					<form class={ "grid gap-[0.9rem]" } method="post" action="/admin/federation/allow">
 						<input type="hidden" name="_csrf" value={ d.CSRF }/>
 						@field.Field(field.Props{}) {
 							@field.Label(field.LabelProps{For: "allow-domain"}) {Domain}@input.Input(input.Props{ID: "allow-domain", Name: "domain", Type: "text", Placeholder: "trusted.example", Required: true})
@@ -495,11 +494,11 @@ templ AdminFederationPage(d adminData) {
 						@field.Field(field.Props{}) {
 							@field.Label(field.LabelProps{For: "allow-reason"}) {Reason}@input.Input(input.Props{ID: "allow-reason", Name: "reason", Type: "text", Placeholder: "Trusted instance"})
 						}
-						@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Allow domain}
+						@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Allow domain}
 					</form>
 					}
 				}
-				@card.Card(card.Props{Class: appCardClass("card")}) {
+				@appCard("") {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<h2>Allowed domains</h2>
 					if len(d.AllowedDomains) > 0 {
@@ -507,14 +506,14 @@ templ AdminFederationPage(d adminData) {
 							<div class="flex flex-wrap items-center gap-[0.6rem] justify-between py-[0.4rem] border-b border-border">
 								<div><strong>{ row.Domain }</strong>
 									if row.Reason != "" {
-										<div class="muted text-muted-foreground">{ row.Reason }</div>
+										<div class="text-muted-foreground">{ row.Reason }</div>
 									}
 								</div>
-								<form method="post" action="/admin/federation/allow/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="domain" value={ row.Domain }/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Remove}</form>
+								<form method="post" action="/admin/federation/allow/remove"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="domain" value={ row.Domain }/>@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Remove}</form>
 							</div>
 						}
 					} else {
-						<p class="muted text-muted-foreground">No domains are allowlisted.</p>
+						<p class="text-muted-foreground">No domains are allowlisted.</p>
 					}
 					}
 				}
@@ -541,15 +540,15 @@ func notificationIcon(t string) string {
 
 templ NotificationsPage(d notificationsData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }>
-			<div><h1 class="mb-0">Notifications</h1><div class="muted text-muted-foreground">{ itoa(int64(d.UnreadCount)) } unread of { itoa(int64(d.Total)) }</div></div>
-			<form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Mark all read}</form>
-		</div>
-		@card.Card(card.Props{Class: appCardClass("card")}) {
+		@pageHeader("") {
+			<div><h1 class="mb-0">Notifications</h1><div class="text-muted-foreground">{ itoa(int64(d.UnreadCount)) } unread of { itoa(int64(d.Total)) }</div></div>
+			<form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Mark all read}</form>
+		}
+		@appCard("") {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			if len(d.Notifications) > 0 {
 				for _, n := range d.Notifications {
-					<div class={ "notif flex items-start gap-[0.9rem] border-b border-border px-0 py-[1.1rem] [&_p]:m-0 [&_p]:text-[0.9rem] [&_time]:text-[0.76rem] [&_time]:text-muted-foreground" + map[bool]string{true: " unread bg-primary/15! -mx-[0.8rem]! px-[0.8rem]!", false: ""}[n.ReadAt == nil] }>
+					<div class={ "notif flex items-start gap-[0.9rem] border-b border-border px-0 py-[1.1rem] [&_p]:m-0 [&_p]:text-[0.9rem] [&_time]:text-[0.76rem] [&_time]:text-muted-foreground" + map[bool]string{true: " unread bg-primary/15 -mx-[0.8rem] px-[0.8rem]", false: ""}[n.ReadAt == nil] }>
 						@avatarView(n.Actor, "md")
 						<div class="flex-1">
 							<p>
@@ -578,10 +577,10 @@ templ NotificationsPage(d notificationsData) {
 						</div>
 						<div class="flex flex-wrap items-center gap-[0.4rem]">
 							if n.URL != "" {
-								@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: n.URL}) {Open}
+								@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: n.URL}) {Open}
 							}
 							if n.ReadAt == nil {
-								<form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="id" value={ itoa(n.ID) }/>@button.Button(button.Props{Class: "btn btn-sm btn-ghost", Variant: button.VariantGhost, Size: button.SizeSm, Type: button.TypeSubmit}) {Read}</form>
+								<form method="post" action="/notifications/read"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="id" value={ itoa(n.ID) }/>@button.Button(button.Props{Class: "btn-ghost", Variant: button.VariantGhost, Size: button.SizeSm, Type: button.TypeSubmit}) {Read}</form>
 							}
 						</div>
 					</div>
@@ -605,15 +604,15 @@ templ NotificationsPage(d notificationsData) {
 
 templ ReportPage(d reportData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><h1 class="mb-0">Report</h1><a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL(d.ReturnTo) }>Back</a></div>
-		@card.Card(card.Props{Class: appCardClass("card")}) {
+		@pageHeader("") {<h1 class="mb-0">Report</h1><a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL(d.ReturnTo) }>Back</a>}
+		@appCard("") {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
-			<p class="muted text-muted-foreground">Reporting { d.TargetType }
+			<p class="text-muted-foreground">Reporting { d.TargetType }
 				if d.TargetName != "" {
 					: <strong>{ d.TargetName }</strong>
 				}
 			</p>
-			<form class={ formStackClass() } method="post" action="/report">
+			<form class={ "grid gap-[0.9rem]" } method="post" action="/report">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				<input type="hidden" name="target_type" value={ d.TargetType }/>
 				<input type="hidden" name="target_id" value={ itoa(d.TargetID) }/>
@@ -654,16 +653,16 @@ Something else
 						}
 					}
 				}
-				@field.Label(field.LabelProps{}) {Details <span class="muted text-muted-foreground">(optional)</span>
+				@field.Label(field.LabelProps{}) {Details <span class="text-muted-foreground">(optional)</span>
 					@textarea.Textarea(textarea.Props{Name: "details", Placeholder: "Add context for the moderators", Rows: 4, Attributes: templ.Attributes{"maxlength": "2000"}})
 				}
 				if d.CanForward {
-					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "forward", Value: "1"}) Also forward this report to the remote instance ({ d.TargetInstance })}
-					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+					@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "forward", Value: "1"}) Also forward this report to the remote instance ({ d.TargetInstance })}
+					@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 						The remote instance only sees the reported link, reason and details. Reports stay private from the reported user.
 					}
 				}
-				@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Submit report}
+				@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Submit report}
 			</form>
 			}
 		}
@@ -672,18 +671,18 @@ Something else
 
 templ YearPage(d yearData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }>
-			<div><h1 class="mb-0">{ itoa(int64(d.Year)) } in review</h1><div class="muted text-muted-foreground">{ displayNameOf(d.Profile) }'s year in games</div></div>
-			@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/stats"}) {All-time stats}
-		</div>
+		@pageHeader("") {
+			<div><h1 class="mb-0">{ itoa(int64(d.Year)) } in review</h1><div class="text-muted-foreground">{ displayNameOf(d.Profile) }'s year in games</div></div>
+			@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/stats"}) {All-time stats}
+		}
 		<div class="kpi-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[0.8rem]">
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ formatAny(d.Recap["games"]) }</strong><span class="muted text-muted-foreground">games played</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ hoursAny(d.Recap["hours"]) }</strong><span class="muted text-muted-foreground">hours played</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ formatAny(d.Recap["reviews"]) }</strong><span class="muted text-muted-foreground">reviews written</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ formatAny(d.Recap["games"]) }</strong><span class="text-muted-foreground">games played</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ hoursAny(d.Recap["hours"]) }</strong><span class="text-muted-foreground">hours played</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ formatAny(d.Recap["reviews"]) }</strong><span class="text-muted-foreground">reviews written</span> } }
 		</div>
 		if len(d.Logs) > 0 {
 			<section class="my-12">
-				<div class={ pageHeaderClass() }><h2>Games that defined the year</h2></div>
+				@pageHeader("") {<h2>Games that defined the year</h2>}
 				for _, l := range d.Logs {
 					@logRow(l, d.StarScale)
 				}

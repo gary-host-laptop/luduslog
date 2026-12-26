@@ -183,7 +183,6 @@
     --leading-snug: 1.375;
     --leading-normal: 1.5;
     --leading-relaxed: 1.625;
-    --radius-md: calc(var(--radius) * 0.8);
     --ease-in: cubic-bezier(0.4, 0, 1, 1);
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
     --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -417,9 +416,6 @@
   .m-0 {
     margin: 0px;
   }
-  .m-0\! {
-    margin: 0px !important;
-  }
   .m-auto {
     margin: auto;
   }
@@ -429,8 +425,8 @@
   .-mx-4 {
     margin-inline: calc(var(--spacing) * -4);
   }
-  .-mx-\[0\.8rem\]\! {
-    margin-inline: calc(0.8rem * -1) !important;
+  .-mx-\[0\.8rem\] {
+    margin-inline: calc(0.8rem * -1);
   }
   .\[margin-inline\:calc\(-1\*var\(--timeline-pad\,0px\)\)\] {
     margin-inline: calc(-1 * var(--timeline-pad,0px));
@@ -464,6 +460,9 @@
   }
   .my-12 {
     margin-block: calc(var(--spacing) * 12);
+  }
+  .my-\[0\.1rem\] {
+    margin-block: 0.1rem;
   }
   .my-\[0\.2rem\] {
     margin-block: 0.2rem;
@@ -683,9 +682,6 @@
   }
   .flex {
     display: flex;
-  }
-  .flex\! {
-    display: flex !important;
   }
   .grid {
     display: grid;
@@ -924,9 +920,6 @@
   .h-auto {
     height: auto;
   }
-  .h-auto\! {
-    height: auto !important;
-  }
   .h-full {
     height: 100%;
   }
@@ -966,9 +959,6 @@
   .min-h-0 {
     min-height: 0px;
   }
-  .min-h-0\! {
-    min-height: 0px !important;
-  }
   .min-h-4 {
     min-height: calc(var(--spacing) * 4);
   }
@@ -989,6 +979,9 @@
   }
   .min-h-\[2\.6em\] {
     min-height: 2.6em;
+  }
+  .min-h-\[2\.0625rem\] {
+    min-height: 2.0625rem;
   }
   .min-h-\[2px\] {
     min-height: 2px;
@@ -1088,6 +1081,9 @@
   }
   .w-\[55\%\] {
     width: 55%;
+  }
+  .w-\[68px\] {
+    width: 68px;
   }
   .w-\[74px\] {
     width: 74px;
@@ -1287,6 +1283,9 @@
   .rotate-45 {
     rotate: 45deg;
   }
+  .rotate-180 {
+    rotate: 180deg;
+  }
   .transform {
     transform: var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
   }
@@ -1350,9 +1349,6 @@
   .grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .grid-cols-4\! {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  }
   .grid-cols-5 {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -1400,9 +1396,6 @@
   }
   .grid-cols-\[minmax\(300px\,340px\)_minmax\(0\,1fr\)\] {
     grid-template-columns: minmax(300px,340px) minmax(0,1fr);
-  }
-  .grid-cols-\[repeat\(auto-fill\,minmax\(90px\,1fr\)\)\] {
-    grid-template-columns: repeat(auto-fill,minmax(90px,1fr));
   }
   .grid-cols-\[repeat\(auto-fill\,minmax\(145px\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(145px,1fr));
@@ -1467,17 +1460,11 @@
   .items-center {
     align-items: center;
   }
-  .items-center\! {
-    align-items: center !important;
-  }
   .items-end {
     align-items: flex-end;
   }
   .items-start {
     align-items: flex-start;
-  }
-  .items-start\! {
-    align-items: flex-start !important;
   }
   .items-stretch {
     align-items: stretch;
@@ -1533,14 +1520,8 @@
   .gap-3 {
     gap: calc(var(--spacing) * 3);
   }
-  .gap-3\! {
-    gap: calc(var(--spacing) * 3) !important;
-  }
   .gap-4 {
     gap: calc(var(--spacing) * 4);
-  }
-  .gap-4\! {
-    gap: calc(var(--spacing) * 4) !important;
   }
   .gap-5 {
     gap: calc(var(--spacing) * 5);
@@ -1599,9 +1580,6 @@
   .gap-\[0\.55rem\] {
     gap: 0.55rem;
   }
-  .gap-\[0\.55rem\]\! {
-    gap: 0.55rem !important;
-  }
   .gap-\[0\.65rem\] {
     gap: 0.65rem;
   }
@@ -1635,8 +1613,8 @@
   .gap-x-\[0\.4rem\] {
     column-gap: 0.4rem;
   }
-  .gap-x-\[0\.6rem\]\! {
-    column-gap: 0.6rem !important;
+  .gap-x-\[0\.6rem\] {
+    column-gap: 0.6rem;
   }
   .gap-x-\[0\.8rem\] {
     column-gap: 0.8rem;
@@ -1685,8 +1663,8 @@
   .gap-y-\[0\.35rem\] {
     row-gap: 0.35rem;
   }
-  .gap-y-\[0\.55rem\]\! {
-    row-gap: 0.55rem !important;
+  .gap-y-\[0\.55rem\] {
+    row-gap: 0.55rem;
   }
   .self-center {
     align-self: center;
@@ -1716,9 +1694,6 @@
   }
   .overflow-visible {
     overflow: visible;
-  }
-  .overflow-visible\! {
-    overflow: visible !important;
   }
   .overflow-x-auto {
     overflow-x: auto;
@@ -1750,9 +1725,6 @@
   .rounded-\[6px\] {
     border-radius: 6px;
   }
-  .rounded-\[6px\]\! {
-    border-radius: 6px !important;
-  }
   .rounded-\[7px\] {
     border-radius: 7px;
   }
@@ -1761,9 +1733,6 @@
   }
   .rounded-\[10px\] {
     border-radius: 10px;
-  }
-  .rounded-\[10px\]\! {
-    border-radius: 10px !important;
   }
   .rounded-full {
     border-radius: calc(infinity * 1px);
@@ -1838,9 +1807,9 @@
     border-style: var(--tw-border-style);
     border-width: 3px;
   }
-  .border-x-0\! {
-    border-inline-style: var(--tw-border-style) !important;
-    border-inline-width: 0px !important;
+  .border-x-0 {
+    border-inline-style: var(--tw-border-style);
+    border-inline-width: 0px;
   }
   .border-t {
     border-top-style: var(--tw-border-style);
@@ -1849,10 +1818,6 @@
   .border-t-0 {
     border-top-style: var(--tw-border-style);
     border-top-width: 0px;
-  }
-  .border-t-0\! {
-    border-top-style: var(--tw-border-style) !important;
-    border-top-width: 0px !important;
   }
   .border-b {
     border-bottom-style: var(--tw-border-style);
@@ -1893,16 +1858,16 @@
   .border-card {
     border-color: var(--card);
   }
-  .border-chart-3\/50\! {
-    border-color: var(--chart-3) !important;
+  .border-chart-3\/50 {
+    border-color: var(--chart-3);
     @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--chart-3) 50%, transparent) !important;
+      border-color: color-mix(in oklab, var(--chart-3) 50%, transparent);
     }
   }
-  .border-destructive\/50\! {
-    border-color: var(--destructive) !important;
+  .border-destructive\/50 {
+    border-color: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--destructive) 50%, transparent) !important;
+      border-color: color-mix(in oklab, var(--destructive) 50%, transparent);
     }
   }
   .border-input {
@@ -2193,9 +2158,6 @@
   .p-4 {
     padding: calc(var(--spacing) * 4);
   }
-  .p-4\! {
-    padding: calc(var(--spacing) * 4) !important;
-  }
   .p-5 {
     padding: calc(var(--spacing) * 5);
   }
@@ -2250,20 +2212,11 @@
   .px-3 {
     padding-inline: calc(var(--spacing) * 3);
   }
-  .px-3\! {
-    padding-inline: calc(var(--spacing) * 3) !important;
-  }
   .px-4 {
     padding-inline: calc(var(--spacing) * 4);
   }
-  .px-4\! {
-    padding-inline: calc(var(--spacing) * 4) !important;
-  }
   .px-6 {
     padding-inline: calc(var(--spacing) * 6);
-  }
-  .px-6\! {
-    padding-inline: calc(var(--spacing) * 6) !important;
   }
   .px-\[0\.1rem\] {
     padding-inline: 0.1rem;
@@ -2283,9 +2236,6 @@
   .px-\[0\.8rem\] {
     padding-inline: 0.8rem;
   }
-  .px-\[0\.8rem\]\! {
-    padding-inline: 0.8rem !important;
-  }
   .px-\[0\.9rem\] {
     padding-inline: 0.9rem;
   }
@@ -2297,9 +2247,6 @@
   }
   .px-\[0\.45rem\] {
     padding-inline: 0.45rem;
-  }
-  .px-\[0\.45rem\]\! {
-    padding-inline: 0.45rem !important;
   }
   .px-\[0\.55rem\] {
     padding-inline: 0.55rem;
@@ -2316,8 +2263,8 @@
   .px-\[1\.15rem\] {
     padding-inline: 1.15rem;
   }
-  .px-\[1\.25rem\]\! {
-    padding-inline: 1.25rem !important;
+  .px-\[1\.25rem\] {
+    padding-inline: 1.25rem;
   }
   .px-\[1\.35rem\] {
     padding-inline: 1.35rem;
@@ -2355,17 +2302,11 @@
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }
-  .py-3\! {
-    padding-block: calc(var(--spacing) * 3) !important;
-  }
-  .py-3\.5\! {
-    padding-block: calc(var(--spacing) * 3.5) !important;
+  .py-3\.5 {
+    padding-block: calc(var(--spacing) * 3.5);
   }
   .py-4 {
     padding-block: calc(var(--spacing) * 4);
-  }
-  .py-4\! {
-    padding-block: calc(var(--spacing) * 4) !important;
   }
   .py-5 {
     padding-block: calc(var(--spacing) * 5);
@@ -2382,9 +2323,6 @@
   .py-\[0\.3rem\] {
     padding-block: 0.3rem;
   }
-  .py-\[0\.3rem\]\! {
-    padding-block: 0.3rem !important;
-  }
   .py-\[0\.4rem\] {
     padding-block: 0.4rem;
   }
@@ -2400,14 +2338,11 @@
   .py-\[0\.08rem\] {
     padding-block: 0.08rem;
   }
-  .py-\[0\.8rem\]\! {
-    padding-block: 0.8rem !important;
+  .py-\[0\.8rem\] {
+    padding-block: 0.8rem;
   }
   .py-\[0\.9rem\] {
     padding-block: 0.9rem;
-  }
-  .py-\[0\.9rem\]\! {
-    padding-block: 0.9rem !important;
   }
   .py-\[0\.12rem\] {
     padding-block: 0.12rem;
@@ -2420,9 +2355,6 @@
   }
   .py-\[0\.35rem\] {
     padding-block: 0.35rem;
-  }
-  .py-\[0\.35rem\]\! {
-    padding-block: 0.35rem !important;
   }
   .py-\[0\.38rem\] {
     padding-block: 0.38rem;
@@ -2439,23 +2371,14 @@
   .py-\[1\.1rem\] {
     padding-block: 1.1rem;
   }
-  .py-\[1\.1rem\]\! {
-    padding-block: 1.1rem !important;
-  }
   .py-\[1\.4rem\] {
     padding-block: 1.4rem;
-  }
-  .py-\[1\.4rem\]\! {
-    padding-block: 1.4rem !important;
   }
   .py-\[1\.25rem\] {
     padding-block: 1.25rem;
   }
   .pt-0 {
     padding-top: 0px;
-  }
-  .pt-0\! {
-    padding-top: 0px !important;
   }
   .pt-2 {
     padding-top: calc(var(--spacing) * 2);
@@ -2511,8 +2434,8 @@
   .pr-8 {
     padding-right: calc(var(--spacing) * 8);
   }
-  .pr-\[0\.2rem\]\! {
-    padding-right: 0.2rem !important;
+  .pr-\[0\.2rem\] {
+    padding-right: 0.2rem;
   }
   .pr-\[0\.15rem\] {
     padding-right: 0.15rem;
@@ -2580,8 +2503,8 @@
   .pl-\[0\.15rem\] {
     padding-left: 0.15rem;
   }
-  .pl-\[0\.45rem\]\! {
-    padding-left: 0.45rem !important;
+  .pl-\[0\.45rem\] {
+    padding-left: 0.45rem;
   }
   .text-center {
     text-align: center;
@@ -2591,9 +2514,6 @@
   }
   .text-right {
     text-align: right;
-  }
-  .text-right\! {
-    text-align: right !important;
   }
   .align-\[-0\.1em\] {
     vertical-align: -0.1em;
@@ -2617,10 +2537,6 @@
     font-size: var(--text-base);
     line-height: var(--tw-leading, var(--text-base--line-height));
   }
-  .text-base\! {
-    font-size: var(--text-base) !important;
-    line-height: var(--tw-leading, var(--text-base--line-height)) !important;
-  }
   .text-sm {
     font-size: var(--text-sm);
     line-height: var(--tw-leading, var(--text-sm--line-height));
@@ -2638,9 +2554,6 @@
   }
   .text-\[0\.7rem\] {
     font-size: 0.7rem;
-  }
-  .text-\[0\.7rem\]\! {
-    font-size: 0.7rem !important;
   }
   .text-\[0\.8rem\] {
     font-size: 0.8rem;
@@ -2660,9 +2573,6 @@
   .text-\[0\.72rem\] {
     font-size: 0.72rem;
   }
-  .text-\[0\.72rem\]\! {
-    font-size: 0.72rem !important;
-  }
   .text-\[0\.74rem\] {
     font-size: 0.74rem;
   }
@@ -2674,9 +2584,6 @@
   }
   .text-\[0\.78rem\] {
     font-size: 0.78rem;
-  }
-  .text-\[0\.78rem\]\! {
-    font-size: 0.78rem !important;
   }
   .text-\[0\.82rem\] {
     font-size: 0.82rem;
@@ -2695,9 +2602,6 @@
   }
   .text-\[0\.88rem\] {
     font-size: 0.88rem;
-  }
-  .text-\[0\.88rem\]\! {
-    font-size: 0.88rem !important;
   }
   .text-\[0\.92rem\] {
     font-size: 0.92rem;
@@ -2771,6 +2675,14 @@
     --tw-leading: 1.25;
     line-height: 1.25;
   }
+  .leading-\[1\.45\] {
+    --tw-leading: 1.45;
+    line-height: 1.45;
+  }
+  .leading-\[1\.42857\] {
+    --tw-leading: 1.42857;
+    line-height: 1.42857;
+  }
   .leading-\[inherit\] {
     --tw-leading: inherit;
     line-height: inherit;
@@ -2786,6 +2698,10 @@
   .leading-snug {
     --tw-leading: var(--leading-snug);
     line-height: var(--leading-snug);
+  }
+  .leading-snug\! {
+    --tw-leading: var(--leading-snug) !important;
+    line-height: var(--leading-snug) !important;
   }
   .font-\[550\] {
     --tw-font-weight: 550;
@@ -2892,17 +2808,14 @@
   .text-card-foreground\! {
     color: var(--card-foreground) !important;
   }
-  .text-chart-3\! {
-    color: var(--chart-3) !important;
+  .text-chart-3 {
+    color: var(--chart-3);
   }
   .text-current {
     color: currentcolor;
   }
   .text-destructive {
     color: var(--destructive);
-  }
-  .text-destructive\! {
-    color: var(--destructive) !important;
   }
   .text-foreground {
     color: var(--foreground);
@@ -2983,10 +2896,6 @@
     --tw-shadow: 0 1px 2px var(--tw-shadow-color, rgba(0,0,0,0.45)), 0 10px 30px var(--tw-shadow-color, rgba(0,0,0,0.28));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
-  .shadow-\[0_1px_2px_rgba\(0\,0\,0\,0\.45\)\,0_10px_30px_rgba\(0\,0\,0\,0\.28\)\]\! {
-    --tw-shadow: 0 1px 2px var(--tw-shadow-color, rgba(0,0,0,0.45)), 0 10px 30px var(--tw-shadow-color, rgba(0,0,0,0.28)) !important;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
-  }
   .shadow-lg {
     --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -3014,10 +2923,6 @@
   .ring-0 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
-  .ring-0\! {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor) !important;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
   }
   .ring-1 {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
@@ -3187,8 +3092,8 @@
   :is(.\*\:w-full > *) {
     width: 100%;
   }
-  :is(.\*\:text-destructive\! > *) {
-    color: var(--destructive) !important;
+  :is(.\*\:text-destructive > *) {
+    color: var(--destructive);
   }
   .not-last\:border-b:not(:last-child) {
     border-bottom-style: var(--tw-border-style);
@@ -3814,8 +3719,8 @@
   .focus\:rounded-md:focus {
     border-radius: calc(var(--radius) * 0.8);
   }
-  .focus\:border-transparent\!:focus {
-    border-color: transparent !important;
+  .focus\:border-transparent:focus {
+    border-color: transparent;
   }
   .focus\:bg-accent:focus {
     background-color: var(--accent);
@@ -3835,17 +3740,17 @@
   .focus\:text-primary-foreground:focus {
     color: var(--primary-foreground);
   }
-  .focus\:shadow-none\!:focus {
-    --tw-shadow: 0 0 #0000 !important;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+  .focus\:shadow-none:focus {
+    --tw-shadow: 0 0 #0000;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
-  .focus\:ring-0\!:focus {
-    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor) !important;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+  .focus\:ring-0:focus {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
-  .focus\:outline-none\!:focus {
-    --tw-outline-style: none !important;
-    outline-style: none !important;
+  .focus\:outline-none:focus {
+    --tw-outline-style: none;
+    outline-style: none;
   }
   :is(.focus\:\*\*\:text-accent-foreground:focus *) {
     color: var(--accent-foreground);
@@ -3878,8 +3783,8 @@
   .focus-visible\:border-ring:focus-visible {
     border-color: var(--ring);
   }
-  .focus-visible\:border-transparent\!:focus-visible {
-    border-color: transparent !important;
+  .focus-visible\:border-transparent:focus-visible {
+    border-color: transparent;
   }
   .focus-visible\:bg-secondary:focus-visible {
     background-color: var(--secondary);
@@ -3890,9 +3795,9 @@
   .focus-visible\:text-foreground:focus-visible {
     color: var(--foreground);
   }
-  .focus-visible\:shadow-none\!:focus-visible {
-    --tw-shadow: 0 0 #0000 !important;
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+  .focus-visible\:shadow-none:focus-visible {
+    --tw-shadow: 0 0 #0000;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .focus-visible\:\!ring-0:focus-visible {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor) !important;
@@ -3971,10 +3876,6 @@
   .focus-visible\:outline-none:focus-visible {
     --tw-outline-style: none;
     outline-style: none;
-  }
-  .focus-visible\:outline-none\!:focus-visible {
-    --tw-outline-style: none !important;
-    outline-style: none !important;
   }
   :is(.\*\:focus-visible\:relative > *):focus-visible {
     position: relative;
@@ -4890,9 +4791,6 @@
     .max-\[640px\]\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .max-\[640px\]\:grid-cols-2\! {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
     .max-\[640px\]\:grid-cols-\[56px_minmax\(0\,1fr\)\] {
       grid-template-columns: 56px minmax(0,1fr);
     }
@@ -5050,6 +4948,15 @@
     .md\:text-sm {
       font-size: var(--text-sm);
       line-height: var(--tw-leading, var(--text-sm--line-height));
+    }
+    .md\:text-\[0\.78rem\] {
+      font-size: 0.78rem;
+    }
+    .md\:text-\[0\.84rem\] {
+      font-size: 0.84rem;
+    }
+    .md\:text-\[0\.88rem\] {
+      font-size: 0.88rem;
     }
     .md\:text-pretty {
       text-wrap: pretty;
@@ -5363,73 +5270,6 @@
     width: calc(var(--spacing) * 11);
     height: calc(var(--spacing) * 11);
   }
-  .\[\&_\.btn\]\:w-full .btn {
-    width: 100%;
-  }
-  .\[\&_\.btn\]\:flex-none .btn {
-    flex: none;
-  }
-  .\[\&_\.btn\]\:text-\[0\.8rem\] .btn {
-    font-size: 0.8rem;
-  }
-  @media (width < 860px) {
-    .max-\[860px\]\:\[\&_\.btn\]\:flex-auto .btn {
-      flex: auto;
-    }
-    .max-\[860px\]\:\[\&_\.btn\]\:text-center .btn {
-      text-align: center;
-    }
-  }
-  .\[\&_\.calendar-day\]\:w-full .calendar-day {
-    width: 100%;
-  }
-  .\[\&_\.card\]\:px-\[1\.25rem\] .card {
-    padding-inline: 1.25rem;
-  }
-  .\[\&_\.card\]\:py-4 .card {
-    padding-block: calc(var(--spacing) * 4);
-  }
-  .\[\&_\.card_h2\]\:mb-2 .card h2 {
-    margin-bottom: calc(var(--spacing) * 2);
-  }
-  .\[\&_\.card_h2\]\:text-\[1\.15rem\] .card h2 {
-    font-size: 1.15rem;
-  }
-  .\[\&_\.card_h3\]\:mb-\[0\.45rem\] .card h3 {
-    margin-bottom: 0.45rem;
-  }
-  .\[\&_\.card_h3\]\:text-base .card h3 {
-    font-size: var(--text-base);
-    line-height: var(--tw-leading, var(--text-base--line-height));
-  }
-  .\[\&_\.card\+_\.card\]\:mt-3 .card + .card {
-    margin-top: calc(var(--spacing) * 3);
-  }
-  .\[\&_\.check\]\:m-0 .check {
-    margin: 0px;
-  }
-  .\[\&_\.check\]\:my-\[0\.1rem\] .check {
-    margin-block: 0.1rem;
-  }
-  .\[\&_\.check\]\:my-\[0\.18rem\] .check {
-    margin-block: 0.18rem;
-  }
-  .\[\&_\.check\]\:text-\[0\.76rem\] .check {
-    font-size: 0.76rem;
-  }
-  .\[\&_\.check\]\:text-\[0\.82rem\] .check {
-    font-size: 0.82rem;
-  }
-  .\[\&_\.check\]\:text-\[0\.84rem\] .check {
-    font-size: 0.84rem;
-  }
-  .\[\&_\.check\]\:font-\[450\] .check {
-    --tw-font-weight: 450;
-    font-weight: 450;
-  }
-  .\[\&_\.check\[hidden\]\]\:hidden .check[hidden] {
-    display: none;
-  }
   .\[\&_\.dialog-actions\]\:justify-end .dialog-actions {
     justify-content: flex-end;
   }
@@ -5447,25 +5287,6 @@
   }
   .\[\&_\.field-error\]\:text-destructive .field-error {
     color: var(--destructive);
-  }
-  .\[\&_\.field-hint\]\:mt-0 .field-hint {
-    margin-top: 0px;
-  }
-  .\[\&_\.field-hint\]\:text-\[0\.7rem\] .field-hint {
-    font-size: 0.7rem;
-  }
-  .\[\&_\.field-hint\]\:text-\[0\.76rem\] .field-hint {
-    font-size: 0.76rem;
-  }
-  .\[\&_\.field-hint\]\:leading-\[1\.25\] .field-hint {
-    --tw-leading: 1.25;
-    line-height: 1.25;
-  }
-  .\[\&_\.form-row\]\:gap-\[0\.7rem\] .form-row {
-    gap: 0.7rem;
-  }
-  .\[\&_\.form-row-checks\]\:items-center .form-row-checks {
-    align-items: center;
   }
   .\[\&_\.game-cover\]\:aspect-\[3\/4\] .game-cover {
     aspect-ratio: 3/4;
@@ -5501,12 +5322,6 @@
   .\[\&_\.game-cover\]\:grayscale .game-cover {
     --tw-grayscale: grayscale(100%);
     filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
-  }
-  .\[\&_\.grow\]\:min-w-0 .grow {
-    min-width: 0px;
-  }
-  .\[\&_\.grow\]\:flex-1 .grow {
-    flex: 1;
   }
   .\[\&_\.icon\]\:absolute .icon {
     position: absolute;
@@ -5545,18 +5360,8 @@
   .\[\&_\.icon\]\:text-primary .icon {
     color: var(--primary);
   }
-  .\[\&_\.linklike\]\:ml-auto .linklike {
-    margin-left: auto;
-  }
   .\[\&_\.linklike\]\:min-h-6 .linklike {
     min-height: calc(var(--spacing) * 6);
-  }
-  .\[\&_\.linklike\]\:text-base .linklike {
-    font-size: var(--text-base);
-    line-height: var(--tw-leading, var(--text-base--line-height));
-  }
-  .\[\&_\.linklike\]\:text-\[0\.75rem\] .linklike {
-    font-size: 0.75rem;
   }
   .\[\&_\.linklike\]\:leading-none .linklike {
     --tw-leading: 1;
@@ -5581,12 +5386,6 @@
     --tw-leading: calc(var(--spacing) * 6);
     line-height: calc(var(--spacing) * 6);
   }
-  .\[\&_\.linklike\[disabled\]\]\:cursor-default .linklike[disabled] {
-    cursor: default;
-  }
-  .\[\&_\.linklike\[disabled\]\]\:opacity-35 .linklike[disabled] {
-    opacity: 35%;
-  }
   .\[\&_\.list-card\]\:flex .list-card {
     display: flex;
   }
@@ -5595,19 +5394,6 @@
   }
   .\[\&_\.list-card\]\:flex-1 .list-card {
     flex: 1;
-  }
-  .\[\&_\.list-card\]\:items-center .list-card {
-    align-items: center;
-  }
-  .\[\&_\.list-card\]\:border-0 .list-card {
-    border-style: var(--tw-border-style);
-    border-width: 0px;
-  }
-  .\[\&_\.list-card\]\:bg-transparent .list-card {
-    background-color: transparent;
-  }
-  .\[\&_\.list-card\]\:p-0 .list-card {
-    padding: 0px;
   }
   .\[\&_\.list-card-title\]\:line-clamp-2 .list-card-title {
     overflow: hidden;
@@ -5621,17 +5407,8 @@
   .\[\&_\.list-covers\]\:h-auto\! .list-covers {
     height: auto !important;
   }
-  .\[\&_\.list-covers\]\:min-h-0\! .list-covers {
-    min-height: 0px !important;
-  }
-  .\[\&_\.list-covers\]\:w-auto\! .list-covers {
-    width: auto !important;
-  }
   .\[\&_\.list-covers_img\]\:aspect-\[3\/4\] .list-covers img {
     aspect-ratio: 3/4;
-  }
-  .\[\&_\.list-covers_img\]\:h-auto .list-covers img {
-    height: auto;
   }
   .\[\&_\.list-rank-badge\]\:opacity-70 .list-rank-badge {
     opacity: 70%;
@@ -5692,10 +5469,6 @@
   .\[\&_\.log-entry-detail\:last-child\]\:mb-0 .log-entry-detail:last-child {
     margin-bottom: 0px;
   }
-  .\[\&_\.log-field\>label\]\:text-sm .log-field > label {
-    font-size: var(--text-sm);
-    line-height: var(--tw-leading, var(--text-sm--line-height));
-  }
   .\[\&_\.log-inline-check\]\:items-center .log-inline-check {
     align-items: center;
   }
@@ -5722,19 +5495,6 @@
   }
   .\[\&_\.log-title\]\:my-\[0\.45rem\] .log-title {
     margin-block: 0.45rem;
-  }
-  .\[\&_\.muted\]\:text-\[0\.8rem\] .muted {
-    font-size: 0.8rem;
-  }
-  .\[\&_\.muted\]\:text-\[0\.74rem\] .muted {
-    font-size: 0.74rem;
-  }
-  .\[\&_\.muted\]\:text-\[0\.78rem\] .muted {
-    font-size: 0.78rem;
-  }
-  .\[\&_\.muted\]\:font-medium .muted {
-    --tw-font-weight: var(--font-weight-medium);
-    font-weight: var(--font-weight-medium);
   }
   .\[\&_\.ph-star\]\:-ml-\[10cqw\] .ph-star {
     margin-left: calc(10cqw * -1);
@@ -5765,12 +5525,6 @@
   .\[\&_\.ph-x\]\:leading-none .ph-x {
     --tw-leading: 1;
     line-height: 1;
-  }
-  .\[\&_\.pill\]\:flex-none .pill {
-    flex: none;
-  }
-  .\[\&_\.pill\]\:text-\[0\.72rem\] .pill {
-    font-size: 0.72rem;
   }
   .\[\&_\.profile-bio\]\:border-0 .profile-bio {
     border-style: var(--tw-border-style);
@@ -5858,30 +5612,11 @@
   .\[\&_\.quick-rate-value\]\:text-\[0\.78rem\] .quick-rate-value {
     font-size: 0.78rem;
   }
-  .\[\&_\.review-preview\]\:mt-\[0\.2rem\] .review-preview {
-    margin-top: 0.2rem;
-  }
   .\[\&_\.review-preview\]\:h-\[6\.6em\] .review-preview {
     height: 6.6em;
   }
   .\[\&_\.review-preview\]\:overflow-hidden .review-preview {
     overflow: hidden;
-  }
-  .\[\&_\.review-preview\]\:text-\[0\.82rem\] .review-preview {
-    font-size: 0.82rem;
-  }
-  .\[\&_\.review-preview\]\:leading-\[1\.4\] .review-preview {
-    --tw-leading: 1.4;
-    line-height: 1.4;
-  }
-  .\[\&_\.review-preview\]\:text-muted-foreground .review-preview {
-    color: var(--muted-foreground);
-  }
-  .\[\&_\.review-preview\:not\(\.has-spoiler\)\]\:line-clamp-4 .review-preview:not(.has-spoiler) {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
   }
   .\[\&_\.review-preview\>\:first-child\]\:mt-0 .review-preview > :first-child {
     margin-top: 0px;
@@ -5916,15 +5651,6 @@
     .max-\[640px\]\:\[\&_\.review-sort\]\:justify-start\! .review-sort {
       justify-content: flex-start !important;
     }
-  }
-  .\[\&_\.section-head\]\:mt-0 .section-head {
-    margin-top: 0px;
-  }
-  .\[\&_\.section-head\]\:mb-0 .section-head {
-    margin-bottom: 0px;
-  }
-  .\[\&_\.section-head\]\:mb-3 .section-head {
-    margin-bottom: calc(var(--spacing) * 3);
   }
   .\[\&_\.shelf-section\]\:mx-0 .shelf-section {
     margin-inline: 0px;
@@ -6108,9 +5834,6 @@
   .\[\&_form\]\:gap-\[0\.85rem\] form {
     gap: 0.85rem;
   }
-  .\[\&_form\.stack\]\:gap-3 form.stack {
-    gap: calc(var(--spacing) * 3);
-  }
   .\[\&_h1\]\:m-0 h1 {
     margin: 0px;
   }
@@ -6224,9 +5947,6 @@
   .\[\&_h3_a\]\:text-muted-foreground h3 a {
     color: var(--muted-foreground);
   }
-  .\[\&_hr\]\:my-4 hr {
-    margin-block: calc(var(--spacing) * 4);
-  }
   .\[\&_img\]\:relative img {
     position: relative;
   }
@@ -6309,12 +6029,6 @@
   .\[\&_input\]\:absolute input {
     position: absolute;
   }
-  .\[\&_input\]\:mt-0\! input {
-    margin-top: 0px !important;
-  }
-  .\[\&_input\]\:mt-1 input {
-    margin-top: var(--spacing);
-  }
   .\[\&_input\]\:size-0 input {
     width: 0px;
     height: 0px;
@@ -6331,18 +6045,6 @@
   }
   .\[\&_input\]\:min-w-0 input {
     min-width: 0px;
-  }
-  .\[\&_input\]\:flex-1 input {
-    flex: 1;
-  }
-  .\[\&_input\]\:px-\[0\.55rem\] input {
-    padding-inline: 0.55rem;
-  }
-  .\[\&_input\]\:py-\[0\.3rem\] input {
-    padding-block: 0.3rem;
-  }
-  .\[\&_input\]\:text-\[0\.84rem\] input {
-    font-size: 0.84rem;
   }
   .\[\&_input\]\:opacity-0 input {
     opacity: 0%;
@@ -6367,14 +6069,8 @@
   .\[\&_input\:focus-visible\+\.quick-half\]\:outline-primary input:focus-visible + .quick-half {
     outline-color: var(--primary);
   }
-  .\[\&_input\:not\(\[type\=checkbox\]\)\:not\(\[type\=radio\]\)\]\:min-h-\[2\.0625rem\] input:not([type=checkbox]):not([type=radio]) {
-    min-height: 2.0625rem;
-  }
   .\[\&_input\[type\=search\]\]\:h-8 input[type=search] {
     height: calc(var(--spacing) * 8);
-  }
-  .\[\&_input\[type\=search\]\]\:min-h-\[2\.0625rem\] input[type=search] {
-    min-height: 2.0625rem;
   }
   .\[\&_input\[type\=search\]\]\:w-auto input[type=search] {
     width: auto;
@@ -6388,17 +6084,8 @@
   .\[\&_input\[type\=search\]\]\:py-0 input[type=search] {
     padding-block: 0px;
   }
-  .\[\&_input\[type\=text\]\]\:min-h-\[2\.0625rem\] input[type=text] {
-    min-height: 2.0625rem;
-  }
   .\[\&_label\]\:m-0 label {
     margin: 0px;
-  }
-  .\[\&_label\]\:mb-\[0\.2rem\] label {
-    margin-bottom: 0.2rem;
-  }
-  .\[\&_label\]\:text-\[0\.8rem\] label {
-    font-size: 0.8rem;
   }
   .\[\&_label\]\:text-\[0\.72rem\] label {
     font-size: 0.72rem;
@@ -6422,9 +6109,6 @@
   }
   .\[\&_legend\]\:mb-\[0\.15rem\] legend {
     margin-bottom: 0.15rem;
-  }
-  .\[\&_noscript_\.btn\]\:mt-2 noscript .btn {
-    margin-top: calc(var(--spacing) * 2);
   }
   .\[\&_ol\]\:list-decimal ol {
     list-style-type: decimal;
@@ -6454,26 +6138,8 @@
   .\[\&_p\:not\(\:last-child\)\]\:mb-4 p:not(:last-child) {
     margin-bottom: calc(var(--spacing) * 4);
   }
-  .\[\&_select\]\:min-h-\[2\.0625rem\] select {
-    min-height: 2.0625rem;
-  }
   .\[\&_select\]\:min-w-0 select {
     min-width: 0px;
-  }
-  .\[\&_select\]\:px-\[0\.55rem\] select {
-    padding-inline: 0.55rem;
-  }
-  .\[\&_select\]\:py-\[0\.3rem\] select {
-    padding-block: 0.3rem;
-  }
-  .\[\&_select\]\:text-\[0\.84rem\] select {
-    font-size: 0.84rem;
-  }
-  .\[\&_span\]\:overflow-hidden span {
-    overflow: hidden;
-  }
-  .\[\&_span\]\:text-ellipsis span {
-    text-overflow: ellipsis;
   }
   .\[\&_strong\]\:block strong {
     display: block;
@@ -6567,22 +6233,6 @@
   .\[\&_td\]\:text-\[0\.84rem\] td {
     font-size: 0.84rem;
   }
-  .\[\&_textarea\]\:min-h-24 textarea {
-    min-height: calc(var(--spacing) * 24);
-  }
-  .\[\&_textarea\]\:px-\[0\.55rem\] textarea {
-    padding-inline: 0.55rem;
-  }
-  .\[\&_textarea\]\:py-\[0\.3rem\] textarea {
-    padding-block: 0.3rem;
-  }
-  .\[\&_textarea\]\:text-\[0\.84rem\] textarea {
-    font-size: 0.84rem;
-  }
-  .\[\&_textarea\]\:leading-\[1\.45\] textarea {
-    --tw-leading: 1.45;
-    line-height: 1.45;
-  }
   .\[\&_th\]\:border-b th {
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
@@ -6632,11 +6282,14 @@
   .\[\&_ul\]\:pl-\[1\.4rem\] ul {
     padding-left: 1.4rem;
   }
+  .\[\&\+\&\]\:mt-3 + .\[\&\+\&\]\:mt-3 {
+    margin-top: calc(var(--spacing) * 3);
+  }
   .\[\&\+\&\]\:mt-4 + .\[\&\+\&\]\:mt-4 {
     margin-top: calc(var(--spacing) * 4);
   }
-  .\[\&\+\&\]\:mt-5\! + .\[\&\+\&\]\:mt-5\! {
-    margin-top: calc(var(--spacing) * 5) !important;
+  .\[\&\+\&\]\:mt-5 + .\[\&\+\&\]\:mt-5 {
+    margin-top: calc(var(--spacing) * 5);
   }
   .\[\&\+\&\]\:mt-\[0\.8rem\] + .\[\&\+\&\]\:mt-\[0\.8rem\] {
     margin-top: 0.8rem;
@@ -6645,10 +6298,6 @@
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
   }
-  .\[\&\+\&\]\:border-t\! + .\[\&\+\&\]\:border-t\! {
-    border-top-style: var(--tw-border-style) !important;
-    border-top-width: 1px !important;
-  }
   .\[\&\+\&\]\:border-l + .\[\&\+\&\]\:border-l {
     border-left-style: var(--tw-border-style);
     border-left-width: 1px;
@@ -6656,14 +6305,11 @@
   .\[\&\+\&\]\:border-border + .\[\&\+\&\]\:border-border {
     border-color: var(--border);
   }
-  .\[\&\+\&\]\:border-border\! + .\[\&\+\&\]\:border-border\! {
-    border-color: var(--border) !important;
-  }
   .\[\&\+\&\]\:pt-4 + .\[\&\+\&\]\:pt-4 {
     padding-top: calc(var(--spacing) * 4);
   }
-  .\[\&\+\&\]\:pt-5\! + .\[\&\+\&\]\:pt-5\! {
-    padding-top: calc(var(--spacing) * 5) !important;
+  .\[\&\+\&\]\:pt-5 + .\[\&\+\&\]\:pt-5 {
+    padding-top: calc(var(--spacing) * 5);
   }
   .\[\&\.active\]\:bg-primary\/15\!.active {
     background-color: var(--primary) !important;
@@ -6782,13 +6428,13 @@
       background-color: color-mix(in oklab, var(--primary) 15%, transparent);
     }
   }
-  .\[\&\.selected\]\:border-primary\!.selected {
-    border-color: var(--primary) !important;
+  .\[\&\.selected\]\:border-primary.selected {
+    border-color: var(--primary);
   }
-  .\[\&\.selected\]\:bg-primary\/15\!.selected {
-    background-color: var(--primary) !important;
+  .\[\&\.selected\]\:bg-primary\/15.selected {
+    background-color: var(--primary);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--primary) 15%, transparent) !important;
+      background-color: color-mix(in oklab, var(--primary) 15%, transparent);
     }
   }
   .\[\&\.selected\]\:font-semibold.selected {

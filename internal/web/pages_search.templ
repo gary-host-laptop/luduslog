@@ -24,30 +24,30 @@ templ SearchPage(d searchData) {
 				if d.Tab == "games" {
 					if len(d.Games) > 0 {
 						<section class="mb-12">
-							<div class={ pageHeaderClass() }><h2>Games</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } matches</span></div>
+							@pageHeader("") {<h2>Games</h2><span class="text-muted-foreground">{ itoa(int64(d.Total)) } matches</span>}
 							@gameGrid(d.Games)
 							@pager(pagerProps{PageNum: d.PageNum, Pages: d.Pages, BaseQuery: d.BaseQuery})
 						</section>
 					}
 					if len(d.Remote) > 0 {
 						<section class="my-12">
-							<div class={ pageHeaderClass() }><h2>Add from IGDB</h2><span class="muted text-muted-foreground">Not in the local catalog yet</span></div>
-							@card.Card(card.Props{Class: appCardClass("card stack", "grid gap-[0.9rem]")}) {
+							@pageHeader("") {<h2>Add from IGDB</h2><span class="text-muted-foreground">Not in the local catalog yet</span>}
+							@appCard("grid gap-[0.9rem]") {
 								@card.Content(card.ContentProps{Class: "grid gap-[0.9rem] px-0"}) {
 								for _, g := range d.Remote {
 									<div class="flex flex-wrap items-center gap-[0.6rem] justify-between">
-										<div><strong>{ g.Title }</strong> <span class="muted text-muted-foreground">{ itoa(int64(g.ReleaseYear)) }
+										<div><strong>{ g.Title }</strong> <span class="text-muted-foreground">{ itoa(int64(g.ReleaseYear)) }
 											if g.Franchise != "" {
 												· { g.Franchise }
 											}
 										</span></div>
 										if d.IsAdmin {
-											<form class="inline-form inline" method="post" action="/admin/games/fetch"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="igdb_id" value={ itoa(g.IGDBID) }/><input type="hidden" name="q" value={ d.Q }/>@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Add game}</form>
+											<form class="inline-form inline" method="post" action="/admin/games/fetch"><input type="hidden" name="_csrf" value={ d.CSRF }/><input type="hidden" name="igdb_id" value={ itoa(g.IGDBID) }/><input type="hidden" name="q" value={ d.Q }/>@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Add game}</form>
 										}
 									</div>
 								}
 								if !d.IsAdmin {
-									<p class="muted text-muted-foreground">An administrator can add these games to the local catalog.</p>
+									<p class="text-muted-foreground">An administrator can add these games to the local catalog.</p>
 								}
 								}
 							}
@@ -66,9 +66,9 @@ templ SearchPage(d searchData) {
 				} else if d.Tab == "reviews" {
 					if len(d.Reviews) > 0 {
 						<section class="mb-12">
-							<div class={ pageHeaderClass() }><h2>Reviews</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } matches</span></div>
+							@pageHeader("") {<h2>Reviews</h2><span class="text-muted-foreground">{ itoa(int64(d.Total)) } matches</span>}
 							for _, l := range d.Reviews {
-								@card.Card(card.Props{Class: "review-card rounded-[10px] border border-border bg-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] mb-[0.6rem]"}) {
+								@card.Card(card.Props{Class: "review-card border-border px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] mb-[0.6rem]"}) {
 									@card.Header(card.HeaderProps{Class: "px-0"}) {
 									<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
 										if l.User != nil {
@@ -76,7 +76,7 @@ templ SearchPage(d searchData) {
 										}
 										@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span>{ timeAgo(l.CreatedAt) }</span>
 										if l.Game != nil && l.Name != "" {
-											<span class="muted text-muted-foreground">· <a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></span>
+											<span class="text-muted-foreground">· <a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></span>
 										}
 									</div>
 									}
@@ -89,7 +89,7 @@ templ SearchPage(d searchData) {
 										}
 									</a></h2>
 									if l.Spoiler {
-										<div class="mt-[0.6rem]">@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoiler review}</div>
+										<div class="mt-[0.6rem]">@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Spoiler review}</div>
 									} else {
 										@reviewPreview(l)
 									}
@@ -112,8 +112,8 @@ templ SearchPage(d searchData) {
 				} else if d.Tab == "people" {
 					if len(d.Users) > 0 {
 						<section class="mb-12">
-							<div class={ pageHeaderClass() }><h2>People</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } matches</span></div>
-							@card.Card(card.Props{Class: appCardClass("card")}) {
+							@pageHeader("") {<h2>People</h2><span class="text-muted-foreground">{ itoa(int64(d.Total)) } matches</span>}
+							@appCard("") {
 								@card.Content(card.ContentProps{Class: "px-0"}) {
 								for _, u := range d.Users {
 									@userRow(u)
@@ -135,7 +135,7 @@ templ SearchPage(d searchData) {
 				} else {
 					if len(d.Lists) > 0 {
 						<section class="mb-12">
-							<div class={ pageHeaderClass() }><h2>Lists</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Total)) } matches</span></div>
+							@pageHeader("") {<h2>Lists</h2><span class="text-muted-foreground">{ itoa(int64(d.Total)) } matches</span>}
 							<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
 								for i := range d.Lists {
 									@listCard(&d.Lists[i], "search", siteBaseURL)
@@ -161,7 +161,7 @@ templ SearchPage(d searchData) {
 				@linktabs.Link(linktabs.LinkProps{Href: "/search?tab=people", Active: d.Tab == "people"}) {People}
 				@linktabs.Link(linktabs.LinkProps{Href: "/search?tab=lists", Active: d.Tab == "lists"}) {Lists}
 			}
-			<p class="muted text-muted-foreground">Use the search bar above to search games, reviews, people and lists.</p>
+			<p class="text-muted-foreground">Use the search bar above to search games, reviews, people and lists.</p>
 		}
 	}
 }
@@ -183,20 +183,20 @@ func segTone(i int) string {
 
 templ StatsPage(d statsData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }>
+		@pageHeader("") {
 			<div>
 				<h1 class="mb-0">{ displayNameOf(d.Profile) }'s stats</h1>
-				<div class="muted text-muted-foreground">All time · { itoa(int64(d.Stats.ThisYear)) } games played this year</div>
+				<div class="text-muted-foreground">All time · { itoa(int64(d.Stats.ThisYear)) } games played this year</div>
 			</div>
-			@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/year/" + itoa(int64(d.Year))}) { { itoa(int64(d.Year)) } in review}
-		</div>
+			@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/year/" + itoa(int64(d.Year))}) { { itoa(int64(d.Year)) } in review}
+		}
 
-		@card.Card(card.Props{Class: "card stats-bars-card flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 grid gap-5"}) {
+		@card.Card(card.Props{Class: "stats-bars-card border-border px-6 py-4 shadow-sm [&+&]:mt-4 grid gap-5"}) {
 			@card.Content(card.ContentProps{Class: "grid gap-5 px-0"}) {
 			<div class="stats-bar">
 				<div class="stats-bar-head mb-2 flex items-baseline justify-between gap-4 [&_h2]:m-0 [&_h2]:text-base">
 					<h2>Game status</h2>
-					<span class="muted text-muted-foreground">{ itoa(int64(d.Stats.ShelfTotal)) } games</span>
+					<span class="text-muted-foreground">{ itoa(int64(d.Stats.ShelfTotal)) } games</span>
 				</div>
 				@progress.Track(progress.TrackProps{Class: "seg-bar flex h-[10px] gap-0 overflow-hidden rounded-full bg-secondary"}) {
 					for i, b := range d.Stats.Shelf {
@@ -214,7 +214,7 @@ templ StatsPage(d statsData) {
 			<div class="stats-bar">
 				<div class="stats-bar-head mb-2 flex items-baseline justify-between gap-4 [&_h2]:m-0 [&_h2]:text-base">
 					<h2>Play status</h2>
-					<span class="muted text-muted-foreground">{ itoa(int64(d.Stats.PlayStatusTotal)) } logs</span>
+					<span class="text-muted-foreground">{ itoa(int64(d.Stats.PlayStatusTotal)) } logs</span>
 				</div>
 				@progress.Track(progress.TrackProps{Class: "seg-bar flex h-[10px] gap-0 overflow-hidden rounded-full bg-secondary"}) {
 					for i, b := range d.Stats.PlayStatuses {
@@ -233,8 +233,8 @@ templ StatsPage(d statsData) {
 		}
 
 		<div class="kpi-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[0.8rem] mt-[1.2rem]">
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ hoursFmt(d.Stats.TotalHours) }</strong><span class="muted text-muted-foreground">total playtime</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) {
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ hoursFmt(d.Stats.TotalHours) }</strong><span class="text-muted-foreground">total playtime</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) {
 				@card.Content(card.ContentProps{Class: "contents px-0"}) {
 				if d.Stats.AvgRating > 0 {
 					{ ratingText(d.Stats.AvgRating, d.StarScale) }
@@ -243,12 +243,12 @@ templ StatsPage(d statsData) {
 				}
 				}
 			}
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ itoa(int64(d.Stats.Reviews)) }</strong><span class="muted text-muted-foreground">reviews</span> } }
-			@card.Card(card.Props{Class: "kpi rounded-[10px] border border-border bg-card px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ itoa(int64(d.Stats.PerfectGames)) }</strong><span class="muted text-muted-foreground">perfect scores</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ itoa(int64(d.Stats.Reviews)) }</strong><span class="text-muted-foreground">reviews</span> } }
+			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ itoa(int64(d.Stats.PerfectGames)) }</strong><span class="text-muted-foreground">perfect scores</span> } }
 		</div>
 
 		<section class="my-12">
-			<div class={ pageHeaderClass() }><h2>Ratings by valuation</h2></div>
+			@pageHeader("") {<h2>Ratings by valuation</h2>}
 			<div class="valuation-chart grid grid-cols-10 items-end gap-[0.4rem] max-[640px]:gap-[0.2rem]">
 				for _, b := range d.Stats.Valuation {
 					<div class="valuation-col flex min-w-0 flex-col items-center gap-1">
@@ -259,7 +259,7 @@ templ StatsPage(d statsData) {
 							}
 						}
 						<span class="valuation-count text-[0.85rem] font-semibold">{ itoa(int64(b.Count)) }</span>
-						<span class="valuation-pct muted text-[0.72rem] text-muted-foreground">
+						<span class="valuation-pct text-[0.72rem] text-muted-foreground">
 							if d.Stats.ValuationTotal > 0 {
 								{ itoa(int64(pct(b.Count, d.Stats.ValuationTotal))) }%
 							} else {
@@ -274,7 +274,7 @@ templ StatsPage(d statsData) {
 		for _, section := range d.Stats.Sections {
 			if len(section.Rows) > 0 {
 				<section class="stat-breakdown my-12">
-					<div class={ pageHeaderClass() }><h2>{ section.Title }</h2></div>
+					@pageHeader("") {<h2>{ section.Title }</h2>}
 					<div class="stat-table grid max-w-[760px] gap-[0.15rem]">
 						<div class="stat-table-head grid grid-cols-[160px_minmax(180px,1fr)_160px] items-center gap-[0.5rem] border-b border-border pb-[0.3rem] text-[0.76rem] tracking-[0.04em] text-muted-foreground max-[640px]:grid-cols-[minmax(0,1fr)_minmax(90px,1.1fr)_minmax(0,1fr)] max-[640px]:gap-2">
 							<span class="text-right">Average</span><span class="stat-center text-center">{ section.Column }</span><span class="text-left">Ratings</span>
@@ -299,7 +299,7 @@ templ StatsPage(d statsData) {
 
 		if len(d.Stats.TopRated) > 0 {
 			<section class="my-12">
-				<div class={ pageHeaderClass() }><h2>Highest rated</h2></div>
+				@pageHeader("") {<h2>Highest rated</h2>}
 				<div class="log-list">
 					for _, l := range d.Stats.TopRated {
 						@logRow(l, d.StarScale)
@@ -310,13 +310,13 @@ templ StatsPage(d statsData) {
 
 		if len(d.Badges) > 0 {
 			<section class="my-12">
-				<div class={ pageHeaderClass() }><h2>Trophies</h2><a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/users/" + d.Profile.Username + "?tab=trophies") }>All trophies →</a></div>
+				@pageHeader("") {<h2>Trophies</h2><a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/users/" + d.Profile.Username + "?tab=trophies") }>All trophies →</a>}
 				<div class="grid grid-3 grid-cols-3 gap-5 max-[860px]:grid-cols-1">
 					for _, b := range d.Badges {
 						if b.EarnedAt != nil {
-							@card.Card(card.Props{Class: appCardClass("card")}) {
+							@appCard("") {
 								@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<strong>{ b.Title }</strong>}}
-								@card.Content(card.ContentProps{Class: "px-0"}) {<div class="muted text-muted-foreground">{ b.Desc }</div>}
+								@card.Content(card.ContentProps{Class: "px-0"}) {<div class="text-muted-foreground">{ b.Desc }</div>}
 								@card.Footer(card.FooterProps{Class: "border-t-0 bg-transparent p-0 text-muted-foreground text-sm"}) {Earned { dateLong(*b.EarnedAt) }}
 							}
 						}

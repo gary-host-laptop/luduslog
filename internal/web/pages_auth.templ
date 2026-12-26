@@ -12,17 +12,17 @@ import (
 
 templ LoginPage(d authPage) {
 	@Layout(d.Page) {
-		@card.Card(card.Props{Class: "card max-w-[420px] mx-auto my-8 px-6"}) {
+		@card.Card(card.Props{Class: "max-w-[420px] mx-auto my-8 px-6"}) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			<h1>Log in</h1>
 			if d.Error != "" {
-				@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4"}) {
+				@appAlert("error", "") {
 					@alert.Description() {
 						{ d.Error }
 					}
 				}
 			}
-			<form class={ formStackClass() } method="post" action="/login">
+			<form class={ "grid gap-[0.9rem]" } method="post" action="/login">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				<input type="hidden" name="next" value={ d.Next }/>
 				@field.Field(field.Props{}) {
@@ -37,7 +37,7 @@ templ LoginPage(d authPage) {
 					}
 					@input.Input(input.Props{ID: "password", Type: "password", Name: "password", Required: true, Attributes: templ.Attributes{"autocomplete": "current-password"}})
 				}
-				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full"}) {
 					Log in
 				}
 				<div class="flex flex-wrap items-center gap-[0.6rem] justify-between text-[0.85rem]">
@@ -52,25 +52,25 @@ templ LoginPage(d authPage) {
 
 templ RegisterPage(d authPage) {
 	@Layout(d.Page) {
-		@card.Card(card.Props{Class: "card max-w-[460px] mx-auto my-8 px-6"}) {
+		@card.Card(card.Props{Class: "max-w-[460px] mx-auto my-8 px-6"}) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			<h1>Create an account</h1>
-			<p class="muted text-muted-foreground">Your profile is yours: choose what is public, what is friends-only, and whether it federates.</p>
+			<p class="text-muted-foreground">Your profile is yours: choose what is public, what is friends-only, and whether it federates.</p>
 			if d.Error != "" {
-				@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4"}) {
+				@appAlert("error", "") {
 					@alert.Description() {
 						{ d.Error }
 					}
 				}
 			}
-			<form class={ formStackClass() } method="post" action="/register">
+			<form class={ "grid gap-[0.9rem]" } method="post" action="/register">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "username"}) {
 						Username
 					}
 					@input.Input(input.Props{ID: "username", Type: "text", Name: "username", Value: d.Identifier, Required: true, Attributes: templ.Attributes{"minlength": "3", "maxlength": "24", "pattern": "[A-Za-z0-9_]+", "autocomplete": "username"}})
-					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+					@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 						Letters, numbers and underscores. This becomes your fediverse handle.
 					}
 				}
@@ -85,7 +85,7 @@ templ RegisterPage(d authPage) {
 						Password
 					}
 					@input.Input(input.Props{ID: "password", Type: "password", Name: "password", Required: true, Attributes: templ.Attributes{"minlength": "10", "autocomplete": "new-password"}})
-					@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+					@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 						At least 10 characters. Use a password manager.
 					}
 				}
@@ -97,11 +97,11 @@ templ RegisterPage(d authPage) {
 				}
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "invite_code"}) {
-						Invite code <span class="muted text-muted-foreground">(if required)</span>
+						Invite code <span class="text-muted-foreground">(if required)</span>
 					}
 					@input.Input(input.Props{ID: "invite_code", Type: "text", Name: "invite_code"})
 				}
-				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full"}) {
 					Create account
 				}
 				<div class="text-right text-[0.85rem]"><a href="/login">Already have an account?</a></div>
@@ -113,11 +113,11 @@ templ RegisterPage(d authPage) {
 
 templ ForgotPage(d authPage) {
 	@Layout(d.Page) {
-		@card.Card(card.Props{Class: "card max-w-[420px] mx-auto my-8 px-6"}) {
+		@card.Card(card.Props{Class: "max-w-[420px] mx-auto my-8 px-6"}) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			<h1>Reset your password</h1>
-			<p class="muted text-muted-foreground">Enter the email on your account and we'll send a reset link if it exists.</p>
-			<form class={ formStackClass() } method="post" action="/forgot">
+			<p class="text-muted-foreground">Enter the email on your account and we'll send a reset link if it exists.</p>
+			<form class={ "grid gap-[0.9rem]" } method="post" action="/forgot">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "email"}) {
@@ -125,7 +125,7 @@ templ ForgotPage(d authPage) {
 					}
 					@input.Input(input.Props{ID: "email", Type: "email", Name: "email", Required: true, Attributes: templ.Attributes{"autofocus": "", "autocomplete": "email"}})
 				}
-				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full"}) {
 					Send reset link
 				}
 				<div class="text-right text-[0.85rem]"><a href="/login">Back to login</a></div>
@@ -137,17 +137,17 @@ templ ForgotPage(d authPage) {
 
 templ ResetPage(d authPage) {
 	@Layout(d.Page) {
-		@card.Card(card.Props{Class: "card max-w-[420px] mx-auto my-8 px-6"}) {
+		@card.Card(card.Props{Class: "max-w-[420px] mx-auto my-8 px-6"}) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			<h1>Choose a new password</h1>
 			if d.Error != "" {
-				@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4"}) {
+				@appAlert("error", "") {
 					@alert.Description() {
 						{ d.Error }
 					}
 				}
 			}
-			<form class={ formStackClass() } method="post" action="/reset">
+			<form class={ "grid gap-[0.9rem]" } method="post" action="/reset">
 				<input type="hidden" name="_csrf" value={ d.CSRF }/>
 				<input type="hidden" name="token" value={ d.Query.Get("token") }/>
 				@field.Field(field.Props{}) {
@@ -162,7 +162,7 @@ templ ResetPage(d authPage) {
 					}
 					@input.Input(input.Props{ID: "confirm", Type: "password", Name: "confirm", Required: true, Attributes: templ.Attributes{"autocomplete": "new-password"}})
 				}
-				@button.Button(button.Props{Type: button.TypeSubmit, Class: "btn btn-primary btn-block w-full"}) {
+				@button.Button(button.Props{Type: button.TypeSubmit, Class: "w-full"}) {
 					Change password
 				}
 			</form>
@@ -173,17 +173,17 @@ templ ResetPage(d authPage) {
 
 templ MessagePage(d messageData) {
 	@Layout(d.Page) {
-		@card.Card(card.Props{Class: "card max-w-[560px] mx-auto my-12 text-center px-6"}) {
+		@card.Card(card.Props{Class: "max-w-[560px] mx-auto my-12 text-center px-6"}) {
 			@card.Header(card.HeaderProps{Class: "items-center px-0"}) {
 				@card.Title() {<h1>{ d.Title }</h1>}
-				@card.Description() {<p class="muted">{ d.Message }</p>}
+				@card.Description() {<p class="">{ d.Message }</p>}
 			}
 			@card.Footer(card.FooterProps{Class: "justify-center border-0 bg-transparent px-0 pt-0"}) {
-				@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
-					@button.Button(button.Props{Href: "/", Variant: button.VariantOutline, Class: "btn"}) {
+				@buttongroup.ButtonGroup(buttongroup.Props{Class: "flex-wrap gap-[0.4rem]"}) {
+					@button.Button(button.Props{Href: "/", Variant: button.VariantOutline, Class: ""}) {
 						Home
 					}
-					@button.Button(button.Props{Href: "/games", Class: "btn btn-primary"}) {
+					@button.Button(button.Props{Href: "/games", Class: ""}) {
 						Browse games
 					}
 				}
@@ -194,23 +194,23 @@ templ MessagePage(d messageData) {
 
 templ ErrorPage(d errorData) {
 	@Layout(d.Page) {
-		@card.Card(card.Props{Class: "card max-w-[560px] mx-auto my-12 text-center px-6"}) {
+		@card.Card(card.Props{Class: "max-w-[560px] mx-auto my-12 text-center px-6"}) {
 			@card.Header(card.HeaderProps{Class: "items-center px-0"}) {
-				<div class="muted text-muted-foreground text-[4rem] font-extrabold leading-none">{ itoa(int64(d.Code)) }</div>
+				<div class="text-muted-foreground text-[4rem] font-extrabold leading-none">{ itoa(int64(d.Code)) }</div>
 				if d.Code == 404 {
 					@card.Title() {<h1>Not found</h1>}
-					@card.Description() {<p class="muted">That page doesn't exist, or it isn't yours to see.</p>}
+					@card.Description() {<p class="">That page doesn't exist, or it isn't yours to see.</p>}
 				} else {
 					@card.Title() {<h1>Something went wrong</h1>}
-					@card.Description() {<p class="muted">The error has been logged. Try again, or head home.</p>}
+					@card.Description() {<p class="">The error has been logged. Try again, or head home.</p>}
 				}
 			}
 			@card.Footer(card.FooterProps{Class: "justify-center border-0 bg-transparent px-0 pt-0"}) {
-				@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
-					@button.Button(button.Props{Href: "/", Variant: button.VariantOutline, Class: "btn"}) {
+				@buttongroup.ButtonGroup(buttongroup.Props{Class: "flex-wrap gap-[0.4rem]"}) {
+					@button.Button(button.Props{Href: "/", Variant: button.VariantOutline, Class: ""}) {
 						Home
 					}
-					@button.Button(button.Props{Href: "/games", Variant: button.VariantOutline, Class: "btn"}) {
+					@button.Button(button.Props{Href: "/games", Variant: button.VariantOutline, Class: ""}) {
 						Browse games
 					}
 				}
@@ -221,11 +221,11 @@ templ ErrorPage(d errorData) {
 
 templ AdultGatePage(d adultGateData) {
 	@Layout(d.Page) {
-		@card.Card(card.Props{Class: "card max-w-[560px] mx-auto my-12 text-center px-6"}) {
+		@card.Card(card.Props{Class: "max-w-[560px] mx-auto my-12 text-center px-6"}) {
 			@card.Header(card.HeaderProps{Class: "items-center px-0"}) {
 				@card.Title() {<h1>Age-restricted entry</h1>}
 				@card.Description() {
-					<p class="muted">“{ d.Game.Title }” is marked as adult content.
+					<p class="">“{ d.Game.Title }” is marked as adult content.
 						if d.User != nil {
 							Enable the adult content opt-in in your privacy settings to view it.
 						} else {
@@ -235,17 +235,17 @@ templ AdultGatePage(d adultGateData) {
 				}
 			}
 			@card.Footer(card.FooterProps{Class: "justify-center border-0 bg-transparent px-0 pt-0"}) {
-				@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
+				@buttongroup.ButtonGroup(buttongroup.Props{Class: "flex-wrap gap-[0.4rem]"}) {
 					if d.User != nil {
-						@button.Button(button.Props{Href: "/settings?tab=privacy", Class: "btn btn-primary"}) {
+						@button.Button(button.Props{Href: "/settings?tab=privacy", Class: ""}) {
 							Privacy settings
 						}
 					} else {
-						@button.Button(button.Props{Href: "/login", Class: "btn btn-primary"}) {
+						@button.Button(button.Props{Href: "/login", Class: ""}) {
 							Log in
 						}
 					}
-					@button.Button(button.Props{Href: "/games", Variant: button.VariantOutline, Class: "btn"}) {
+					@button.Button(button.Props{Href: "/games", Variant: button.VariantOutline, Class: ""}) {
 						Back to games
 					}
 				}
@@ -256,7 +256,7 @@ templ AdultGatePage(d adultGateData) {
 
 templ AboutPage(p Page) {
 	@Layout(p) {
-		@card.Card(card.Props{Class: "card prose max-w-[760px] mx-auto px-6 " + proseBase}) {
+		@card.Card(card.Props{Class: "prose max-w-[760px] mx-auto px-6" + proseBase}) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			<h1>About { p.Instance.Name }</h1>
 			<p>
@@ -287,18 +287,18 @@ templ AboutPage(p Page) {
 
 templ FollowsPage(d followsData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }>
+		@pageHeader("") {
 			<h1 class="mb-0">{ d.Title }</h1>
 			<a class="more text-[0.88rem] text-muted-foreground" href={ templ.SafeURL("/users/" + d.Profile.Username) }>Back to profile →</a>
-		</div>
-		@card.Card(card.Props{Class: "card"}) {
+		}
+		@card.Card(card.Props{Class: ""}) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			if len(d.Users) > 0 {
 				for _, u := range d.Users {
 					@userRow(u)
 				}
 			} else {
-				<div class="muted text-muted-foreground">Nobody here yet.</div>
+				<div class="text-muted-foreground">Nobody here yet.</div>
 			}
 			}
 		}

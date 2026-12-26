@@ -11,13 +11,13 @@ templ GameRelatedPage(d gameRelatedData) {
 	@Layout(d.Page) {
 		<article class="related-page">
 			<header class="game-title-row">
-				<p class="muted text-muted-foreground"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>← { d.Game.Title }</a></p>
+				<p class="text-muted-foreground"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>← { d.Game.Title }</a></p>
 				<h1>{ d.Heading }</h1>
 			</header>
 			if len(d.Games) > 0 {
 				@gameGrid(d.Games)
 			} else {
-				<p class="muted text-muted-foreground">No games found.</p>
+				<p class="text-muted-foreground">No games found.</p>
 			}
 		</article>
 	}
@@ -48,7 +48,7 @@ templ FeedPage(d feedData) {
 
 templ feedComposerCard(d feedComposerData) {
 	<div class="feed-composer-wrap sticky top-[5.5rem] max-[900px]:static" data-feed-composer data-today={ d.Today } data-default-game-id={ itoa(d.DefaultGameID) } data-default-slug={ d.DefaultSlug } data-default-log={ itoa(d.DefaultLogID) } data-default-log-label={ d.DefaultLogLabel } data-max-chars={ itoa(int64(d.MaxChars)) } aria-label="Create a post">
-		@card.Card(card.Props{Class: "feed-composer-card rounded-[10px]! border border-border bg-card p-4! shadow-sm ring-0! gap-0!"}) {
+		@card.Card(card.Props{Class: "feed-composer-card border-border p-4 shadow-sm ring-0 gap-0"}) {
 			@card.Header(card.HeaderProps{Class: "px-0 pb-0"}) {@feedIdentity(d)}
 			@card.Content(card.ContentProps{Class: "px-0"}) {@feedComposerForm(d)}
 		}
@@ -58,7 +58,7 @@ templ feedComposerCard(d feedComposerData) {
 templ feedIdentity(d feedComposerData) {
 	<div class="composer-identity mb-[0.8rem] flex items-center gap-[0.65rem] border-b border-border pb-[0.8rem] leading-[1.25]">
 		@avatarView(d.User, "md")
-		<div><strong>{ displayNameOf(d.User) }</strong><div class="muted text-[0.78rem] text-muted-foreground">{ handleOf(d.User) }</div></div>
+		<div><strong>{ displayNameOf(d.User) }</strong><div class="text-[0.78rem] text-muted-foreground">{ handleOf(d.User) }</div></div>
 	</div>
 }
 
@@ -74,7 +74,7 @@ templ sortDirLink(href, dir string) {
 
 templ ReviewsPage(d reviewsData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }>
+		@pageHeader("") {
 			<div>
 				<h1 class="mb-0">
 					if d.Game != nil {
@@ -83,9 +83,9 @@ templ ReviewsPage(d reviewsData) {
 						Reviews
 					}
 				</h1>
-				<div class="muted text-muted-foreground">{ itoa(int64(d.Total)) } published</div>
+				<div class="text-muted-foreground">{ itoa(int64(d.Total)) } published</div>
 			</div>
-		</div>
+		}
 		@linktabs.Root(linktabs.Props{Class: "tabs-reviews overflow-visible"}) {
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=all&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "all"}) {Everyone}
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=friends&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "friends"}) {Friends}
@@ -102,7 +102,7 @@ templ ReviewsPage(d reviewsData) {
 		if len(d.Reviews) > 0 {
 			<div class="review-list [&>.review-card-cover:nth-child(even)]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.review-card-main]:text-right [&>.review-card-cover:nth-child(even)_.log-head]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.log-actions]:flex-row-reverse [&>.review-card-cover:nth-child(even)_.byline-author]:flex-row-reverse">
 				for _, l := range d.Reviews {
-					@card.Card(card.Props{Class: "review-card review-card-cover review-card-flat rounded-[10px] border border-border bg-card px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] flex flex-row items-stretch gap-4 max-[640px]:gap-3 [&_.review-preview]:h-[6.6em] [&_.review-preview]:overflow-hidden [&_.review-preview>:first-child]:mt-0 border-0! rounded-none! bg-transparent! p-0 ring-0! [&+&]:mt-5! [&+&]:border-t! [&+&]:border-border! [&+&]:pt-5!"}) {
+					@card.Card(card.Props{Class: "review-card review-card-cover review-card-flat border px-[1.35rem] py-[1.25rem] [&+&]:mt-[0.8rem] flex flex-row items-stretch gap-4 max-[640px]:gap-3 [&_.review-preview]:h-[6.6em] [&_.review-preview]:overflow-hidden [&_.review-preview>:first-child]:mt-0 border-0 rounded-none bg-transparent p-0 ring-0 [&+&]:mt-5 [&+&]:border-t [&+&]:border-border [&+&]:pt-5"}) {
 						@card.Content(card.ContentProps{Class: "contents px-0"}) {
 						if l.Game != nil {
 							<a class="review-cover block w-[155px] flex-none self-stretch max-[640px]:w-[140px] [&_img]:block [&_img]:size-full [&_img]:rounded-[6px] [&_img]:border [&_img]:border-border [&_img]:bg-secondary [&_img]:object-contain [&:hover_img]:border-primary" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
@@ -114,7 +114,7 @@ templ ReviewsPage(d reviewsData) {
 								}
 								@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span>{ timeAgo(l.CreatedAt) }</span>
 								if l.Game != nil && l.Name != "" {
-									<span class="muted text-muted-foreground">· <a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></span>
+									<span class="text-muted-foreground">· <a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></span>
 								}
 							</div>
 							<h2 class="mt-[0.6rem] text-[1.2rem]"><a href={ templ.SafeURL(reviewPath(l)) }>
@@ -166,7 +166,7 @@ templ ReviewsPage(d reviewsData) {
 					}
 				}
 				@empty.Content() {
-					@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games"}) {Find a game}
+					@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games"}) {Find a game}
 				}
 			}
 		}
@@ -175,12 +175,12 @@ templ ReviewsPage(d reviewsData) {
 
 templ ListsDiscoverPage(d listsData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }>
-			<div><h1 class="mb-0">Lists</h1><div class="muted text-muted-foreground">{ itoa(int64(d.Total)) } lists · Collections made by the community</div></div>
+		@pageHeader("") {
+			<div><h1 class="mb-0">Lists</h1><div class="text-muted-foreground">{ itoa(int64(d.Total)) } lists · Collections made by the community</div></div>
 			if d.User != nil {
-				@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/lists/new"}) {New list}
+				@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/lists/new"}) {New list}
 			}
-		</div>
+		}
 		@linktabs.Root(linktabs.Props{Class: "tabs-reviews tabs-lists overflow-visible"}) {
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=all&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "all"}) {Everyone}
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=friends&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "friends"}) {Friends}
@@ -227,7 +227,7 @@ templ ListsDiscoverPage(d listsData) {
 						}
 					}
 					@empty.Content() {
-						@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/login"}) {Log in}
+						@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/login"}) {Log in}
 					}
 				} else {
 					@empty.Header() {

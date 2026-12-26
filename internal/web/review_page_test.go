@@ -51,7 +51,7 @@ func TestReviewSummaryCardLayout(t *testing.T) {
 	if ownerAt < contentAt {
 		t.Error("owner actions are not outside the summary card")
 	}
-	for _, want := range []string{"review-author byline-author", ">Summary Game<", "12.5h played", "4/5", ">completed<", "review-heading", ">Edit</a>", "review-comments mt-[2rem] border-t border-border pt-[1rem]", `review-layout grid grid-cols-[240px_minmax(0,1fr)]`, `block w-full`, `text-[1.1rem] font-bold`, `review-heading mb-[0.35rem]`, `class="m-0 min-w-0 text-[1.5rem]`, `section-head flex items-center justify-between`, `placeholder="Add a comment"`, `form="comment-form"`, `id="comment-form"`, `href="/logs/` + itoa(log.ID) + `/edit?tab=review"`} {
+	for _, want := range []string{"review-author byline-author", ">Summary Game<", "12.5h played", "4/5", ">completed<", "review-heading", ">Edit</a>", "review-comments mt-[2rem] border-t border-border pt-[1rem]", `review-layout grid grid-cols-[240px_minmax(0,1fr)]`, `block w-full`, `text-[1.1rem] font-bold`, `review-heading mb-[0.35rem]`, `class="m-0 min-w-0 text-[1.5rem]`, `items-center justify-between`, `placeholder="Add a comment"`, `form="comment-form"`, `id="comment-form"`, `href="/logs/` + itoa(log.ID) + `/edit?tab=review"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("review page missing %q", want)
 		}

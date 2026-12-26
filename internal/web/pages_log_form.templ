@@ -2,7 +2,6 @@ package web
 
 import (
 	"luduslog/components/field"
-	"luduslog/components/alert"
 	"luduslog/components/card"
 	"luduslog/components/badge"
 	"strings"
@@ -48,7 +47,7 @@ templ LogFormPage(d logFormData) {
 							<span>Log { d.Game.Title }</span>
 						}
 					</h1>
-					<div class="muted log-editor-crumb text-muted-foreground text-[0.82rem]"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>{ d.Game.Title }</a>
+					<div class="log-editor-crumb text-muted-foreground text-[0.82rem]"><a href={ templ.SafeURL("/games/" + d.Game.Slug) }>{ d.Game.Title }</a>
 						if d.Game.ReleaseYear != 0 {
 							<span> · { itoa(int64(d.Game.ReleaseYear)) }</span>
 						}
@@ -56,23 +55,23 @@ templ LogFormPage(d logFormData) {
 							<span> · { itoa(int64(d.LogCount)) } { plural(d.LogCount, "log", "logs") }</span>
 						}
 					</div>
-					<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
-						@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ statusLabel }}
+					<div class="my-2 flex flex-wrap gap-[0.35rem]">
+						@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ statusLabel }}
 						if d.GameStatus.Shelf != "" {
 							{{ shelfLabelStr := shelfLabel(d.GameStatus.Shelf) }}
 							if shelfLabelStr != statusLabel {
-								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ shelfLabelStr }}
+								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ shelfLabelStr }}
 							}
 						}
 						if d.GameStatus.Played > 0 {
-							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Played { itoa(int64(d.GameStatus.Played)) }×}
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Played { itoa(int64(d.GameStatus.Played)) }×}
 						}
 					</div>
 				</div>
 			</div>
 			<div class="log-editor-side flex flex-none flex-col items-end gap-[0.6rem] max-[860px]:w-full max-[860px]:items-stretch">
-				<div class="log-editor-actions flex flex-wrap items-center justify-end gap-2 max-[860px]:w-full max-[860px]:[&_.btn]:flex-auto max-[860px]:[&_.btn]:text-center">
-					<noscript>@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "game-strip-form"}) {Save game}</noscript>
+				<div class="log-editor-actions flex flex-wrap items-center justify-end gap-2 max-[860px]:w-full">
+					<noscript>@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "game-strip-form"}) {Save game}</noscript>
 				</div>
 				<div class="game-strip flex flex-wrap items-start justify-end gap-x-5 gap-y-2 max-[860px]:justify-stretch [&_.shelf-trigger]:h-[2.2rem] [&_.shelf-trigger]:w-full [&_.shelf-trigger]:max-w-[9.5rem] [&_.shelf-trigger]:rounded-[6px] [&_.shelf-trigger]:px-[0.45rem] [&_.shelf-trigger]:py-[0.4rem] [&_.shelf-trigger]:pr-[1.9rem] [&_.shelf-trigger]:text-[0.84rem]">
 					<form class="game-strip-shelf grid min-w-0 gap-[0.3rem] max-[860px]:flex-auto" id="shelf-form" method="post" action={ templ.SafeURL("/games/" + d.Game.Slug + "/status") }>
@@ -101,12 +100,12 @@ templ LogFormPage(d logFormData) {
 		</header>
 
 		if d.Error != "" {
-			@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-destructive/50! text-destructive! *:text-destructive!"}) {
+			@appAlert("error", "px-4 py-3") {
 				{ d.Error }
 			}
 		}
 		if d.LogCount >= 90 {
-			@alert.Alert(alert.Props{Class: "alert alert-warn mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-chart-3/50! text-chart-3!"}) {
+			@appAlert("warn", "px-4 py-3") {
 				This game has { itoa(int64(d.LogCount)) } of { itoa(int64(d.MaxLogs)) } possible logs. Delete older logs before creating more.
 			}
 		}
@@ -142,8 +141,8 @@ templ LogFormPage(d logFormData) {
 			}
 
 			<section class="log-panel grid gap-[0.7rem]" role="tabpanel" data-log-panel="logs" data-slot="tabs-content" data-templ-value="logs" id="log-panel-logs" aria-labelledby="log-tab-logs">
-				<div class="section-head mb-0 flex flex-wrap items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-					<div><h2>Log</h2><span class="muted text-muted-foreground">
+				<div class="mb-0 flex flex-wrap items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+					<div><h2>Log</h2><span class="text-muted-foreground">
 						if editing {
 							<span>Edit this particular log</span>
 						} else {
@@ -154,28 +153,28 @@ templ LogFormPage(d logFormData) {
 						if editing {
 							<form class="m-0" method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/delete") } data-confirm="Delete this log and its review?">
 								<input type="hidden" name="_csrf" value={ d.CSRF }/>
-								@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete}
+								@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete}
 							</form>
-							@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "log-form"}) {Save}
+							@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "log-form"}) {Save}
 						} else {
-							@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "log-form"}) {Create log}
+							@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "log-form"}) {Create log}
 						}
 					</div>
 				</div>
 				<form id="log-form" class="grid gap-[0.7rem]" method="post" action={ templ.SafeURL(d.Action) }>
 					<input type="hidden" name="_csrf" value={ d.CSRF }/>
 					<input type="hidden" name="return_to" value={ tabURL }/>
-					@card.Card(card.Props{Class: "log-sheet log-sheet-card grid [&_form]:grid [&_form]:gap-[0.85rem] rounded-[10px] border border-border bg-card px-[1.4rem] py-[1.25rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&_.log-band]:p-0", Attributes: templ.Attributes{"data-slot": "card"}}) {
+					@card.Card(card.Props{Class: "log-sheet log-sheet-card grid px-[1.4rem] py-[1.25rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&_form]:grid [&_form]:gap-[0.85rem] [&_.log-band]:p-0", Attributes: templ.Attributes{"data-slot": ""}}) {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<section class="log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0">
 						{{ rating := d.Rating }}
-						<div class="log-fields log-rating-playthrough grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem] grid-cols-4! gap-x-[0.6rem]! gap-y-[0.55rem]! max-[640px]:grid-cols-2! [&_.log-field>label]:text-sm [&_select]:min-w-0 [&_.log-sync-field]:col-start-3 max-[640px]:[&_.log-sync-field]:col-auto [&_.field-hint]:text-[0.7rem] [&_.field-hint]:leading-[1.25]">
-							@field.Field(field.Props{Class: "log-field log-title-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0 col-span-2 [&_input]:w-[min(100%,calc(50%+0.3rem+12rem))] [&_input]:max-w-none"}) {
+						<div class="log-fields log-rating-playthrough grid grid-cols-4 items-start gap-x-[0.6rem] gap-y-[0.55rem] max-[640px]:grid-cols-2 [&_select]:min-w-0 [&_.log-sync-field]:col-start-3 max-[640px]:[&_.log-sync-field]:col-auto">
+							@logField("log-title-field col-span-2 [&_input]:w-[min(100%,calc(50%+0.3rem+12rem))] [&_input]:max-w-none") {
 								@field.Label(field.LabelProps{For: "log-name"}) {Log title}
 								@input.Input(input.Props{ID: "log-name", Name: "name", Type: "text", Value:  logName(log) , Placeholder: "Optional playthrough name", Attributes: templ.Attributes{"maxlength": "200"}})
 							}
 
-							@field.Field(field.Props{Class: "log-field log-rating-main grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0 gap-[0.55rem] [&_.log-band-head_h2]:text-sm [&_.log-band-head_h2]:font-bold [&_.log-band-head_h2]:text-muted-foreground"}) {
+							@logField("log-rating-main gap-[0.55rem] [&_.log-band-head_h2]:text-sm [&_.log-band-head_h2]:font-bold [&_.log-band-head_h2]:text-muted-foreground") {
 								<div class="log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0"><h2>Rating</h2></div>
 								<div class="log-rating-row flex flex-wrap items-center gap-x-5 gap-y-[0.6rem] max-[640px]:items-start">
 									<div class="log-rating flex items-center gap-[0.6rem] [&_.quick-rate]:w-[140px] [&_.quick-rate]:flex-[0_0_140px] max-[640px]:[&_.quick-rate]:w-full max-[640px]:[&_.quick-rate]:max-w-[210px] max-[640px]:[&_.quick-rate]:flex-basis-full [&_.quick-rate-value]:ml-[0.1rem] [&_.quick-rate-value]:text-[0.78rem]">
@@ -206,11 +205,11 @@ templ LogFormPage(d logFormData) {
 										</span>
 									</div>
 								</div>
-								@field.Label(field.LabelProps{Class: "check w-full log-inline-check m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1 m-0! items-center! text-[0.8rem]! font-normal! text-muted-foreground [&_input]:mt-0!"}) {@checkbox.Checkbox(checkbox.Props{Name: "primary_rating", Value: "1", DefaultChecked: log != nil && log.PrimaryRating}) Use as game rating}
+								@checkField("log-inline-check items-center text-[0.8rem]! leading-snug! font-normal! text-muted-foreground", nil) {@checkbox.Checkbox(checkbox.Props{Name: "primary_rating", Value: "1", DefaultChecked: log != nil && log.PrimaryRating}) Use as game rating}
 								<input type="hidden" name="primary_rating" value="0"/>
 							}
 
-							@field.Field(field.Props{Class: "log-field log-toggle-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("log-toggle-field") {
 								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground" aria-hidden="true">&nbsp;</span>
 								<div class="log-toggle-row flex flex-wrap gap-[0.4rem]">
 									@field.Label(field.LabelProps{Class: "log-toggle relative m-0 inline-flex cursor-pointer items-center gap-[0.35rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.35rem] text-[0.82rem] font-semibold text-muted-foreground hover:border-primary hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-card-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary [&_input]:absolute [&_input]:size-px [&_input]:opacity-0"}) {@checkbox.Checkbox(checkbox.Props{Name: "replay", Value: "1", DefaultChecked: log != nil && log.Replay}) Replay}
@@ -218,7 +217,7 @@ templ LogFormPage(d logFormData) {
 								</div>
 							}
 
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "status"}) {Played status}
 																@selectcomp.Select(selectcomp.Props{ID: ("status") + "-select", Name: "status", DefaultValue: status}) {
 									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "status", Class: "w-full"}) {
@@ -235,7 +234,7 @@ templ LogFormPage(d logFormData) {
 									}
 								}
 							}
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "edition_game_id"}) {Edition}
 																{{ selDefault11 := "" }}
 								if log != nil {
@@ -258,16 +257,16 @@ templ LogFormPage(d logFormData) {
 									}
 								}
 							}
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "started_at"}) {Started on}
 								@input.Input(input.Props{ID: "started_at", Name: "started_at", Type: "date", Value:  logStarted(log) })
 							}
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "finished_at"}) {Finished on}
 								@input.Input(input.Props{ID: "finished_at", Name: "finished_at", Type: "date", Value:  logFinished(log) })
 							}
 
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "platform_id"}) {Release platform}
 																{{ selDefault10 := "" }}
 								if log != nil {
@@ -290,7 +289,7 @@ templ LogFormPage(d logFormData) {
 									}
 								}
 							}
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "played_on_id"}) {Played on}
 																{{ selDefault9 := "" }}
 								if log != nil {
@@ -313,7 +312,7 @@ templ LogFormPage(d logFormData) {
 									}
 								}
 							}
-							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
+							@logField("log-duration m-0 border-0 p-0") {
 								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground">Main story</span>
 								@durationPair(durationPairProps{
 									HoursID: "time-to-finish-hours",
@@ -328,7 +327,7 @@ templ LogFormPage(d logFormData) {
 									MinutesUnit: "minutes",
 								})
 							}
-							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
+							@logField("log-duration m-0 border-0 p-0") {
 								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground">Main + extras</span>
 								@durationPair(durationPairProps{
 									HoursID: "time-to-extras-hours",
@@ -344,12 +343,12 @@ templ LogFormPage(d logFormData) {
 								})
 							}
 
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "language"}) {Language}
 								@input.Input(input.Props{ID: "language", Name: "language", Type: "text", Value:  logLanguage(log) , Placeholder: "English", Attributes: templ.Attributes{"list": "language-options"}})
 								<datalist id="language-options"><option value="English"></option><option value="Japanese"></option><option value="French"></option><option value="German"></option><option value="Spanish"></option><option value="Portuguese"></option><option value="Italian"></option><option value="Korean"></option><option value="Chinese"></option></datalist>
 							}
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "difficulty"}) {Difficulty}
 																{{ diff := "" }}
 								if log != nil {
@@ -375,7 +374,7 @@ Brutal
 									}
 								}
 							}
-							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
+							@logField("log-duration m-0 border-0 p-0") {
 								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground">Mastered</span>
 								@durationPair(durationPairProps{
 									HoursID: "time-to-master-hours",
@@ -390,7 +389,7 @@ Brutal
 									MinutesUnit: "minutes",
 								})
 							}
-							@field.Field(field.Props{Class: "log-field log-duration grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0 m-0 border-0 p-0"}) {
+							@logField("log-duration m-0 border-0 p-0") {
 								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground">Total playtime</span>
 								@durationPair(durationPairProps{
 									HoursID: "playtime-hours",
@@ -405,8 +404,8 @@ Brutal
 									MinutesUnit: "minutes",
 								})
 							}
-							@field.Field(field.Props{Class: "log-field log-sync-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0 [&_.log-inline-check]:items-center [&_.log-inline-check]:text-[0.8rem] [&_.log-inline-check]:font-normal [&_.log-inline-check]:text-muted-foreground [&_.log-inline-check_input]:mt-0"}) {
-								@field.Label(field.LabelProps{Class: "check w-full log-inline-check m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1 m-0! items-center! text-[0.8rem]! font-normal! text-muted-foreground [&_input]:mt-0!"}) {@checkbox.Checkbox(checkbox.Props{Name: "sync_sessions", Value: "1", DefaultChecked: log != nil && log.SyncSessions}) Add playtime from sessions}
+							@logField("log-sync-field [&_.log-inline-check]:items-center [&_.log-inline-check]:text-[0.8rem] [&_.log-inline-check]:font-normal [&_.log-inline-check]:text-muted-foreground [&_.log-inline-check_input]:mt-0") {
+								@checkField("log-inline-check items-center text-[0.8rem]! leading-snug! font-normal! text-muted-foreground", nil) {@checkbox.Checkbox(checkbox.Props{Name: "sync_sessions", Value: "1", DefaultChecked: log != nil && log.SyncSessions}) Add playtime from sessions}
 							}
 						</div>
 					</section>
@@ -418,14 +417,14 @@ Brutal
 			<section class="log-panel grid gap-[0.7rem]" role="tabpanel" data-log-panel="journal" data-slot="tabs-content" data-templ-value="journal" id="log-panel-journal" aria-labelledby="log-tab-journal">
 				if editing {
 					{{ journalTotal := sessionsPlaytime(d.Sessions) }}
-					<div class="section-head mb-0 flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><div><h2>Journal</h2><span class="muted text-muted-foreground">Sessions for this log
+					<div class="mb-0 flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><div><h2>Journal</h2><span class="text-muted-foreground">Sessions for this log
 						if journalTotal > 0 {
 							<span> · { hoursFmt(journalTotal) } total</span>
 						}
 					</span></div></div>
 					<div class="log-journal-grid grid grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] items-start gap-5 max-[860px]:grid-cols-1">
-												@card.Card(card.Props{Class: "card journal-calendar flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 px-4! py-[0.9rem]! [&_.section-head]:mb-3 [&_.calendar-day]:w-full", Attributes: templ.Attributes{"data-journal-calendar": "", "data-journal-days": joinStrings(d.JournalDays, ","), "data-initial-day": d.JournalDay, "data-min-year": itoa(int64(d.JournalStartYear)), "data-max-year": itoa(int64(d.JournalEndYear)), "data-today": d.JournalToday, "data-latest": d.JournalLatest, "data-started-at": d.JournalStartedAt, "data-finished-at": d.JournalFinishedAt}}) {
-								@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {@card.Title() {<h2>Calendar</h2>}}
+												@card.Card(card.Props{Class: "journal-calendar gap-4 px-4 py-[0.9rem] shadow-sm [&+&]:mt-4", Attributes: templ.Attributes{"data-journal-calendar": "", "data-journal-days": joinStrings(d.JournalDays, ","), "data-initial-day": d.JournalDay, "data-min-year": itoa(int64(d.JournalStartYear)), "data-max-year": itoa(int64(d.JournalEndYear)), "data-today": d.JournalToday, "data-latest": d.JournalLatest, "data-started-at": d.JournalStartedAt, "data-finished-at": d.JournalFinishedAt}}) {
+								@card.Header(card.HeaderProps{Class: "mb-0 px-0"}) {@card.Title() {<h2>Calendar</h2>}}
 							<div class="journal-calendar-nav flex flex-nowrap items-center gap-[0.4rem]">
 								@field.Label(field.LabelProps{Class: "sr-only w-px", For: "journal-month"}) {Month}
 																@selectcomp.Select(selectcomp.Props{ID: ("journal-month") + "-select", DefaultValue: itoa(int64(d.JournalMonth))}) {
@@ -457,14 +456,14 @@ Brutal
 
 									}
 								}
-								@button.Button(button.Props{Class: "btn h-8 w-8 p-0", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-calendar-prev": true, "aria-label": "Previous month"}}) {←}
-								@button.Button(button.Props{Class: "btn h-8 w-8 p-0", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-calendar-next": true, "aria-label": "Next month"}}) {→}
+								@button.Button(button.Props{Class: "h-8 w-8 p-0", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-calendar-prev": true, "aria-label": "Previous month"}}) {←}
+								@button.Button(button.Props{Class: "h-8 w-8 p-0", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-calendar-next": true, "aria-label": "Next month"}}) {→}
 							</div>
 							<div class="journal-calendar-jumps flex flex-wrap items-center gap-[0.35rem]">
-								@button.Button(button.Props{Class: "btn h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-calendar-today": true, "title": "Jump to today"}}) {Today}
-								@button.Button(button.Props{Class: "btn h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Disabled: d.JournalLatest == "", Attributes: templ.Attributes{"data-calendar-latest": true, "title": "Jump to latest activity"}}) {Latest}
-								@button.Button(button.Props{Class: "btn h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Disabled: d.JournalStartedAt == "", Attributes: templ.Attributes{"data-calendar-start": true, "title": "Jump to started date"}}) {Start}
-								@button.Button(button.Props{Class: "btn h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Disabled: d.JournalFinishedAt == "", Attributes: templ.Attributes{"data-calendar-finish": true, "title": "Jump to finished date"}}) {Finish}
+								@button.Button(button.Props{Class: "h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-calendar-today": true, "title": "Jump to today"}}) {Today}
+								@button.Button(button.Props{Class: "h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Disabled: d.JournalLatest == "", Attributes: templ.Attributes{"data-calendar-latest": true, "title": "Jump to latest activity"}}) {Latest}
+								@button.Button(button.Props{Class: "h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Disabled: d.JournalStartedAt == "", Attributes: templ.Attributes{"data-calendar-start": true, "title": "Jump to started date"}}) {Start}
+								@button.Button(button.Props{Class: "h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Disabled: d.JournalFinishedAt == "", Attributes: templ.Attributes{"data-calendar-finish": true, "title": "Jump to finished date"}}) {Finish}
 							</div>
 							<div class="calendar-grid grid grid-cols-7 gap-[0.3rem] mt-[0.6rem]" data-calendar-grid>
 								<span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Mon</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Tue</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Wed</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Thu</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Fri</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Sat</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Sun</span>
@@ -485,13 +484,13 @@ Brutal
 								<span class="inline-flex items-center gap-[0.3rem]"><span class="inline-block size-[0.65rem] rounded-[2px] ring-2 ring-inset ring-[var(--chart-2)]"></span>Started</span>
 								<span class="inline-flex items-center gap-[0.3rem]"><span class="inline-block size-[0.65rem] rounded-[2px] border-2 border-dashed border-[var(--chart-3)]"></span>Finished</span>
 							</div>
-							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+							@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 								Select a day to add or edit its sessions, then set it as started or finished.
 							}
 						}
-													@card.Card(card.Props{Class: "card journal-session-panel flex flex-col gap-[0.55rem] rounded-[10px] border border-border bg-card px-4! py-[0.9rem]! text-sm text-card-foreground shadow-sm [&+&]:mt-4", Attributes: templ.Attributes{"data-journal-session-panel": ""}}) {
+													@card.Card(card.Props{Class: "journal-session-panel gap-[0.55rem] border-border px-4 py-[0.9rem] shadow-sm [&+&]:mt-4", Attributes: templ.Attributes{"data-journal-session-panel": ""}}) {
 							<div class="journal-session-head flex flex-wrap items-baseline justify-between gap-2">
-								@card.Header(card.HeaderProps{Class: "section-head mb-0 px-0"}) {@card.Title() {<h2>Session</h2>}}
+								@card.Header(card.HeaderProps{Class: "mb-0 px-0"}) {@card.Title() {<h2>Session</h2>}}
 								<span class="journal-selected-day text-[0.8rem] text-muted-foreground" data-journal-day-label>{ d.JournalDay }</span>
 							</div>
 							<form class="journal-dates-form flex flex-wrap items-center gap-[0.4rem]" data-journal-dates-form data-unsaved-ignore method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/dates") }>
@@ -499,19 +498,19 @@ Brutal
 								<input type="hidden" name="return_to" value={ "/logs/" + itoa(log.ID) + "/edit?tab=journal" }/>
 								<input type="hidden" name="started_at" value={ d.JournalStartedAt }/>
 								<input type="hidden" name="finished_at" value={ d.JournalFinishedAt }/>
-								@button.Button(button.Props{Class: "btn h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-journal-set-date": "started"}}) {Set as started}
-								@button.Button(button.Props{Class: "btn h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-journal-set-date": "finished"}}) {Set as finished}
-								@button.Button(button.Props{Class: "btn h-8 px-2 text-[0.78rem]", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Disabled: d.JournalStartedAt == "" && d.JournalFinishedAt == "", Attributes: templ.Attributes{"data-journal-clear-dates": true}}) {Clear dates}
+								@button.Button(button.Props{Class: "h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-journal-set-date": "started"}}) {Set as started}
+								@button.Button(button.Props{Class: "h-8 px-2 text-[0.78rem]", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-journal-set-date": "finished"}}) {Set as finished}
+								@button.Button(button.Props{Class: "h-8 px-2 text-[0.78rem]", Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Disabled: d.JournalStartedAt == "" && d.JournalFinishedAt == "", Attributes: templ.Attributes{"data-journal-clear-dates": true}}) {Clear dates}
 							</form>
 							<div class="journal-session-choices mb-[0.45rem] mt-0" data-journal-choices hidden>
-								<span class="muted text-muted-foreground">Sessions on this day:</span>
+								<span class="text-muted-foreground">Sessions on this day:</span>
 								<div class="journal-session-choice-list my-[0.4rem] flex flex-wrap gap-[0.4rem]" data-journal-choice-list></div>
 							</div>
 							<div class="journal-session-status empty:hidden min-h-4 text-[0.75rem] text-muted-foreground [&.is-error]:text-destructive" data-journal-status role="status" aria-live="polite"></div>
 
 							<div data-journal-forms>
 								<div class="journal-session-entry [&+&]:mt-4" data-session-entry data-session-create data-session-days="" data-session-summary="">
-									<form class="stack journal-session-form grid gap-[0.75rem]" data-unsaved-ignore method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/sessions") }>
+									<form class="journal-session-form grid gap-[0.75rem]" data-unsaved-ignore method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/sessions") }>
 										<input type="hidden" name="_csrf" value={ d.CSRF }/>
 										<input type="hidden" name="return_to" value={ "/logs/" + itoa(log.ID) + "/edit?tab=journal" }/>
 										@field.Field(field.Props{}) {
@@ -533,7 +532,7 @@ Brutal
 											@field.Label(field.LabelProps{For: "journal-note"}) {What happened?}@textarea.Textarea(textarea.Props{ID: "journal-note", Name: "note", Placeholder: "Beat the third boss, found the hidden path…", Rows: 3})
 										}
 										<input type="hidden" name="days" value=""/>
-										@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Add session}
+										@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Add session}
 									</form>
 									<form class="journal-session-delete" data-session-delete method="post" action="#" hidden>
 										<input type="hidden" name="_csrf" value={ d.CSRF }/>
@@ -543,7 +542,7 @@ Brutal
 								</div>
 								for _, sess := range d.Sessions {
 									<div class="journal-session-entry [&+&]:mt-4" data-session-entry data-session-id={ itoa(sess.ID) } data-session-days={ joinStrings(sess.Days, ",") } data-session-summary={ sessionSummary(sess) } hidden>
-										<form class="stack journal-session-form grid gap-[0.75rem]" data-unsaved-ignore method="post" action={ templ.SafeURL("/sessions/" + itoa(sess.ID) + "/edit") }>
+										<form class="journal-session-form grid gap-[0.75rem]" data-unsaved-ignore method="post" action={ templ.SafeURL("/sessions/" + itoa(sess.ID) + "/edit") }>
 											<input type="hidden" name="_csrf" value={ d.CSRF }/>
 											<input type="hidden" name="return_to" value={ "/logs/" + itoa(log.ID) + "/edit?tab=journal" }/>
 											@field.Field(field.Props{}) {
@@ -575,7 +574,7 @@ Brutal
 											} else {
 												<input type="hidden" name="days" value={ d.JournalDay }/>
 											}
-											@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}
+											@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}
 										</form>
 										<form method="post" action={ templ.SafeURL("/sessions/" + itoa(sess.ID) + "/delete") } class="mt-[0.6rem]">
 											<input type="hidden" name="_csrf" value={ d.CSRF }/>
@@ -585,7 +584,7 @@ Brutal
 									</div>
 								}
 							</div>
-							@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-journal-add-another": true, "hidden": true}}) {Add another session}
+							@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-journal-add-another": true, "hidden": true}}) {Add another session}
 						}
 					</div>
 				} else {
@@ -599,20 +598,20 @@ Brutal
 			</section>
 
 			<section class="log-panel grid gap-[0.7rem]" role="tabpanel" data-log-panel="library" data-slot="tabs-content" data-templ-value="library" id="log-panel-library" aria-labelledby="log-tab-library">
-				<div class="section-head mb-0 flex flex-wrap items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-					<div><h2>Library</h2><span class="muted text-muted-foreground">Your copy of the game, separate from any playthrough.</span></div>
+				<div class="mb-0 flex flex-wrap items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+					<div><h2>Library</h2><span class="text-muted-foreground">Your copy of the game, separate from any playthrough.</span></div>
 					<div class="log-panel-actions flex flex-wrap items-center gap-2">
-						@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "library-form"}) {Save}
+						@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "library-form"}) {Save}
 					</div>
 				</div>
-				@card.Card(card.Props{Class: "log-sheet log-sheet-card grid [&_form]:grid [&_form]:gap-4 rounded-[10px] border border-border bg-card px-[1.4rem] py-[1.25rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&_.log-band]:p-0", Attributes: templ.Attributes{"data-slot": "card"}}) {
+				@card.Card(card.Props{Class: "log-sheet log-sheet-card grid [&_form]:grid [&_form]:gap-4 border-border px-[1.4rem] py-[1.25rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&_.log-band]:p-0", Attributes: templ.Attributes{"data-slot": ""}}) {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 						<form id="library-form" method="post" action="/library" class="grid gap-4">
 							<input type="hidden" name="_csrf" value={ d.CSRF }/>
 							<input type="hidden" name="game_id" value={ itoa(d.Game.ID) }/>
 							<input type="hidden" name="return_to" value={ libraryReturnTo(editing, log, d.Game.Slug) }/>
 							<div class="log-fields grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] items-start gap-x-4 gap-y-[0.9rem]">
-								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@logField("") {
 									@field.Label(field.LabelProps{For: "lib-platform"}) {Platform}
 																{{ selDefault3 := "" }}
 									if d.Library != nil {
@@ -635,7 +634,7 @@ Brutal
 										}
 									}
 								}
-								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@logField("") {
 									@field.Label(field.LabelProps{For: "lib-ownership"}) {Ownership}
 									{{ own := "" }}
 									if d.Library != nil {
@@ -655,7 +654,7 @@ Brutal
 										}
 									}
 								}
-								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@logField("") {
 									@field.Label(field.LabelProps{For: "lib-medium"}) {Medium}
 									{{ med := "" }}
 									if d.Library != nil {
@@ -673,11 +672,11 @@ Brutal
 										}
 									}
 								}
-								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@logField("") {
 									@field.Label(field.LabelProps{For: "lib-storefront"}) {Storefront}
 									@input.Input(input.Props{ID: "lib-storefront", Name: "storefront", Type: "text", Value:  libraryStorefront(d.Library) , Placeholder: "Steam, Itch, retail…"})
 								}
-								@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+								@logField("") {
 									@field.Label(field.LabelProps{For: "lib-edition"}) {Edition}
 									@input.Input(input.Props{ID: "lib-edition", Name: "edition", Type: "text", Value:  libraryEdition(d.Library) , Placeholder: "Deluxe Edition"})
 								}
@@ -697,48 +696,48 @@ Brutal
 
 					<section class="log-panel grid gap-[0.7rem]" role="tabpanel" data-log-panel="review" data-slot="tabs-content" data-templ-value="review" id="log-panel-review" aria-labelledby="log-tab-review">
 				if editing {
-					<div class="section-head mb-0 flex flex-wrap items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-						<div><h2>Review</h2><span class="muted text-muted-foreground">This review belongs to this playthrough. The log title above stays independent.</span></div>
+					<div class="mb-0 flex flex-wrap items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+						<div><h2>Review</h2><span class="text-muted-foreground">This review belongs to this playthrough. The log title above stays independent.</span></div>
 						<div class="log-panel-actions flex flex-wrap items-center gap-2">
 							if log.Review != "" {
 								<form class="m-0" method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/review") } data-confirm="Delete this review? Your playthrough stays.">
 									<input type="hidden" name="_csrf" value={ d.CSRF }/>
 									<input type="hidden" name="return_to" value={ tabURL }/>
 									<input type="hidden" name="clear" value="1"/>
-									@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete}
+									@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Delete}
 								</form>
 							}
-							@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "review-form"}) {Save}
+							@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "review-form"}) {Save}
 						</div>
 					</div>
-										@card.Card(card.Props{Class: "log-review-form card grid gap-4 flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+										@card.Card(card.Props{Class: "log-review-form grid gap-4 gap-4 border-border px-6 py-4 shadow-sm [&+&]:mt-4"}) {
 						@card.Content(card.ContentProps{Class: "px-0"}) {
 						<form class="grid gap-4" id="review-form" method="post" action={ templ.SafeURL("/logs/" + itoa(log.ID) + "/review") }>
 						<input type="hidden" name="_csrf" value={ d.CSRF }/>
 						<input type="hidden" name="return_to" value={ tabURL }/>
 						<div class="grid grid-cols-2 items-start gap-4 max-[640px]:grid-cols-1">
-							@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("") {
 								@field.Label(field.LabelProps{For: "review_title"}) {Title}
 								@input.Input(input.Props{ID: "review_title", Name: "review_title", Type: "text", Value:  log.ReviewTitle , Placeholder:  d.Game.Title , Attributes: templ.Attributes{"maxlength": "200"}})
-								@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+								@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 									Shown on the review and in the highlighted review widget.
 								}
 							}
-							@field.Field(field.Props{Class: "log-field log-toggle-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+							@logField("log-toggle-field") {
 								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground" aria-hidden="true">&nbsp;</span>
 								<div class="log-toggle-row flex flex-wrap items-center gap-[0.4rem]">
 									@field.Label(field.LabelProps{Class: "log-toggle relative m-0 inline-flex cursor-pointer items-center gap-[0.35rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.35rem] text-[0.82rem] font-semibold text-muted-foreground hover:border-primary hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-card-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary [&_input]:absolute [&_input]:size-px [&_input]:opacity-0"}) {@checkbox.Checkbox(checkbox.Props{Name: "spoiler", Value: "1", DefaultChecked: log.Spoiler}) Spoilers}
 									@field.Label(field.LabelProps{Class: "log-toggle relative m-0 inline-flex cursor-pointer items-center gap-[0.35rem] rounded-full border border-border bg-secondary px-[0.7rem] py-[0.35rem] text-[0.82rem] font-semibold text-muted-foreground hover:border-primary hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary/15 has-[:checked]:text-card-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary [&_input]:absolute [&_input]:size-px [&_input]:opacity-0"}) {@checkbox.Checkbox(checkbox.Props{Name: "draft", Value: "1", DefaultChecked: log.Draft}) Save as draft}
 									if log.Review != "" && !log.Draft {
-										@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: reviewPath(log)}) {View review}
+										@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Href: reviewPath(log)}) {View review}
 									}
 								</div>
 							}
 						</div>
-						@field.Field(field.Props{Class: "log-field grid min-w-0 content-start gap-[0.28rem] [&>label]:m-0 [&>label]:text-sm [&>label]:font-bold [&>label]:text-muted-foreground [&_.field-hint]:mt-0"}) {
+						@logField("") {
 							@field.Label(field.LabelProps{For: "review"}) {Body}
 							@textarea.Textarea(textarea.Props{ID: "review", Name: "review", Value:  log.Review , Placeholder: "What did you think?", Rows: 10})
-							@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+							@field.Description(field.DescriptionProps{Class: "mt-0 text-[0.8rem] text-muted-foreground"}) {
 								Leave empty to keep this as a private log entry. Markdown: **bold**, *italic*, lists, quotes, links.
 							}
 						}
@@ -759,10 +758,10 @@ Brutal
 			@dialog.Dialog(dialog.Props{ID: "unsaved-dialog"}) {
 @dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("420px", "unsaved-dialog [&_h2]:mb-2 [&_h2]:pr-0 [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:leading-[1.45] [&_.dialog-actions]:justify-end"), Attributes: templ.Attributes{"lit": "unsaved-dialog-title"}}) {
 			<h2 id="unsaved-dialog-title">Unsaved changes</h2>
-			<p class="muted text-muted-foreground" data-unsaved-message>You have unsaved changes in this log. Save them before leaving, or discard them.</p>
+			<p class="text-muted-foreground" data-unsaved-message>You have unsaved changes in this log. Save them before leaving, or discard them.</p>
 			<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">
-				@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-unsaved-stay": true}}) {Keep editing}
-									@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-unsaved-leave": true}}) {Leave without saving}
+				@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-unsaved-stay": true}}) {Keep editing}
+									@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-unsaved-leave": true}}) {Leave without saving}
 				</div>
 			}
 			}
@@ -770,11 +769,11 @@ Brutal
 			@dialog.Dialog(dialog.Props{ID: "session-day-dialog"}) {
 @dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("480px", "session-dialog [&_h2]:mb-2 [&_h2]:pr-0 [&_p]:m-0 [&_p]:text-[0.9rem] [&_p]:leading-[1.45] [&_.dialog-actions]:justify-end"), Attributes: templ.Attributes{"lit": "session-day-dialog-title"}}) {
 			<h2 id="session-day-dialog-title">Unsaved session changes</h2>
-			<p class="muted text-muted-foreground">Save this session before switching days, or discard the changes.</p>
+			<p class="text-muted-foreground">Save this session before switching days, or discard the changes.</p>
 			<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">
-				@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-stay": true}}) {Keep editing}
-				@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-discard": true}}) {Discard changes}
-				@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-save-switch": true}}) {Save &amp; switch}
+				@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-stay": true}}) {Keep editing}
+				@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-discard": true}}) {Discard changes}
+				@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-session-save-switch": true}}) {Save &amp; switch}
 			</div>
 		}
 }
@@ -868,7 +867,7 @@ func monthName(m int) string {
 }
 
 func calendarDayClass(day calendarDay, selected string) string {
-	cls := "calendar-day"
+	cls := "calendar-day w-full"
 	if day.Played {
 		cls += " played"
 	}

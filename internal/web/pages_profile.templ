@@ -25,17 +25,17 @@ import (
 templ ListPage(d listData) {
 	@Layout(d.Page) {
 		<div class="list-layout grid grid-cols-[minmax(240px,280px)_minmax(0,1fr)] items-start gap-5 max-[900px]:grid-cols-1">
-			@card.Card(card.Props{Class: "list-sidebar card sticky top-[84px] flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Card(card.Props{Class: "list-sidebar sticky top-[84px] gap-4 border-border px-6 py-4 shadow-sm [&+&]:mt-4"}) {
 				@card.Content(card.ContentProps{Class: "contents px-0"}) {
 				<div class="list-sidebar-creator mb-3 flex items-center gap-3 border-b border-border pb-3 [&_.avatar]:size-11">
 					<a href={ templ.SafeURL("/users/" + d.List.User.Username) }>@avatarView(d.List.User, "md")</a>
 					<div class="list-sidebar-creator-meta min-w-0 flex-1">
 						<a class="list-sidebar-username font-bold text-foreground" href={ templ.SafeURL("/users/" + d.List.User.Username) }>{ displayNameOf(d.List.User) }</a>
-						<div class="muted text-muted-foreground">{ handleOf(d.List.User) }</div>
+						<div class="text-muted-foreground">{ handleOf(d.List.User) }</div>
 					</div>
 					if !d.IsOwner {
 						if d.Page.User != nil {
-							<form class="list-sidebar-like ml-auto" method="post" action={ templ.SafeURL("/lists/" + itoa(d.List.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class:  "btn btn-sm inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium text-foreground no-underline outline-none transition-all hover:bg-muted hover:text-foreground hover:no-underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 h-7! gap-1! rounded-md! px-2.5! py-0! text-[0.8rem]! " + map[bool]string{true: "btn-primary border-transparent! bg-primary! text-primary-foreground! hover:bg-primary/80!", false: ""}[d.Liked] , Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-label":  map[bool]string{true: "Unlike", false: "Like"}[d.Liked] }}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>
+							<form class="list-sidebar-like ml-auto" method="post" action={ templ.SafeURL("/lists/" + itoa(d.List.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class:  "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium text-foreground no-underline outline-none transition-all hover:bg-muted hover:text-foreground hover:no-underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 h-7! gap-1! rounded-md! px-2.5! py-0! text-[0.8rem]!" + map[bool]string{true: "border-transparent! bg-primary! text-primary-foreground! hover:bg-primary/80!", false: ""}[d.Liked] , Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-label":  map[bool]string{true: "Unlike", false: "Like"}[d.Liked] }}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>
 								if d.Liked {
 									<span>Liked</span>
 								} else {
@@ -43,13 +43,13 @@ templ ListPage(d listData) {
 								}
 							}</form>
 						} else {
-							@button.Button(button.Props{Class: "btn btn-sm list-sidebar-like ml-auto", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/login"}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>Like}
+							@button.Button(button.Props{Class: "list-sidebar-like ml-auto", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/login"}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>Like}
 						}
 					}
 				</div>
 
 				@field.Field(field.Props{Class: "filter-field py-[0.55rem]"}) {
-					@field.Label(field.LabelProps{Class: "filter-field-label mb-2 flex items-baseline justify-between gap-2 text-[0.86rem] font-[650] [&_.muted]:text-[0.74rem] [&_.muted]:font-medium"}) {
+					@filterFieldLabel("") {
 						Progress
 					}
 					if d.Page.User != nil {
@@ -60,23 +60,23 @@ templ ListPage(d listData) {
 							</svg>
 							<div class="absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 text-center leading-[1.1]">
 								<strong class="block text-[1.1rem] text-card-foreground">{ itoa(int64(d.PlayedCount)) } / { itoa(int64(len(d.Entries))) }</strong>
-								<span class="muted text-[0.78rem] text-muted-foreground">played</span>
+								<span class="text-[0.78rem] text-muted-foreground">played</span>
 							</div>
 						</div>
 					} else {
-						<p class="muted text-muted-foreground m-0 text-[0.82rem]">Log in to track your progress.</p>
+						<p class="text-muted-foreground m-0 text-[0.82rem]">Log in to track your progress.</p>
 					}
 				}
 
 				<div class="list-sidebar-stats mt-3 flex justify-center gap-4 border-t border-border pt-3">
-					<div class="list-sidebar-stat flex items-baseline gap-[0.35rem] text-[0.86rem]"><strong>{ itoa(int64(len(d.Entries))) }</strong><span class="muted text-muted-foreground">games</span></div>
-					<div class="list-sidebar-stat flex items-baseline gap-[0.35rem] text-[0.86rem]"><strong>{ itoa(int64(d.List.Likes)) }</strong><span class="muted text-muted-foreground">likes</span></div>
+					<div class="list-sidebar-stat flex items-baseline gap-[0.35rem] text-[0.86rem]"><strong>{ itoa(int64(len(d.Entries))) }</strong><span class="text-muted-foreground">games</span></div>
+					<div class="list-sidebar-stat flex items-baseline gap-[0.35rem] text-[0.86rem]"><strong>{ itoa(int64(d.List.Likes)) }</strong><span class="text-muted-foreground">likes</span></div>
 				</div>
 				}
 			}
 
 			<div class="list-main min-w-0">
-				<div class="section-head list-main-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0 mb-3">
+				<div class="list-main-head mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0 mb-3">
 					<div>
 						<h1 class="mb-0">{ d.List.Title }</h1>
 					</div>
@@ -89,9 +89,9 @@ templ ListPage(d listData) {
 					@proseBlock("") {@mdRaw(d.List.Description)}
 				}
 				if len(d.List.Tags) > 0 {
-					<div class="pill-row my-2 flex flex-wrap gap-[0.35rem] mb-[1.2rem]">
+					<div class="my-2 flex flex-wrap gap-[0.35rem] mb-[1.2rem]">
 						for _, tag := range d.List.Tags {
-							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ tag }}
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ tag }}
 						}
 					</div>
 				}
@@ -140,19 +140,19 @@ templ ListPage(d listData) {
 									for i, e := range d.Entries {
 										@table.Row(table.RowProps{Class: map[bool]string{true: "is-played [&_.game-cover]:opacity-45 [&_.game-cover]:grayscale [&_h3_a]:text-muted-foreground [&_.list-rank-badge]:opacity-70", false: ""}[d.Played[e.GameID]]}) {
 											if d.List.Ranked {
-												@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {{ itoa(int64(i + 1)) }}
+												@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {{ itoa(int64(i + 1)) }}
 											}
 											@table.Cell(table.CellProps{Class: "list-table-game"}) {
 												<a class="list-table-game-link flex items-center gap-[0.65rem] text-inherit hover:no-underline [&_.game-cover]:size-auto [&_.game-cover]:h-[54px] [&_.game-cover]:w-10 [&_.game-cover]:flex-none" href={ templ.SafeURL("/games/" + e.Game.Slug) }>
 													<img class="game-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" src={ coverURL(e.Game) } alt="" loading="lazy"/>
 													<span><strong>{ e.Game.Title }</strong>
 														if e.Note != "" {
-															<span class="muted list-table-note text-muted-foreground mt-[0.15rem] block max-w-[32rem] overflow-hidden text-ellipsis whitespace-nowrap text-[0.76rem]">{ plainText(e.Note) }</span>
+															<span class="list-table-note text-muted-foreground mt-[0.15rem] block max-w-[32rem] overflow-hidden text-ellipsis whitespace-nowrap text-[0.76rem]">{ plainText(e.Note) }</span>
 														}
 													</span>
 												</a>
 											}
-											@table.Cell(table.CellProps{Class: "muted text-muted-foreground"}) {
+											@table.Cell(table.CellProps{Class: "text-muted-foreground"}) {
 												if e.Game.ReleaseYear != 0 {
 													{ itoa(int64(e.Game.ReleaseYear)) }
 												} else {
@@ -203,7 +203,7 @@ templ ListPage(d listData) {
 									<div class="log-body min-w-0 flex-1">
 										<h3 class="mt-0"><a href={ templ.SafeURL("/games/" + e.Game.Slug) }>{ e.Game.Title }</a></h3>
 										if e.Game.ReleaseYear != 0 {
-											<div class="muted text-muted-foreground">{ itoa(int64(e.Game.ReleaseYear)) }</div>
+											<div class="text-[0.74rem] text-muted-foreground">{ itoa(int64(e.Game.ReleaseYear)) }</div>
 										}
 										if e.Note != "" {
 											@proseBlock("") {@mdRaw(e.Note)}
@@ -222,7 +222,7 @@ templ ListPage(d listData) {
 					} else {
 						<div class="game-grid list-view-grid grid grid-cols-5 items-start gap-[0.85rem] max-[1000px]:grid-cols-4 max-[760px]:grid-cols-3 max-[480px]:grid-cols-2 [&_.game-cover]:w-full [&_.game-cover]:rounded-lg">
 							for i, e := range d.Entries {
-								<article class={ "game-card list-game-card group block text-foreground hover:no-underline min-w-0 [&_h3]:mx-0 [&_h3]:mb-0 [&_h3]:mt-[0.4rem] [&_h3]:overflow-hidden [&_h3]:text-ellipsis [&_h3]:whitespace-nowrap [&_h3]:text-[0.84rem] [&_h3]:leading-[1.3] [&_.muted]:text-[0.74rem]" + map[bool]string{true: " is-played [&_.game-cover]:opacity-45 [&_.game-cover]:grayscale [&_h3_a]:text-muted-foreground [&_.list-rank-badge]:opacity-70", false: ""}[d.Played[e.GameID]] }>
+								<article class={ "game-card list-game-card group block text-foreground hover:no-underline min-w-0 [&_h3]:mx-0 [&_h3]:mb-0 [&_h3]:mt-[0.4rem] [&_h3]:overflow-hidden [&_h3]:text-ellipsis [&_h3]:whitespace-nowrap [&_h3]:text-[0.84rem] [&_h3]:leading-[1.3]" + map[bool]string{true: " is-played [&_.game-cover]:opacity-45 [&_.game-cover]:grayscale [&_h3_a]:text-muted-foreground [&_.list-rank-badge]:opacity-70", false: ""}[d.Played[e.GameID]] }>
 									<a class="cover-link list-cover-link relative block" href={ templ.SafeURL("/games/" + e.Game.Slug) }>
 										if d.List.Ranked {
 											<span class="list-rank-badge absolute left-[0.35rem] top-[0.35rem] z-[1] min-w-6 rounded-[4px] bg-black/75 px-[0.35rem] py-[0.1rem] text-center text-[0.72rem] font-bold text-white [.is-played_&]:opacity-70">{ itoa(int64(i + 1)) }</span>
@@ -231,7 +231,7 @@ templ ListPage(d listData) {
 									</a>
 									<h3><a href={ templ.SafeURL("/games/" + e.Game.Slug) }>{ e.Game.Title }</a></h3>
 									if e.Game.ReleaseYear != 0 {
-										<div class="muted text-muted-foreground">{ itoa(int64(e.Game.ReleaseYear)) }</div>
+										<div class="text-[0.74rem] text-muted-foreground">{ itoa(int64(e.Game.ReleaseYear)) }</div>
 									}
 								</article>
 							}
@@ -249,7 +249,7 @@ templ ListPage(d listData) {
 				}
 
 				if d.IsOwner && len(d.Folders) > 0 {
-					@card.Card(card.Props{Class: appCardClass("card", "mt-[1.2rem]")}) {
+					@appCard("mt-[1.2rem]") {
 						@card.Header(card.HeaderProps{Class: "card-head mb-[1.1rem] px-0"}) {
 							@card.Title() {<h2>Add to folder</h2>}
 						}
@@ -273,7 +273,7 @@ templ ListPage(d listData) {
 
 								}
 							}
-							@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Add}
+							@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Type: button.TypeSubmit}) {Add}
 						</form>
 					}
 				}
@@ -292,7 +292,7 @@ func lastGameConfirm(n int) string {
 
 templ ProfilePage(d profileData) {
 	@Layout(d.Page) {
-		@card.Card(card.Props{Class: "profile-header mb-8 gap-0! overflow-hidden rounded-[10px]! border border-border bg-card py-0! ring-0!"}) {
+		@card.Card(card.Props{Class: "profile-header mb-8 gap-0 overflow-hidden border-border py-0 ring-0"}) {
 			@card.Content(card.ContentProps{Class: "contents px-0"}) {
 			if headerURL(d.Profile) != "" {
 				<div class="profile-banner relative h-[150px] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_14%,transparent),var(--secondary))] bg-cover bg-center">
@@ -308,19 +308,19 @@ templ ProfilePage(d profileData) {
 						<div class="profile-headline flex flex-col gap-[0.15rem]">
 							<h1>{ displayNameOf(d.Profile) }
 								if d.Profile.Role != "user" {
-									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ d.Profile.RoleLabel() }}
+									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ d.Profile.RoleLabel() }}
 								}
 							</h1>
-							<div class="muted text-muted-foreground">{ handleOf(d.Profile) } · Joined { dateSlash(d.Profile.CreatedAt) }</div>
+							<div class="text-muted-foreground">{ handleOf(d.Profile) } · Joined { dateSlash(d.Profile.CreatedAt) }</div>
 						</div>
 						if !d.IsMe {
 							<div class="profile-actions ml-auto flex flex-wrap justify-end gap-2 [&_form]:m-0">
 								if d.Page.User != nil {
 									@FollowAction(d.Profile.Username, d.CSRF, d.IsFollowing, d.Pending)
-									@button.Button(button.Props{Class: "btn btn-danger-soft", Variant: button.VariantDestructive, Size: button.SizeDefault, Href: "/report?target_type=user&target_id=" + itoa(d.Profile.ID)}) {Report}
-									<form method="post" action={ templ.SafeURL("/users/" + d.Profile.Username + "/block") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "btn btn-danger-strong", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Block}</form>
+									@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Href: "/report?target_type=user&target_id=" + itoa(d.Profile.ID)}) {Report}
+									<form method="post" action={ templ.SafeURL("/users/" + d.Profile.Username + "/block") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit}) {Block}</form>
 								} else {
-									@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/login"}) {Follow}
+									@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/login"}) {Follow}
 								}
 							</div>
 						}
@@ -330,7 +330,7 @@ templ ProfilePage(d profileData) {
 							if len(d.Links) > 0 {
 								<div class="profile-links flex flex-wrap gap-[0.35rem]">
 									for _, l := range d.Links {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill", Href: l.URL, Attributes: templ.Attributes{"rel": "me nofollow ugc"}}) { l.Site }
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "", Href: l.URL, Attributes: templ.Attributes{"rel": "me nofollow ugc"}}) { l.Site }
 									}
 								</div>
 							}
@@ -355,23 +355,23 @@ templ ProfilePage(d profileData) {
 						if d.Profile.Bio != "" {
 							@mdRaw(d.Profile.Bio)
 						} else {
-							<p class="muted text-muted-foreground">No bio yet.</p>
+							<p class="text-muted-foreground">No bio yet.</p>
 						}
 					}
 					<aside class="profile-trophy rounded-[6px] border border-border bg-popover p-3" aria-label="Highlighted trophy">
 						if d.FeaturedBadge != nil {
-							<div class="profile-trophy-card flex items-start gap-[0.6rem] [&>.icon]:flex-none [&>.icon]:text-[1.35rem] [&>.icon]:text-[var(--warn)] [&_strong]:block [&_.muted]:text-[0.8rem]">
+							<div class="profile-trophy-card flex items-start gap-[0.6rem] [&>.icon]:flex-none [&>.icon]:text-[1.35rem] [&>.icon]:text-[var(--warn)] [&_strong]:block">
 								<i class={ phosphorClass("fill", "trophy", "") } aria-hidden="true"></i>
 								<div>
 									<strong>{ d.FeaturedBadge.Title }</strong>
-									<div class="muted text-muted-foreground">{ d.FeaturedBadge.Desc }</div>
+									<div class="text-[0.8rem] text-muted-foreground">{ d.FeaturedBadge.Desc }</div>
 									if d.FeaturedBadge.EarnedAt != nil {
-										<div class="muted text-muted-foreground">Earned { d.FeaturedBadge.EarnedAt.Format("Jan 2, 2006") }</div>
+										<div class="text-[0.8rem] text-muted-foreground">Earned { d.FeaturedBadge.EarnedAt.Format("Jan 2, 2006") }</div>
 									}
 								</div>
 							</div>
 						} else {
-							<p class="muted text-muted-foreground">No trophy highlighted yet.</p>
+							<p class="text-muted-foreground">No trophy highlighted yet.</p>
 						}
 					</aside>
 				</div>
@@ -412,7 +412,7 @@ templ ProfilePage(d profileData) {
 
 			if d.Tab == "trophies" {
 				<section class="mb-12">
-					<div class={ pageHeaderClass() }><div><h2>Trophies</h2><span class="muted text-muted-foreground">{ itoa(int64(d.Earned)) } of { itoa(int64(len(d.Trophies))) } earned</span></div></div>
+					@pageHeader("") {<div><h2>Trophies</h2><span class="text-muted-foreground">{ itoa(int64(d.Earned)) } of { itoa(int64(len(d.Trophies))) } earned</span></div>}
 					<div class="grid grid-3 grid-cols-3 gap-5 max-[860px]:grid-cols-1">
 						for _, t := range d.Trophies {
 							<article class={ "trophy-card flex items-start gap-3 rounded-[10px] border border-border bg-card p-[0.9rem] [&.locked]:opacity-55 [&_h2]:mx-0 [&_h2]:mb-[0.2rem] [&_h2]:mt-0 [&_h2]:text-base [&_p]:mb-[0.35rem] [&_p]:mt-0" + map[bool]string{true: "", false: " locked"}[t.EarnedAt != nil] }>
@@ -420,14 +420,14 @@ templ ProfilePage(d profileData) {
 								<div>
 									<h2>{ t.Title }
 										if d.Profile.FeaturedBadge == t.Key {
-											@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Highlighted}
+											@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Highlighted}
 										}
 									</h2>
-									<p class="muted text-muted-foreground">{ t.Desc }</p>
+									<p class="text-muted-foreground">{ t.Desc }</p>
 									if t.EarnedAt != nil {
-										<div class="muted text-muted-foreground">Earned { t.EarnedAt.Format("Jan 2, 2006") }</div>
+										<div class="text-muted-foreground">Earned { t.EarnedAt.Format("Jan 2, 2006") }</div>
 									} else {
-										<div class="muted text-muted-foreground">Locked</div>
+										<div class="text-muted-foreground">Locked</div>
 									}
 								</div>
 							</article>
@@ -438,19 +438,19 @@ templ ProfilePage(d profileData) {
 				if len(d.Widgets) > 0 {
 					<div class="overview-widgets mb-7 grid grid-cols-2 items-stretch gap-4 max-[700px]:grid-cols-1">
 						for _, w := range d.Widgets {
-							@card.Card(card.Props{Class: "overview-widget flex min-w-0 flex-col rounded-[10px] border border-border bg-card p-4 [container-type:inline-size] [&_.section-head]:mb-3 [&_.section-head]:mt-0 [&_.fav-grid]:grid-cols-5 [&_.list-card]:flex [&_.list-card]:w-full [&_.list-card]:flex-1 [&_.list-card]:items-center [&_.list-card]:border-0 [&_.list-card]:bg-transparent [&_.list-card]:p-0"}) {
+							@card.Card(card.Props{Class: "overview-widget min-w-0 px-4 [container-type:inline-size]"}) {
 								if w.Kind == "favourites" {
-									@card.Header(card.HeaderProps{Class: "section-head mb-[1.35rem] px-0"}) {
+									@card.Header(card.HeaderProps{Class: "mb-[1.35rem] px-0"}) {
 										@card.Title() {<h2>Favourite games</h2>}
 									}
-									<div class="fav-grid grid grid-cols-[repeat(auto-fill,minmax(90px,1fr))] gap-[0.7rem]">
+									<div class="fav-grid grid grid-cols-5 gap-[0.7rem]">
 										for _, g := range w.Favorites {
 											<a href={ templ.SafeURL("/games/" + g.Slug) }><img class="game-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" src={ coverURL(&g) } alt={ g.Title } title={ g.Title }/></a>
 										}
 									</div>
 								} else if w.Kind == "review" && w.Review != nil {
 									{{ rv := w.Review }}
-									@card.Header(card.HeaderProps{Class: "section-head mb-[1.35rem] px-0"}) {
+									@card.Header(card.HeaderProps{Class: "mb-[1.35rem] px-0"}) {
 										@card.Title() {<h2>Highlighted review</h2>}
 									}
 									<div class="overview-review-head flex flex-1 items-start gap-3 [&_.game-cover]:w-[calc((100cqi-4*0.7rem)/5)] [&_.game-cover]:flex-none">
@@ -491,12 +491,12 @@ templ ProfilePage(d profileData) {
 									</div>
 								} else if w.Kind == "list" && w.List != nil {
 									{{ ls := w.List }}
-									@card.Header(card.HeaderProps{Class: "section-head mb-[1.35rem] px-0"}) {
+									@card.Header(card.HeaderProps{Class: "mb-[1.35rem] px-0"}) {
 										@card.Title() {<h2>Highlighted list</h2>}
 									}
-									<a class="list-card list-card-widget flex h-full min-w-0 flex-col gap-[0.55rem] border-b border-border pb-4 text-foreground hover:text-foreground hover:no-underline [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere] flex-row items-center gap-[0.9rem] rounded-[10px] border bg-card p-4 [--cover-w:calc((100cqi-4*0.7rem)/5)] [&_.list-covers]:h-auto! [&_.list-covers]:min-h-0! [&_.list-covers]:w-auto! [&_.list-covers_img]:aspect-[3/4] [&_.list-covers_img]:h-auto" href={ templ.SafeURL("/users/" + d.Profile.Username + "/lists/" + ls.Slug) }>
+									<a class="list-card list-card-widget flex h-full w-full flex-1 flex-row items-center gap-[0.9rem] min-w-0 text-foreground hover:text-foreground hover:no-underline [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere] [--cover-w:calc((100cqi-4*0.7rem)/5)] [&_.list-covers_img]:aspect-[3/4]" href={ templ.SafeURL("/users/" + d.Profile.Username + "/lists/" + ls.Slug) }>
 										if len(ls.CoverGames) > 0 {
-											<div class="list-covers relative flex min-h-[var(--cover-h)] w-[var(--cover-stack)] flex-none items-center [&_img]:relative [&_img]:ml-[calc(-0.5*var(--cover-w))] [&_img]:aspect-[3/4] [&_img]:h-auto [&_img]:w-[var(--cover-w)] [&_img]:flex-none [&_img]:rounded-[3px] [&_img]:border [&_img]:border-card [&_img]:bg-secondary [&_img]:object-cover [&_img:first-child]:ml-0 [&_img:nth-child(1)]:z-[5] [&_img:nth-child(2)]:z-4 [&_img:nth-child(3)]:z-3 [&_img:nth-child(4)]:z-2 [&_img:nth-child(5)]:z-1">
+											<div class="list-covers relative flex min-h-0 w-auto flex-none items-center [&_img]:relative [&_img]:ml-[calc(-0.5*var(--cover-w))] [&_img]:aspect-[3/4] [&_img]:h-auto [&_img]:w-[var(--cover-w)] [&_img]:flex-none [&_img]:rounded-[3px] [&_img]:border [&_img]:border-card [&_img]:bg-secondary [&_img]:object-cover [&_img:first-child]:ml-0 [&_img:nth-child(1)]:z-[5] [&_img:nth-child(2)]:z-4 [&_img:nth-child(3)]:z-3 [&_img:nth-child(4)]:z-2 [&_img:nth-child(5)]:z-1">
 												for _, g := range ls.CoverGames {
 													<img src={ coverURL(&g) } alt="" loading="lazy"/>
 												}
@@ -528,7 +528,7 @@ templ ProfilePage(d profileData) {
 				<div class="shelf-groups my-0 mb-6 grid grid-cols-3 items-start [&_.shelf-section]:mx-0 [&_.shelf-section]:min-w-0 [&_.shelf-section]:px-3 [&_.shelf-section:first-child]:pl-0 [&_.shelf-section:last-child]:pr-0 [&_.shelf-section+.shelf-section]:border-l [&_.shelf-section+.shelf-section]:border-border max-[700px]:grid-cols-1 max-[700px]:gap-8 max-[700px]:[&_.shelf-section]:p-0 max-[700px]:[&_.shelf-section+.shelf-section]:border-l-0">
 					for _, shelf := range d.Shelves {
 						<section class="shelf-section my-0 min-w-0">
-							<div class={ pageHeaderClass() }><h2>{ shelf.Label }</h2><span class="muted text-muted-foreground">{ itoa(int64(shelf.Count)) } { plural(shelf.Count, "game", "games") }</span></div>
+							@pageHeader("") {<h2>{ shelf.Label }</h2><span class="text-muted-foreground">{ itoa(int64(shelf.Count)) } { plural(shelf.Count, "game", "games") }</span>}
 							if len(shelf.Games) > 0 {
 								<div class="shelf-grid grid grid-cols-3 gap-4 max-[700px]:grid-cols-1">
 									for _, sg := range shelf.Games {
@@ -555,12 +555,12 @@ templ ProfilePage(d profileData) {
 					}
 				</div>
 				<section class="my-6">
-					<div class={ pageHeaderClass() }><div><h2>Activity</h2><span class="muted text-muted-foreground">What { displayNameOf(d.Profile) } has been doing</span></div></div>
+					@pageHeader("") {<div><h2>Activity</h2><span class="text-muted-foreground">What { displayNameOf(d.Profile) } has been doing</span></div>}
 					@timelineStreamView(d.Stream)
 				</section>
 			} else if d.Tab == "games" {
 				<section class="mb-12 profile-games">
-					@card.Card(card.Props{Class: "profile-games-toolbar card my-4 overflow-visible! rounded-[10px] border border-border bg-card px-3! py-3! text-sm text-card-foreground shadow-sm"}) {
+					@card.Card(card.Props{Class: "profile-games-toolbar my-4 overflow-visible border-border px-3 py-3 shadow-sm"}) {
 						@card.Content(card.ContentProps{Class: "contents px-0"}) {
 							<form class="profile-games-form contents" method="get" action={ templ.SafeURL("/users/" + d.Profile.Username) } data-profile-games-filters data-rating-scale={ itoa(int64(d.StarScale)) } hx-get={ templ.SafeURL("/users/" + d.Profile.Username) } hx-target="#profile-body" hx-select="#profile-body" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#profile-body" hx-trigger="submit">
 								<input type="hidden" name="tab" value="games"/>
@@ -574,7 +574,7 @@ templ ProfilePage(d profileData) {
 									<input type="hidden" name="dir" value={ d.GameDir }/>
 								}
 								<div class="profile-games-controls flex flex-wrap items-center gap-2">
-									@button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "btn btn-sm h-[38px]! w-[38px]! gap-0! p-0!", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options", "aria-label": "Toggle filters", "title": "Toggle filters"}}) {<i class={ phosphorClass("light", "caret-down", "transition-transform [[aria-expanded=false]_&]:rotate-180") } aria-hidden="true"></i>}
+									@button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "h-[38px]! w-[38px]! gap-0! p-0!", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options", "aria-label": "Toggle filters", "title": "Toggle filters"}}) {<i class={ phosphorClass("light", "caret-down", "transition-transform [[aria-expanded=false]_&]:rotate-180") } aria-hidden="true"></i>}
 									if d.IsMe {
 										<div class="profile-games-view inline-flex items-center gap-0.5 rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label="Profile games view">
 											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground hover:bg-transparent!"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleGamesHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}) {Games}
@@ -583,8 +583,8 @@ templ ProfilePage(d profileData) {
 									}
 									<span class="profile-games-count text-[0.78rem] text-muted-foreground">{ itoa(int64(d.GameFiltered)) } { plural(d.GameFiltered, "game", "games") } shown</span>
 									<div class="profile-games-toolbar-actions ml-auto flex items-center gap-1.5" data-profile-options-region>
-										@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: d.GameResetHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameResetHref), templ.Attributes{"aria-label": "Reset filters"})}) {Reset}
-										@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Apply}
+										@button.Button(button.Props{Class: "h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: d.GameResetHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameResetHref), templ.Attributes{"aria-label": "Reset filters"})}) {Reset}
+										@button.Button(button.Props{Class: "h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) {Apply}
 									</div>
 								</div>
 								<div class="profile-games-filter-grid mt-3 grid grid-cols-4 items-start gap-x-4 gap-y-3 max-[1000px]:grid-cols-2 max-[640px]:grid-cols-1" id="profile-games-options" data-profile-options-region>
@@ -890,7 +890,7 @@ templ ProfilePage(d profileData) {
 									<a class="game-log-cover [&_img]:block [&_img]:aspect-[3/4] [&_img]:w-16 [&_img]:rounded-[6px] [&_img]:object-cover max-[640px]:[&_img]:w-14" href={ templ.SafeURL("/games/" + row.Game.Slug) }><img src={ userCoverURL(d.Profile, row.Game) } alt={ "Cover of " + row.Game.Title }/></a>
 									<div class="game-log-copy grid min-w-0 gap-[0.28rem] [&_h2]:m-0 [&_h2]:text-[1.05rem]">
 										<h2><a href={ templ.SafeURL("/games/" + row.Game.Slug) }>{ row.Game.Title }</a></h2>
-										<div class="muted flex flex-wrap items-center gap-x-[0.35rem] gap-y-1 text-[0.78rem] text-muted-foreground">
+										<div class="flex flex-wrap items-center gap-x-[0.35rem] gap-y-1 text-[0.78rem] text-muted-foreground">
 											if d.GameView == "library" {
 												{{ metaParts := []string{} }}
 												if row.Platform != "" {
@@ -936,28 +936,28 @@ templ ProfilePage(d profileData) {
 												}
 											}
 										</div>
-										<div class="pill-row my-1 flex flex-wrap gap-[0.35rem] [&_.pill]:text-[0.72rem]">
+										<div class="my-1 flex flex-wrap gap-[0.35rem]">
 											{{ shelfLabelStr := "" }}
 											if row.Shelf != "" {
 												{{ shelfLabelStr = shelfLabel(row.Shelf) }}
 											}
 											if shelfLabelStr != "" {
-												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ shelfLabelStr }}
+												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "text-[0.72rem]"}) {{ shelfLabelStr }}
 											}
 											if row.Played > 1 {
-												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Played { itoa(int64(row.Played)) }×}
+												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "text-[0.72rem]"}) {Played { itoa(int64(row.Played)) }×}
 											}
 											if row.PlayedStatus != "" {
 												{{ playedLabel := playedStatusLabel(row.PlayedStatus) }}
 												if playedLabel != shelfLabelStr {
-													@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ playedLabel }}
+													@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "text-[0.72rem]"}) {{ playedLabel }}
 												}
 											}
 											if row.Mastered {
-												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Mastered}
+												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "text-[0.72rem]"}) {Mastered}
 											}
 											if row.HasReview {
-												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Review}
+												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "text-[0.72rem]"}) {Review}
 											}
 											if row.Drafts > 0 {
 												<span class="draft-badge rounded-[4px] bg-[var(--warn)] px-[0.4rem] py-[0.1rem] text-[0.68rem] font-extrabold uppercase text-[#241a00]">{ itoa(int64(row.Drafts)) } draft</span>
@@ -969,10 +969,10 @@ templ ProfilePage(d profileData) {
 											if row.Rating > 0 {
 												<span class="stars text-[var(--warn)] text-[0.9rem] tracking-[1px]">@templ.Raw(starsMarkup(row.Rating, d.StarScale))</span><span>{ ratingText(row.Rating, d.StarScale) } / { map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span>
 											} else {
-												<span class="muted text-muted-foreground">Unrated</span>
+												<span class="text-muted-foreground">Unrated</span>
 											}
 										</div>
-										<div class="muted text-muted-foreground">
+										<div class="text-muted-foreground">
 											if row.Playtime > 0 {
 												{ hoursFmt(row.Playtime) }
 											} else {
@@ -981,12 +981,12 @@ templ ProfilePage(d profileData) {
 										</div>
 										<div class="flex flex-wrap items-center justify-end gap-1.5 max-[640px]:justify-start">
 											if d.GameView == "library" && d.IsMe {
-												@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: dialogTriggerAttrs("library-entry-" + itoa(row.Game.ID))}) {Edit library}
+												@button.Button(button.Props{Class: "h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: dialogTriggerAttrs("library-entry-" + itoa(row.Game.ID))}) {Edit library}
 											}
 											if row.LastLogID != 0 {
-												@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/users/" + d.Profile.Username + "/logs/" + row.Game.Slug}) {Open log}
+												@button.Button(button.Props{Class: "h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/users/" + d.Profile.Username + "/logs/" + row.Game.Slug}) {Open log}
 											} else {
-												@button.Button(button.Props{Class: "btn btn-sm h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games/" + row.Game.Slug + "/log?new=1"}) {Log game}
+												@button.Button(button.Props{Class: "h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games/" + row.Game.Slug + "/log?new=1"}) {Log game}
 											}
 										</div>
 									</div>
@@ -1042,11 +1042,11 @@ templ ProfilePage(d profileData) {
 				</section>
 			} else if d.Tab == "lists" {
 				<section class="mb-12">
-					<div class={ pageHeaderClass() }><h2>Lists</h2>
+					@pageHeader("") {<h2>Lists</h2>
 						if d.IsMe {
-							@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Href: "/lists/new"}) {New list}
+							@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Href: "/lists/new"}) {New list}
 						}
-					</div>
+					}
 					<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
 						if len(d.Lists) > 0 {
 							for _, l := range d.Lists {
@@ -1171,7 +1171,7 @@ templ libraryEntryDialog(row store.UserGameRow, platforms []models.Platform, csr
 				}
 				@input.Input(input.Props{Name: "storefront", Type: "text", Value: row.Storefront, Placeholder: "Storefront", Attributes: templ.Attributes{"aria-label": "Storefront"}})
 				@input.Input(input.Props{Name: "edition", Type: "text", Value: row.Edition, Placeholder: "Edition", Attributes: templ.Attributes{"aria-label": "Edition"}})
-				@button.Button(button.Props{Class: "btn btn-sm btn-primary h-8", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save library entry}
+				@button.Button(button.Props{Class: "h-8", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save library entry}
 			</form>
 			if row.InLibrary {
 				<form class="mt-[0.6rem]" method="post" action="/library/remove">
@@ -1215,9 +1215,9 @@ func followActionFromMap(m map[string]any) followActionData {
 
 templ FollowAction(username, csrf string, isFollowing, pending bool) {
 	if isFollowing {
-		<form id="profile-follow" method="post" action={ templ.SafeURL("/users/" + username + "/unfollow") } hx-post={ templ.SafeURL("/users/" + username + "/unfollow") } hx-target="#profile-follow" hx-swap="outerHTML" hx-indicator="#profile-follow"><input type="hidden" name="_csrf" value={ csrf }/>@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) { { followLabel(pending) }}</form>
+		<form id="profile-follow" method="post" action={ templ.SafeURL("/users/" + username + "/unfollow") } hx-post={ templ.SafeURL("/users/" + username + "/unfollow") } hx-target="#profile-follow" hx-swap="outerHTML" hx-indicator="#profile-follow"><input type="hidden" name="_csrf" value={ csrf }/>@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}) { { followLabel(pending) }}</form>
 	} else {
-		<form id="profile-follow" method="post" action={ templ.SafeURL("/users/" + username + "/follow") } hx-post={ templ.SafeURL("/users/" + username + "/follow") } hx-target="#profile-follow" hx-swap="outerHTML" hx-indicator="#profile-follow"><input type="hidden" name="_csrf" value={ csrf }/>@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Follow}</form>
+		<form id="profile-follow" method="post" action={ templ.SafeURL("/users/" + username + "/follow") } hx-post={ templ.SafeURL("/users/" + username + "/follow") } hx-target="#profile-follow" hx-swap="outerHTML" hx-indicator="#profile-follow"><input type="hidden" name="_csrf" value={ csrf }/>@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Follow}</form>
 	}
 }
 

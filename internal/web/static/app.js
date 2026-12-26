@@ -254,7 +254,7 @@
       if (!items || items.length === 0) {
         if (input.value.trim().length < 2) return;
         var empty = document.createElement("p");
-        empty.className = "muted m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground";
+        empty.className = "m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground";
         empty.textContent = "No games found.";
         card.appendChild(empty);
         results.appendChild(card);
@@ -276,7 +276,7 @@
         meta.appendChild(title);
         if (g.ReleaseYear) {
           var year = document.createElement("span");
-          year.className = "muted block overflow-hidden text-ellipsis whitespace-nowrap text-[0.8rem] text-muted-foreground";
+          year.className = "block overflow-hidden text-ellipsis whitespace-nowrap text-[0.8rem] text-muted-foreground";
           year.textContent = String(g.ReleaseYear);
           meta.appendChild(year);
         }
@@ -1458,20 +1458,20 @@
       if (!composerSearchInput || !composerSearchResults) return;
       var q = composerSearchInput.value.trim();
       if (q.length < 2) {
-        composerSearchResults.innerHTML = '<p class="muted text-muted-foreground">Type at least two characters.</p>';
+        composerSearchResults.innerHTML = '<p class="text-muted-foreground">Type at least two characters.</p>';
         return;
       }
-      composerSearchResults.innerHTML = '<p class="muted text-muted-foreground">Searching…</p>';
+      composerSearchResults.innerHTML = '<p class="text-muted-foreground">Searching…</p>';
       fetch("/feed/composer/targets?q=" + encodeURIComponent(q), { credentials: "same-origin", headers: { "Accept": "text/html" } })
         .then(function (resp) { return resp.text(); })
         .then(function (html) {
-          composerSearchResults.innerHTML = html || '<p class="muted text-muted-foreground">No matching games.</p>';
+          composerSearchResults.innerHTML = html || '<p class="text-muted-foreground">No matching games.</p>';
           composerSearchResults.querySelectorAll(".composer-target").forEach(function (button) {
             button.classList.remove("selected");
           });
         })
         .catch(function () {
-          composerSearchResults.innerHTML = '<p class="muted text-muted-foreground">Search failed. Try again.</p>';
+          composerSearchResults.innerHTML = '<p class="text-muted-foreground">Search failed. Try again.</p>';
         });
     };
     var openSearch = feedComposer.querySelector("[data-composer-search-open]");
@@ -1627,7 +1627,7 @@
         if (!value) return;
         if (!hasTag(value)) {
           var pill = document.createElement("span");
-          pill.className = "pill inline-flex h-5 w-fit shrink-0 items-center justify-center gap-[0.25rem] overflow-hidden whitespace-nowrap rounded-4xl border border-transparent bg-secondary py-0.5 pr-1.5 pl-2 text-xs font-medium text-secondary-foreground";
+          pill.className = "inline-flex h-5 w-fit shrink-0 items-center justify-center gap-[0.25rem] overflow-hidden whitespace-nowrap rounded-4xl border border-transparent bg-secondary py-0.5 pr-1.5 pl-2 text-xs font-medium text-secondary-foreground";
           pill.setAttribute("data-tag-pill", "");
           pill.setAttribute("data-tag-value", value);
           var label = document.createElement("span");
@@ -1666,7 +1666,7 @@
         });
         if (!list.length) {
           var empty = document.createElement("p");
-          empty.className = "muted m-0 px-[0.5rem] py-[0.35rem] text-[0.82rem] text-muted-foreground";
+          empty.className = "m-0 px-[0.5rem] py-[0.35rem] text-[0.82rem] text-muted-foreground";
           empty.textContent = "No matching tags.";
           wrap.appendChild(empty);
         }
@@ -1691,7 +1691,7 @@
           showResults(items, q);
         }).catch(function (err) {
           if (err && err.name === "AbortError") return;
-          results.innerHTML = '<div class="rounded-[6px] border border-border bg-card p-2"><p class="muted m-0 text-muted-foreground">Search failed. Try again.</p></div>';
+          results.innerHTML = '<div class="rounded-[6px] border border-border bg-card p-2"><p class="m-0 text-muted-foreground">Search failed. Try again.</p></div>';
           results.hidden = false;
         });
       };
@@ -1788,7 +1788,7 @@
       var cover = item.Cover || item.cover || item.cover_url || "/static/placeholder.svg";
       var year = item.ReleaseYear || item.release_year || item.year || "";
       var row = document.createElement("div");
-      row.className = "list-game-tile min-w-0 [&.dragging]:opacity-45 [&.drag-over_.game-cover]:outline [&.drag-over_.game-cover]:outline-2 [&.drag-over_.game-cover]:outline-primary [&.drag-over_.game-cover]:outline-offset-2 [&_.game-cover]:w-full [&_.game-cover]:rounded-lg [&_.muted]:text-[0.74rem]";
+      row.className = "list-game-tile min-w-0 [&.dragging]:opacity-45 [&.drag-over_.game-cover]:outline [&.drag-over_.game-cover]:outline-2 [&.drag-over_.game-cover]:outline-primary [&.drag-over_.game-cover]:outline-offset-2 [&_.game-cover]:w-full [&_.game-cover]:rounded-lg";
       row.setAttribute("data-game-row", "");
       row.setAttribute("data-game-id", id);
       row.setAttribute("draggable", "true");
@@ -1796,10 +1796,10 @@
         '<input type="hidden" name="game_id" value="' + esc(id) + '">' +
         '<div class="list-game-tile-cover relative"><img class="game-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" src="' + esc(cover) + '" alt="" loading="lazy">' +
         '<button type="button" class="list-game-tile-remove linklike absolute right-[0.35rem] top-[0.35rem] cursor-pointer rounded-[4px] border-0 bg-black/72 px-[0.4rem] py-[0.15rem] text-[0.72rem] text-white hover:bg-black/90 hover:text-white hover:no-underline inline-flex items-center gap-[0.3rem] bg-transparent p-0 font-[inherit] text-[0.82rem] text-muted-foreground hover:text-foreground [&.on]:font-bold [&.on]:text-primary" data-game-remove aria-label="Remove">Remove</button></div>' +
-        '<div class="list-game-tile-meta mt-[0.4rem] grid gap-[0.1rem]"><strong class="list-game-tile-title overflow-hidden text-ellipsis whitespace-nowrap text-[0.84rem] leading-[1.3]"></strong><span class="muted text-muted-foreground"></span></div>';
+        '<div class="list-game-tile-meta mt-[0.4rem] grid gap-[0.1rem]"><strong class="list-game-tile-title overflow-hidden text-ellipsis whitespace-nowrap text-[0.84rem] leading-[1.3]"></strong><span class="text-muted-foreground text-[0.74rem]" data-year-label></span></div>';
       row.querySelector(".list-game-tile-title").textContent = title;
       row.querySelector("[data-game-remove]").setAttribute("aria-label", "Remove " + title);
-      var yearEl = row.querySelector(".muted");
+      var yearEl = row.querySelector("[data-year-label]");
       if (year) { yearEl.textContent = String(year); } else { yearEl.remove(); }
       rows.appendChild(row);
       input.value = "";
@@ -1819,7 +1819,7 @@
         results.innerHTML = html;
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;
-        results.innerHTML = '<p class="game-picker-empty muted mx-0 mb-0 mt-0 px-[0.1rem] pb-0 pt-2 text-muted-foreground">Search failed. Try again.</p>';
+        results.innerHTML = '<p class="game-picker-empty mx-0 mb-0 mt-0 px-[0.1rem] pb-0 pt-2 text-muted-foreground">Search failed. Try again.</p>';
       });
     };
 
@@ -1960,7 +1960,7 @@
         results.innerHTML = html;
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;
-        results.innerHTML = '<p class="muted text-muted-foreground">Search failed. Try again.</p>';
+        results.innerHTML = '<p class="text-muted-foreground">Search failed. Try again.</p>';
       });
     };
     input.addEventListener("input", function () {

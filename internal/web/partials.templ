@@ -177,8 +177,12 @@ templ gameGrid(games []models.Game) {
 }
 
 templ reviewPreview(l *models.Log) {
+	@reviewPreviewWith(l, "")
+}
+
+templ reviewPreviewWith(l *models.Log, extra string) {
 	if l != nil && l.Review != "" {
-		@proseBlock("review-preview" + map[bool]string{true: " has-spoiler", false: ""}[l.Spoiler]) {
+		@proseBlock("review-preview " + extra + map[bool]string{true: " has-spoiler", false: ""}[l.Spoiler]) {
 			if l.Spoiler {
 				@collapsible.Collapsible(collapsible.Props{Class: "spoiler-warning"}) {
 					{{ spoilerTrigger := collapsible.Trigger(ctx) }}
@@ -201,9 +205,9 @@ templ reviewActions(l *models.Log) {
 }
 
 templ logRow(l *models.Log, scale int) {
-	<article class="log-entry flex gap-[1.15rem] border-b border-border py-6 last:border-b-0 [&_.game-cover]:aspect-[3/4] [&_.game-cover]:w-[68px]">
+	<article class="log-entry flex gap-[1.15rem] border-b border-border py-6 last:border-b-0">
 		if l.Game != nil {
-			<a href={ templ.SafeURL("/games/" + l.Game.Slug) }><img class="game-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" loading="lazy" src={ coverURL(l.Game) } alt=""/></a>
+			<a href={ templ.SafeURL("/games/" + l.Game.Slug) }><img class="game-cover aspect-[3/4] block w-[68px] rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" loading="lazy" src={ coverURL(l.Game) } alt=""/></a>
 		}
 		<div class="log-body min-w-0 flex-1">
 			<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
@@ -218,9 +222,9 @@ templ logRow(l *models.Log, scale int) {
 					<span class="draft-badge rounded-[4px] bg-[var(--warn)] px-[0.4rem] py-[0.1rem] text-[0.68rem] font-extrabold uppercase text-[#241a00]">Draft</span>
 				}
 				if l.Spoiler {
-					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoilers}
+					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Spoilers}
 				}
-				@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ l.Status }}
+				@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ l.Status }}
 			</div>
 			if l.Name != "" || l.Review != "" {
 				<div class="log-title my-[0.2rem] text-[1.02rem] font-bold">
@@ -228,7 +232,7 @@ templ logRow(l *models.Log, scale int) {
 				</div>
 			}
 			if l.Game != nil {
-				<div class="muted text-muted-foreground"><a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a>
+				<div class="text-muted-foreground"><a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a>
 					if l.PlatformName != "" {
 						· { l.PlatformName }
 					}
@@ -367,9 +371,9 @@ templ feedPost(item models.TimelineItem) {
 					}
 				</div>
 				if l.Spoiler {
-					<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoilers}</div>
+					<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Spoilers}</div>
 				}
-				<div class="[&_.review-preview]:mt-[0.2rem] [&_.review-preview]:text-[0.82rem] [&_.review-preview]:leading-[1.4] [&_.review-preview]:text-muted-foreground [&_.review-preview:not(.has-spoiler)]:line-clamp-4">@reviewPreview(l)</div>
+				@reviewPreviewWith(l, "mt-[0.2rem] text-[0.82rem] leading-[1.4] text-muted-foreground " + map[bool]string{true: "", false: "line-clamp-4"}[l.Spoiler])
 				<div class="mt-auto pt-[0.55rem]">@reviewActions(l)</div>
 			</div>
 		</div>
@@ -444,16 +448,16 @@ templ feedPost(item models.TimelineItem) {
 					<span>{ notePrivacyLabel(ses.NotePrivacy) }</span>
 				</div>
 				if len(ses.Days) > 0 {
-					<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+					<div class="my-2 flex flex-wrap gap-[0.35rem]">
 						for _, day := range ses.Days {
-							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ day }}
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ day }}
 						}
 					</div>
 				}
 				if len(ses.Tags) > 0 {
-					<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+					<div class="my-2 flex flex-wrap gap-[0.35rem]">
 						for _, tag := range ses.Tags {
-							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {@escapedText("#"+tag)}
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {@escapedText("#"+tag)}
 						}
 					</div>
 				}
@@ -585,13 +589,13 @@ templ postComments(c postCommentsProps) {
 			}
 		</div>
 		if c.CanReply {
-			<form class={ formStackClass("mt-[0.6rem]") } method="post" action="/comments">
+			<form class={ "grid gap-[0.9rem] mt-[0.6rem]" } method="post" action="/comments">
 				<input type="hidden" name="_csrf" value={ c.CSRF }/>
 				<input type="hidden" name="subject_type" value={ c.SubjectType }/>
 				<input type="hidden" name="subject_id" value={ itoa(c.SubjectID) }/>
 				<input type="hidden" name="return_to" value={ c.Path }/>
 				@textarea.Textarea(textarea.Props{Name: "body", Placeholder: "Write a reply…", Rows: 2, Attributes: templ.Attributes{"required": true}})
-				@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
+				@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
 			</form>
 		}
 	</div>
@@ -617,14 +621,14 @@ templ postComment(comment *models.Comment, c postCommentsProps) {
 				}
 			</div>
 			if pc.CanReply {
-				<form id={ "reply-" + itoa(comment.ID) } hidden class={ formStackClass("mt-[0.6rem]") } method="post" action="/comments">
+				<form id={ "reply-" + itoa(comment.ID) } hidden class={ "grid gap-[0.9rem] mt-[0.6rem]" } method="post" action="/comments">
 					<input type="hidden" name="_csrf" value={ pc.CSRF }/>
 					<input type="hidden" name="subject_type" value={ pc.SubjectType }/>
 					<input type="hidden" name="subject_id" value={ itoa(pc.SubjectID) }/>
 					<input type="hidden" name="parent_id" value={ itoa(comment.ID) }/>
 					<input type="hidden" name="return_to" value={ pc.Path }/>
 					@textarea.Textarea(textarea.Props{Name: "body", Placeholder: "Write a reply…", Rows: 2, Attributes: templ.Attributes{"required": true}})
-					@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
 				</form>
 			}
 			for _, reply := range comment.Replies {
@@ -651,9 +655,9 @@ templ timelineStreamView(s timelineStream) {
 		<div class="ml-auto flex items-center gap-2 py-[0.2rem]">
 			if s.ShowCalendar {
 				if s.CalendarView {
-					@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?kind=" + s.Kind}) {Stream}
+					@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?kind=" + s.Kind}) {Stream}
 				} else {
-					@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar"}) {Calendar}
+					@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar"}) {Calendar}
 				}
 			}
 			@timelineKindPicker(s)
@@ -792,14 +796,14 @@ func ampSuffix(q string) string {
 
 templ journalCalendarView(s timelineStream) {
 	{{ cal := s.Calendar }}
-	@card.Card(card.Props{Class: "card journal-calendar flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 px-4! py-[0.9rem]! [&_.section-head]:mb-3 [&_.calendar-day]:w-full mb-[1.2rem]"}) {
+	@card.Card(card.Props{Class: "journal-calendar px-4 py-[0.9rem] shadow-sm [&+&]:mt-4 mb-[1.2rem]"}) {
 		@card.Content(card.ContentProps{Class: "contents px-0"}) {
-		<div class="flex flex-wrap items-center gap-[0.6rem] justify-between">@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Prev}) {← { cal.Prev }}<strong>{ cal.Month }</strong>@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Next}) { { cal.Next } →}</div>
+		<div class="flex flex-wrap items-center gap-[0.6rem] justify-between">@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Prev}) {← { cal.Prev }}<strong>{ cal.Month }</strong>@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: s.BasePath + "?view=calendar&month=" + cal.Next}) { { cal.Next } →}</div>
 		<div class="calendar-grid grid grid-cols-7 gap-[0.3rem] mt-[0.6rem]">
 			<span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Mon</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Tue</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Wed</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Thu</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Fri</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Sat</span><span class="calendar-head text-center text-[0.7rem] tracking-[0.04em] text-muted-foreground">Sun</span>
 			for _, week := range cal.Weeks {
 				for _, day := range week {
-					<span class={ "calendar-day flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary" + map[bool]string{true: " played", false: ""}[day.Played] + map[bool]string{true: "", false: " out"}[day.InMonth] } if day.Played { title="Played this day" }>
+					<span class={ "calendar-day flex min-h-8 cursor-pointer items-center justify-center rounded-[6px] border-0 w-full bg-transparent text-[0.85rem] text-foreground hover:not-disabled:bg-secondary disabled:cursor-default [&.played]:bg-primary/15 [&.played]:font-semibold [&.played]:text-card-foreground [&.played:hover:not-disabled]:bg-primary/15 [&.out]:opacity-35 [&.selected]:font-semibold [&.selected]:text-card-foreground [&.selected]:outline [&.selected]:outline-2 [&.selected]:-outline-offset-2 [&.selected]:outline-primary" + map[bool]string{true: " played", false: ""}[day.Played] + map[bool]string{true: "", false: " out"}[day.InMonth] } if day.Played { title="Played this day" }>
 						if day.InMonth {
 							{ itoa(int64(day.Day)) }
 						}
@@ -807,7 +811,7 @@ templ journalCalendarView(s timelineStream) {
 				}
 			}
 		</div>
-		@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+		@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 			Highlighted days have play sessions.
 		}
 		}
@@ -826,7 +830,7 @@ templ likeButton(action, csrf string, on bool, count int) {
 }
 
 templ commentView(c *models.Comment, cc postCommentsProps) {
-	<div class="feed-item flex gap-[0.7rem] border-b border-border py-[0.6rem] text-[0.88rem] last:border-b-0 [&_.grow]:min-w-0 [&_.grow]:flex-1" id={ "c" + itoa(c.ID) }>
+	<div class="feed-item flex gap-[0.7rem] border-b border-border py-[0.6rem] text-[0.88rem] last:border-b-0" id={ "c" + itoa(c.ID) }>
 		@avatarView(c.User, "sm")
 		<div class="grow min-w-0 flex-1">
 			<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
@@ -844,14 +848,14 @@ templ commentView(c *models.Comment, cc postCommentsProps) {
 						@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"onclick":  templ.JSUnsafeFuncCall("document.getElementById('reply-" + itoa(c.ID) + "').hidden = !document.getElementById('reply-" + itoa(c.ID) + "').hidden") }}) {Reply}
 					}
 				</div>
-				<form id={ "reply-" + itoa(c.ID) } hidden class={ formStackClass("mt-[0.6rem]") } method="post" action="/comments">
+				<form id={ "reply-" + itoa(c.ID) } hidden class={ "grid gap-[0.9rem] mt-[0.6rem]" } method="post" action="/comments">
 					<input type="hidden" name="_csrf" value={ cc.CSRF }/>
 					<input type="hidden" name="subject_type" value={ cc.SubjectType }/>
 					<input type="hidden" name="subject_id" value={ itoa(cc.SubjectID) }/>
 					<input type="hidden" name="parent_id" value={ itoa(c.ID) }/>
 					<input type="hidden" name="return_to" value={ cc.Path }/>
 					@textarea.Textarea(textarea.Props{Name: "body", Placeholder: "Write a reply…", Rows: 2, Attributes: templ.Attributes{"required": true}})
-					@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Reply}
 				</form>
 			}
 			for _, reply := range c.Replies {
@@ -862,7 +866,7 @@ templ commentView(c *models.Comment, cc postCommentsProps) {
 }
 
 templ userRow(u *models.User) {
-	<div class="feed-item flex gap-[0.7rem] border-b border-border py-[0.6rem] text-[0.88rem] last:border-b-0 [&_.grow]:min-w-0 [&_.grow]:flex-1">
+	<div class="feed-item flex gap-[0.7rem] border-b border-border py-[0.6rem] text-[0.88rem] last:border-b-0">
 		@hovercard.HoverCard() {
 			{{ hoverAttrs := hovercard.Trigger(ctx) }}
 			<a { hoverAttrs... } class="rounded-full" href={ templ.SafeURL("/users/" + u.Username) } aria-label={ displayNameOf(u) }>@avatarView(u, "md")</a>
@@ -881,9 +885,9 @@ templ userRow(u *models.User) {
 		}
 		<div class="grow min-w-0 flex-1">
 			<a href={ templ.SafeURL("/users/" + u.Username) }><strong>{ displayNameOf(u) }</strong></a>
-			<div class="muted text-muted-foreground">{ handleOf(u) }</div>
+			<div class="text-muted-foreground">{ handleOf(u) }</div>
 			if u.Bio != "" {
-				<div class="muted text-muted-foreground">{ truncate(u.Bio, 140) }</div>
+				<div class="text-muted-foreground">{ truncate(u.Bio, 140) }</div>
 			}
 		</div>
 	</div>
@@ -940,7 +944,7 @@ templ pager(p pagerProps) {
 }
 
 templ listCard(l *models.List, meta string, baseURL string) {
-	@card.Card(card.Props{Class: "list-card flex h-full min-w-0 flex-col gap-[0.55rem]! border-x-0! border-t-0! border-b border-border pb-4 pt-0! px-0! text-foreground hover:text-foreground hover:no-underline ring-0! rounded-none! bg-transparent! overflow-visible! [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere]"}) {
+	@card.Card(card.Props{Class: "list-card h-full min-w-0 gap-[0.55rem] border-x-0 border-t-0 border-b bg-transparent px-0 pb-4 pt-0 text-foreground hover:text-foreground hover:no-underline rounded-none overflow-visible [--cover-w:120px] [--cover-h:160px] [--cover-stack:calc(var(--cover-w)*3)] [&:hover_.list-card-title]:text-primary max-[420px]:[--cover-w:104px] max-[420px]:[--cover-h:139px] max-[420px]:gap-2 [&>div:last-child]:min-w-0 [&_h3]:mx-0 [&_h3]:mb-[0.15rem] [&_h3]:mt-0 [&_h3]:text-[0.95rem] [&_h3]:[overflow-wrap:anywhere]"}) {
 		@card.Content(card.ContentProps{Class: "contents px-0"}) {
 		<a class="list-card-main flex min-w-0 flex-col gap-[0.55rem] text-inherit" href={ templ.SafeURL(listHref(l)) }>
 			<h3 class="list-card-title m-0 line-clamp-2 text-[1.15rem] leading-[1.25] [overflow-wrap:anywhere]">{ l.Title }</h3>
@@ -953,19 +957,19 @@ templ listCard(l *models.List, meta string, baseURL string) {
 				}
 			</div>
 		</a>
-		<div class="list-card-meta muted overflow-hidden text-ellipsis whitespace-nowrap text-[0.85rem] text-muted-foreground">
+		<div class="list-card-meta overflow-hidden text-ellipsis whitespace-nowrap text-[0.85rem] text-muted-foreground">
 			if meta == "profile" {
 				{ itoa(int64(l.EntryCount)) } { plural(l.EntryCount, "game", "games") } · { privacyLabel(l.Privacy) }
 			} else {
 				if l.User != nil {
-					<a class="list-card-author inline-flex max-w-full items-center gap-[0.35rem] align-middle text-inherit hover:text-primary hover:no-underline [&_span]:overflow-hidden [&_span]:text-ellipsis" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarViewClass(l.User, "sm", "list-card-avatar h-[1.45em]! w-[1.45em]! flex-none bg-secondary") <span>{ displayNameOf(l.User) }</span></a>
+					<a class="list-card-author inline-flex max-w-full items-center gap-[0.35rem] align-middle text-inherit hover:text-primary hover:no-underline" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarViewClass(l.User, "sm", "list-card-avatar h-[1.45em]! w-[1.45em]! flex-none bg-secondary") <span class="overflow-hidden text-ellipsis">{ displayNameOf(l.User) }</span></a>
 				}
 				<span class="list-card-dot" aria-hidden="true">·</span> <span class="list-card-count">{ itoa(int64(l.EntryCount)) } { plural(l.EntryCount, "game", "games") }</span>
 			}
 		</div>
-		<div class="list-card-tags pill-row mt-auto min-h-[1.6rem] flex-nowrap overflow-hidden [&_.pill]:flex-none my-2 flex flex-wrap gap-[0.35rem]">
+		<div class="list-card-tags mt-auto min-h-[1.6rem] flex-nowrap overflow-hidden my-2 flex flex-wrap gap-[0.35rem]">
 			for _, tag := range tagPreview(l.Tags) {
-				@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {@escapedText(tag)}
+				@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "flex-none"}) {@escapedText(tag)}
 			}
 		</div>
 		}
@@ -981,13 +985,13 @@ func listHref(l *models.List) string {
 
 templ feedComposerTargets(targets []composerTarget) {
 	for i, t := range targets {
-		@button.Button(button.Props{Class: "composer-target flex! h-auto! w-full cursor-pointer items-center gap-[0.55rem]! rounded-[6px]! px-[0.45rem]! py-[0.35rem]! text-left text-card-foreground hover:bg-secondary! [&.selected]:border-primary! [&.selected]:bg-primary/15!" + map[bool]string{true: " selected", false: ""}[i == 0], Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-target": true, "data-game-id": itoa(t.Game.ID), "data-game-slug": t.Game.Slug, "data-game-title": t.Game.Title, "data-log-id": templ.KV(composerLogID(t), len(t.Logs) > 0), "data-log-label": t.LogLabel, "aria-pressed": boolText(i == 0)}}) {
+		@button.Button(button.Props{Class: "composer-target flex h-auto w-full cursor-pointer items-center gap-[0.55rem] rounded-[6px] px-[0.45rem] py-[0.35rem] text-left text-card-foreground hover:bg-secondary [&.selected]:border-primary [&.selected]:bg-primary/15" + map[bool]string{true: " selected", false: ""}[i == 0], Variant: button.VariantGhost, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-target": true, "data-game-id": itoa(t.Game.ID), "data-game-slug": t.Game.Slug, "data-game-title": t.Game.Title, "data-log-id": templ.KV(composerLogID(t), len(t.Logs) > 0), "data-log-label": t.LogLabel, "aria-pressed": boolText(i == 0)}}) {
 			@aspectratio.AspectRatio(aspectratio.Props{Ratio: "28/38", Class: "w-7 flex-none overflow-hidden rounded-[4px] border border-border bg-secondary"}) {
 				<img class="composer-target-cover size-full object-cover" src={ coverURL(t.Game) } alt=""/>
 			}
 			<span class="composer-target-copy grid min-w-0 flex-1 leading-[1.25]">
 				<strong class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.82rem]">{ t.Game.Title }</strong>
-				<span class="muted overflow-hidden text-ellipsis whitespace-nowrap text-[0.7rem] text-muted-foreground">
+				<span class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.7rem] text-muted-foreground">
 					if t.LogLabel != "" {
 						{ t.LogLabel }
 					} else {
@@ -1017,10 +1021,10 @@ templ feedComposerForm(d feedComposerData) {
 			<div class="composer-targets grid max-h-[calc(3*(38px+0.7rem+2px)+2*0.35rem)] gap-[0.35rem] overflow-auto pr-[0.15rem] max-[900px]:max-h-none max-[900px]:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] max-[560px]:grid-cols-1" data-composer-target-list>@feedComposerTargets(d.Targets)</div>
 		</div>
 
-		<div class="composer-reply-banner mb-[0.7rem] flex flex-wrap items-center gap-[0.45rem] rounded-[6px] border border-primary bg-primary/15 px-[0.65rem] py-[0.55rem] text-[0.82rem] [&_.linklike]:ml-auto [&_.linklike]:text-[0.75rem]" data-composer-reply-banner role="status" hidden>
+		<div class="composer-reply-banner mb-[0.7rem] flex flex-wrap items-center gap-[0.45rem] rounded-[6px] border border-primary bg-primary/15 px-[0.65rem] py-[0.55rem] text-[0.82rem]" data-composer-reply-banner role="status" hidden>
 			<i class={ phosphorClass("light", "arrow-left", "") } aria-hidden="true"></i>
 			<span>Replying to <strong data-composer-reply-name></strong></span>
-			@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-cancel": true}}) {Cancel reply}
+			@button.Button(button.Props{Class: "linklike ml-auto gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.75rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-cancel": true}}) {Cancel reply}
 		</div>
 
 		<div class="composer-actions mb-[0.7rem] mt-[0.85rem] flex flex-wrap gap-[0.3rem]" data-composer-actions role="group" aria-label="What are you posting?">
@@ -1030,7 +1034,7 @@ templ feedComposerForm(d feedComposerData) {
 
 		<fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="review" hidden disabled>
 			<span class="composer-field-label mb-[0.3rem] block text-[0.78rem] font-semibold">Title</span>
-			@input.Input(input.Props{Name: "review_title", Type: "text", Placeholder:  firstTargetTitle(d) , Class: "block w-full px-[0.45rem]! py-[0.3rem]! text-[0.78rem]!", Attributes: templ.Attributes{"maxlength": "200", "aria-label": "Title"}})
+			@input.Input(input.Props{Name: "review_title", Type: "text", Placeholder:  firstTargetTitle(d) , Class: "block w-full px-[0.45rem] py-[0.3rem] text-[0.78rem] md:text-[0.78rem] leading-[1.42857]", Attributes: templ.Attributes{"maxlength": "200", "aria-label": "Title"}})
 		</fieldset>
 
 		<fieldset class="composer-fieldset m-0 mb-[0.7rem] min-w-0 border-0 p-0" data-composer-fields="session" if !hasGame { hidden disabled }>
@@ -1051,11 +1055,11 @@ templ feedComposerForm(d feedComposerData) {
 		<div class="composer-text-head mb-[0.3rem] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			@field.Label(field.LabelProps{Class: "composer-text-label m-0 text-[0.82rem]", For: "composer-text", Attributes: templ.Attributes{"data-composer-label-text": true}}) {What happened?}
 			<fieldset class="composer-fieldset composer-spoiler m-0 min-w-0 border-0 p-0" data-composer-fields="review" hidden disabled>
-				@field.Label(field.LabelProps{Class: "m-0! flex! items-center gap-[0.55rem] whitespace-nowrap text-[0.7rem]! font-normal!"}) {@checkbox.Checkbox(checkbox.Props{Name: "spoiler", Value: "1"}) Contains spoilers}
+				@field.Label(field.LabelProps{Class: "m-0 flex items-center gap-[0.55rem] whitespace-nowrap text-[0.7rem] leading-snug font-normal"}) {@checkbox.Checkbox(checkbox.Props{Name: "spoiler", Value: "1"}) Contains spoilers}
 			</fieldset>
 		</div>
 		@textarea.Textarea(textarea.Props{ID: "composer-text", Name: "note", Placeholder: "Beat the third boss, found the hidden path…", Rows: 4, Disabled:  !hasGame , Class: "composer-text block min-h-[88px] w-full resize-y text-[0.88rem]", Attributes: templ.Attributes{"maxlength":  itoa(int64(d.MaxChars)) , "data-composer-text": true, "required":  hasGame }})
-		@field.Description(field.DescriptionProps{Class: "field-hint composer-hint mb-[0.6rem] mt-[0.3rem] text-[0.7rem] text-muted-foreground mt-1 text-[0.8rem]", Attributes: templ.Attributes{"data-composer-hint": true}}) {
+		@field.Description(field.DescriptionProps{Class: "composer-hint mb-[0.6rem] mt-[0.3rem] text-[0.7rem] text-muted-foreground mt-1 text-[0.8rem]", Attributes: templ.Attributes{"data-composer-hint": true}}) {
 			Markdown is supported. { itoa(int64(d.MaxChars)) } characters maximum.
 		}
 
@@ -1070,23 +1074,23 @@ templ feedComposerForm(d feedComposerData) {
 	@dialog.Dialog(dialog.Props{ID: "composer-search-dialog"}) {
 @dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("420px", "composer-search-dialog"), Attributes: templ.Attributes{"lit": "composer-search-title"}}) {
 		<h2 id="composer-search-title">Find a game</h2>
-		<div class="composer-search-row mb-[0.7rem] flex gap-[0.4rem] [&_input]:min-w-0 [&_input]:flex-1">
+		<div class="composer-search-row mb-[0.7rem] flex gap-[0.4rem]">
 			@field.Label(field.LabelProps{Class: "sr-only w-px", For: "composer-search-input"}) {Search games}
-			@input.Input(input.Props{ID: "composer-search-input", Type: "search", Placeholder: "Search your games…", Attributes: templ.Attributes{"data-composer-search-input": true, "minlength": "2"}})
-			@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-search-submit": true}}) {Search}
+			@input.Input(input.Props{ID: "composer-search-input", Type: "search", Placeholder: "Search your games…", Class: "min-w-0 flex-1", Attributes: templ.Attributes{"data-composer-search-input": true, "minlength": "2"}})
+			@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-search-submit": true}}) {Search}
 		</div>
-		<div class="composer-search-results grid max-h-[320px] gap-[0.35rem] overflow-auto" data-composer-search-results><p class="muted text-muted-foreground">Search for a game to post about it.</p></div>
-		<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-search-close": true}}) {Close}</div>
+		<div class="composer-search-results grid max-h-[320px] gap-[0.35rem] overflow-auto" data-composer-search-results><p class="text-muted-foreground">Search for a game to post about it.</p></div>
+		<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-search-close": true}}) {Close}</div>
 	}
 }
 
 	@dialog.Dialog(dialog.Props{ID: "composer-reply-dialog"}) {
 @dialog.Content(dialog.ContentProps{HideCloseButton: true, Class: actionDialogClass("", ""), Attributes: templ.Attributes{"lit": "composer-reply-title"}}) {
 		<h2 id="composer-reply-title">Replace draft?</h2>
-		<p class="muted text-muted-foreground">You have text in the composer. Discard it and start a reply instead?</p>
+		<p class="text-muted-foreground">You have text in the composer. Discard it and start a reply instead?</p>
 		<div class="dialog-actions mt-4 flex flex-wrap items-center justify-between gap-3">
-			@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-keep": true}}) {Keep writing}
-			@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-discard": true}}) {Discard draft and reply}
+			@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-keep": true}}) {Keep writing}
+			@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-discard": true}}) {Discard draft and reply}
 		</div>
 	}
 }
@@ -1121,7 +1125,7 @@ func firstTargetTitle(d feedComposerData) string {
 }
 
 templ composerSubmitButton(hasGame bool) {
-	@button.Button(button.Props{Class: "btn btn-primary composer-submit mt-[0.2rem] w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-submit": true}}) {Post session}
+	@button.Button(button.Props{Class: "composer-submit mt-[0.2rem] w-full", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Disabled:  !hasGame , Attributes: templ.Attributes{"data-composer-submit": true}}) {Post session}
 }
 
 templ feedComposerTargetsFragment(targets []composerTarget) {
@@ -1185,15 +1189,50 @@ templ listGameSearchResults(q string, results []models.Game) {
 					<span class="game-pick-meta grid min-w-0 flex-1 gap-[0.1rem] text-left leading-[1.25]">
 						<strong class="block overflow-hidden text-ellipsis whitespace-nowrap text-[0.95rem] font-semibold">{ g.Title }</strong>
 						if g.ReleaseYear != 0 {
-							<span class="muted block overflow-hidden text-ellipsis whitespace-nowrap text-[0.8rem] text-muted-foreground">{ itoa(int64(g.ReleaseYear)) }</span>
+							<span class="block overflow-hidden text-ellipsis whitespace-nowrap text-[0.8rem] text-muted-foreground">{ itoa(int64(g.ReleaseYear)) }</span>
 						}
 					</span>
 				</button>
 			}
 		</div>
 	} else if q != "" {
-		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="muted m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">No matching games.</p></div>
+		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">No matching games.</p></div>
 	} else {
-		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="muted m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">Type at least two characters to search.</p></div>
+		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">Type at least two characters to search.</p></div>
 	}
+}
+
+templ commentSection(c postCommentsProps) {
+	<section class="review-comments mt-[2rem] border-t border-border pt-[1rem]">
+		@card.Card(card.Props{Class: "px-4 shadow-sm [&+&]:mt-4"}) {
+			@pageHeader("items-center mb-0") {
+				<h2>Comments</h2>
+				if c.CanReply {
+					@button.Button(button.Props{Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"form": "comment-form"}}) {Post comment}
+				}
+			}
+			@card.Content(card.ContentProps{Class: "px-0"}) {
+				if c.CanReply {
+					<form id="comment-form" class="grid gap-[0.9rem]" method="post" action="/comments">
+						<input type="hidden" name="_csrf" value={ c.CSRF }/>
+						<input type="hidden" name="subject_type" value={ c.SubjectType }/>
+						<input type="hidden" name="subject_id" value={ itoa(c.SubjectID) }/>
+						<input type="hidden" name="return_to" value={ c.Path }/>
+						@textarea.Textarea(textarea.Props{ID: "comment-body", Name: "body", Placeholder: "Add a comment", Rows: 3, Attributes: templ.Attributes{"required": true, "maxlength": "5000", "aria-label": "Add a comment"}})
+					</form>
+				} else {
+					<a href={ templ.SafeURL("/login?next=" + c.Path) }>Log in</a> to join the conversation.
+				}
+			}
+		}
+		if len(c.Comments) > 0 {
+			@card.Card(card.Props{Class: "mt-[0.9rem] px-4 shadow-sm"}) {
+				@card.Content(card.ContentProps{Class: "px-0"}) {
+				for _, comment := range c.Comments {
+					@commentView(comment, c)
+				}
+				}
+			}
+		}
+	</section>
 }

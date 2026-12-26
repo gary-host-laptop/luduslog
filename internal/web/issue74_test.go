@@ -495,13 +495,13 @@ func TestFeedComposerPlayingTargetsHideShelfPill(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("feed status = %d", code)
 	}
-	for _, want := range []string{"Playing now", `data-composer-compose`, `data-composer-actions`, `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `data-slot="aspect-ratio"`, `h-auto!`, `data-slot="card"`, `class="composer-field-label`, `class="composer-time-unit log-duration-unit `, `class="log-duration-pair `, `focus-visible:ring-0!`, `h-full!`} {
+	for _, want := range []string{"Playing now", `data-composer-compose`, `data-composer-actions`, `data-game-title="Composer Game"`, `data-game-slug="composer-game"`, `data-slot="aspect-ratio"`, `h-auto`, `data-slot="card"`, `class="composer-field-label`, `class="composer-time-unit log-duration-unit `, `class="log-duration-pair `, `focus-visible:ring-0`, `h-full`} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("feed missing %q", want)
 		}
 	}
-	if strings.Count(feed, "focus-visible:ring-0!") < 3 {
-		t.Errorf("composer embedded inputs missing focus-ring reset: count=%d", strings.Count(feed, "focus-visible:ring-0!"))
+	if strings.Count(feed, "focus-visible:ring-0") < 3 {
+		t.Errorf("composer embedded inputs missing focus-ring reset: count=%d", strings.Count(feed, "focus-visible:ring-0"))
 	}
 	if got := strings.Count(feed, "composer-time-part "); got != 2 {
 		t.Errorf("feed composer split time fields = %d, want 2", got)
@@ -692,7 +692,7 @@ func TestTimelineReviewNamesGameAndUsesDescriptionStyle(t *testing.T) {
 
 	for _, want := range []string{
 		`data-timeline-review-title`,
-		`[&_.review-preview:not(.has-spoiler)]:line-clamp-4`,
+		`line-clamp-4`,
 	} {
 		if !strings.Contains(feed, want) {
 			t.Errorf("review preview layout missing %q", want)

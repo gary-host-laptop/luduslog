@@ -44,7 +44,7 @@ func TestIssue73EditorPage(t *testing.T) {
 		`class="game-strip `, `action="/games/editor-game/status"`, `action="/games/editor-game/game"`,
 		`name="shelf"`, `name="played"`, `data-played-stepper`, `data-played-step="-1"`, `data-played-step="1"`, `data-played-input`,
 		">Log</button>", ">Log</h2>", "Edit this particular log",
-		">Review</h2>", `log-review-form card `,
+		">Review</h2>", `log-review-form grid gap-4`,
 		"Journal", ">Session</h2>", `data-journal-calendar`, `data-calendar-month`, `data-calendar-year`,
 		`data-calendar-prev`, `data-calendar-next`, `id="session-day-dialog"`, `data-session-save-switch`,
 		"Nintendo 3DS",
@@ -76,7 +76,7 @@ func TestIssue73EditorPage(t *testing.T) {
 	if strings.Index(body, `name="review_title"`) < strings.Index(body, `data-log-panel="review"`) {
 		t.Error("review fields are not in the Review panel")
 	}
-	if strings.Index(body, ">Review</h2>") > strings.Index(body, `log-review-form card `) {
+	if strings.Index(body, ">Review</h2>") > strings.Index(body, `log-review-form grid gap-4`) {
 		t.Error("review heading is inside the card")
 	}
 	if !hasCheckedInput(body, `value="8"`) {
@@ -228,18 +228,18 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if !strings.Contains(library, `class="log-panel-actions `) || !strings.Contains(library, `form="library-form"`) {
 		t.Error("library panel missing its header save action")
 	}
-	for _, want := range []string{`log-title-field`, `class="log-rating-row `, `class="log-toggle-row `, `class="log-duration-pair `, `focus-visible:ring-0!`, `name="primary_rating"`} {
+	for _, want := range []string{`log-title-field`, `class="log-rating-row `, `class="log-toggle-row `, `class="log-duration-pair `, `focus-visible:ring-0`, `name="primary_rating"`} {
 		if !strings.Contains(logs, want) {
 			t.Errorf("logs panel missing %q", want)
 		}
 	}
-	if got := strings.Count(logs, "focus-visible:ring-0!"); got < 8 {
+	if got := strings.Count(logs, "focus-visible:ring-0"); got < 8 {
 		t.Errorf("duration inputs missing focus-ring reset: count=%d, want 8", got)
 	}
 	if got := strings.Count(logs, "composer-time-part "); got != 8 {
 		t.Errorf("log editor split duration fields = %d, want 8", got)
 	}
-	if got := strings.Count(logs, "h-full!"); got != 8 {
+	if got := strings.Count(logs, "h-full"); got != 8 {
 		t.Errorf("log duration inputs not filling their wrappers: count=%d, want 8", got)
 	}
 	if got := strings.Count(logs, "log-duration-part "); got != 8 {

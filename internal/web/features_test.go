@@ -145,8 +145,8 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	}
 	for _, want := range []string{
 		`game-cover-panel`,
-		`p-0!`,
-		`gap-0!`,
+		`p-0`,
+		`gap-0`,
 		`class="game-cover-pane`,
 		`class="game-library-card`,
 		`shelf-menu shelf-played`, `data-shelf-menu`, `name="shelf"`,
@@ -760,7 +760,7 @@ func TestProfilePolishAndInlineTrophies(t *testing.T) {
 	client, _ := authedClient(t, ts, st, alice)
 
 	_, body := getBody(t, client, ts.URL+"/users/polishalice")
-	for _, want := range []string{"Joined " + oldTime.Format("2006/01/02"), `class="profile-trophy-card `, `data-timeline-item="review"`, `profile-header mb-8 gap-0!`, `avatar avatar-lg relative z-10 rounded-full size-[110px]! border-[3px] border-card flex-none -mt-[calc(55px+0.85rem)]`} {
+	for _, want := range []string{"Joined " + oldTime.Format("2006/01/02"), `class="profile-trophy-card `, `data-timeline-item="review"`, `profile-header mb-8 gap-0 overflow-hidden`, `avatar avatar-lg relative z-10 rounded-full size-[110px]! border-[3px] border-card flex-none -mt-[calc(55px+0.85rem)]`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("profile missing %q", want)
 		}
@@ -808,7 +808,7 @@ func TestPreferencesLayoutAndPreservedFields(t *testing.T) {
 		}
 	}
 	order := []string{
-		`<h2 class="mb-0"`,
+		`<h2 class="mb-2 text-[1.15rem]"`,
 		">Save</button>",
 		`for="yearly_goal"`,
 		`for="star_scale"`,
@@ -838,7 +838,7 @@ func TestPreferencesLayoutAndPreservedFields(t *testing.T) {
 	if got := strings.Count(privacy, ">Save</button>"); got != 1 {
 		t.Errorf("privacy should render one Save button, got %d", got)
 	}
-	titleAt := strings.Index(privacy, `<h2 class="mb-0"`)
+	titleAt := strings.Index(privacy, `<h2 class="mb-2 text-[1.15rem]"`)
 	saveAt := strings.Index(privacy, ">Save</button>")
 	firstSectionAt := strings.Index(privacy, "Profile access")
 	if titleAt < 0 || saveAt < titleAt || firstSectionAt < saveAt {
@@ -1136,7 +1136,7 @@ func TestListCoverCardsWeb(t *testing.T) {
 				card = card[:end]
 			}
 		} else {
-			marker := strings.LastIndex(body[:linkAt], "list-card flex h-full min-w-0")
+			marker := strings.LastIndex(body[:linkAt], "list-card h-full min-w-0")
 			if marker < 0 {
 				t.Fatalf("%s missing the list card wrapper", path)
 			}
@@ -1191,8 +1191,8 @@ func TestListCoverStackCSS(t *testing.T) {
 		"[&_img]:ml-[calc(-0.5*var(--cover-w))]",
 		"[&_img:nth-child(1)]:z-[5]",
 		"[&_img:nth-child(5)]:z-1",
-		"[&_.fav-grid]:grid-cols-5",
-		"[&_.list-card]:flex [&_.list-card]:w-full [&_.list-card]:flex-1",
+		"fav-grid grid grid-cols-5 gap-[0.7rem]",
+		"list-card list-card-widget flex h-full w-full flex-1 flex-row items-center",
 		"overview-review-head flex flex-1 items-start gap-3",
 		"[&_.game-cover]:w-[calc((100cqi-4*0.7rem)/5)]",
 		"overview-review-copy flex min-w-0 flex-1 flex-col self-stretch",
@@ -1204,6 +1204,11 @@ func TestListCoverStackCSS(t *testing.T) {
 	} {
 		if !strings.Contains(tpl, want) {
 			t.Errorf("list cover styles missing %q", want)
+		}
+	}
+	for _, old := range []string{"[&_.fav-grid]:grid-cols-5", "[&_.list-card]:flex [&_.list-card]:w-full [&_.list-card]:flex-1", "[&_.list-covers]:h-auto!", "[&_.pill]"} {
+		if strings.Contains(tpl, old) {
+			t.Errorf("list cover styles still contain the marker override %q", old)
 		}
 	}
 }
@@ -1220,7 +1225,7 @@ func TestReviewLikePlacementAndEmptyComments(t *testing.T) {
 	client, sess := authedClient(t, ts, st, bob)
 	plain := noRedirectClient(client)
 	_, body := getBody(t, client, reviewURL)
-	for _, want := range []string{`class="review-like `, `ph-light ph-heart`, `<span>0</span><i class="ph-light ph-heart review-heart`, `<span class="muted `, `>0</span>`} {
+	for _, want := range []string{`class="review-like `, `ph-light ph-heart`, `<span>0</span><i class="ph-light ph-heart review-heart`, `<span class="text-muted-foreground"`, `>0</span>`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("review page missing %q", want)
 		}
@@ -1388,7 +1393,7 @@ func TestReviewListingControls(t *testing.T) {
 		`review-card review-card-cover`,
 		`flex flex-row items-stretch gap-4`,
 		`contents px-0`,
-		`ring-0!`,
+		`ring-0`,
 		"reviewbob",
 	} {
 		if !strings.Contains(body, want) {

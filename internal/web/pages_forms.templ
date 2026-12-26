@@ -2,7 +2,6 @@ package web
 
 import (
 	"luduslog/components/field"
-	"luduslog/components/alert"
 	"luduslog/components/badge"
 	"luduslog/components/button"
 	"luduslog/components/input"
@@ -20,7 +19,7 @@ import "luduslog/components/tageditor"
 
 templ ListFormPage(d listFormData) {
 	@Layout(d.Page) {
-		<div class="section-head mb-[1.35rem] flex items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
+		<div class="mb-[1.35rem] flex items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
 			if d.List != nil {
 				<h1 class="mb-0">Edit list</h1>
 			} else {
@@ -28,31 +27,31 @@ templ ListFormPage(d listFormData) {
 			}
 			<div class="flex flex-wrap items-center gap-[0.4rem]">
 				if d.List != nil {
-					@button.Button(button.Props{Class: "btn btn-danger", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "delete-list-form", Attributes: templ.Attributes{"onclick": "return confirm('Delete this list?')"}}) {Delete}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDestructive, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "delete-list-form", Attributes: templ.Attributes{"onclick": "return confirm('Delete this list?')"}}) {Delete}
 				}
 				if d.List != nil {
-					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "list-editor-form"}) {Save list}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "list-editor-form"}) {Save list}
 				} else {
-					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "list-editor-form"}) {Create list}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Form: "list-editor-form"}) {Create list}
 				}
 			</div>
 		</div>
 		if d.Error != "" {
-			@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-destructive/50! text-destructive! *:text-destructive!"}) {
+			@appAlert("error", "px-4 py-3") {
 				{ d.Error }
 			}
 		}
-		@card.Card(card.Props{Class: "card stack list-editor flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm overflow-visible! [&+&]:mt-4 grid gap-[0.9rem] gap-3! [&_label]:mb-[0.2rem] [&_label]:text-[0.8rem] [&_input]:px-[0.55rem] [&_input]:py-[0.3rem] [&_input]:text-[0.84rem] [&_select]:px-[0.55rem] [&_select]:py-[0.3rem] [&_select]:text-[0.84rem] [&_textarea]:min-h-24 [&_textarea]:px-[0.55rem] [&_textarea]:py-[0.3rem] [&_textarea]:text-[0.84rem] [&_textarea]:leading-[1.45] [&_input[type=text]]:min-h-[2.0625rem] [&_input[type=search]]:min-h-[2.0625rem] [&_select]:min-h-[2.0625rem] [&_.field-hint]:text-[0.76rem] [&_.check]:text-[0.76rem] [&_.form-row]:gap-[0.7rem]"}) {
+		@card.Card(card.Props{Class: "list-editor grid gap-3 overflow-visible px-6 shadow-sm [&+&]:mt-4"}) {
 			@card.Content(card.ContentProps{Class: "px-0"}) {
-		<form class={ formStackClass("gap-3!") } id="list-editor-form" method="post" action={ templ.SafeURL(d.Action) } data-list-editor data-mode={ listEditorMode(d.List) }>
+		<form class="grid gap-3" id="list-editor-form" method="post" action={ templ.SafeURL(d.Action) } data-list-editor data-mode={ listEditorMode(d.List) }>
 			<input type="hidden" name="_csrf" value={ d.CSRF }/>
-			<div class={ formRowClass() }>
+			<div class="grid grid-cols-2 gap-[0.7rem] max-[640px]:grid-cols-1">
 				@field.Field(field.Props{}) {
-					@field.Label(field.LabelProps{For: "title"}) {Title}
-					@input.Input(input.Props{ID: "title", Name: "title", Type: "text", Value:  d.Title , Required: true, Attributes: templ.Attributes{"maxlength": "120"}})
+					@field.Label(field.LabelProps{For: "title", Class: "mb-[0.2rem] text-[0.8rem]"}) {Title}
+					@input.Input(input.Props{ID: "title", Name: "title", Type: "text", Value:  d.Title , Required: true, Class: "min-h-[2.0625rem] px-[0.55rem] py-[0.3rem] text-[0.84rem]", Attributes: templ.Attributes{"maxlength": "120"}})
 				}
 			@field.Field(field.Props{}) {
-				@field.Label(field.LabelProps{For: "privacy"}) {Privacy}
+				@field.Label(field.LabelProps{For: "privacy", Class: "mb-[0.2rem] text-[0.8rem]"}) {Privacy}
 				@selectcomp.Select(selectcomp.Props{ID: ("privacy") + "-select", Name: "privacy", DefaultValue: d.Privacy}) {
 					@selectcomp.Trigger(selectcomp.TriggerProps{ID: "privacy", Class: "w-full"}) {
 						@selectcomp.Value()
@@ -77,18 +76,18 @@ Private — just you
 			}
 			</div>
 			@field.Field(field.Props{}) {
-				@field.Label(field.LabelProps{For: "description"}) {Description <span class="muted text-muted-foreground">(Markdown)</span>}
-				@textarea.Textarea(textarea.Props{ID: "description", Name: "description", Rows: 4}) {
+				@field.Label(field.LabelProps{For: "description", Class: "mb-[0.2rem] text-[0.8rem]"}) {Description <span class="text-muted-foreground">(Markdown)</span>}
+				@textarea.Textarea(textarea.Props{ID: "description", Name: "description", Rows: 4, Class: "min-h-24 px-[0.55rem] py-[0.3rem] text-[0.84rem] leading-[1.45]"}) {
 { d.Description }
 }
 			}
 			@field.Field(field.Props{}) {
-				@field.Label(field.LabelProps{For: "tags"}) {Tags}
+				@field.Label(field.LabelProps{For: "tags", Class: "mb-[0.2rem] text-[0.8rem]"}) {Tags}
 				@tageditor.TagEditor(tageditor.Props{ID: "list-tag-editor", Name: "tags", InputID: "tags", Values: splitListTags(d.Tags)})
 			}
-			<div class={ formRowClass() }>
+			<div class="grid grid-cols-2 gap-[0.7rem] max-[640px]:grid-cols-1">
 				@field.Field(field.Props{}) {
-					@field.Label(field.LabelProps{For: "default_sort"}) {Default sorting}
+					@field.Label(field.LabelProps{For: "default_sort", Class: "mb-[0.2rem] text-[0.8rem]"}) {Default sorting}
 										@selectcomp.Select(selectcomp.Props{ID: ("default_sort") + "-select", Name: "default_sort", DefaultValue: d.DefaultSort}) {
 						@selectcomp.Trigger(selectcomp.TriggerProps{ID: "default_sort", Class: "w-full", Attributes: templ.Attributes{"data-sort-select": true}}) {
 							@selectcomp.Value()
@@ -124,7 +123,7 @@ Time played
 					}
 				}
 				@field.Field(field.Props{}) {
-					@field.Label(field.LabelProps{For: "sort_dir"}) {Direction}
+					@field.Label(field.LabelProps{For: "sort_dir", Class: "mb-[0.2rem] text-[0.8rem]"}) {Direction}
 										@selectcomp.Select(selectcomp.Props{ID: ("sort_dir") + "-select", Name: "sort_dir", DefaultValue: d.SortDir}) {
 						@selectcomp.Trigger(selectcomp.TriggerProps{ID: "sort_dir", Class: "w-full", Attributes: templ.Attributes{"data-sort-dir": true}}) {
 							@selectcomp.Value()
@@ -139,11 +138,11 @@ Descending
 					}
 				}
 			</div>
-			@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "ranked", Value: "1", DefaultChecked: d.Ranked}) Ranked list (numbered)}
+			@checkField("text-[0.76rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "ranked", Value: "1", DefaultChecked: d.Ranked}) Ranked list (numbered)}
 
 			<div class="game-manager grid gap-[0.55rem] border-t border-border pt-[0.8rem] [&_.field-error]:m-0 [&_.field-error]:text-[0.8rem] [&_.field-error]:text-destructive" data-game-manager>
-				<div class="section-head mb-[0.5rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2 class="mb-0">Games</h2></div>
-				<p class="muted text-muted-foreground mt-[-0.15rem] mb-[0.75rem]">Search for a game, then drag covers to set the list's user order.</p>
+				<div class="mb-[0.5rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2 class="mb-0">Games</h2></div>
+				<p class="text-muted-foreground mt-[-0.15rem] mb-[0.75rem]">Search for a game, then drag covers to set the list's user order.</p>
 				<div class="game-manager-search relative">
 					@field.Label(field.LabelProps{For: "list-game-search"}) {Add a game}
 					@input.Input(input.Props{ID: "list-game-search", Type: "search", Placeholder: "Search games…", Class: "game-picker-search w-full", Attributes: templ.Attributes{"data-game-manager-input": true, "autocomplete": "off"}})
@@ -151,7 +150,7 @@ Descending
 				</div>
 				<div class="list-game-grid grid grid-cols-5 items-start gap-[0.85rem] max-[1000px]:grid-cols-4 max-[760px]:grid-cols-3 max-[480px]:grid-cols-2" data-game-manager-rows data-sortable-grid>
 					for _, g := range d.Games {
-						<div class="list-game-tile min-w-0 [&.dragging]:opacity-45 [&.drag-over_.game-cover]:outline [&.drag-over_.game-cover]:outline-2 [&.drag-over_.game-cover]:outline-primary [&.drag-over_.game-cover]:outline-offset-2 [&_.game-cover]:w-full [&_.game-cover]:rounded-lg [&_.muted]:text-[0.74rem]" data-game-row data-game-id={ itoa(g.ID) } draggable="true">
+						<div class="list-game-tile min-w-0 [&.dragging]:opacity-45 [&.drag-over_.game-cover]:outline [&.drag-over_.game-cover]:outline-2 [&.drag-over_.game-cover]:outline-primary [&.drag-over_.game-cover]:outline-offset-2 [&_.game-cover]:w-full [&_.game-cover]:rounded-lg" data-game-row data-game-id={ itoa(g.ID) } draggable="true">
 							<input type="hidden" name="game_id" value={ itoa(g.ID) }/>
 							<div class="list-game-tile-cover relative">
 								<img class="game-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale" src={ templ.SafeURL(g.Cover) } alt="" loading="lazy"/>
@@ -160,13 +159,13 @@ Descending
 							<div class="list-game-tile-meta mt-[0.4rem] grid gap-[0.1rem]">
 								<strong class="list-game-tile-title overflow-hidden text-ellipsis whitespace-nowrap text-[0.84rem] leading-[1.3]">{ g.Title }</strong>
 								if g.Year != 0 {
-									<span class="muted text-muted-foreground">{ itoa(int64(g.Year)) }</span>
+									<span class="text-[0.74rem] text-muted-foreground">{ itoa(int64(g.Year)) }</span>
 								}
 							</div>
 						</div>
 					}
 				</div>
-				<p class="muted game-manager-empty text-muted-foreground m-0 text-[0.82rem]" data-game-manager-empty hidden?={ len(d.Games) > 0 }>No games yet. Add at least one game.</p>
+				<p class="game-manager-empty text-muted-foreground m-0 text-[0.82rem]" data-game-manager-empty hidden?={ len(d.Games) > 0 }>No games yet. Add at least one game.</p>
 				@field.Error(field.ErrorProps{Class: "field-error text-[0.8rem] text-destructive", Attributes: templ.Attributes{"data-game-manager-error": true, "hidden": true}})
 			</div>
 
@@ -191,17 +190,17 @@ func listEditorMode(l any) string {
 
 templ GameEditPage(d catalogFormData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }><h1 class="mb-0">{ d.Heading }</h1>
+		@pageHeader("") {<h1 class="mb-0">{ d.Heading }</h1>
 			if d.Game != nil {
-				<span class="muted text-muted-foreground">Slug <code>{ d.Game.Slug }</code>
+				<span class="text-muted-foreground">Slug <code>{ d.Game.Slug }</code>
 					if d.Game.IGDBID != 0 {
 						<span> · IGDB { itoa(int64(d.Game.IGDBID)) }</span>
 					}
 				</span>
 			}
-		</div>
+		}
 		if len(d.Errors) > 0 {
-			@alert.Alert(alert.Props{Variant: alert.VariantDestructive, Class: "alert alert-error mb-4 grid w-full gap-0.5 rounded-lg border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground border-destructive/50! text-destructive! *:text-destructive!"}) {
+			@appAlert("error", "px-4 py-3") {
 				<ul class="mb-0">
 					for _, msg := range d.Errors {
 						<li>{ msg }</li>
@@ -209,9 +208,9 @@ templ GameEditPage(d catalogFormData) {
 				</ul>
 			}
 		}
-		@card.Card(card.Props{Class: appCardClass("card stack", "grid gap-[0.9rem]")}) {
+		@appCard("grid gap-[0.9rem]") {
 			@card.Content(card.ContentProps{Class: "px-0"}) {
-		<form class={ formStackClass() } method="post" action={ templ.SafeURL(d.Action) }>
+		<form class={ "grid gap-[0.9rem]" } method="post" action={ templ.SafeURL(d.Action) }>
 			<input type="hidden" name="_csrf" value={ d.CSRF }/>
 			@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<h2>Basics</h2>}}
 			@field.Field(field.Props{}) {
@@ -224,7 +223,7 @@ templ GameEditPage(d catalogFormData) {
 { d.Input.Summary }
 }
 			}
-			<div class={ formRowClass() }>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "cover_url"}) {Cover URL}@input.Input(input.Props{ID: "cover_url", Name: "cover_url", Type: "url", Value:  d.Input.CoverURL })
 				}
@@ -232,7 +231,7 @@ templ GameEditPage(d catalogFormData) {
 					@field.Label(field.LabelProps{For: "banner_url"}) {Banner URL}@input.Input(input.Props{ID: "banner_url", Name: "banner_url", Type: "url", Value:  d.Input.BannerURL })
 				}
 			</div>
-			<div class={ formRowClass() }>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "release_date"}) {Release date}@input.Input(input.Props{ID: "release_date", Name: "release_date", Type: "date", Value:  d.Input.ReleaseDate })
 				}
@@ -290,7 +289,7 @@ Main game
 					}
 				}
 			</div>
-			<div class={ formRowClass() }>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "franchise"}) {Franchise / series}@input.Input(input.Props{ID: "franchise", Name: "franchise", Type: "text", Value:  d.Input.Franchise })
 				}
@@ -302,14 +301,14 @@ Main game
 				}
 			</div>
 			<div class="flex flex-wrap items-center gap-[0.6rem]">
-				@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "adult", Value: "1", DefaultChecked: d.Input.Adult}) Adult}
-				@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "restricted", Value: "1", DefaultChecked: d.Input.Restricted}) Restricted}
+				@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "adult", Value: "1", DefaultChecked: d.Input.Adult}) Adult}
+				@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "restricted", Value: "1", DefaultChecked: d.Input.Restricted}) Restricted}
 			</div>
 
 			<h2>Associations</h2>
-			<div class={ formRowClass() }>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
-					@field.Label(field.LabelProps{For: "platforms"}) {Platforms <span class="muted text-muted-foreground">(one per line, names)</span>}@textarea.Textarea(textarea.Props{ID: "platforms", Name: "platforms", Rows: 3}) {
+					@field.Label(field.LabelProps{For: "platforms"}) {Platforms <span class="text-muted-foreground">(one per line, names)</span>}@textarea.Textarea(textarea.Props{ID: "platforms", Name: "platforms", Rows: 3}) {
 { d.Input.PlatformLines() }
 }
 				}
@@ -318,45 +317,45 @@ Main game
 					@tageditor.TagEditor(tageditor.Props{ID: "catalog-tag-editor", Name: "tags", InputID: "tags", Values: d.Input.Tags})
 				}
 			</div>
-			<div class={ formRowClass() }>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
-					@field.Label(field.LabelProps{For: "modes"}) {Modes <span class="muted text-muted-foreground">(one per line)</span>}@textarea.Textarea(textarea.Props{ID: "modes", Name: "modes", Rows: 3}) {
+					@field.Label(field.LabelProps{For: "modes"}) {Modes <span class="text-muted-foreground">(one per line)</span>}@textarea.Textarea(textarea.Props{ID: "modes", Name: "modes", Rows: 3}) {
 { d.Input.ModeLines() }
 }
 				}
 				@field.Field(field.Props{}) {
-					@field.Label(field.LabelProps{For: "alt_names"}) {Also known as <span class="muted text-muted-foreground">(one per line)</span>}@textarea.Textarea(textarea.Props{ID: "alt_names", Name: "alt_names", Rows: 3}) {
+					@field.Label(field.LabelProps{For: "alt_names"}) {Also known as <span class="text-muted-foreground">(one per line)</span>}@textarea.Textarea(textarea.Props{ID: "alt_names", Name: "alt_names", Rows: 3}) {
 { d.Input.AltNameLines() }
 }
 				}
 			</div>
 			@field.Field(field.Props{}) {
-				@field.Label(field.LabelProps{For: "companies"}) {Companies <span class="muted text-muted-foreground">(one per line: Name | developer, publisher, porting, supporting)</span>}
+				@field.Label(field.LabelProps{For: "companies"}) {Companies <span class="text-muted-foreground">(one per line: Name | developer, publisher, porting, supporting)</span>}
 				@textarea.Textarea(textarea.Props{ID: "companies", Name: "companies", Rows: 4}) {
 { d.Input.CompanyLines() }
 }
 			}
 			@field.Field(field.Props{}) {
-				@field.Label(field.LabelProps{For: "releases"}) {Releases <span class="muted text-muted-foreground">(one per line: Platform | Region | YYYY-MM-DD | status)</span>}
+				@field.Label(field.LabelProps{For: "releases"}) {Releases <span class="text-muted-foreground">(one per line: Platform | Region | YYYY-MM-DD | status)</span>}
 				@textarea.Textarea(textarea.Props{ID: "releases", Name: "releases", Rows: 3}) {
 { d.Input.ReleaseLines() }
 }
 			}
 
 			<h2>Media and length</h2>
-			<div class={ formRowClass() }>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
-					@field.Label(field.LabelProps{For: "screenshots"}) {Screenshots <span class="muted text-muted-foreground">(one URL per line)</span>}@textarea.Textarea(textarea.Props{ID: "screenshots", Name: "screenshots", Rows: 3}) {
+					@field.Label(field.LabelProps{For: "screenshots"}) {Screenshots <span class="text-muted-foreground">(one URL per line)</span>}@textarea.Textarea(textarea.Props{ID: "screenshots", Name: "screenshots", Rows: 3}) {
 { d.Input.ScreenshotLines() }
 }
 				}
 				@field.Field(field.Props{}) {
-					@field.Label(field.LabelProps{For: "videos"}) {Videos <span class="muted text-muted-foreground">(one URL per line)</span>}@textarea.Textarea(textarea.Props{ID: "videos", Name: "videos", Rows: 3}) {
+					@field.Label(field.LabelProps{For: "videos"}) {Videos <span class="text-muted-foreground">(one URL per line)</span>}@textarea.Textarea(textarea.Props{ID: "videos", Name: "videos", Rows: 3}) {
 { d.Input.VideoLines() }
 }
 				}
 			</div>
-			<div class={ formRowClass() }>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "time_hastily"}) {Main story (minutes)}@input.Input(input.Props{ID: "time_hastily", Name: "time_hastily", Type: "number", Value:  optInt(d.Input.TimeHastily) , Attributes: templ.Attributes{"min": "0"}})
 				}
@@ -369,8 +368,8 @@ Main game
 			</div>
 
 			<h2>Related games</h2>
-			<p class="muted text-muted-foreground mb-0">Enter one game slug per line.</p>
-			<div class={ formRowClass() }>
+			<p class="text-muted-foreground mb-0">Enter one game slug per line.</p>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "related_remakes"}) {Remakes}@textarea.Textarea(textarea.Props{ID: "related_remakes", Name: "related_remakes", Rows: 2}) {
 { d.Input.RelationLines("remakes") }
@@ -387,7 +386,7 @@ Main game
 }
 				}
 			</div>
-			<div class={ formRowClass() }>
+			<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "related_bundles"}) {Bundles}@textarea.Textarea(textarea.Props{ID: "related_bundles", Name: "related_bundles", Rows: 2}) {
 { d.Input.RelationLines("bundles") }
@@ -405,13 +404,13 @@ Main game
 				}
 			</div>
 
-			@buttongroup.ButtonGroup(buttongroup.Props{Class: "btn-group flex-wrap gap-[0.4rem]"}) {
+			@buttongroup.ButtonGroup(buttongroup.Props{Class: "flex-wrap gap-[0.4rem]"}) {
 				if d.Game != nil {
-					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save game}
-					@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games/" + d.Game.Slug}) {Cancel}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save game}
+					@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games/" + d.Game.Slug}) {Cancel}
 				} else {
-											@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Create game}
-						@button.Button(button.Props{Class: "btn", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games"}) {Cancel}
+											@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Create game}
+						@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeDefault, Href: "/games"}) {Cancel}
 					}
 				}
 			</form>
@@ -467,55 +466,55 @@ func optInt(n int) string {
 
 templ UserGameLogsPage(d userGameLogData) {
 	@Layout(d.Page) {
-		<header class="user-log-head flex flex-wrap items-center gap-[0.6rem] justify-between items-start! gap-4!">
+		<header class="user-log-head flex flex-wrap items-start justify-between gap-4">
 			<div>
 				<h1 class="mb-0">{ displayNameOf(d.Profile) } · { d.Game.Title }</h1>
-				<div class="muted text-muted-foreground">
+				<div class="text-muted-foreground">
 					<a href={ templ.SafeURL("/users/" + d.Profile.Username) }>{ displayNameOf(d.Profile) }</a>
 					· <a href={ templ.SafeURL("/games/" + d.Game.Slug) }>{ d.Game.Title }</a>
 				</div>
 			</div>
 			<div class="user-log-head-actions flex flex-wrap items-center gap-[0.6rem] gap-2">
 				if d.IsMe {
-					@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Href: "/games/" + d.Game.Slug + "/log?new=1"}) {New log}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Href: "/games/" + d.Game.Slug + "/log?new=1"}) {New log}
 				}
-				@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/games/" + d.Game.Slug}) {Game page}
+				@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/games/" + d.Game.Slug}) {Game page}
 			</div>
 		</header>
 
-		@card.Card(card.Props{Class: "card user-log-summary flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4 mt-[1.2rem] px-[1.25rem]! py-4!"}) {
+		@card.Card(card.Props{Class: "user-log-summary gap-4 border-border px-6 py-4 shadow-sm [&+&]:mt-4 mt-[1.2rem] px-[1.25rem] py-4"}) {
 			@card.Content(card.ContentProps{Class: "px-0"}) {
 			<div class="user-log-summary-top flex flex-wrap items-center gap-[0.6rem] justify-between">
 				<div class="user-log-id flex flex-wrap items-center gap-[0.6rem] min-w-0 gap-[0.85rem]">
 					@avatarView(d.Profile, "md")
 					<div>
 						<a href={ templ.SafeURL("/users/" + d.Profile.Username) }><strong>{ displayNameOf(d.Profile) }</strong></a>
-						<div class="muted text-muted-foreground">Log for <a href={ templ.SafeURL("/games/" + d.Game.Slug) }>{ d.Game.Title }</a></div>
+						<div class="text-muted-foreground">Log for <a href={ templ.SafeURL("/games/" + d.Game.Slug) }>{ d.Game.Title }</a></div>
 					</div>
 					<a href={ templ.SafeURL("/games/" + d.Game.Slug) }><img class="game-cover user-log-cover aspect-[3/4] block w-full rounded-[6px] border border-border bg-secondary object-cover [.group:hover_&]:border-primary [.is-played_&]:opacity-45 [.is-played_&]:grayscale w-[54px] flex-none" src={ templ.SafeURL(userCoverURL(d.Profile, d.Game)) } alt={ "Cover of " + d.Game.Title }/></a>
 				</div>
 				if d.IsMe {
-					@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "?tab=games"}) {All games}
+					@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "?tab=games"}) {All games}
 				}
 			</div>
-			<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+			<div class="my-2 flex flex-wrap gap-[0.35rem]">
 				if d.Status.Played > 0 {
-					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {<i class={ phosphorClass("light", "check-circle", "") } aria-hidden="true"></i> Played { itoa(int64(d.Status.Played)) }×}
+					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {<i class={ phosphorClass("light", "check-circle", "") } aria-hidden="true"></i> Played { itoa(int64(d.Status.Played)) }×}
 				}
 				if d.Status.Shelf != "" {
-					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ shelfLabel(d.Status.Shelf) }}
+					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ shelfLabel(d.Status.Shelf) }}
 				}
 				if d.Rating > 0 {
-					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {<i class={ phosphorClass("fill", "star", "") } aria-hidden="true"></i> { ratingText(d.Rating, d.StarScale) } / { itoa(int64(ratingScaleMax(d.StarScale))) }}
+					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {<i class={ phosphorClass("fill", "star", "") } aria-hidden="true"></i> { ratingText(d.Rating, d.StarScale) } / { itoa(int64(ratingScaleMax(d.StarScale))) }}
 				}
 									if d.Playtime > 0 {
-						@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {<i class={ phosphorClass("light", "clock", "") } aria-hidden="true"></i> { hoursFmt(d.Playtime) }}
+						@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {<i class={ phosphorClass("light", "clock", "") } aria-hidden="true"></i> { hoursFmt(d.Playtime) }}
 					}
 				</div>
 			}
 			}
 
-			@card.Card(card.Props{Class: "log-filter card my-4 grid gap-[0.55rem] rounded-[10px] border border-border bg-card px-4! py-[0.8rem]! px-6 py-[1.4rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&+&]:mt-4"}) {
+			@card.Card(card.Props{Class: "log-filter my-4 grid gap-[0.55rem] border-border px-4 py-[0.8rem] px-6 py-[1.4rem] shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] [&+&]:mt-4"}) {
 			@card.Content(card.ContentProps{Class: "px-0"}) {
 			<form class="grid gap-[0.55rem]" method="get" action={ templ.SafeURL("/users/" + d.Profile.Username + "/logs/" + d.Game.Slug) }>
 			<div class="log-filter-fields flex flex-wrap items-end gap-[0.65rem] [&>div]:grid [&>div]:min-w-[130px] [&>div]:gap-1 [&_label]:m-0 [&_label]:text-[0.72rem] [&_label]:font-bold [&_label]:tracking-[0.04em] [&_label]:text-muted-foreground [&_select]:min-w-0 [&_input]:min-w-0">
@@ -563,20 +562,20 @@ Any status
 						}
 					}
 				}
-				<div class="log-filter-checks flex flex-wrap items-center gap-x-[0.9rem] gap-y-[0.35rem] [&_.check]:m-0 [&_.check]:text-[0.82rem]">
-					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "replay", Value: "1", DefaultChecked: d.Replay}) Replay}
-					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "mastered", Value: "1", DefaultChecked: d.Mastered}) Mastered}
+				<div class="log-filter-checks flex flex-wrap items-center gap-x-[0.9rem] gap-y-[0.35rem]">
+					@checkField("text-[0.82rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "replay", Value: "1", DefaultChecked: d.Replay}) Replay}
+					@checkField("text-[0.82rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "mastered", Value: "1", DefaultChecked: d.Mastered}) Mastered}
 					if d.IsMe {
-						@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "drafts", Value: "1", DefaultChecked: d.Drafts}) Drafts}
+						@checkField("text-[0.82rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "drafts", Value: "1", DefaultChecked: d.Drafts}) Drafts}
 					}
-					@field.Label(field.LabelProps{Class: "check w-full m-0 flex items-start gap-[0.55rem] font-medium [&_input]:mt-1"}) {@checkbox.Checkbox(checkbox.Props{Name: "review", Value: "1", DefaultChecked: d.Reviewed}) With review}
+					@checkField("text-[0.82rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "review", Value: "1", DefaultChecked: d.Reviewed}) With review}
 				</div>
 				<div class="log-filter-actions flex gap-[0.4rem]">
-					@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Apply}
-					@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/logs/" + d.Game.Slug}) {Reset}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Apply}
+					@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/logs/" + d.Game.Slug}) {Reset}
 				</div>
 			</div>
-							<div class="muted log-filter-count text-muted-foreground text-[0.78rem]">{ itoa(int64(d.Filtered)) } { plural(d.Filtered, "log", "logs") } shown</div>
+							<div class="log-filter-count text-muted-foreground text-[0.78rem]">{ itoa(int64(d.Filtered)) } { plural(d.Filtered, "log", "logs") } shown</div>
 			</form>
 			}
 			}
@@ -585,7 +584,7 @@ Any status
 			<section class="user-log-entries my-12 [&_.log-entry-detail]:mb-3 [&_.log-entry-detail]:block [&_.log-entry-detail]:rounded-[10px] [&_.log-entry-detail]:border [&_.log-entry-detail]:border-border [&_.log-entry-detail]:px-[1.25rem] [&_.log-entry-detail]:py-[1.1rem] [&_.log-entry-detail:last-child]:mb-0 [&_.log-entry-detail.log-entry-wide]:grid [&_.log-entry-detail.log-entry-wide]:grid-cols-[120px_minmax(0,1fr)] [&_.log-entry-detail.log-entry-wide]:items-start [&_.log-entry-detail.log-entry-wide]:gap-[1.1rem] max-[640px]:[&_.log-entry-detail.log-entry-wide]:grid-cols-[72px_minmax(0,1fr)] [&_.log-title]:my-[0.45rem]">
 				for _, entry := range d.Cards {
 					{{ log := entry.Log }}
-											@card.Card(card.Props{Class: "card log-entry log-entry-detail log-entry-wide rounded-[10px] border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] mb-3 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-[1.1rem] px-[1.25rem]! py-[1.1rem]! last:mb-0 max-[640px]:grid-cols-[72px_minmax(0,1fr)] [&_.game-cover]:aspect-[3/4] [&_.game-cover]:w-[68px]", ID: "log-" + itoa(log.ID)}) {
+											@card.Card(card.Props{Class: "log-entry log-entry-detail log-entry-wide border-border shadow-[0_1px_2px_rgba(0,0,0,0.45),0_10px_30px_rgba(0,0,0,0.28)] mb-3 grid grid-cols-[120px_minmax(0,1fr)] items-start gap-[1.1rem] px-[1.25rem] py-[1.1rem] last:mb-0 max-[640px]:grid-cols-[72px_minmax(0,1fr)] [&_.game-cover]:aspect-[3/4] [&_.game-cover]:w-[68px]", ID: "log-" + itoa(log.ID)}) {
 							@card.Content(card.ContentProps{Class: "contents px-0"}) {
 							if log.Review != "" {
 							<a class="log-entry-cover [&_img]:block [&_img]:aspect-[3/4] [&_img]:w-full [&_img]:rounded-[6px] [&_img]:object-cover" href={ templ.SafeURL(reviewPath(log)) }><img src={ templ.SafeURL(userCoverURL(d.Profile, d.Game)) } alt={ "Cover of " + d.Game.Title }/></a>
@@ -595,18 +594,18 @@ Any status
 						<div class="log-entry-body grid min-w-0 gap-[0.55rem]">
 							<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
 								<span>{ timeAgo(log.CreatedAt) }</span>
-								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ playedStatusLabel(log.Status) }}
+								@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ playedStatusLabel(log.Status) }}
 								if log.Replay {
-									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Replay}
+									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Replay}
 								}
 								if log.Mastered {
-									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Mastered}
+									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Mastered}
 								}
 								if log.Draft {
 									<span class="draft-badge rounded-[4px] bg-[var(--warn)] px-[0.4rem] py-[0.1rem] text-[0.68rem] font-extrabold uppercase text-[#241a00]">Draft</span>
 								}
 								if log.Spoiler {
-									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoilers}
+									@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Spoilers}
 								}
 							</div>
 							if log.Name != "" {
@@ -618,7 +617,7 @@ Any status
 									}
 								</h2>
 							}
-							<div class="muted log-dates text-muted-foreground mt-[0.35rem] flex flex-wrap gap-x-[0.9rem] gap-y-[0.2rem] text-[0.82rem]">
+							<div class="log-dates text-muted-foreground mt-[0.35rem] flex flex-wrap gap-x-[0.9rem] gap-y-[0.2rem] text-[0.82rem]">
 								if log.StartedAt != "" {
 									<span>Started { log.StartedAt }</span>
 								}
@@ -638,10 +637,10 @@ Any status
 							@reviewPreview(log)
 							if len(entry.Sessions) > 0 {
 								<div class="log-session-excerpt mt-[0.15rem] grid gap-[0.35rem] border-t border-border pt-[0.65rem]">
-									<div class="flex flex-wrap items-center gap-[0.6rem] justify-between"><strong>{ itoa(int64(entry.SessionCount)) } { plural(entry.SessionCount, "session", "sessions") }</strong><span class="muted text-muted-foreground">{ hoursFmt(entry.SessionHours) }</span></div>
+									<div class="flex flex-wrap items-center gap-[0.6rem] justify-between"><strong>{ itoa(int64(entry.SessionCount)) } { plural(entry.SessionCount, "session", "sessions") }</strong><span class="text-muted-foreground">{ hoursFmt(entry.SessionHours) }</span></div>
 									for _, sess := range firstSessionsOf(entry.Sessions, 3) {
 										<div class="log-session-line flex flex-wrap items-baseline gap-[0.4rem] text-[0.82rem]">
-											<span class="muted text-muted-foreground">
+											<span class="text-muted-foreground">
 												if len(sess.Days) > 0 {
 													{ firstStr(sess.Days) }
 												} else if sess.StartedOn != "" {
@@ -654,7 +653,7 @@ Any status
 												<span>{ truncate(plainText(sess.Note), 220) }</span>
 											}
 											for _, tag := range sess.Tags {
-												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {@escapedText("#" + tag)}
+												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {@escapedText("#" + tag)}
 											}
 										</div>
 									}
@@ -705,15 +704,15 @@ templ listGameOptionResults(q string, results []listGameOption) {
 					<span class="game-pick-meta grid min-w-0 flex-1 gap-[0.1rem] text-left leading-[1.25]">
 						<strong class="block overflow-hidden text-ellipsis whitespace-nowrap text-[0.95rem] font-semibold">{ g.Title }</strong>
 						if g.Year != 0 {
-							<span class="muted block overflow-hidden text-ellipsis whitespace-nowrap text-[0.8rem] text-muted-foreground">{ itoa(int64(g.Year)) }</span>
+							<span class="block overflow-hidden text-ellipsis whitespace-nowrap text-[0.8rem] text-muted-foreground">{ itoa(int64(g.Year)) }</span>
 						}
 					</span>
 				</button>
 			}
 		</div>
 	} else if q != "" {
-		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="muted m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">No matching games.</p></div>
+		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">No matching games.</p></div>
 	} else {
-		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="muted m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">Type at least two characters to search.</p></div>
+		<div class="game-pick-results rounded-[6px] border border-border bg-card p-1 shadow-md"><p class="m-0 px-[0.45rem] py-[0.35rem] text-[0.82rem] text-muted-foreground">Type at least two characters to search.</p></div>
 	}
 }

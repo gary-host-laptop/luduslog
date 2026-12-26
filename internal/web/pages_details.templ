@@ -19,14 +19,14 @@ templ PostPage(d postPageData) {
 	@Layout(d.Page) {
 		if d.Post != nil {
 			{{ p := d.Post }}
-			@card.Card(card.Props{Class: "card post-page flex flex-col gap-4 rounded-[10px] border border-border bg-card px-6 py-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
+			@card.Card(card.Props{Class: "post-page gap-4 border-border px-6 py-4 shadow-sm [&+&]:mt-4"}) {
 				@card.Content(card.ContentProps{Class: "contents px-0"}) {
 				<div class="log-head flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground [&_a]:font-[650]">
 					if p.User != nil {
 						<a class="review-author byline-author inline-flex items-center gap-[0.45rem]" href={ templ.SafeURL("/users/" + p.User.Username) }>@avatarView(p.User, "md") <strong>{ displayNameOf(p.User) }</strong></a>
 					}
 					<span>{ timeAgo(p.CreatedAt) }</span>
-					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ p.Kind }}
+					@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ p.Kind }}
 					if p.Game != nil {
 						<a href={ templ.SafeURL("/games/" + p.Game.Slug) }>{ p.Game.Title }</a>
 					}
@@ -44,7 +44,7 @@ templ PostPage(d postPageData) {
 					<div class="flex flex-wrap items-start gap-[1.2rem] mt-[1.2rem]">
 						<a href={ templ.SafeURL("/games/" + p.Game.Slug) } class="flex-none"><img src={ coverURL(p.Game) } alt="" class="w-[110px] rounded-[8px]"/></a>
 						<div>
-							<div class="muted text-muted-foreground"><a href={ templ.SafeURL("/games/" + p.Game.Slug) }>{ p.Game.Title }</a>
+							<div class="text-muted-foreground"><a href={ templ.SafeURL("/games/" + p.Game.Slug) }>{ p.Game.Title }</a>
 								if p.Log != nil {
 									if p.Log.PlatformName != "" {
 										· { p.Log.PlatformName }
@@ -55,7 +55,7 @@ templ PostPage(d postPageData) {
 								}
 							</div>
 							if p.Log != nil && p.Log.Rating > 0 {
-								<div class="mt-[0.6rem]">@templ.Raw(starsMarkup(p.Log.Rating, d.StarScale)) <span class="muted text-muted-foreground">{ ratingText(p.Log.Rating, d.StarScale) }/{ map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span></div>
+								<div class="mt-[0.6rem]">@templ.Raw(starsMarkup(p.Log.Rating, d.StarScale)) <span class="text-muted-foreground">{ ratingText(p.Log.Rating, d.StarScale) }/{ map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span></div>
 							}
 						</div>
 					</div>
@@ -134,8 +134,8 @@ templ PostPage(d postPageData) {
 			}
 		}
 		<section class="my-12" id="comments">
-			<div class={ pageHeaderClass() }><h2>Comments</h2><span class="muted text-muted-foreground">{ itoa(int64(len(d.Comments))) }</span></div>
-			@card.Card(card.Props{Class: appCardClass("card")}) {
+			@pageHeader("") {<h2>Comments</h2><span class="text-muted-foreground">{ itoa(int64(len(d.Comments))) }</span>}
+			@appCard("") {
 				@card.Content(card.ContentProps{Class: "px-0"}) {
 				@postComments(postCommentsProps{Comments: d.Comments, CanReply: d.CanReply, CSRF: d.CSRF, SubjectType: "post", SubjectID: d.Post.ID, Path: d.Path, Open: true})
 				}
@@ -156,7 +156,7 @@ templ ReviewPage(d reviewData) {
 		if d.Log != nil {
 			{{ l := d.Log }}
 			<div class="review-layout grid grid-cols-[240px_minmax(0,1fr)] items-start gap-[1.5rem] max-[760px]:grid-cols-1">
-				@card.Card(card.Props{Class: "card review-summary-card flex flex-col gap-0 rounded-[10px] border border-border bg-card px-4 py-4 text-sm text-card-foreground shadow-sm max-[760px]:max-w-[280px]"}) {
+				@card.Card(card.Props{Class: "review-summary-card gap-0 border-border px-4 py-4 shadow-sm max-[760px]:max-w-[280px]"}) {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<div class="grid gap-[0.7rem]">
 						<div class="flex min-w-0 items-center justify-between gap-[0.5rem]">
@@ -180,21 +180,21 @@ templ ReviewPage(d reviewData) {
 						}
 						<div class="grid min-w-0 gap-[0.4rem]">
 							if l.Playtime > 0 {
-								<span class="muted text-[0.82rem] text-muted-foreground">{ hoursFmt(l.Playtime) } played</span>
+								<span class="text-[0.82rem] text-muted-foreground">{ hoursFmt(l.Playtime) } played</span>
 							}
 							if l.Game != nil && l.PlatformName != "" {
-								<span class="muted text-[0.82rem] text-muted-foreground">{ l.PlatformName }</span>
+								<span class="text-[0.82rem] text-muted-foreground">{ l.PlatformName }</span>
 							}
 							if l.Rating > 0 {
-								<div class="flex flex-wrap items-center gap-x-[0.35rem] gap-y-[0.15rem] text-[0.82rem] text-muted-foreground">@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span class="muted text-muted-foreground">{ ratingText(l.Rating, d.StarScale) }/{ map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span></div>
+								<div class="flex flex-wrap items-center gap-x-[0.35rem] gap-y-[0.15rem] text-[0.82rem] text-muted-foreground">@templ.Raw(starsMarkup(l.Rating, d.StarScale)) <span class="text-muted-foreground">{ ratingText(l.Rating, d.StarScale) }/{ map[bool]string{true: "10", false: "5"}[d.StarScale == 10] }</span></div>
 							}
 							if l.Status != "" || l.Spoiler {
 								<div class="flex flex-wrap items-center gap-[0.35rem]">
 									if l.Status != "" {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ l.Status }}
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ l.Status }}
 									}
 									if l.Spoiler {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {Spoilers}
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {Spoilers}
 									}
 								</div>
 							}
@@ -241,57 +241,22 @@ templ ReviewPage(d reviewData) {
 	}
 }
 
-templ commentSection(c postCommentsProps) {
-	<section class="review-comments mt-[2rem] border-t border-border pt-[1rem]">
-		@card.Card(card.Props{Class: "card flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-			<div class="section-head flex items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0">
-				<h2>Comments</h2>
-				if c.CanReply {
-					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"form": "comment-form"}}) {Post comment}
-				}
-			</div>
-			@card.Content(card.ContentProps{Class: "px-0"}) {
-				if c.CanReply {
-					<form id="comment-form" class={ formStackClass() } method="post" action="/comments">
-						<input type="hidden" name="_csrf" value={ c.CSRF }/>
-						<input type="hidden" name="subject_type" value={ c.SubjectType }/>
-						<input type="hidden" name="subject_id" value={ itoa(c.SubjectID) }/>
-						<input type="hidden" name="return_to" value={ c.Path }/>
-						@textarea.Textarea(textarea.Props{ID: "comment-body", Name: "body", Placeholder: "Add a comment", Rows: 3, Attributes: templ.Attributes{"required": true, "maxlength": "5000", "aria-label": "Add a comment"}})
-					</form>
-				} else {
-					<a href={ templ.SafeURL("/login?next=" + c.Path) }>Log in</a> to join the conversation.
-				}
-			}
-		}
-		if len(c.Comments) > 0 {
-			@card.Card(card.Props{Class: "card mt-[0.9rem] flex flex-col gap-4 rounded-[10px] border border-border bg-card p-4 text-sm text-card-foreground shadow-sm [&+&]:mt-4"}) {
-				@card.Content(card.ContentProps{Class: "px-0"}) {
-				for _, comment := range c.Comments {
-					@commentView(comment, c)
-				}
-				}
-			}
-		}
-	</section>
-}
-
 templ SessionsPage(d sessionsData) {
 	@Layout(d.Page) {
-		<div class={ pageHeaderClass() }>
-			<div><h1 class="mb-0">Play sessions</h1><div class="muted text-muted-foreground">
+		@pageHeader("") {
+			<div><h1 class="mb-0">Play sessions</h1><div class="text-muted-foreground">
 				if d.Game != nil {
 					{ d.Game.Title }
 				}
 				· { hoursFmt(d.Log.Playtime) } total
 			</div></div>
-			@button.Button(button.Props{Class: "btn btn-sm", Variant: button.VariantOutline, Size: button.SizeSm, Href: sessionsBackHref(d)}) {Back to log}
-		</div>
+			@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: sessionsBackHref(d)}) {Back to log}
+		}
 		<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
 			<section>
 				if len(d.Sessions) > 0 {
 					for _, s := range d.Sessions {
-						@card.Card(card.Props{Class: appCardClass("card", "mb-[0.6rem]")}) {
+						@appCard("mb-[0.6rem]") {
 							@card.Content(card.ContentProps{Class: "px-0"}) {
 							<div class="flex flex-wrap items-center gap-[0.6rem] justify-between"><strong>
 								if s.StartedOn != "" {
@@ -303,21 +268,21 @@ templ SessionsPage(d sessionsData) {
 									→ { s.EndedOn }
 								}
 							</strong><span>{ hoursFmt(s.Playtime) }</span></div>
-							<div class="muted text-muted-foreground">{ notePrivacyLabel(s.NotePrivacy) }</div>
+							<div class="text-muted-foreground">{ notePrivacyLabel(s.NotePrivacy) }</div>
 							if s.Note != "" {
 								@proseBlock("") {@mdRaw(s.Note)}
 							}
 							if len(s.Days) > 0 {
-								<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+								<div class="my-2 flex flex-wrap gap-[0.35rem]">
 									for _, day := range s.Days {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {{ day }}
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {{ day }}
 									}
 								</div>
 							}
 							if len(s.Tags) > 0 {
-								<div class="pill-row my-2 flex flex-wrap gap-[0.35rem]">
+								<div class="my-2 flex flex-wrap gap-[0.35rem]">
 									for _, tag := range s.Tags {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill"}) {#{ tag }}
+										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {#{ tag }}
 									}
 								</div>
 							}
@@ -325,14 +290,14 @@ templ SessionsPage(d sessionsData) {
 								{{ editSessionTrigger := collapsible.Trigger(ctx) }}
 								@button.Button(button.Props{Variant: button.VariantLink, Size: button.SizeDefault, Class: "cursor-pointer border-0 bg-transparent p-0 text-left text-[0.86rem] font-[650] text-muted-foreground hover:text-foreground", Attributes: editSessionTrigger}) {Edit session}
 								@collapsible.Content() {
-								<form class={ formStackClass("mt-[0.6rem]") } method="post" action={ templ.SafeURL("/sessions/" + itoa(s.ID) + "/edit") }>
+								<form class={ "grid gap-[0.9rem] mt-[0.6rem]" } method="post" action={ templ.SafeURL("/sessions/" + itoa(s.ID) + "/edit") }>
 									<input type="hidden" name="_csrf" value={ d.CSRF }/>
 									@field.Field(field.Props{}) {
 										@field.Label(field.LabelProps{For:  "note-" + itoa(s.ID) }) {What happened?}@textarea.Textarea(textarea.Props{ID:  "note-" + itoa(s.ID) , Name: "note", Rows: 3}) {
 { s.Note }
 }
 									}
-									<div class={ formRowClass() }>
+									<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 										@field.Field(field.Props{}) {
 											@field.Label(field.LabelProps{For:  "playtime-" + itoa(s.ID) }) {Hours}@input.Input(input.Props{ID:  "playtime-" + itoa(s.ID) , Name: "playtime", Type: "number", Value:  formatFloat(s.Playtime) , Attributes: templ.Attributes{"step": "0.1", "min": "0"}})
 										}
@@ -373,7 +338,7 @@ Private
 										@field.Label(field.LabelProps{For: "tags-" + itoa(s.ID)}) {Tags}
 										@tageditor.TagEditor(tageditor.Props{ID: "session-tag-editor-" + itoa(s.ID), Name: "tags", InputID: "tags-" + itoa(s.ID), Values: s.Tags})
 									}
-									@button.Button(button.Props{Class: "btn btn-sm btn-primary", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Save session}
+									@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Save session}
 								</form>
 								}
 							}
@@ -390,15 +355,15 @@ Private
 					}
 				}
 			</section>
-			@card.Card(card.Props{Class: appCardClass("card")}) {
+			@appCard("") {
 				@card.Header(card.HeaderProps{Class: "px-0"}) {@card.Title() {<h2>Add a session</h2>}}
 				@card.Content(card.ContentProps{Class: "px-0"}) {
-				<form class={ formStackClass() } method="post" action={ templ.SafeURL("/logs/" + itoa(d.Log.ID) + "/sessions") }>
+				<form class={ "grid gap-[0.9rem]" } method="post" action={ templ.SafeURL("/logs/" + itoa(d.Log.ID) + "/sessions") }>
 					<input type="hidden" name="_csrf" value={ d.CSRF }/>
 					@field.Field(field.Props{}) {
 						@field.Label(field.LabelProps{For: "note"}) {What happened?}@textarea.Textarea(textarea.Props{ID: "note", Name: "note", Placeholder: "Beat the third boss, found the hidden path…", Rows: 3})
 					}
-					<div class={ formRowClass() }>
+					<div class={ "grid grid-cols-2 gap-[0.9rem] max-[640px]:grid-cols-1" }>
 						@field.Field(field.Props{}) {
 							@field.Label(field.LabelProps{For: "playtime"}) {Hours}@input.Input(input.Props{ID: "playtime", Name: "playtime", Type: "number", Placeholder: "1.5", Attributes: templ.Attributes{"step": "0.1", "min": "0"}})
 						}
@@ -425,7 +390,7 @@ Private
 						@input.Input(input.Props{Name: "days", Type: "date", Required: true})
 						@input.Input(input.Props{Name: "days", Type: "date"})
 						@input.Input(input.Props{Name: "days", Type: "date"})
-						@field.Description(field.DescriptionProps{Class: "field-hint mt-1 text-[0.8rem] text-muted-foreground"}) {
+						@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 							Add one date per day. Hours above are the total for the session.
 						}
 					}
@@ -433,7 +398,7 @@ Private
 						@field.Label(field.LabelProps{For: "tags"}) {Tags}
 						@tageditor.TagEditor(tageditor.Props{ID: "add-session-tag-editor", Name: "tags", InputID: "tags", Placeholder: "boss, co-op, stream"})
 					}
-					@button.Button(button.Props{Class: "btn btn-primary", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Add session}
+					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Add session}
 				</form>
 				}
 			}
