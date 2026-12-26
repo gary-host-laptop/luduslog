@@ -140,7 +140,7 @@ func pageHeader(extra string) templ.Component {
 }
 
 const (
-	togglePillClass = "inline-flex h-8 w-auto cursor-pointer items-center gap-[0.55rem] rounded-[6px] border border-border bg-card px-2.5 text-[0.82rem] font-medium leading-none text-card-foreground select-none transition-colors hover:bg-secondary/60 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+	togglePillClass = "inline-flex h-8 w-auto cursor-pointer items-center gap-[0.55rem] rounded-[6px] border border-border bg-[#13141c] px-2.5 text-[0.82rem] font-medium leading-none text-card-foreground select-none transition-colors hover:bg-secondary/60 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
 )
 
 type toggleProps struct {
@@ -154,7 +154,7 @@ type toggleProps struct {
 }
 
 // toggleField is the shared boolean control used across the app: a compact
-// input-height rounded-square row with a pill track and circular thumb (blue when on).
+// input-height rounded-square row with a rounded-square track and circular thumb (blue when on).
 // It uses a native checkbox with switch semantics so it also works without JS.
 func toggleField(p toggleProps) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -298,7 +298,7 @@ func toggleField(p toggleProps) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "> <span aria-hidden=\"true\" class=\"relative inline-flex h-[18px] w-[32px] shrink-0 items-center rounded-full border border-[#414868] bg-[#24283b] transition-colors peer-checked:[&_.toggle-thumb]:translate-x-[14px] peer-checked:[&_.toggle-thumb]:bg-[#7aa2f7] peer-disabled:opacity-50\"><span class=\"toggle-thumb pointer-events-none absolute left-[2px] top-[2px] size-[12px] rounded-full bg-[#565f89] transition-[transform,background-color] duration-150\"></span></span>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "> <span aria-hidden=\"true\" class=\"relative inline-flex h-[18px] w-[32px] shrink-0 items-center rounded-[5px] border border-[#414868] bg-[#24283b] transition-colors peer-checked:[&_.toggle-thumb]:translate-x-[14px] peer-checked:[&_.toggle-thumb]:bg-[#7aa2f7] peer-disabled:opacity-50\"><span class=\"toggle-thumb pointer-events-none absolute left-[2px] top-[2px] size-[12px] rounded-full bg-[#565f89] transition-[translate,background-color] duration-200 ease-out\"></span></span>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
