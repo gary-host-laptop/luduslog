@@ -93,7 +93,7 @@ func TestSettingsHeadingLabelsMatchSectionHeadings(t *testing.T) {
 		`name="private_profile"`, "Private profile",
 		`name="manually_approves"`, "Manually approve followers",
 		`name="hide_social_graph"`, "Hide followers and following",
-		"rounded-full", "rounded-[5px]", `role="switch"`,
+		"h-8", "rounded-[6px]", "rounded-full", `role="switch"`,
 		`peer-checked:[&_.toggle-thumb]:translate-x-[14px]`,
 		`peer-checked:[&_.toggle-thumb]:bg-[#7aa2f7]`,
 		`bg-[#24283b]`, `bg-[#565f89]`,
