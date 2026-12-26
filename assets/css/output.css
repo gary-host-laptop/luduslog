@@ -799,10 +799,6 @@
     width: 2.4rem;
     height: 2.4rem;
   }
-  .size-\[12px\] {
-    width: 12px;
-    height: 12px;
-  }
   .size-\[18px\] {
     width: 18px;
     height: 18px;
@@ -904,11 +900,11 @@
   .h-\[17px\] {
     height: 17px;
   }
-  .h-\[18px\] {
-    height: 18px;
-  }
   .h-\[20cqw\] {
     height: 20cqw;
+  }
+  .h-\[22px\] {
+    height: 22px;
   }
   .h-\[38px\] {
     height: 38px;
@@ -1065,9 +1061,6 @@
   }
   .w-\[30px\] {
     width: 30px;
-  }
-  .w-\[32px\] {
-    width: 32px;
   }
   .w-\[38px\] {
     width: 38px;
@@ -1705,9 +1698,6 @@
   }
   .rounded-\[2px\] {
     border-radius: 2px;
-  }
-  .rounded-\[3px\] {
-    border-radius: 3px;
   }
   .rounded-\[4px\] {
     border-radius: 4px;
@@ -5578,8 +5568,8 @@
   .\[\&_\.stars\]\:text-\[0\.82rem\] .stars {
     font-size: 0.82rem;
   }
-  :is(:where(.peer):checked ~ .peer-checked\:\[\&_\.toggle-thumb\]\:translate-x-\[14px\]) .toggle-thumb {
-    --tw-translate-x: 14px;
+  :is(:where(.peer):checked ~ .peer-checked\:\[\&_\.toggle-thumb\]\:translate-x-\[16px\]) .toggle-thumb {
+    --tw-translate-x: 16px;
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   :is(:where(.peer):checked ~ .peer-checked\:\[\&_\.toggle-thumb\]\:bg-\[\#7aa2f7\]) .toggle-thumb {
