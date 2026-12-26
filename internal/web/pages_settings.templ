@@ -30,9 +30,11 @@ templ settingsWidgetSlot(slot int, widget string, d settingsData, reviewDefault,
 	{{ listField := "widget_" + itoa(int64(slot)) + "_list_id" }}
 	<div class="widget-slot grid min-w-0 content-start gap-[0.5rem]" data-widget-slot>
 		@field.Field(field.Props{}) {
-			@field.Label(field.LabelProps{For: id, Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {
-				{ slotLabel }
-			}
+			<h4 class="m-0">
+				@field.Label(field.LabelProps{For: id, Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {
+					{ slotLabel }
+				}
+			</h4>
 			@selectcomp.Select(selectcomp.Props{ID: id + "-select", Name: id, DefaultValue: widget, Form: "profile-form"}) {
 				@selectcomp.Trigger(selectcomp.TriggerProps{ID: id, Class: "w-full", Attributes: templ.Attributes{"data-widget-kind": true}}) {
 					@selectcomp.Value(selectcomp.ValueProps{Placeholder: "None"})
@@ -55,7 +57,9 @@ Highlighted list
 		}
 		<div data-widget-content="review">
 			@field.Field(field.Props{}) {
-				@field.Label(field.LabelProps{For: reviewField, Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Review to highlight}
+				<h4 class="m-0">
+					@field.Label(field.LabelProps{For: reviewField, Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Review to highlight}
+				</h4>
 				@selectcomp.Select(selectcomp.Props{ID: reviewField + "-select", Name: reviewField, DefaultValue: reviewDefault, Form: "profile-form"}) {
 					@selectcomp.Trigger(selectcomp.TriggerProps{ID: reviewField, Class: "w-full"}) {
 						@selectcomp.Value(selectcomp.ValueProps{Placeholder: "No review"})
@@ -75,7 +79,9 @@ No review
 		</div>
 		<div data-widget-content="list">
 			@field.Field(field.Props{}) {
-				@field.Label(field.LabelProps{For: listField, Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {List to highlight}
+				<h4 class="m-0">
+					@field.Label(field.LabelProps{For: listField, Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {List to highlight}
+				</h4>
 				@selectcomp.Select(selectcomp.Props{ID: listField + "-select", Name: listField, DefaultValue: listDefault, Form: "profile-form"}) {
 					@selectcomp.Trigger(selectcomp.TriggerProps{ID: listField, Class: "w-full"}) {
 						@selectcomp.Value(selectcomp.ValueProps{Placeholder: "No list"})
@@ -119,20 +125,24 @@ templ SettingsPage(d settingsData) {
 								@card.Action() {@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}}
 							}
 							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "display_name", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Display name}
+								<h3 class="m-0">
+									@field.Label(field.LabelProps{For: "display_name", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Display name}
+								</h3>
 								@input.Input(input.Props{ID: "display_name", Name: "display_name", Type: "text", Value:  d.User.DisplayName , Placeholder:  d.User.Username , Attributes: templ.Attributes{"maxlength": "50"}, Class: "min-h-[2.0625rem] px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.42857]"})
-								@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.76rem] text-muted-foreground"}) {
-									Optional. Your handle stays { d.User.Username }.
-								}
 							}
 							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "bio", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Biography}@textarea.Textarea(textarea.Props{ID: "bio", Name: "bio", Rows: 4, Class: "min-h-24 px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.45]"}) {
+								<h3 class="m-0">
+									@field.Label(field.LabelProps{For: "bio", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Biography}
+								</h3>
+								@textarea.Textarea(textarea.Props{ID: "bio", Name: "bio", Rows: 4, Class: "min-h-24 px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.45]"}) {
 { d.User.Bio }
 }
 							}
 							<div class="settings-media-row grid grid-cols-2 gap-[0.7rem] max-[640px]:grid-cols-1 items-start">
-								<div class="settings-media-field grid min-w-0 grid-rows-[auto_96px_auto] content-start gap-[0.45rem] [&>label]:m-0 [&>label]:whitespace-nowrap">
-									@field.Label(field.LabelProps{For: "avatar_upload", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Profile picture}
+								<div class="settings-media-field grid min-w-0 grid-rows-[auto_96px_auto] content-start gap-[0.45rem]">
+									<h3 class="m-0">
+										@field.Label(field.LabelProps{For: "avatar_upload", Class: "mb-[0.2rem] whitespace-nowrap text-[0.8rem] leading-snug"}) {Profile picture}
+									</h3>
 									<div class="settings-media-current flex h-24 min-h-24 items-end gap-3">
 										if d.User.Avatar != "" {
 											@avatarViewClass(d.User, "lg", "avatar settings-avatar-preview rounded-full size-24! flex-none")
@@ -143,8 +153,10 @@ templ SettingsPage(d settingsData) {
 									</div>
 									@input.Input(input.Props{ID: "avatar_upload", Name: "avatar_upload", Type: "file", Attributes: templ.Attributes{"accept": "image/png,image/jpeg,image/webp"}, Class: "min-h-[2.0625rem] px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.42857]"})
 								</div>
-								<div class="settings-media-field grid min-w-0 grid-rows-[auto_96px_auto] content-start gap-[0.45rem] [&>label]:m-0 [&>label]:whitespace-nowrap">
-									@field.Label(field.LabelProps{For: "header_upload", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Banner}
+								<div class="settings-media-field grid min-w-0 grid-rows-[auto_96px_auto] content-start gap-[0.45rem]">
+									<h3 class="m-0">
+										@field.Label(field.LabelProps{For: "header_upload", Class: "mb-[0.2rem] whitespace-nowrap text-[0.8rem] leading-snug"}) {Banner}
+									</h3>
 									<div class="settings-media-current flex h-24 min-h-24 items-end gap-3">
 										if d.User.Header != "" {
 											<img class="settings-header-preview block h-24 w-full max-w-[288px] flex-none rounded-[6px] object-cover" src={ headerURL(d.User) } alt=""/>
@@ -157,7 +169,10 @@ templ SettingsPage(d settingsData) {
 								</div>
 							</div>
 							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "links", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Links}@textarea.Textarea(textarea.Props{ID: "links", Name: "links", Rows: 3, Class: "min-h-24 px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.45]"}) {
+								<h3 class="m-0">
+									@field.Label(field.LabelProps{For: "links", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Links}
+								</h3>
+								@textarea.Textarea(textarea.Props{ID: "links", Name: "links", Rows: 3, Class: "min-h-24 px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.45]"}) {
 
 								for _, l := range d.Links {
 									{ l.Site }:{ l.URL }
@@ -282,16 +297,16 @@ No trophy
 									@card.Title() {<h2 class="mb-2 text-[1.15rem]">Account</h2>}
 									@card.Action() {@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}) {Save}}
 								}
-								<p class="text-muted-foreground">Signed in as <strong>{ displayNameOf(d.User) }</strong> <span class="text-muted-foreground">({ handleOf(d.User) })</span> · { d.User.Email }
-									if d.User.EmailVerified {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {verified}
-									} else {
-										@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {unverified}
-									}
-								</p>
 								<div class={ "grid grid-cols-2 gap-[0.7rem] max-[640px]:grid-cols-1" }>
 									@field.Field(field.Props{}) {
-										@field.Label(field.LabelProps{For: "email", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Email}@input.Input(input.Props{ID: "email", Name: "email", Type: "email", Value:  d.User.Email , Required: true, Class: "min-h-[2.0625rem] px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.42857]"})
+										@field.Label(field.LabelProps{For: "email", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Email
+											if d.User.EmailVerified {
+												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {verified}
+											} else {
+												@badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: ""}) {unverified}
+											}
+										}
+										@input.Input(input.Props{ID: "email", Name: "email", Type: "email", Value:  d.User.Email , Required: true, Class: "min-h-[2.0625rem] px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.42857]"})
 									}
 									@field.Field(field.Props{}) {
 										@field.Label(field.LabelProps{For: "current", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Current password}@input.Input(input.Props{ID: "current", Name: "current", Type: "password", Placeholder: "Required to save account changes", Required: true, Attributes: templ.Attributes{"autocomplete": "current-password"}, Class: "min-h-[2.0625rem] px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.42857]"})
@@ -363,11 +378,8 @@ No trophy
 						</div>
 						<div class="activity-visibility border-t-0 pt-0 [&+&]:border-t [&+&]:border-border [&+&]:pt-4">
 							<h3 class="mb-[0.45rem] text-base">Activity visibility</h3>
-							@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.76rem] text-muted-foreground"}) {
-								Private means only you. Followers means approved followers. Everyone means anyone on this instance and federated followers. Hiding likes does not remove them from game like counts.
-							}
 							<div class="activity-visibility-grid grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3">
-								for _, kind := range []string{"review", "log", "session", "list", "rating", "like", "shelf"} {
+								for _, kind := range []string{"log", "session", "shelf", "rating", "review", "list", "like"} {
 									@field.Field(field.Props{}) {
 										@field.Label(field.LabelProps{For:  "activity-" + kind, Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {{ activityKindLabel(kind) }}
 										@selectcomp.Select(selectcomp.Props{ID: ("activity-" + kind) + "-select", Name: "activity_" + kind, DefaultValue: d.ActivityVisibility[kind]}) {
@@ -390,16 +402,13 @@ Private
 										}
 									}
 								}
-							</div>
-						</div>
-						<div class={ "grid grid-cols-2 gap-[0.7rem] max-[640px]:grid-cols-1" }>
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "comment_privacy", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Who can comment}
-								@selectcomp.Select(selectcomp.Props{ID: ("comment_privacy") + "-select", Name: "comment_privacy", DefaultValue: d.User.CommentPrivacy}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "comment_privacy", Class: "w-full"}) {
-										@selectcomp.Value()
-									}
-									@selectcomp.Content() {
+								@field.Field(field.Props{}) {
+									@field.Label(field.LabelProps{For: "comment_privacy", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Who can comment}
+									@selectcomp.Select(selectcomp.Props{ID: ("comment_privacy") + "-select", Name: "comment_privacy", DefaultValue: d.User.CommentPrivacy}) {
+										@selectcomp.Trigger(selectcomp.TriggerProps{ID: "comment_privacy", Class: "w-full"}) {
+											@selectcomp.Value()
+										}
+										@selectcomp.Content() {
 @selectcomp.Item(selectcomp.ItemProps{Value: "everyone"}) {
 Everyone
 }@selectcomp.Item(selectcomp.ItemProps{Value: "friends"}) {
@@ -407,26 +416,10 @@ Friends
 }@selectcomp.Item(selectcomp.ItemProps{Value: "none"}) {
 Nobody
 }
+										}
 									}
 								}
-							}
-							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "note_privacy", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Default session note privacy}
-								@selectcomp.Select(selectcomp.Props{ID: ("note_privacy") + "-select", Name: "note_privacy", DefaultValue: d.User.NotePrivacy}) {
-									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "note_privacy", Class: "w-full"}) {
-										@selectcomp.Value()
-									}
-									@selectcomp.Content() {
-@selectcomp.Item(selectcomp.ItemProps{Value: "everyone"}) {
-Everyone
-}@selectcomp.Item(selectcomp.ItemProps{Value: "friends"}) {
-Friends
-}@selectcomp.Item(selectcomp.ItemProps{Value: "none"}) {
-Private
-}
-									}
-								}
-							}
+							</div>
 						</div>
 					</form>
 					}
@@ -440,11 +433,8 @@ Private
 						}
 						<div class={ "grid grid-cols-2 gap-[0.7rem] max-[640px]:grid-cols-1" }>
 							@field.Field(field.Props{}) {
-								@field.Label(field.LabelProps{For: "yearly_goal", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Yearly goal <span class="text-muted-foreground">(games played)</span>}
+								@field.Label(field.LabelProps{For: "yearly_goal", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Yearly goal}
 								@input.Input(input.Props{ID: "yearly_goal", Name: "yearly_goal", Type: "number", Value:  itoa(int64(d.User.YearlyGoal)) , Attributes: templ.Attributes{"min": "0", "max": "10000"}, Class: "min-h-[2.0625rem] px-[0.55rem] py-[0.3rem] text-[0.84rem] md:text-[0.84rem] leading-[1.42857]"})
-								@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.76rem] text-muted-foreground"}) {
-									Set a target for games played this year. Use 0 to hide the goal from your profile.
-								}
 							}
 							@field.Field(field.Props{}) {
 								@field.Label(field.LabelProps{For: "star_scale", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Rating scale}
@@ -479,9 +469,6 @@ Private
 
 									}
 								}
-							@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.76rem] text-muted-foreground"}) {
-								Used when you create a new log without choosing a status.
-							}
 							}
 							@field.Field(field.Props{}) {
 								@field.Label(field.LabelProps{For: "time_display", Class: "mb-[0.2rem] text-[0.8rem] leading-snug"}) {Playtime display}

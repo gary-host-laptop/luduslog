@@ -502,7 +502,7 @@ func (s *Server) settingsPrivacy(w http.ResponseWriter, r *http.Request) {
 		InfiniteScroll: u.InfiniteScroll, Theme: u.Theme, HighContrast: u.HighContrast,
 		Timezone: u.Timezone, FadePlayed: u.FadePlayed, JournalView: u.JournalView,
 		DefaultPlayedStatus: u.DefaultPlayedStatus,
-		CommentPrivacy:      r.FormValue("comment_privacy"), NotePrivacy: r.FormValue("note_privacy"),
+		CommentPrivacy:      r.FormValue("comment_privacy"), NotePrivacy: u.NotePrivacy,
 	})
 	if err != nil {
 		s.serverError(w, r, err)

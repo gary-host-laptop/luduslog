@@ -432,9 +432,9 @@ func activityKindLabel(kind string) string {
 	case "review":
 		return "Reviews"
 	case "log":
-		return "Journal logs"
+		return "Logs"
 	case "session":
-		return "Play sessions"
+		return "Sessions"
 	case "list":
 		return "Lists"
 	case "rating":

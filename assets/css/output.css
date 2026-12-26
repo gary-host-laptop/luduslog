@@ -6623,9 +6623,6 @@
     --tw-font-weight: var(--font-weight-bold);
     font-weight: var(--font-weight-bold);
   }
-  .\[\&\>label\]\:whitespace-nowrap > label {
-    white-space: nowrap;
-  }
   .\[\&\>label\]\:text-muted-foreground > label {
     color: var(--muted-foreground);
   }

@@ -938,13 +938,27 @@ func sessionTags(r *http.Request) []string {
 }
 
 // sessionPrivacy honors an explicit choice from the older editors and falls
-// back to the account's settings default for the composer, which has no
-// per-session privacy control.
-func sessionPrivacy(r *http.Request, u *models.User) string {
+// back to the account's session activity visibility. Session notes mirror the
+// Session visibility setting: private stays private, followers maps to friends,
+// and everyone stays public.
+func (s *Server) sessionPrivacy(r *http.Request, u *models.User) string {
 	if v := r.FormValue("privacy"); v != "" {
 		return store.NormalizeNotePrivacy(v)
 	}
-	return store.NormalizeNotePrivacy(u.NotePrivacy)
+	visibility := store.DefaultActivityVisibility["session"]
+	if m, err := s.st.ActivityVisibility(r.Context(), u.ID); err == nil {
+		if v := m["session"]; v != "" {
+			visibility = v
+		}
+	}
+	switch visibility {
+	case "private":
+		return "none"
+	case "followers":
+		return "friends"
+	default:
+		return "everyone"
+	}
 }
 
 // sessionUpdate edits a session after confirming the log belongs to the user.
@@ -967,7 +981,7 @@ func (s *Server) sessionUpdate(w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseForm()
 	notePrivacy := sess.NotePrivacy
 	if r.Form.Has("privacy") {
-		notePrivacy = sessionPrivacy(r, u)
+		notePrivacy = s.sessionPrivacy(r, u)
 	}
 	tags := sess.Tags
 	if r.Form.Has("tags") {
@@ -1008,7 +1022,7 @@ func (s *Server) sessionCreate(w http.ResponseWriter, r *http.Request) {
 	newID, err := s.st.CreateSession(r.Context(), store.SessionInput{
 		LogID:       id,
 		Note:        strings.TrimSpace(r.FormValue("note")),
-		NotePrivacy: sessionPrivacy(r, u),
+		NotePrivacy: s.sessionPrivacy(r, u),
 		Playtime:    formDuration(r, "playtime"),
 		Days:        days,
 		Tags:        sessionTags(r),
@@ -1047,7 +1061,7 @@ func (s *Server) gameSessionCreate(w http.ResponseWriter, r *http.Request) {
 	newID, err := s.st.CreateSession(r.Context(), store.SessionInput{
 		LogID:       l.ID,
 		Note:        strings.TrimSpace(r.FormValue("note")),
-		NotePrivacy: sessionPrivacy(r, u),
+		NotePrivacy: s.sessionPrivacy(r, u),
 		Playtime:    formDuration(r, "playtime"),
 		Days:        days,
 		Tags:        sessionTags(r),
