@@ -14,6 +14,9 @@ func TestSettingsHeadingLabelsMatchSectionHeadings(t *testing.T) {
 	ts, st := testServer(t)
 	ctx := context.Background()
 	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
+	if _, err := st.DB.ExecContext(ctx, `UPDATE users SET avatar='avatar.png', header='header.png' WHERE id=?`, alice.ID); err != nil {
+		t.Fatal(err)
+	}
 	client, _ := authedClient(t, ts, st, alice)
 
 	code, profile := getBody(t, client, ts.URL+"/settings")
@@ -21,31 +24,62 @@ func TestSettingsHeadingLabelsMatchSectionHeadings(t *testing.T) {
 		t.Fatalf("settings = %d", code)
 	}
 	for _, field := range []string{"display_name", "bio", "avatar_upload", "header_upload", "links"} {
-		re := regexp.MustCompile(`(?s)<h3 class="[^"]*text-base[^"]*">\s*<label[^>]*for="` + field + `"[^>]*class="([^"]*)"`)
+		re := regexp.MustCompile(`(?s)<h3 class="[^"]*">\s*<label[^>]*for="` + field + `"[^>]*class="([^"]*)"`)
 		m := re.FindStringSubmatch(profile)
 		if len(m) == 0 {
-			t.Errorf("profile field %s heading does not use the section heading size", field)
+			t.Errorf("profile field %s heading is not wrapped in an h3 label", field)
 			continue
 		}
-		if !strings.Contains(m[1], "text-base") || !strings.Contains(m[1], "font-bold") {
-			t.Errorf("profile field %s label does not match section heading typography: %q", field, m[1])
+		if !strings.Contains(m[1], "text-[0.8rem]") || !strings.Contains(m[1], "font-medium") || strings.Contains(m[1], "font-bold") || strings.Contains(m[1], "text-base") {
+			t.Errorf("profile field %s label does not use the light small heading style: %q", field, m[1])
+		}
+	}
+	for _, title := range []string{"Trophy", "Widgets", "Favourite games"} {
+		re := regexp.MustCompile(`<h3 class="([^"]*)">` + title + `</h3>`)
+		m := re.FindStringSubmatch(profile)
+		if len(m) == 0 {
+			t.Errorf("profile section %q missing its h3", title)
+			continue
+		}
+		if !strings.Contains(m[1], "text-[0.8rem]") || !strings.Contains(m[1], "font-medium") || strings.Contains(m[1], "font-bold") || strings.Contains(m[1], "text-base") {
+			t.Errorf("profile section %q does not use the light small heading style: %q", title, m[1])
 		}
 	}
 	for _, field := range []string{"overview_widget_1", "overview_widget_2", "widget_1_review_id", "widget_1_list_id"} {
-		re := regexp.MustCompile(`(?s)<h4 class="[^"]*text-\[0\.9rem\][^"]*">\s*<label[^>]*for="` + field + `"[^>]*class="([^"]*)"`)
+		re := regexp.MustCompile(`(?s)<h4 class="[^"]*">\s*<label[^>]*for="` + field + `"[^>]*class="([^"]*)"`)
 		m := re.FindStringSubmatch(profile)
 		if len(m) == 0 {
-			t.Errorf("widget field %s heading does not use the widget heading size", field)
+			t.Errorf("widget field %s heading is not wrapped in an h4 label", field)
 			continue
 		}
-		if !strings.Contains(m[1], "font-bold") {
-			t.Errorf("widget field %s label is not bold: %q", field, m[1])
+		if !strings.Contains(m[1], "text-[0.8rem]") || !strings.Contains(m[1], "font-medium") || strings.Contains(m[1], "font-bold") {
+			t.Errorf("widget field %s does not use the light small heading style: %q", field, m[1])
 		}
+	}
+	for _, name := range []string{"remove_avatar", "remove_header"} {
+		if !strings.Contains(profile, `name="`+name+`"`) || !strings.Contains(profile, `role="switch"`) {
+			t.Errorf("profile media removal %q is not a toggle switch", name)
+		}
+	}
+	if strings.Contains(profile, `data-slot="checkbox"`) {
+		t.Error("settings profile still renders a checkbox control")
 	}
 
 	code, privacy := getBody(t, client, ts.URL+"/settings?tab=privacy")
 	if code != http.StatusOK {
 		t.Fatalf("privacy settings = %d", code)
+	}
+	for _, want := range []string{
+		"Profile access", "Activity visibility",
+		`text-[0.8rem] font-medium leading-snug">Profile access</h3>`,
+		`text-[0.8rem] font-medium leading-snug">Activity visibility</h3>`,
+	} {
+		if !strings.Contains(privacy, want) {
+			t.Errorf("privacy heading missing %q", want)
+		}
+	}
+	if strings.Contains(privacy, `"text-base">Profile access`) || strings.Contains(privacy, `"text-base">Activity visibility`) {
+		t.Error("privacy subsection headings are still large/bold")
 	}
 	rowAt := strings.Index(privacy, `class="profile-access-checks flex flex-wrap items-center`)
 	if rowAt < 0 {
@@ -57,14 +91,31 @@ func TestSettingsHeadingLabelsMatchSectionHeadings(t *testing.T) {
 		`name="private_profile"`, "Private profile",
 		`name="manually_approves"`, "Manually approve followers",
 		`name="hide_social_graph"`, "Hide followers and following",
-		"text-[0.82rem]",
+		"rounded-full", `role="switch"`,
+		`data-checked:bg-[#24283b]`, `data-checked:bg-[#9ece6a]`,
 	} {
 		if !strings.Contains(row, want) {
 			t.Errorf("profile access row missing %q", want)
 		}
 	}
-	if strings.Contains(row, "only approved followers see your logs and lists") || strings.Contains(row, "Manually approve follow requests") {
-		t.Error("profile access row still contains the old long labels")
+	if strings.Contains(row, "only approved followers see your logs and lists") || strings.Contains(row, "Manually approve follow requests") || strings.Contains(row, `data-slot="checkbox"`) {
+		t.Error("profile access row still contains old labels or checkbox controls")
+	}
+	if got := strings.Count(row, `role="switch"`); got != 3 {
+		t.Errorf("profile access row has %d switches, want 3", got)
+	}
+
+	code, prefs := getBody(t, client, ts.URL+"/settings?tab=preferences")
+	if code != http.StatusOK {
+		t.Fatalf("preferences settings = %d", code)
+	}
+	for _, name := range []string{"high_contrast", "adult_optin"} {
+		if !strings.Contains(prefs, `name="`+name+`"`) || !strings.Contains(prefs, `role="switch"`) {
+			t.Errorf("preference %q is not a toggle switch", name)
+		}
+	}
+	if strings.Contains(prefs, `data-slot="checkbox"`) {
+		t.Error("preferences still render a checkbox control")
 	}
 }
 

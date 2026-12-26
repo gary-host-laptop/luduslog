@@ -1595,6 +1595,9 @@
   .gap-x-\[0\.35rem\] {
     column-gap: 0.35rem;
   }
+  .gap-x-\[0\.65rem\] {
+    column-gap: 0.65rem;
+  }
   .gap-x-\[0\.75rem\] {
     column-gap: 0.75rem;
   }
@@ -1620,6 +1623,9 @@
   }
   .gap-y-\[0\.4rem\] {
     row-gap: 0.4rem;
+  }
+  .gap-y-\[0\.5rem\] {
+    row-gap: 0.5rem;
   }
   .gap-y-\[0\.6rem\] {
     row-gap: 0.6rem;
@@ -1796,6 +1802,9 @@
     --tw-border-style: dashed;
     border-style: dashed;
   }
+  .border-\[\#414868\] {
+    border-color: #414868;
+  }
   .border-\[color-mix\(in_srgb\,var\(--danger\)_45\%\,var\(--border\)\)\]\! {
     border-color: var(--danger) !important;
     @supports (color: color-mix(in lab, red, red)) {
@@ -1852,6 +1861,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-white) 40%, transparent);
     }
+  }
+  .bg-\[\#565f89\] {
+    background-color: #565f89;
   }
   .bg-\[\#688ad2\] {
     background-color: #688ad2;
@@ -2176,6 +2188,9 @@
   }
   .px-\[0\.65rem\] {
     padding-inline: 0.65rem;
+  }
+  .px-\[0\.75rem\] {
+    padding-inline: 0.75rem;
   }
   .px-\[0\.85rem\] {
     padding-inline: 0.85rem;
@@ -2575,10 +2590,6 @@
   .leading-\[1\.4\] {
     --tw-leading: 1.4;
     line-height: 1.4;
-  }
-  .leading-\[1\.22\] {
-    --tw-leading: 1.22;
-    line-height: 1.22;
   }
   .leading-\[1\.25\] {
     --tw-leading: 1.25;
@@ -3516,6 +3527,14 @@
     .hover\:bg-secondary\!:hover {
       background-color: var(--secondary) !important;
     }
+    .hover\:bg-secondary\/60:hover {
+      background-color: var(--secondary);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-secondary\/60:hover {
+        background-color: color-mix(in oklab, var(--secondary) 60%, transparent);
+      }
+    }
     .hover\:bg-transparent:hover {
       background-color: transparent;
     }
@@ -3862,6 +3881,19 @@
   }
   .has-\[\:checked\]\:text-primary-foreground:has(:is(:checked)) {
     color: var(--primary-foreground);
+  }
+  .has-\[\:focus-visible\]\:border-ring:has(:is(:focus-visible)) {
+    border-color: var(--ring);
+  }
+  .has-\[\:focus-visible\]\:ring-3:has(:is(:focus-visible)) {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .has-\[\:focus-visible\]\:ring-ring\/50:has(:is(:focus-visible)) {
+    --tw-ring-color: var(--ring);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
   }
   .has-\[\:focus-visible\]\:outline:has(:is(:focus-visible)) {
     outline-style: var(--tw-outline-style);
@@ -4972,6 +5004,12 @@
   .data-checked\:border-primary:where([data-state="checked"]), .data-checked\:border-primary:where([data-checked]:not([data-checked="false"])) {
     border-color: var(--primary);
   }
+  .data-checked\:bg-\[\#9ece6a\]:where([data-state="checked"]), .data-checked\:bg-\[\#9ece6a\]:where([data-checked]:not([data-checked="false"])) {
+    background-color: #9ece6a;
+  }
+  .data-checked\:bg-\[\#24283b\]:where([data-state="checked"]), .data-checked\:bg-\[\#24283b\]:where([data-checked]:not([data-checked="false"])) {
+    background-color: #24283b;
+  }
   .data-checked\:bg-primary:where([data-state="checked"]), .data-checked\:bg-primary:where([data-checked]:not([data-checked="false"])) {
     background-color: var(--primary);
   }
@@ -4989,11 +5027,20 @@
     --tw-translate-x: calc(100% - 2px);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
+  .dark\:data-checked\:bg-\[\#9ece6a\]:is(html:not([data-theme="light"]) *):where([data-state="checked"]), .dark\:data-checked\:bg-\[\#9ece6a\]:is(html:not([data-theme="light"]) *):where([data-checked]:not([data-checked="false"])) {
+    background-color: #9ece6a;
+  }
   .dark\:data-checked\:bg-primary:is(html:not([data-theme="light"]) *):where([data-state="checked"]), .dark\:data-checked\:bg-primary:is(html:not([data-theme="light"]) *):where([data-checked]:not([data-checked="false"])) {
     background-color: var(--primary);
   }
   .dark\:data-checked\:bg-primary-foreground:is(html:not([data-theme="light"]) *):where([data-state="checked"]), .dark\:data-checked\:bg-primary-foreground:is(html:not([data-theme="light"]) *):where([data-checked]:not([data-checked="false"])) {
     background-color: var(--primary-foreground);
+  }
+  .data-unchecked\:bg-\[\#565f89\]:where([data-state="unchecked"]), .data-unchecked\:bg-\[\#565f89\]:where([data-unchecked]:not([data-unchecked="false"])) {
+    background-color: #565f89;
+  }
+  .data-unchecked\:bg-\[\#24283b\]:where([data-state="unchecked"]), .data-unchecked\:bg-\[\#24283b\]:where([data-unchecked]:not([data-unchecked="false"])) {
+    background-color: #24283b;
   }
   .data-unchecked\:bg-input:where([data-state="unchecked"]), .data-unchecked\:bg-input:where([data-unchecked]:not([data-unchecked="false"])) {
     background-color: var(--input);
@@ -5005,6 +5052,12 @@
   :is(:where(.group\/switch)[data-size="sm"] .group-data-\[size\=sm\]\/switch\:data-unchecked\:translate-x-0):where([data-state="unchecked"]), :is(:where(.group\/switch)[data-size="sm"] .group-data-\[size\=sm\]\/switch\:data-unchecked\:translate-x-0):where([data-unchecked]:not([data-unchecked="false"])) {
     --tw-translate-x: 0px;
     translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .dark\:data-unchecked\:bg-\[\#565f89\]:is(html:not([data-theme="light"]) *):where([data-state="unchecked"]), .dark\:data-unchecked\:bg-\[\#565f89\]:is(html:not([data-theme="light"]) *):where([data-unchecked]:not([data-unchecked="false"])) {
+    background-color: #565f89;
+  }
+  .dark\:data-unchecked\:bg-\[\#24283b\]:is(html:not([data-theme="light"]) *):where([data-state="unchecked"]), .dark\:data-unchecked\:bg-\[\#24283b\]:is(html:not([data-theme="light"]) *):where([data-unchecked]:not([data-unchecked="false"])) {
+    background-color: #24283b;
   }
   .dark\:data-unchecked\:bg-foreground:is(html:not([data-theme="light"]) *):where([data-state="unchecked"]), .dark\:data-unchecked\:bg-foreground:is(html:not([data-theme="light"]) *):where([data-unchecked]:not([data-unchecked="false"])) {
     background-color: var(--foreground);
