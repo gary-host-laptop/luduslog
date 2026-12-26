@@ -14,7 +14,6 @@ import (
 	"luduslog/components/button"
 	"luduslog/components/buttongroup"
 	"luduslog/components/card"
-	"luduslog/components/checkbox"
 	"luduslog/components/empty"
 	"luduslog/components/field"
 	"luduslog/components/input"
@@ -71,7 +70,7 @@ func AdminPage(d adminData) templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(d.Instance.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 19, Col: 112}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 18, Col: 112}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -84,7 +83,7 @@ func AdminPage(d adminData) templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(d.Instance.BaseURL)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 19, Col: 138}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 18, Col: 138}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -139,7 +138,7 @@ func AdminPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var8 string
 					templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(statNum(d.Stats, "users"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 22, Col: 209}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 21, Col: 209}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 					if templ_7745c5c3_Err != nil {
@@ -192,7 +191,7 @@ func AdminPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var11 string
 					templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(statNum(d.Stats, "games"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 23, Col: 209}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 22, Col: 209}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 					if templ_7745c5c3_Err != nil {
@@ -245,7 +244,7 @@ func AdminPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var14 string
 					templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(statNum(d.Stats, "logs"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 24, Col: 208}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 23, Col: 208}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 					if templ_7745c5c3_Err != nil {
@@ -298,7 +297,7 @@ func AdminPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var17 string
 					templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(statNum(d.Stats, "reviews"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 25, Col: 211}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 24, Col: 211}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 					if templ_7745c5c3_Err != nil {
@@ -351,7 +350,7 @@ func AdminPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(statNum(d.Stats, "lists"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 26, Col: 209}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 25, Col: 209}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -404,7 +403,7 @@ func AdminPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(statNum(d.Stats, "reports"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 27, Col: 211}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 26, Col: 211}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -457,7 +456,7 @@ func AdminPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var26 string
 					templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(statNum(d.Stats, "remote"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 28, Col: 210}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 27, Col: 210}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 					if templ_7745c5c3_Err != nil {
@@ -510,7 +509,7 @@ func AdminPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(statNum(d.Stats, "deliveries"))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 29, Col: 214}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 28, Col: 214}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -814,7 +813,7 @@ func AdminPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var45 string
 											templ_7745c5c3_Var45, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(j.ID))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 43, Col: 50}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 42, Col: 50}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var45))
 											if templ_7745c5c3_Err != nil {
@@ -841,7 +840,7 @@ func AdminPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var47 string
 											templ_7745c5c3_Var47, templ_7745c5c3_Err = templ.JoinStringErrs(j.Kind)
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 43, Col: 76}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 42, Col: 76}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var47))
 											if templ_7745c5c3_Err != nil {
@@ -868,7 +867,7 @@ func AdminPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var49 string
 											templ_7745c5c3_Var49, templ_7745c5c3_Err = templ.JoinStringErrs(dateFmt(j.RunAt))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 43, Col: 112}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 42, Col: 112}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var49))
 											if templ_7745c5c3_Err != nil {
@@ -895,7 +894,7 @@ func AdminPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var51 string
 											templ_7745c5c3_Var51, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(j.Attempts)))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 43, Col: 155}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 42, Col: 155}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var51))
 											if templ_7745c5c3_Err != nil {
@@ -922,7 +921,7 @@ func AdminPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var53 string
 											templ_7745c5c3_Var53, templ_7745c5c3_Err = templ.JoinStringErrs(truncate(j.LastErr, 80))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 43, Col: 245}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 42, Col: 245}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var53))
 											if templ_7745c5c3_Err != nil {
@@ -1243,7 +1242,7 @@ func AdminPage(d adminData) templ.Component {
 										var templ_7745c5c3_Var69 string
 										templ_7745c5c3_Var69, templ_7745c5c3_Err = templ.JoinStringErrs(dateFmt(a.CreatedAt))
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 63, Col: 106}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 62, Col: 106}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var69))
 										if templ_7745c5c3_Err != nil {
@@ -1270,7 +1269,7 @@ func AdminPage(d adminData) templ.Component {
 										var templ_7745c5c3_Var71 string
 										templ_7745c5c3_Var71, templ_7745c5c3_Err = templ.JoinStringErrs(a.Actor)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 63, Col: 133}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 62, Col: 133}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var71))
 										if templ_7745c5c3_Err != nil {
@@ -1297,7 +1296,7 @@ func AdminPage(d adminData) templ.Component {
 										var templ_7745c5c3_Var73 string
 										templ_7745c5c3_Var73, templ_7745c5c3_Err = templ.JoinStringErrs(a.Action)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 63, Col: 161}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 62, Col: 161}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var73))
 										if templ_7745c5c3_Err != nil {
@@ -1324,7 +1323,7 @@ func AdminPage(d adminData) templ.Component {
 										var templ_7745c5c3_Var75 string
 										templ_7745c5c3_Var75, templ_7745c5c3_Err = templ.JoinStringErrs(truncate(a.Detail, 100))
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 63, Col: 251}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 62, Col: 251}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var75))
 										if templ_7745c5c3_Err != nil {
@@ -1424,7 +1423,7 @@ func AdminUsersPage(d adminData) templ.Component {
 				var templ_7745c5c3_Var79 string
 				templ_7745c5c3_Var79, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(d.Total)))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 75, Col: 104}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 74, Col: 104}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var79))
 				if templ_7745c5c3_Err != nil {
@@ -1741,7 +1740,7 @@ func AdminUsersPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var95 string
 											templ_7745c5c3_Var95, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/users/" + u.Username)).ResolveURL(ctx)
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 94, Col: 70}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 93, Col: 70}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var95)
 											if templ_7745c5c3_Err != nil {
@@ -1754,7 +1753,7 @@ func AdminUsersPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var96 string
 											templ_7745c5c3_Var96, templ_7745c5c3_Err = templ.JoinStringErrs(u.Username)
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 94, Col: 85}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 93, Col: 85}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var96))
 											if templ_7745c5c3_Err != nil {
@@ -1779,7 +1778,7 @@ func AdminUsersPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var98 string
 												templ_7745c5c3_Var98, templ_7745c5c3_Err = templ.JoinStringErrs(u.RoleLabel())
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 94, Col: 178}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 93, Col: 178}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var98))
 												if templ_7745c5c3_Err != nil {
@@ -1837,7 +1836,7 @@ func AdminUsersPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var101 string
 												templ_7745c5c3_Var101, templ_7745c5c3_Err = templ.JoinStringErrs(u.Email)
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 100, Col: 80}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 99, Col: 80}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var101))
 												if templ_7745c5c3_Err != nil {
@@ -1897,7 +1896,7 @@ func AdminUsersPage(d adminData) templ.Component {
 													var templ_7745c5c3_Var104 string
 													templ_7745c5c3_Var104, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/admin/users/" + itoa(u.ID) + "/role")).ResolveURL(ctx)
 													if templ_7745c5c3_Err != nil {
-														return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 107, Col: 120}
+														return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 106, Col: 120}
 													}
 													_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var104)
 													if templ_7745c5c3_Err != nil {
@@ -1910,7 +1909,7 @@ func AdminUsersPage(d adminData) templ.Component {
 													var templ_7745c5c3_Var105 string
 													templ_7745c5c3_Var105, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 													if templ_7745c5c3_Err != nil {
-														return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 108, Col: 60}
+														return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 107, Col: 60}
 													}
 													_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var105)
 													if templ_7745c5c3_Err != nil {
@@ -2172,7 +2171,7 @@ func AdminUsersPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var117 string
 											templ_7745c5c3_Var117, templ_7745c5c3_Err = templ.JoinStringErrs(dateFmt(u.CreatedAt))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 143, Col: 92}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 142, Col: 92}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var117))
 											if templ_7745c5c3_Err != nil {
@@ -2203,7 +2202,7 @@ func AdminUsersPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var119 string
 											templ_7745c5c3_Var119, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/admin/users/" + itoa(u.ID) + "/suspend")).ResolveURL(ctx)
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 145, Col: 121}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 144, Col: 121}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var119)
 											if templ_7745c5c3_Err != nil {
@@ -2216,7 +2215,7 @@ func AdminUsersPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var120 string
 											templ_7745c5c3_Var120, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 145, Col: 172}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 144, Col: 172}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var120)
 											if templ_7745c5c3_Err != nil {
@@ -2267,7 +2266,7 @@ func AdminUsersPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var122 string
 												templ_7745c5c3_Var122, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/admin/users/" + itoa(u.ID) + "/catalog")).ResolveURL(ctx)
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 153, Col: 122}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 152, Col: 122}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var122)
 												if templ_7745c5c3_Err != nil {
@@ -2280,7 +2279,7 @@ func AdminUsersPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var123 string
 												templ_7745c5c3_Var123, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 153, Col: 173}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 152, Col: 173}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var123)
 												if templ_7745c5c3_Err != nil {
@@ -2293,7 +2292,7 @@ func AdminUsersPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var124 string
 												templ_7745c5c3_Var124, templ_7745c5c3_Err = templruntime.NewAttributeExpression(map[bool]string{true: "0", false: "1"}[u.CatalogEditor]).Resolve(ctx)
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 153, Col: 276}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 152, Col: 276}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var124)
 												if templ_7745c5c3_Err != nil {
@@ -2353,7 +2352,7 @@ func AdminUsersPage(d adminData) templ.Component {
 													var templ_7745c5c3_Var126 string
 													templ_7745c5c3_Var126, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/admin/users/" + itoa(u.ID) + "/delete")).ResolveURL(ctx)
 													if templ_7745c5c3_Err != nil {
-														return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 162, Col: 121}
+														return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 161, Col: 121}
 													}
 													_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var126)
 													if templ_7745c5c3_Err != nil {
@@ -2390,7 +2389,7 @@ func AdminUsersPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var128 string
 												templ_7745c5c3_Var128, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 162, Col: 310}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 161, Col: 310}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var128)
 												if templ_7745c5c3_Err != nil {
@@ -2604,7 +2603,7 @@ func AdminReportsPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var137 string
 							templ_7745c5c3_Var137, templ_7745c5c3_Err = templ.JoinStringErrs(r.Reason)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 186, Col: 24}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 185, Col: 24}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var137))
 							if templ_7745c5c3_Err != nil {
@@ -2625,7 +2624,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var139 string
 								templ_7745c5c3_Var139, templ_7745c5c3_Err = templ.JoinStringErrs(r.TargetType)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 186, Col: 112}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 185, Col: 112}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var139))
 								if templ_7745c5c3_Err != nil {
@@ -2652,7 +2651,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var141 string
 								templ_7745c5c3_Var141, templ_7745c5c3_Err = templ.JoinStringErrs(r.Status)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 186, Col: 197}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 185, Col: 197}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var141))
 								if templ_7745c5c3_Err != nil {
@@ -2671,7 +2670,7 @@ func AdminReportsPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var142 string
 							templ_7745c5c3_Var142, templ_7745c5c3_Err = templ.JoinStringErrs(timeAgo(r.CreatedAt))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 187, Col: 64}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 186, Col: 64}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var142))
 							if templ_7745c5c3_Err != nil {
@@ -2685,7 +2684,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var143 string
 								templ_7745c5c3_Var143, templ_7745c5c3_Err = templ.JoinStringErrs(r.Reporter)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 192, Col: 19}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 191, Col: 19}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var143))
 								if templ_7745c5c3_Err != nil {
@@ -2699,7 +2698,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var144 string
 								templ_7745c5c3_Var144, templ_7745c5c3_Err = templ.JoinStringErrs(r.RemoteReporter)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 194, Col: 25}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 193, Col: 25}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var144))
 								if templ_7745c5c3_Err != nil {
@@ -2719,7 +2718,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var145 string
 								templ_7745c5c3_Var145, templ_7745c5c3_Err = templ.JoinStringErrs("@ " + r.SourceInstance)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 199, Col: 32}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 198, Col: 32}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var145))
 								if templ_7745c5c3_Err != nil {
@@ -2738,7 +2737,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var146 string
 								templ_7745c5c3_Var146, templ_7745c5c3_Err = templ.JoinStringErrs(r.TargetAuthor)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 202, Col: 33}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 201, Col: 33}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var146))
 								if templ_7745c5c3_Err != nil {
@@ -2753,7 +2752,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var147 string
 								templ_7745c5c3_Var147, templ_7745c5c3_Err = templ.JoinStringErrs("@ " + r.TargetInstance)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 205, Col: 32}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 204, Col: 32}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var147))
 								if templ_7745c5c3_Err != nil {
@@ -2812,7 +2811,7 @@ func AdminReportsPage(d adminData) templ.Component {
 									var templ_7745c5c3_Var150 string
 									templ_7745c5c3_Var150, templ_7745c5c3_Err = templ.JoinStringErrs(truncate(plainText(r.ContentPreview), 400))
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 212, Col: 81}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 211, Col: 81}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var150))
 									if templ_7745c5c3_Err != nil {
@@ -2837,7 +2836,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var151 string
 								templ_7745c5c3_Var151, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(r.TargetURL)).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 215, Col: 67}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 214, Col: 67}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var151)
 								if templ_7745c5c3_Err != nil {
@@ -2850,7 +2849,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var152 string
 								templ_7745c5c3_Var152, templ_7745c5c3_Err = templ.JoinStringErrs(r.TargetURL)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 215, Col: 83}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 214, Col: 83}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var152))
 								if templ_7745c5c3_Err != nil {
@@ -2881,7 +2880,7 @@ func AdminReportsPage(d adminData) templ.Component {
 									var templ_7745c5c3_Var154 string
 									templ_7745c5c3_Var154, templ_7745c5c3_Err = templ.JoinStringErrs(r.Details)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 218, Col: 34}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 217, Col: 34}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var154))
 									if templ_7745c5c3_Err != nil {
@@ -2917,7 +2916,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var156 string
 								templ_7745c5c3_Var156, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/admin/reports/" + itoa(r.ID))).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 221, Col: 80}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 220, Col: 80}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var156)
 								if templ_7745c5c3_Err != nil {
@@ -2930,7 +2929,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var157 string
 								templ_7745c5c3_Var157, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 221, Col: 131}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 220, Col: 131}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var157)
 								if templ_7745c5c3_Err != nil {
@@ -2969,7 +2968,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var159 string
 								templ_7745c5c3_Var159, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/admin/reports/" + itoa(r.ID))).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 222, Col: 80}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 221, Col: 80}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var159)
 								if templ_7745c5c3_Err != nil {
@@ -2982,7 +2981,7 @@ func AdminReportsPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var160 string
 								templ_7745c5c3_Var160, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 222, Col: 131}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 221, Col: 131}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var160)
 								if templ_7745c5c3_Err != nil {
@@ -3030,7 +3029,7 @@ func AdminReportsPage(d adminData) templ.Component {
 										var templ_7745c5c3_Var162 string
 										templ_7745c5c3_Var162, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/admin/content/" + r.TargetType + "/" + itoa(r.TargetID) + "/remove")).ResolveURL(ctx)
 										if templ_7745c5c3_Err != nil {
-											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 224, Col: 120}
+											return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 223, Col: 120}
 										}
 										_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var162)
 										if templ_7745c5c3_Err != nil {
@@ -3067,7 +3066,7 @@ func AdminReportsPage(d adminData) templ.Component {
 									var templ_7745c5c3_Var164 string
 									templ_7745c5c3_Var164, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 224, Col: 249}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 223, Col: 249}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var164)
 									if templ_7745c5c3_Err != nil {
@@ -3080,7 +3079,7 @@ func AdminReportsPage(d adminData) templ.Component {
 									var templ_7745c5c3_Var165 string
 									templ_7745c5c3_Var165, templ_7745c5c3_Err = templruntime.NewAttributeExpression("reported: " + r.Reason).Resolve(ctx)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 224, Col: 319}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 223, Col: 319}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var165)
 									if templ_7745c5c3_Err != nil {
@@ -3506,7 +3505,7 @@ func AdminModlogPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var187 string
 											templ_7745c5c3_Var187, templ_7745c5c3_Err = templ.JoinStringErrs(dateFmt(a.CreatedAt))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 252, Col: 92}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 251, Col: 92}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var187))
 											if templ_7745c5c3_Err != nil {
@@ -3534,7 +3533,7 @@ func AdminModlogPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var189 string
 												templ_7745c5c3_Var189, templ_7745c5c3_Err = templ.JoinStringErrs(a.Moderator)
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 255, Col: 23}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 254, Col: 23}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var189))
 												if templ_7745c5c3_Err != nil {
@@ -3567,7 +3566,7 @@ func AdminModlogPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var191 string
 											templ_7745c5c3_Var191, templ_7745c5c3_Err = templ.JoinStringErrs(a.Action)
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 260, Col: 33}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 259, Col: 33}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var191))
 											if templ_7745c5c3_Err != nil {
@@ -3595,7 +3594,7 @@ func AdminModlogPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var193 string
 												templ_7745c5c3_Var193, templ_7745c5c3_Err = templ.JoinStringErrs(a.TargetName)
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 263, Col: 24}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 262, Col: 24}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var193))
 												if templ_7745c5c3_Err != nil {
@@ -3628,7 +3627,7 @@ func AdminModlogPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var195 string
 											templ_7745c5c3_Var195, templ_7745c5c3_Err = templ.JoinStringErrs(truncate(a.Reason, 120))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 268, Col: 95}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 267, Col: 95}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var195))
 											if templ_7745c5c3_Err != nil {
@@ -3660,7 +3659,7 @@ func AdminModlogPage(d adminData) templ.Component {
 												var templ_7745c5c3_Var197 string
 												templ_7745c5c3_Var197, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(*a.ReportID))
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 271, Col: 30}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 270, Col: 30}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var197))
 												if templ_7745c5c3_Err != nil {
@@ -4061,7 +4060,7 @@ func AdminJobsPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var217 string
 											templ_7745c5c3_Var217, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(j.ID))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 299, Col: 48}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 298, Col: 48}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var217))
 											if templ_7745c5c3_Err != nil {
@@ -4088,7 +4087,7 @@ func AdminJobsPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var219 string
 											templ_7745c5c3_Var219, templ_7745c5c3_Err = templ.JoinStringErrs(j.Kind)
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 299, Col: 74}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 298, Col: 74}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var219))
 											if templ_7745c5c3_Err != nil {
@@ -4115,7 +4114,7 @@ func AdminJobsPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var221 string
 											templ_7745c5c3_Var221, templ_7745c5c3_Err = templ.JoinStringErrs(truncate(j.Payload, 60))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 299, Col: 179}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 298, Col: 179}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var221))
 											if templ_7745c5c3_Err != nil {
@@ -4142,7 +4141,7 @@ func AdminJobsPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var223 string
 											templ_7745c5c3_Var223, templ_7745c5c3_Err = templ.JoinStringErrs(dateFmt(j.RunAt))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 299, Col: 215}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 298, Col: 215}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var223))
 											if templ_7745c5c3_Err != nil {
@@ -4169,7 +4168,7 @@ func AdminJobsPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var225 string
 											templ_7745c5c3_Var225, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(j.Attempts)))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 299, Col: 258}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 298, Col: 258}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var225))
 											if templ_7745c5c3_Err != nil {
@@ -4196,7 +4195,7 @@ func AdminJobsPage(d adminData) templ.Component {
 											var templ_7745c5c3_Var227 string
 											templ_7745c5c3_Var227, templ_7745c5c3_Err = templ.JoinStringErrs(truncate(j.LastErr, 100))
 											if templ_7745c5c3_Err != nil {
-												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 299, Col: 349}
+												return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 298, Col: 349}
 											}
 											_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var227))
 											if templ_7745c5c3_Err != nil {
@@ -4457,7 +4456,7 @@ func AdminNewsPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var239 string
 					templ_7745c5c3_Var239, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 320, Col: 53}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 319, Col: 53}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var239)
 					if templ_7745c5c3_Err != nil {
@@ -4630,7 +4629,7 @@ func AdminNewsPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var247 string
 							templ_7745c5c3_Var247, templ_7745c5c3_Err = templ.JoinStringErrs(n.Title)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 334, Col: 107}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 333, Col: 107}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var247))
 							if templ_7745c5c3_Err != nil {
@@ -4643,7 +4642,7 @@ func AdminNewsPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var248 string
 							templ_7745c5c3_Var248, templ_7745c5c3_Err = templ.JoinStringErrs(timeAgo(n.CreatedAt))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 334, Col: 175}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 333, Col: 175}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var248))
 							if templ_7745c5c3_Err != nil {
@@ -4833,7 +4832,7 @@ func AdminSettingsPage(d adminSettingsData) templ.Component {
 					var templ_7745c5c3_Var257 string
 					templ_7745c5c3_Var257, templ_7745c5c3_Err = templ.JoinStringErrs(d.Error)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 354, Col: 13}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 353, Col: 13}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var257))
 					if templ_7745c5c3_Err != nil {
@@ -4917,7 +4916,7 @@ func AdminSettingsPage(d adminSettingsData) templ.Component {
 					var templ_7745c5c3_Var262 string
 					templ_7745c5c3_Var262, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 360, Col: 51}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 359, Col: 51}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var262)
 					if templ_7745c5c3_Err != nil {
@@ -4955,7 +4954,7 @@ func AdminSettingsPage(d adminSettingsData) templ.Component {
 								var templ_7745c5c3_Var265 string
 								templ_7745c5c3_Var265, templ_7745c5c3_Err = templ.JoinStringErrs(s.Label)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 363, Col: 73}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 362, Col: 73}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var265))
 								if templ_7745c5c3_Err != nil {
@@ -4983,7 +4982,7 @@ func AdminSettingsPage(d adminSettingsData) templ.Component {
 									var templ_7745c5c3_Var267 string
 									templ_7745c5c3_Var267, templ_7745c5c3_Err = templ.JoinStringErrs(s.Value)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 366, Col: 9}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 365, Col: 9}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var267))
 									if templ_7745c5c3_Err != nil {
@@ -5058,7 +5057,7 @@ func AdminSettingsPage(d adminSettingsData) templ.Component {
 												var templ_7745c5c3_Var272 string
 												templ_7745c5c3_Var272, templ_7745c5c3_Err = templ.JoinStringErrs(opt)
 												if templ_7745c5c3_Err != nil {
-													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 377, Col: 5}
+													return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 376, Col: 5}
 												}
 												_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var272))
 												if templ_7745c5c3_Err != nil {
@@ -5096,17 +5095,13 @@ func AdminSettingsPage(d adminSettingsData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = checkbox.Checkbox(checkbox.Props{ID: "setting-" + s.Key, Name: s.Key, Value: "true", DefaultChecked: s.Value == "true"}).Render(ctx, templ_7745c5c3_Buffer)
-									if templ_7745c5c3_Err != nil {
-										return templ_7745c5c3_Err
-									}
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 177, " Enabled")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 177, "Enabled")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}
 									return nil
 								})
-								templ_7745c5c3_Err = checkField("", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var273), templ_7745c5c3_Buffer)
+								templ_7745c5c3_Err = toggleField(toggleProps{ID: "setting-" + s.Key, Name: s.Key, Value: "true", Checked: s.Value == "true"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var273), templ_7745c5c3_Buffer)
 								if templ_7745c5c3_Err != nil {
 									return templ_7745c5c3_Err
 								}
@@ -5146,7 +5141,7 @@ func AdminSettingsPage(d adminSettingsData) templ.Component {
 									var templ_7745c5c3_Var275 string
 									templ_7745c5c3_Var275, templ_7745c5c3_Err = templ.JoinStringErrs(s.Help)
 									if templ_7745c5c3_Err != nil {
-										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 394, Col: 15}
+										return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 393, Col: 15}
 									}
 									_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var275))
 									if templ_7745c5c3_Err != nil {
@@ -5485,7 +5480,7 @@ func AdminFederationPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var290 string
 					templ_7745c5c3_Var290, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 434, Col: 53}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 433, Col: 53}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var290)
 					if templ_7745c5c3_Err != nil {
@@ -5507,17 +5502,13 @@ func AdminFederationPage(d adminData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = checkbox.Checkbox(checkbox.Props{Name: "federation_enabled", Value: "1", DefaultChecked: d.FederationEnabled}).Render(ctx, templ_7745c5c3_Buffer)
-						if templ_7745c5c3_Err != nil {
-							return templ_7745c5c3_Err
-						}
 						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 197, "<span>Enable federation</span>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = checkField("", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var291), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = toggleField(toggleProps{Name: "federation_enabled", Value: "1", Checked: d.FederationEnabled}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var291), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5555,17 +5546,13 @@ func AdminFederationPage(d adminData) templ.Component {
 							}()
 						}
 						ctx = templ.InitializeContext(ctx)
-						templ_7745c5c3_Err = checkbox.Checkbox(checkbox.Props{Name: "federation_allowlist_only", Value: "1", DefaultChecked: d.FederationAllowlistOnly}).Render(ctx, templ_7745c5c3_Buffer)
-						if templ_7745c5c3_Err != nil {
-							return templ_7745c5c3_Err
-						}
 						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 199, "<span>Allowlist-only (restricted) federation</span>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = checkField("", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var293), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = toggleField(toggleProps{Name: "federation_allowlist_only", Value: "1", Checked: d.FederationAllowlistOnly}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var293), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -5744,7 +5731,7 @@ func AdminFederationPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var302 string
 					templ_7745c5c3_Var302, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 454, Col: 54}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 453, Col: 54}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var302)
 					if templ_7745c5c3_Err != nil {
@@ -5917,7 +5904,7 @@ func AdminFederationPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var310 string
 							templ_7745c5c3_Var310, templ_7745c5c3_Err = templ.JoinStringErrs(row.Domain)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 471, Col: 33}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 470, Col: 33}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var310))
 							if templ_7745c5c3_Err != nil {
@@ -5935,7 +5922,7 @@ func AdminFederationPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var311 string
 								templ_7745c5c3_Var311, templ_7745c5c3_Err = templ.JoinStringErrs(row.Reason)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 473, Col: 57}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 472, Col: 57}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var311))
 								if templ_7745c5c3_Err != nil {
@@ -5953,7 +5940,7 @@ func AdminFederationPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var312 string
 							templ_7745c5c3_Var312, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 476, Col: 117}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 475, Col: 117}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var312)
 							if templ_7745c5c3_Err != nil {
@@ -5966,7 +5953,7 @@ func AdminFederationPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var313 string
 							templ_7745c5c3_Var313, templ_7745c5c3_Err = templruntime.NewAttributeExpression(row.Domain).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 476, Col: 174}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 475, Col: 174}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var313)
 							if templ_7745c5c3_Err != nil {
@@ -6092,7 +6079,7 @@ func AdminFederationPage(d adminData) templ.Component {
 					var templ_7745c5c3_Var319 string
 					templ_7745c5c3_Var319, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 490, Col: 54}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 489, Col: 54}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var319)
 					if templ_7745c5c3_Err != nil {
@@ -6265,7 +6252,7 @@ func AdminFederationPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var327 string
 							templ_7745c5c3_Var327, templ_7745c5c3_Err = templ.JoinStringErrs(row.Domain)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 507, Col: 33}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 506, Col: 33}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var327))
 							if templ_7745c5c3_Err != nil {
@@ -6283,7 +6270,7 @@ func AdminFederationPage(d adminData) templ.Component {
 								var templ_7745c5c3_Var328 string
 								templ_7745c5c3_Var328, templ_7745c5c3_Err = templ.JoinStringErrs(row.Reason)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 509, Col: 57}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 508, Col: 57}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var328))
 								if templ_7745c5c3_Err != nil {
@@ -6301,7 +6288,7 @@ func AdminFederationPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var329 string
 							templ_7745c5c3_Var329, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 512, Col: 116}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 511, Col: 116}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var329)
 							if templ_7745c5c3_Err != nil {
@@ -6314,7 +6301,7 @@ func AdminFederationPage(d adminData) templ.Component {
 							var templ_7745c5c3_Var330 string
 							templ_7745c5c3_Var330, templ_7745c5c3_Err = templruntime.NewAttributeExpression(row.Domain).Resolve(ctx)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 512, Col: 173}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 511, Col: 173}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var330)
 							if templ_7745c5c3_Err != nil {
@@ -6447,7 +6434,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 				var templ_7745c5c3_Var335 string
 				templ_7745c5c3_Var335, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(d.UnreadCount)))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 544, Col: 106}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 543, Col: 106}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var335))
 				if templ_7745c5c3_Err != nil {
@@ -6460,7 +6447,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 				var templ_7745c5c3_Var336 string
 				templ_7745c5c3_Var336, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(d.Total)))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 544, Col: 141}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 543, Col: 141}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var336))
 				if templ_7745c5c3_Err != nil {
@@ -6473,7 +6460,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 				var templ_7745c5c3_Var337 string
 				templ_7745c5c3_Var337, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 545, Col: 100}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 544, Col: 100}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var337)
 				if templ_7745c5c3_Err != nil {
@@ -6637,7 +6624,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 								var templ_7745c5c3_Var345 string
 								templ_7745c5c3_Var345, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/users/" + n.Actor.Username)).ResolveURL(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 557, Col: 62}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 556, Col: 62}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var345)
 								if templ_7745c5c3_Err != nil {
@@ -6650,7 +6637,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 								var templ_7745c5c3_Var346 string
 								templ_7745c5c3_Var346, templ_7745c5c3_Err = templ.JoinStringErrs(displayNameOf(n.Actor))
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 557, Col: 97}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 556, Col: 97}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var346))
 								if templ_7745c5c3_Err != nil {
@@ -6668,7 +6655,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 								var templ_7745c5c3_Var347 string
 								templ_7745c5c3_Var347, templ_7745c5c3_Err = templ.JoinStringErrs(n.RemoteActor)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 559, Col: 32}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 558, Col: 32}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var347))
 								if templ_7745c5c3_Err != nil {
@@ -6692,7 +6679,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 								var templ_7745c5c3_Var348 string
 								templ_7745c5c3_Var348, templ_7745c5c3_Err = templ.JoinStringErrs(n.ObjectType)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 564, Col: 34}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 563, Col: 34}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var348))
 								if templ_7745c5c3_Err != nil {
@@ -6710,7 +6697,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 								var templ_7745c5c3_Var349 string
 								templ_7745c5c3_Var349, templ_7745c5c3_Err = templ.JoinStringErrs(n.ObjectType)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 566, Col: 41}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 565, Col: 41}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var349))
 								if templ_7745c5c3_Err != nil {
@@ -6743,7 +6730,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 							var templ_7745c5c3_Var350 string
 							templ_7745c5c3_Var350, templ_7745c5c3_Err = templ.JoinStringErrs(n.Text)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 574, Col: 16}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 573, Col: 16}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var350))
 							if templ_7745c5c3_Err != nil {
@@ -6756,7 +6743,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 							var templ_7745c5c3_Var351 string
 							templ_7745c5c3_Var351, templ_7745c5c3_Err = templ.JoinStringErrs(timeAgo(n.CreatedAt))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 576, Col: 35}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 575, Col: 35}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var351))
 							if templ_7745c5c3_Err != nil {
@@ -6798,7 +6785,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 								var templ_7745c5c3_Var353 string
 								templ_7745c5c3_Var353, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 583, Col: 105}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 582, Col: 105}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var353)
 								if templ_7745c5c3_Err != nil {
@@ -6811,7 +6798,7 @@ func NotificationsPage(d notificationsData) templ.Component {
 								var templ_7745c5c3_Var354 string
 								templ_7745c5c3_Var354, templ_7745c5c3_Err = templruntime.NewAttributeExpression(itoa(n.ID)).Resolve(ctx)
 								if templ_7745c5c3_Err != nil {
-									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 583, Col: 158}
+									return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 582, Col: 158}
 								}
 								_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var354)
 								if templ_7745c5c3_Err != nil {
@@ -7031,7 +7018,7 @@ func ReportPage(d reportData) templ.Component {
 				var templ_7745c5c3_Var364 string
 				templ_7745c5c3_Var364, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(d.ReturnTo)).ResolveURL(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 607, Col: 132}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 606, Col: 132}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var364)
 				if templ_7745c5c3_Err != nil {
@@ -7078,7 +7065,7 @@ func ReportPage(d reportData) templ.Component {
 					var templ_7745c5c3_Var367 string
 					templ_7745c5c3_Var367, templ_7745c5c3_Err = templ.JoinStringErrs(d.TargetType)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 610, Col: 60}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 609, Col: 60}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var367))
 					if templ_7745c5c3_Err != nil {
@@ -7096,7 +7083,7 @@ func ReportPage(d reportData) templ.Component {
 						var templ_7745c5c3_Var368 string
 						templ_7745c5c3_Var368, templ_7745c5c3_Err = templ.JoinStringErrs(d.TargetName)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 612, Col: 29}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 611, Col: 29}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var368))
 						if templ_7745c5c3_Err != nil {
@@ -7154,7 +7141,7 @@ func ReportPage(d reportData) templ.Component {
 					var templ_7745c5c3_Var371 string
 					templ_7745c5c3_Var371, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.CSRF).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 616, Col: 52}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 615, Col: 52}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var371)
 					if templ_7745c5c3_Err != nil {
@@ -7167,7 +7154,7 @@ func ReportPage(d reportData) templ.Component {
 					var templ_7745c5c3_Var372 string
 					templ_7745c5c3_Var372, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.TargetType).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 617, Col: 64}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 616, Col: 64}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var372)
 					if templ_7745c5c3_Err != nil {
@@ -7180,7 +7167,7 @@ func ReportPage(d reportData) templ.Component {
 					var templ_7745c5c3_Var373 string
 					templ_7745c5c3_Var373, templ_7745c5c3_Err = templruntime.NewAttributeExpression(itoa(d.TargetID)).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 618, Col: 66}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 617, Col: 66}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var373)
 					if templ_7745c5c3_Err != nil {
@@ -7193,7 +7180,7 @@ func ReportPage(d reportData) templ.Component {
 					var templ_7745c5c3_Var374 string
 					templ_7745c5c3_Var374, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.TargetURL).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 619, Col: 62}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 618, Col: 62}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var374)
 					if templ_7745c5c3_Err != nil {
@@ -7206,7 +7193,7 @@ func ReportPage(d reportData) templ.Component {
 					var templ_7745c5c3_Var375 string
 					templ_7745c5c3_Var375, templ_7745c5c3_Err = templruntime.NewAttributeExpression(d.ReturnTo).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 620, Col: 60}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 619, Col: 60}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var375)
 					if templ_7745c5c3_Err != nil {
@@ -7511,18 +7498,14 @@ func ReportPage(d reportData) templ.Component {
 								}()
 							}
 							ctx = templ.InitializeContext(ctx)
-							templ_7745c5c3_Err = checkbox.Checkbox(checkbox.Props{Name: "forward", Value: "1"}).Render(ctx, templ_7745c5c3_Buffer)
-							if templ_7745c5c3_Err != nil {
-								return templ_7745c5c3_Err
-							}
-							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 312, " Also forward this report to the remote instance (")
+							templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 312, "Also forward this report to the remote instance (")
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							var templ_7745c5c3_Var390 string
 							templ_7745c5c3_Var390, templ_7745c5c3_Err = templ.JoinStringErrs(d.TargetInstance)
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 660, Col: 158}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 659, Col: 128}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var390))
 							if templ_7745c5c3_Err != nil {
@@ -7534,7 +7517,7 @@ func ReportPage(d reportData) templ.Component {
 							}
 							return nil
 						})
-						templ_7745c5c3_Err = checkField("", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var389), templ_7745c5c3_Buffer)
+						templ_7745c5c3_Err = toggleField(toggleProps{Name: "forward", Value: "1"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var389), templ_7745c5c3_Buffer)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -7657,7 +7640,7 @@ func YearPage(d yearData) templ.Component {
 				var templ_7745c5c3_Var396 string
 				templ_7745c5c3_Var396, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(d.Year)))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 675, Col: 46}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 674, Col: 46}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var396))
 				if templ_7745c5c3_Err != nil {
@@ -7670,7 +7653,7 @@ func YearPage(d yearData) templ.Component {
 				var templ_7745c5c3_Var397 string
 				templ_7745c5c3_Var397, templ_7745c5c3_Err = templ.JoinStringErrs(displayNameOf(d.Profile))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 675, Col: 124}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 674, Col: 124}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var397))
 				if templ_7745c5c3_Err != nil {
@@ -7743,7 +7726,7 @@ func YearPage(d yearData) templ.Component {
 					var templ_7745c5c3_Var401 string
 					templ_7745c5c3_Var401, templ_7745c5c3_Err = templ.JoinStringErrs(formatAny(d.Recap["games"]))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 679, Col: 211}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 678, Col: 211}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var401))
 					if templ_7745c5c3_Err != nil {
@@ -7796,7 +7779,7 @@ func YearPage(d yearData) templ.Component {
 					var templ_7745c5c3_Var404 string
 					templ_7745c5c3_Var404, templ_7745c5c3_Err = templ.JoinStringErrs(hoursAny(d.Recap["hours"]))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 680, Col: 210}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 679, Col: 210}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var404))
 					if templ_7745c5c3_Err != nil {
@@ -7849,7 +7832,7 @@ func YearPage(d yearData) templ.Component {
 					var templ_7745c5c3_Var407 string
 					templ_7745c5c3_Var407, templ_7745c5c3_Err = templ.JoinStringErrs(formatAny(d.Recap["reviews"]))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 681, Col: 213}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 680, Col: 213}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var407))
 					if templ_7745c5c3_Err != nil {
@@ -7956,7 +7939,7 @@ func YearPage(d yearData) templ.Component {
 							var templ_7745c5c3_Var412 string
 							templ_7745c5c3_Var412, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(int64(d.Year)))
 							if templ_7745c5c3_Err != nil {
-								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 693, Col: 60}
+								return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_admin.templ`, Line: 692, Col: 60}
 							}
 							_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var412))
 							if templ_7745c5c3_Err != nil {

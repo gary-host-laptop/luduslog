@@ -697,10 +697,7 @@ templ ProfilePage(d profileData) {
 											<noscript>
 												<div class="mt-1 flex max-h-[6rem] flex-col gap-0.5 overflow-y-auto">
 													for _, c := range d.GameCategoryOptions {
-														<label class="flex cursor-pointer items-center gap-1.5 text-[0.78rem] font-normal text-card-foreground">
-															<input type="checkbox" name="category" value={ c } checked?={ containsStr(d.GameCategories, c) }/>
-															<span>{ categoryLabel(c) }</span>
-														</label>
+														@toggleField(toggleProps{Name: "category", Value: c, Checked: containsStr(d.GameCategories, c)}) {<span>{ categoryLabel(c) }</span>}
 													}
 												</div>
 											</noscript>
@@ -870,10 +867,7 @@ templ ProfilePage(d profileData) {
 											<noscript>
 												<div class="mt-1 flex max-h-[6rem] flex-col gap-0.5 overflow-y-auto">
 													for _, t := range d.GameTagOptions {
-														<label class="flex cursor-pointer items-center gap-1.5 text-[0.78rem] font-normal text-card-foreground">
-															<input type="checkbox" name="tag" value={ t }/>
-															<span>{ t }</span>
-														</label>
+														@toggleField(toggleProps{Name: "tag", Value: t}) {<span>{ t }</span>}
 													}
 												</div>
 											</noscript>

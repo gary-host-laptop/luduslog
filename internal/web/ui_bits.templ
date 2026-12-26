@@ -28,12 +28,47 @@ templ pageHeader(extra string) {
 	</div>
 }
 
-// checkField is a field label that wraps a checkbox and its text. The checkbox
-// primitive carries the box styling; only the row layout lives here.
-templ checkField(extra string, attrs templ.Attributes) {
-	@field.Label(field.LabelProps{Class: utils.CN("w-full m-0 flex items-start gap-[0.55rem] font-medium", extra), Attributes: attrs}) {
-		{ children... }
+
+const (
+	togglePillClass = "inline-flex w-auto cursor-pointer items-center gap-[0.55rem] rounded-full border border-border bg-card px-[0.75rem] py-[0.4rem] text-[0.82rem] font-medium leading-snug text-card-foreground select-none transition-colors hover:bg-secondary/60 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+)
+
+type toggleProps struct {
+	ID              string
+	Name            string
+	Value           string
+	Checked         bool
+	Disabled        bool
+	Class           string
+	LabelAttributes templ.Attributes
+}
+
+// toggleField is the shared boolean control used across the app: a compact
+// pill row with a rounded-square track and a circular thumb (blue when on).
+// It uses a native checkbox with switch semantics so it also works without JS.
+templ toggleField(p toggleProps) {
+	{{ id := p.ID }}
+	if id == "" {
+		{{ id = utils.RandomID() }}
 	}
+	<label for={ id } class={ utils.CN(togglePillClass, p.Class) } { p.LabelAttributes... }>
+		<input
+			id={ id }
+			type="checkbox"
+			role="switch"
+			class="peer sr-only"
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			if p.Value != "" {
+				value={ p.Value }
+			}
+			checked?={ p.Checked }
+			disabled?={ p.Disabled }
+		/>
+		<span aria-hidden="true" class="relative inline-flex h-[18px] w-[32px] shrink-0 items-center rounded-[5px] border border-[#414868] bg-[#24283b] transition-colors peer-checked:[&_.toggle-thumb]:translate-x-[14px] peer-checked:[&_.toggle-thumb]:bg-[#7aa2f7] peer-disabled:opacity-50">
+			<span class="toggle-thumb pointer-events-none absolute left-[2px] top-[2px] size-[12px] rounded-full bg-[#565f89] transition-[transform,background-color] duration-150"></span>
+		</span>{" "}{ children... }</label>
 }
 
 // appAlert renders a flash or page alert in the shared error, warn or info

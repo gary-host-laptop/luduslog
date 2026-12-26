@@ -3,6 +3,8 @@ package web
 import (
 	"context"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -91,15 +93,17 @@ func TestSettingsHeadingLabelsMatchSectionHeadings(t *testing.T) {
 		`name="private_profile"`, "Private profile",
 		`name="manually_approves"`, "Manually approve followers",
 		`name="hide_social_graph"`, "Hide followers and following",
-		"rounded-full", `role="switch"`,
-		`data-checked:bg-[#24283b]`, `data-checked:bg-[#9ece6a]`,
+		"rounded-full", "rounded-[5px]", `role="switch"`,
+		`peer-checked:[&_.toggle-thumb]:translate-x-[14px]`,
+		`peer-checked:[&_.toggle-thumb]:bg-[#7aa2f7]`,
+		`bg-[#24283b]`, `bg-[#565f89]`,
 	} {
 		if !strings.Contains(row, want) {
 			t.Errorf("profile access row missing %q", want)
 		}
 	}
-	if strings.Contains(row, "only approved followers see your logs and lists") || strings.Contains(row, "Manually approve follow requests") || strings.Contains(row, `data-slot="checkbox"`) {
-		t.Error("profile access row still contains old labels or checkbox controls")
+	if strings.Contains(row, "only approved followers see your logs and lists") || strings.Contains(row, "Manually approve follow requests") || strings.Contains(row, `data-slot="checkbox"`) || strings.Contains(row, "#9ece6a") {
+		t.Error("profile access row still contains old labels, checkbox controls, or the green thumb")
 	}
 	if got := strings.Count(row, `role="switch"`); got != 3 {
 		t.Errorf("profile access row has %d switches, want 3", got)
@@ -181,5 +185,35 @@ func TestGameAveragePlaytimeDisplayPreference(t *testing.T) {
 	}
 	if !strings.Contains(body, `class="time-blocks`) || strings.Contains(body, `class="time-reveal`) {
 		t.Error("Only played should show average playtimes once the game is marked played")
+	}
+}
+
+func TestEveryCheckboxUsesToggleSwitch(t *testing.T) {
+	files, err := filepath.Glob("*.templ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkboxInput := regexp.MustCompile(`(?s)<input[^>]*type="checkbox"`)
+	for _, name := range files {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		src := string(data)
+		if name == "ui_bits.templ" {
+			if strings.Count(src, `type="checkbox"`) != 1 {
+				t.Errorf("ui_bits.templ should contain the single shared native toggle input")
+			}
+			if strings.Contains(src, "checkbox.Checkbox") {
+				t.Error("ui_bits.templ should not use the checkbox primitive")
+			}
+			continue
+		}
+		if strings.Contains(src, "checkbox.Checkbox") {
+			t.Errorf("%s still uses the checkbox primitive", name)
+		}
+		if loc := checkboxInput.FindStringIndex(src); loc != nil {
+			t.Errorf("%s still renders a raw checkbox input at byte %d", name, loc[0])
+		}
 	}
 }

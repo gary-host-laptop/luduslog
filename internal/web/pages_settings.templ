@@ -10,7 +10,6 @@ import (
 	"luduslog/components/input"
 	selectcomp "luduslog/components/select"
 	"luduslog/components/textarea"
-	switchcomp "luduslog/components/switch"
 	"luduslog/components/linktabs"
 )
 
@@ -25,22 +24,7 @@ const (
 	settingsWidgetHeadingClass      = "m-0"
 	settingsWidgetHeadingLabelClass = "m-0 mb-[0.2rem] text-[0.8rem] font-medium leading-snug"
 	settingsSectionDescClass        = "m-0 text-[0.84rem] text-muted-foreground"
-	settingsToggleClass             = "inline-flex cursor-pointer items-center gap-[0.55rem] rounded-full border border-border bg-card px-[0.75rem] py-[0.4rem] text-[0.82rem] font-medium leading-snug text-card-foreground select-none transition-colors hover:bg-secondary/60 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
 )
-
-templ settingsToggle(name string, value string, checked bool, label string) {
-	<label class={ settingsToggleClass } for={ name }>
-		@switchcomp.Switch(switchcomp.Props{
-			ID: name,
-			Name: name,
-			Value: value,
-			DefaultChecked: checked,
-			Class: "border-[#414868] data-checked:bg-[#24283b] data-unchecked:bg-[#24283b] dark:data-unchecked:bg-[#24283b]",
-			ThumbClass: "bg-[#565f89] data-checked:bg-[#9ece6a] data-unchecked:bg-[#565f89] dark:data-checked:bg-[#9ece6a] dark:data-unchecked:bg-[#565f89]",
-		})
-		<span>{ label }</span>
-	</label>
-}
 
 templ settingsWidgetSlot(slot int, widget string, d settingsData, reviewDefault, listDefault string) {
 	{{ id := "overview_widget_" + itoa(int64(slot)) }}
@@ -165,7 +149,7 @@ templ SettingsPage(d settingsData) {
 									<div class="settings-media-current flex h-24 min-h-24 items-end gap-3">
 										if d.User.Avatar != "" {
 											@avatarViewClass(d.User, "lg", "avatar settings-avatar-preview rounded-full size-24! flex-none")
-											@settingsToggle("remove_avatar", "1", false, "Remove")
+											@toggleField(toggleProps{Name: "remove_avatar", Value: "1", Checked: false}) {Remove}
 										} else {
 											<div class="settings-media-empty settings-media-empty-avatar flex h-24 w-full max-w-[288px] items-center justify-center rounded-[6px] border border-dashed border-border bg-popover text-[0.82rem] text-muted-foreground w-24 max-w-24 rounded-full">No avatar</div>
 										}
@@ -179,7 +163,7 @@ templ SettingsPage(d settingsData) {
 									<div class="settings-media-current flex h-24 min-h-24 items-end gap-3">
 										if d.User.Header != "" {
 											<img class="settings-header-preview block h-24 w-full max-w-[288px] flex-none rounded-[6px] object-cover" src={ headerURL(d.User) } alt=""/>
-											@settingsToggle("remove_header", "1", false, "Remove")
+											@toggleField(toggleProps{Name: "remove_header", Value: "1", Checked: false}) {Remove}
 										} else {
 											<div class="settings-media-empty flex h-24 w-full max-w-[288px] items-center justify-center rounded-[6px] border border-dashed border-border bg-popover text-[0.82rem] text-muted-foreground">No banner image</div>
 										}
@@ -389,9 +373,9 @@ No trophy
 						<div class="activity-visibility border-t-0 pt-0 [&+&]:border-t [&+&]:border-border [&+&]:pt-4">
 							<h3 class="m-0 mb-[0.45rem] text-[0.8rem] font-medium leading-snug">Profile access</h3>
 							<div class="profile-access-checks flex flex-wrap items-center gap-x-[0.65rem] gap-y-[0.5rem]">
-								@settingsToggle("private_profile", "1", d.User.PrivateProfile, "Private profile")
-								@settingsToggle("manually_approves", "1", d.User.PrivateProfile || d.User.ManuallyApproves, "Manually approve followers")
-								@settingsToggle("hide_social_graph", "1", d.User.PrivateProfile || d.User.HideSocialGraph, "Hide followers and following")
+								@toggleField(toggleProps{Name: "private_profile", Value: "1", Checked: d.User.PrivateProfile}) {Private profile}
+								@toggleField(toggleProps{Name: "manually_approves", Value: "1", Checked: d.User.PrivateProfile || d.User.ManuallyApproves}) {Manually approve followers}
+								@toggleField(toggleProps{Name: "hide_social_graph", Value: "1", Checked: d.User.PrivateProfile || d.User.HideSocialGraph}) {Hide followers and following}
 							</div>
 							@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.76rem] text-muted-foreground"}) {
 								A private profile enables manual approval and hides your follower and following lists automatically.
@@ -546,8 +530,8 @@ No covers
 							}
 						</div>
 						<div class="flex flex-wrap items-center gap-x-[0.65rem] gap-y-[0.5rem]">
-							@settingsToggle("high_contrast", "1", d.User.HighContrast, "High contrast mode")
-							@settingsToggle("adult_optin", "1", d.User.AdultOptIn, "Show adult content")
+							@toggleField(toggleProps{Name: "high_contrast", Value: "1", Checked: d.User.HighContrast}) {High contrast mode}
+							@toggleField(toggleProps{Name: "adult_optin", Value: "1", Checked: d.User.AdultOptIn}) {Show adult content}
 						</div>
 					</form>
 					}

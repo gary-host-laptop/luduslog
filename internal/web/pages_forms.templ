@@ -7,7 +7,6 @@ import (
 	"luduslog/components/input"
 	selectcomp "luduslog/components/select"
 	"luduslog/components/textarea"
-	"luduslog/components/checkbox"
 )
 
 import "luduslog/components/card"
@@ -138,7 +137,7 @@ Descending
 					}
 				}
 			</div>
-			@checkField("text-[0.76rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "ranked", Value: "1", DefaultChecked: d.Ranked}) Ranked list (numbered)}
+			@toggleField(toggleProps{Name: "ranked", Value: "1", Checked: d.Ranked}) {Ranked list (numbered)}
 
 			<div class="game-manager grid gap-[0.55rem] border-t border-border pt-[0.8rem] [&_.field-error]:m-0 [&_.field-error]:text-[0.8rem] [&_.field-error]:text-destructive" data-game-manager>
 				<div class="mb-[0.5rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2 class="mb-0">Games</h2></div>
@@ -301,8 +300,8 @@ Main game
 				}
 			</div>
 			<div class="flex flex-wrap items-center gap-[0.6rem]">
-				@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "adult", Value: "1", DefaultChecked: d.Input.Adult}) Adult}
-				@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "restricted", Value: "1", DefaultChecked: d.Input.Restricted}) Restricted}
+				@toggleField(toggleProps{Name: "adult", Value: "1", Checked: d.Input.Adult}) {Adult}
+				@toggleField(toggleProps{Name: "restricted", Value: "1", Checked: d.Input.Restricted}) {Restricted}
 			</div>
 
 			<h2>Associations</h2>
@@ -563,12 +562,12 @@ Any status
 					}
 				}
 				<div class="log-filter-checks flex flex-wrap items-center gap-x-[0.9rem] gap-y-[0.35rem]">
-					@checkField("text-[0.82rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "replay", Value: "1", DefaultChecked: d.Replay}) Replay}
-					@checkField("text-[0.82rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "mastered", Value: "1", DefaultChecked: d.Mastered}) Mastered}
+					@toggleField(toggleProps{Name: "replay", Value: "1", Checked: d.Replay}) {Replay}
+					@toggleField(toggleProps{Name: "mastered", Value: "1", Checked: d.Mastered}) {Mastered}
 					if d.IsMe {
-						@checkField("text-[0.82rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "drafts", Value: "1", DefaultChecked: d.Drafts}) Drafts}
+						@toggleField(toggleProps{Name: "drafts", Value: "1", Checked: d.Drafts}) {Drafts}
 					}
-					@checkField("text-[0.82rem]", nil) {@checkbox.Checkbox(checkbox.Props{Name: "review", Value: "1", DefaultChecked: d.Reviewed}) With review}
+					@toggleField(toggleProps{Name: "review", Value: "1", Checked: d.Reviewed}) {With review}
 				</div>
 				<div class="log-filter-actions flex gap-[0.4rem]">
 					@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Type: button.TypeSubmit}) {Apply}

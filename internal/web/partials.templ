@@ -12,7 +12,6 @@ import (
 	"luduslog/components/button"
 	"luduslog/components/input"
 	"luduslog/components/textarea"
-	"luduslog/components/checkbox"
 	"luduslog/components/dialog"
 	"luduslog/components/linktabs"
 	"luduslog/components/hovercard"
@@ -1055,7 +1054,7 @@ templ feedComposerForm(d feedComposerData) {
 		<div class="composer-text-head mb-[0.3rem] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			@field.Label(field.LabelProps{Class: "composer-text-label m-0 text-[0.82rem]", For: "composer-text", Attributes: templ.Attributes{"data-composer-label-text": true}}) {What happened?}
 			<fieldset class="composer-fieldset composer-spoiler m-0 min-w-0 border-0 p-0" data-composer-fields="review" hidden disabled>
-				@field.Label(field.LabelProps{Class: "m-0 flex items-center gap-[0.55rem] whitespace-nowrap text-[0.7rem] leading-snug font-normal"}) {@checkbox.Checkbox(checkbox.Props{Name: "spoiler", Value: "1"}) Contains spoilers}
+				@toggleField(toggleProps{Name: "spoiler", Value: "1"}) {Contains spoilers}
 			</fieldset>
 		</div>
 		@textarea.Textarea(textarea.Props{ID: "composer-text", Name: "note", Placeholder: "Beat the third boss, found the hidden path…", Rows: 4, Disabled:  !hasGame , Class: "composer-text block min-h-[88px] w-full resize-y text-[0.88rem]", Attributes: templ.Attributes{"maxlength":  itoa(int64(d.MaxChars)) , "data-composer-text": true, "required":  hasGame }})

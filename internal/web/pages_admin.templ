@@ -11,7 +11,6 @@ import (
 	"luduslog/components/input"
 	selectcomp "luduslog/components/select"
 	"luduslog/components/textarea"
-	"luduslog/components/checkbox"
 )
 
 templ AdminPage(d adminData) {
@@ -381,7 +380,7 @@ templ AdminSettingsPage(d adminSettingsData) {
 							}
 						}
 					} else if s.Kind == "bool" {
-						@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{ID: "setting-" + s.Key, Name: s.Key, Value: "true", DefaultChecked: s.Value == "true"}) Enabled}
+						@toggleField(toggleProps{ID: "setting-" + s.Key, Name: s.Key, Value: "true", Checked: s.Value == "true"}) {Enabled}
 					} else if s.Kind == "number" {
 						@input.Input(input.Props{ID:  "setting-" + s.Key , Name:  s.Key , Type: "number", Value:  s.Value , Attributes: templ.Attributes{"min": "100", "max": "20000"}})
 					} else if s.Kind == "email" {
@@ -432,11 +431,11 @@ templ AdminFederationPage(d adminData) {
 				<p class="text-muted-foreground">Federation is controlled at the instance level. Per-user federation toggles have been removed.</p>
 				<form class={ "grid gap-[0.9rem]" } method="post" action="/admin/federation/settings">
 					<input type="hidden" name="_csrf" value={ d.CSRF }/>
-					@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "federation_enabled", Value: "1", DefaultChecked: d.FederationEnabled}) <span>Enable federation</span>}
+					@toggleField(toggleProps{Name: "federation_enabled", Value: "1", Checked: d.FederationEnabled}) {<span>Enable federation</span>}
 					@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 						When off, this instance does not accept or send ActivityPub activities.
 					}
-					@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "federation_allowlist_only", Value: "1", DefaultChecked: d.FederationAllowlistOnly}) <span>Allowlist-only (restricted) federation</span>}
+					@toggleField(toggleProps{Name: "federation_allowlist_only", Value: "1", Checked: d.FederationAllowlistOnly}) {<span>Allowlist-only (restricted) federation</span>}
 					@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 						When on, only domains on the allowlist can federate. The blocklist always takes priority.
 					}
@@ -657,7 +656,7 @@ Something else
 					@textarea.Textarea(textarea.Props{Name: "details", Placeholder: "Add context for the moderators", Rows: 4, Attributes: templ.Attributes{"maxlength": "2000"}})
 				}
 				if d.CanForward {
-					@checkField("", nil) {@checkbox.Checkbox(checkbox.Props{Name: "forward", Value: "1"}) Also forward this report to the remote instance ({ d.TargetInstance })}
+					@toggleField(toggleProps{Name: "forward", Value: "1"}) {Also forward this report to the remote instance ({ d.TargetInstance })}
 					@field.Description(field.DescriptionProps{Class: "mt-1 text-[0.8rem] text-muted-foreground"}) {
 						The remote instance only sees the reported link, reason and details. Reports stay private from the reported user.
 					}
