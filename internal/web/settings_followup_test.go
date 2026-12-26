@@ -1,0 +1,134 @@
+package web
+
+import (
+	"context"
+	"net/http"
+	"regexp"
+	"strings"
+	"testing"
+
+	"luduslog/internal/models"
+)
+
+func TestSettingsHeadingLabelsMatchSectionHeadings(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
+	client, _ := authedClient(t, ts, st, alice)
+
+	code, profile := getBody(t, client, ts.URL+"/settings")
+	if code != http.StatusOK {
+		t.Fatalf("settings = %d", code)
+	}
+	for _, field := range []string{"display_name", "bio", "avatar_upload", "header_upload", "links"} {
+		re := regexp.MustCompile(`(?s)<h3 class="[^"]*text-base[^"]*">\s*<label[^>]*for="` + field + `"[^>]*class="([^"]*)"`)
+		m := re.FindStringSubmatch(profile)
+		if len(m) == 0 {
+			t.Errorf("profile field %s heading does not use the section heading size", field)
+			continue
+		}
+		if !strings.Contains(m[1], "text-base") || !strings.Contains(m[1], "font-bold") {
+			t.Errorf("profile field %s label does not match section heading typography: %q", field, m[1])
+		}
+	}
+	for _, field := range []string{"overview_widget_1", "overview_widget_2", "widget_1_review_id", "widget_1_list_id"} {
+		re := regexp.MustCompile(`(?s)<h4 class="[^"]*text-\[0\.9rem\][^"]*">\s*<label[^>]*for="` + field + `"[^>]*class="([^"]*)"`)
+		m := re.FindStringSubmatch(profile)
+		if len(m) == 0 {
+			t.Errorf("widget field %s heading does not use the widget heading size", field)
+			continue
+		}
+		if !strings.Contains(m[1], "font-bold") {
+			t.Errorf("widget field %s label is not bold: %q", field, m[1])
+		}
+	}
+
+	code, privacy := getBody(t, client, ts.URL+"/settings?tab=privacy")
+	if code != http.StatusOK {
+		t.Fatalf("privacy settings = %d", code)
+	}
+	rowAt := strings.Index(privacy, `class="profile-access-checks flex flex-wrap items-center`)
+	if rowAt < 0 {
+		t.Fatal("profile access controls are not in a horizontal row")
+	}
+	row := privacy[rowAt:]
+	row = row[:strings.Index(row, "</div>")]
+	for _, want := range []string{
+		`name="private_profile"`, "Private profile",
+		`name="manually_approves"`, "Manually approve followers",
+		`name="hide_social_graph"`, "Hide followers and following",
+		"text-[0.82rem]",
+	} {
+		if !strings.Contains(row, want) {
+			t.Errorf("profile access row missing %q", want)
+		}
+	}
+	if strings.Contains(row, "only approved followers see your logs and lists") || strings.Contains(row, "Manually approve follow requests") {
+		t.Error("profile access row still contains the old long labels")
+	}
+}
+
+func TestGameAveragePlaytimeDisplayPreference(t *testing.T) {
+	ts, st := testServer(t)
+	ctx := context.Background()
+	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
+	game := mustSaveGame(t, st, &models.Game{
+		IGDBID: -6841, Slug: "playtime-pref-game", Title: "Playtime Pref Game", ReleaseStatus: "released",
+		TimeToBeat: &models.TimeToBeat{Hastily: 19800, Normally: 28800, Completely: 54000},
+	})
+	client, _ := authedClient(t, ts, st, alice)
+	setPreference := func(value string) {
+		t.Helper()
+		if _, err := st.DB.ExecContext(ctx, `UPDATE users SET time_display=? WHERE id=?`, value, alice.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	setPreference("always")
+	code, body := getBody(t, client, ts.URL+"/games/"+game.Slug)
+	if code != http.StatusOK {
+		t.Fatalf("game page = %d", code)
+	}
+	if !strings.Contains(body, `class="time-blocks`) || strings.Contains(body, `class="time-reveal`) || !strings.Contains(body, "Completionist") {
+		t.Error("Always should show all three average playtime blocks directly")
+	}
+
+	setPreference("click")
+	code, body = getBody(t, client, ts.URL+"/games/"+game.Slug)
+	if code != http.StatusOK {
+		t.Fatalf("game page = %d", code)
+	}
+	if !strings.Contains(body, `<details class="time-reveal`) || !strings.Contains(body, `Show playtimes`) || strings.Contains(body, "<details open") {
+		t.Error("On click should hide average playtimes behind a closed Show playtimes disclosure")
+	}
+	if strings.Index(body, "Show playtimes") > strings.Index(body, `class="time-blocks`) {
+		t.Error("On click should place the playtime blocks after the disclosure control")
+	}
+	// Anonymous visitors are not subject to the viewer's preference.
+	code, anon := getBody(t, http.DefaultClient, ts.URL+"/games/"+game.Slug)
+	if code != http.StatusOK {
+		t.Fatalf("anonymous game page = %d", code)
+	}
+	if strings.Contains(anon, `class="time-reveal`) || !strings.Contains(anon, `class="time-blocks`) {
+		t.Error("anonymous visitors should always see average playtimes")
+	}
+
+	setPreference("played")
+	code, body = getBody(t, client, ts.URL+"/games/"+game.Slug)
+	if code != http.StatusOK {
+		t.Fatalf("game page = %d", code)
+	}
+	if strings.Contains(body, `class="time-blocks`) || strings.Contains(body, "Show playtimes") || strings.Contains(body, "Completionist") {
+		t.Error("Only played should hide average playtimes for an unplayed game")
+	}
+	if err := st.SetShelf(ctx, alice.ID, game.ID, "played"); err != nil {
+		t.Fatal(err)
+	}
+	code, body = getBody(t, client, ts.URL+"/games/"+game.Slug)
+	if code != http.StatusOK {
+		t.Fatalf("game page = %d", code)
+	}
+	if !strings.Contains(body, `class="time-blocks`) || strings.Contains(body, `class="time-reveal`) {
+		t.Error("Only played should show average playtimes once the game is marked played")
+	}
+}

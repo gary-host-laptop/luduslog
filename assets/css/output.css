@@ -2576,6 +2576,10 @@
     --tw-leading: 1.4;
     line-height: 1.4;
   }
+  .leading-\[1\.22\] {
+    --tw-leading: 1.22;
+    line-height: 1.22;
+  }
   .leading-\[1\.25\] {
     --tw-leading: 1.25;
     line-height: 1.25;
@@ -5201,6 +5205,9 @@
   .\[\&_\.icon\]\:text-\[1\.1rem\] .icon {
     font-size: 1.1rem;
   }
+  .\[\&_\.icon\]\:text-\[1\.2rem\] .icon {
+    font-size: 1.2rem;
+  }
   .\[\&_\.icon\]\:text-\[1\.5rem\] .icon {
     font-size: 1.5rem;
   }
@@ -6272,6 +6279,9 @@
   }
   .\[\&\.started\]\:ring-inset.started {
     --tw-ring-inset: inset;
+  }
+  .\[\&\:\:-webkit-details-marker\]\:hidden::-webkit-details-marker {
+    display: none;
   }
   .\[\&\:\:-webkit-inner-spin-button\]\:appearance-none::-webkit-inner-spin-button {
     appearance: none;
