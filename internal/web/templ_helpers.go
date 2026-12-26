@@ -85,6 +85,13 @@ func stringOr(v, fallback string) string {
 	return v
 }
 
+// reviewGridClass is the shared two-column list/review grid. The first two
+// review cards sit flush against the top, and later cards get a top divider.
+func reviewGridClass(extra string) string {
+	base := "grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 [&>.review-card-flat]:border-t-0 [&>.review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]"
+	return strings.TrimSpace(base + " " + extra)
+}
+
 func pageTheme(u *models.User) string {
 	if u == nil {
 		return ""

@@ -177,7 +177,7 @@ func TagEditor(props ...Props) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "pill gap-[0.25rem] pr-1.5", Attributes: templ.Attributes{"data-tag-pill": "", "data-tag-value": tag}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var6), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = badge.Badge(badge.Props{Variant: badge.VariantSecondary, Class: "gap-[0.25rem] pr-1.5", Attributes: templ.Attributes{"data-tag-pill": "", "data-tag-value": tag}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var6), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -186,7 +186,7 @@ func TagEditor(props ...Props) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = input.Input(input.Props{ID: p.InputID, Type: "text", Placeholder: p.Placeholder, Class: "!h-auto !min-h-[1.5rem] !w-auto min-w-[7rem] flex-1 !rounded-none !border-0 !bg-transparent !px-[0.15rem] !py-0 !text-[0.84rem] !shadow-none focus-visible:!border-transparent focus-visible:!ring-0", Attributes: templ.Attributes{"data-tag-input": true, "autocomplete": "off", "aria-label": p.Placeholder}}).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = input.Input(input.Props{ID: p.InputID, Type: "text", Placeholder: p.Placeholder, Class: "h-auto min-h-[1.5rem] w-auto min-w-[7rem] flex-1 rounded-none border-0 bg-transparent px-[0.15rem] py-0 text-[0.84rem] md:text-[0.84rem] shadow-none focus-visible:border-transparent focus-visible:ring-0", Attributes: templ.Attributes{"data-tag-input": true, "autocomplete": "off", "aria-label": p.Placeholder}}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -141,7 +141,7 @@ templ gamesLayoutBody(d gamesData) {
 			}
 		}
 		<div>
-			<div class="games-toolbar relative grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] items-center gap-x-5 gap-y-2 border-b border-border pb-[0.35rem] mb-[1.35rem] max-[1000px]:flex max-[1000px]:flex-wrap max-[1000px]:justify-between max-[1000px]:gap-x-4 max-[1000px]:gap-y-2 max-[640px]:items-stretch [&_.review-sort]:absolute! [&_.review-sort]:right-0! [&_.review-sort]:top-0! [&_.review-sort]:m-0! [&_.review-sort]:h-8! max-[1000px]:[&_.review-sort]:static! max-[1000px]:[&_.review-sort]:ml-auto! max-[640px]:[&_.review-sort]:ml-0! max-[640px]:[&_.review-sort]:flex-basis-auto! max-[640px]:[&_.review-sort]:justify-start!">
+			<div class="games-toolbar relative grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] items-center gap-x-5 gap-y-2 border-b border-border pb-[0.35rem] mb-[1.35rem] max-[1000px]:flex max-[1000px]:flex-wrap max-[1000px]:justify-between max-[1000px]:gap-x-4 max-[1000px]:gap-y-2 max-[640px]:items-stretch">
 				<form method="get" action="/games" class="games-search col-span-2 flex min-w-0 items-center gap-[0.4rem] max-[1000px]:max-w-[390px] max-[1000px]:flex-[1_1_220px] max-[640px]:max-w-none max-[640px]:flex-basis-full [&_input[type=search]]:h-8 [&_input[type=search]]:min-w-0 [&_input[type=search]]:flex-1 [&_input[type=search]]:w-auto [&_input[type=search]]:py-0" role="search"
 					hx-get="/games" hx-target="#games-layout" hx-select="#games-layout"
 					hx-swap="outerHTML" hx-push-url="true" hx-indicator="#games-layout">
@@ -153,10 +153,10 @@ templ gamesLayoutBody(d gamesData) {
 						@button.Button(button.Props{Class: "games-add flex-none p-0", Variant: button.VariantOutline, Size: button.SizeIcon, Href: "/games/new", Attributes: templ.Attributes{"aria-label": "New game", "title": "New game"}}) {@icon.Plus()}
 					}
 				</form>
-				<div class="review-sort my-0 ml-auto flex items-center gap-[0.2rem] py-[0.2rem] max-[640px]:ml-0 max-[640px]:flex-basis-full max-[640px]:justify-end py-0" role="group" aria-label="Sort games">
+				<div class="review-sort absolute right-0 top-0 m-0 h-8 ml-auto flex items-center gap-[0.2rem] py-0 max-[1000px]:static max-[1000px]:ml-auto max-[640px]:ml-0 max-[640px]:flex-basis-auto max-[640px]:justify-start" role="group" aria-label="Sort games">
 					<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold tracking-[0.04em] text-muted-foreground">Sort</span>
 					@sortMenu(d.SortOptions, "#games-layout")
-					<span class="sort-dir ml-[0.2rem] inline-flex">@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: d.SortDirHref, Attributes: templ.Attributes{"aria-label":  sortDirAria(d.SortDirAsc) , "title":  sortDirTitle(d.SortDirAsc) }}) {
+					<span class="sort-dir ml-[0.2rem] inline-flex">@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: d.SortDirHref, Attributes: templ.Attributes{"aria-label":  sortDirAria(d.SortDirAsc) , "title":  sortDirTitle(d.SortDirAsc) }}) {
 						if d.SortDirAsc {
 							↑
 						} else {

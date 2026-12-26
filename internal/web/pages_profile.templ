@@ -35,7 +35,7 @@ templ ListPage(d listData) {
 					</div>
 					if !d.IsOwner {
 						if d.Page.User != nil {
-							<form class="list-sidebar-like ml-auto" method="post" action={ templ.SafeURL("/lists/" + itoa(d.List.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class:  "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-background px-2.5 py-1 text-sm font-medium text-foreground no-underline outline-none transition-all hover:bg-muted hover:text-foreground hover:no-underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 h-7! gap-1! rounded-md! px-2.5! py-0! text-[0.8rem]!" + map[bool]string{true: "border-transparent! bg-primary! text-primary-foreground! hover:bg-primary/80!", false: ""}[d.Liked] , Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-label":  map[bool]string{true: "Unlike", false: "Like"}[d.Liked] }}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>
+							<form class="list-sidebar-like ml-auto" method="post" action={ templ.SafeURL("/lists/" + itoa(d.List.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "list-sidebar-like-btn rounded-md", Variant: map[bool]button.Variant{true: button.VariantDefault, false: button.VariantOutline}[d.Liked], Size: button.SizeSm, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-label": map[bool]string{true: "Unlike", false: "Like"}[d.Liked]}}) {<i class={ phosphorClass("light", "heart", "") } aria-hidden="true"></i>
 								if d.Liked {
 									<span>Liked</span>
 								} else {
@@ -109,7 +109,7 @@ templ ListPage(d listData) {
 							if d.Sort == "user" {
 								<span class="sort-btn sort-dir-btn is-disabled inline-flex h-8 min-w-8 cursor-not-allowed items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground opacity-55 [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default" aria-hidden="true">↕</span>
 							} else {
-								@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: d.SortDirHref, Attributes: templ.Attributes{"aria-label":  sortDirAria(d.SortDirAsc) , "title":  sortDirTitle(d.SortDirAsc) }}) {
+								@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: d.SortDirHref, Attributes: templ.Attributes{"aria-label":  sortDirAria(d.SortDirAsc) , "title":  sortDirTitle(d.SortDirAsc) }}) {
 									if d.SortDirAsc {
 										<span>↑</span>
 									} else {
@@ -399,7 +399,7 @@ templ ProfilePage(d profileData) {
 					<div class="profile-games-sort-wrap ml-auto flex items-center gap-1" data-profile-options-region>
 						<span class="tabs-label pr-[0.35rem] text-[0.75rem] font-bold tracking-[0.04em] text-muted-foreground">Sort</span>
 						@profileGamesSortMenu(d)
-						@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.on]:border-border! [&.on]:bg-secondary! [&.on]:text-foreground! [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: d.GameSortDirHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameSortDirHref), templ.Attributes{"aria-label": sortDirAria(d.GameSortAsc), "title": sortDirTitle(d.GameSortAsc)})}) {
+						@button.Button(button.Props{Class: "sort-btn sort-dir-btn inline-flex h-8 min-w-8 items-center justify-center rounded-[6px] border border-border bg-secondary px-[0.55rem] py-0 text-[0.9rem] text-muted-foreground [&.is-disabled]:pointer-events-none [&.is-disabled]:cursor-default [&.is-disabled]:opacity-45", Variant: button.VariantControl, Size: button.SizeDefault, Href: d.GameSortDirHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameSortDirHref), templ.Attributes{"aria-label": sortDirAria(d.GameSortAsc), "title": sortDirTitle(d.GameSortAsc)})}) {
 							if d.GameSortAsc {
 								<span>↑</span>
 							} else {
@@ -574,11 +574,11 @@ templ ProfilePage(d profileData) {
 									<input type="hidden" name="dir" value={ d.GameDir }/>
 								}
 								<div class="profile-games-controls flex flex-wrap items-center gap-2">
-									@button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "h-[38px]! w-[38px]! gap-0! p-0!", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options", "aria-label": "Toggle filters", "title": "Toggle filters"}}) {<i class={ phosphorClass("light", "caret-down", "transition-transform [[aria-expanded=false]_&]:rotate-180") } aria-hidden="true"></i>}
+									@button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "h-[38px] w-[38px] gap-0 p-0", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options", "aria-label": "Toggle filters", "title": "Toggle filters"}}) {<i class={ phosphorClass("light", "caret-down", "transition-transform [[aria-expanded=false]_&]:rotate-180") } aria-hidden="true"></i>}
 									if d.IsMe {
 										<div class="profile-games-view inline-flex items-center gap-0.5 rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label="Profile games view">
-											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground hover:bg-transparent!"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleGamesHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}) {Games}
-											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary! text-card-foreground! font-semibold", false: "text-muted-foreground hover:bg-transparent!"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleLibraryHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}) {Library}
+											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary text-card-foreground hover:bg-secondary hover:text-card-foreground dark:hover:bg-secondary font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleGamesHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}) {Games}
+											@button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-8 px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary text-card-foreground hover:bg-secondary hover:text-card-foreground dark:hover:bg-secondary font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(profileBodyHxAttrs(d.GameToggleLibraryHref), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}) {Library}
 										</div>
 									}
 									<span class="profile-games-count text-[0.78rem] text-muted-foreground">{ itoa(int64(d.GameFiltered)) } { plural(d.GameFiltered, "game", "games") } shown</span>
@@ -1047,7 +1047,7 @@ templ ProfilePage(d profileData) {
 							@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeSm, Href: "/lists/new"}) {New list}
 						}
 					}
-					<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
+					<div class={ reviewGridClass("") }>
 						if len(d.Lists) > 0 {
 							for _, l := range d.Lists {
 								@listCard(l, "profile", siteBaseURL)

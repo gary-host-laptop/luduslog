@@ -531,11 +531,11 @@ func LogFormPage(d logFormData) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = button.Button(button.Props{Class: "game-played-step h-full! w-8! flex-none! rounded-none! border-0! bg-transparent! p-0! text-card-foreground hover:bg-secondary! focus-visible:ring-0! dark:hover:bg-secondary/80", Variant: button.VariantGhost, Size: button.SizeIconSm, Type: button.TypeButton, Disabled: d.Played <= 0, Attributes: templ.Attributes{"data-played-step": "-1", "aria-label": "Decrease times played"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var27), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = button.Button(button.Props{Class: "game-played-step h-full w-8 flex-none rounded-none border-0 bg-transparent p-0 text-card-foreground hover:bg-secondary dark:hover:bg-secondary focus-visible:ring-0", Variant: button.VariantGhost, Size: button.SizeIconSm, Type: button.TypeButton, Disabled: d.Played <= 0, Attributes: templ.Attributes{"data-played-step": "-1", "aria-label": "Decrease times played"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var27), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = input.Input(input.Props{ID: "played", Name: "played", Type: "number", Value: itoa(int64(d.Played)), Class: "game-played-count h-full! w-[3.25rem]! min-w-0! flex-none! rounded-none! border-0! bg-transparent! px-0! py-0! text-center text-[0.84rem]! shadow-none! outline-none! focus-visible:ring-0! tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", Attributes: templ.Attributes{"step": "1", "min": "0", "max": "9999", "aria-label": "Times played", "data-played-input": true}}).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = input.Input(input.Props{ID: "played", Name: "played", Type: "number", Value: itoa(int64(d.Played)), Class: "game-played-count h-full w-[3.25rem] min-w-0 flex-none rounded-none border-0 bg-transparent px-0 py-0 text-center text-[0.84rem] md:text-[0.84rem] shadow-none outline-none focus-visible:ring-0 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none", Attributes: templ.Attributes{"step": "1", "min": "0", "max": "9999", "aria-label": "Times played", "data-played-input": true}}).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -593,7 +593,7 @@ func LogFormPage(d logFormData) templ.Component {
 				}
 				return nil
 			})
-			templ_7745c5c3_Err = button.Button(button.Props{Class: "game-played-step h-full! w-8! flex-none! rounded-none! border-0! bg-transparent! p-0! text-card-foreground hover:bg-secondary! focus-visible:ring-0! dark:hover:bg-secondary/80", Variant: button.VariantGhost, Size: button.SizeIconSm, Type: button.TypeButton, Attributes: templ.Attributes{"data-played-step": "1", "aria-label": "Increase times played"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var30), templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = button.Button(button.Props{Class: "game-played-step h-full w-8 flex-none rounded-none border-0 bg-transparent p-0 text-card-foreground hover:bg-secondary dark:hover:bg-secondary focus-visible:ring-0", Variant: button.VariantGhost, Size: button.SizeIconSm, Type: button.TypeButton, Attributes: templ.Attributes{"data-played-step": "1", "aria-label": "Increase times played"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var30), templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -719,7 +719,7 @@ func LogFormPage(d logFormData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var39 = []any{"log-chip inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground! [&.active]:bg-primary/15! [&.active]:font-semibold! [&.active]:text-card-foreground!" + map[bool]string{true: " active bg-primary/15! font-semibold! text-card-foreground!", false: ""}[active]}
+					var templ_7745c5c3_Var39 = []any{"log-chip inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground [&.active]:bg-primary/15 [&.active]:font-semibold [&.active]:text-card-foreground" + map[bool]string{true: " active bg-primary/15 font-semibold text-card-foreground", false: ""}[active]}
 					templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var39...)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
@@ -740,7 +740,7 @@ func LogFormPage(d logFormData) templ.Component {
 					var templ_7745c5c3_Var41 string
 					templ_7745c5c3_Var41, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/logs/" + itoa(l.ID) + "/edit?tab=" + queryEscape(d.Tab))).ResolveURL(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 121, Col: 722}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 121, Col: 715}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var41)
 					if templ_7745c5c3_Err != nil {
@@ -763,7 +763,7 @@ func LogFormPage(d logFormData) templ.Component {
 					var templ_7745c5c3_Var42 string
 					templ_7745c5c3_Var42, templ_7745c5c3_Err = templruntime.NewAttributeExpression(label).Resolve(ctx)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 121, Col: 772}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 121, Col: 765}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var42)
 					if templ_7745c5c3_Err != nil {
@@ -790,7 +790,7 @@ func LogFormPage(d logFormData) templ.Component {
 				var templ_7745c5c3_Var43 string
 				templ_7745c5c3_Var43, templ_7745c5c3_Err = templ.JoinStringErrs(label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 121, Col: 782}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 121, Col: 775}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var43))
 				if templ_7745c5c3_Err != nil {
@@ -802,14 +802,14 @@ func LogFormPage(d logFormData) templ.Component {
 				}
 			}
 			if d.IsNew {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<a class=\"log-chip active inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground! [&.active]:bg-primary/15! [&.active]:font-semibold! [&.active]:text-card-foreground! bg-primary/15! font-semibold! text-card-foreground!\" aria-current=\"page\" href=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<a class=\"log-chip active inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground [&.active]:bg-primary/15 [&.active]:font-semibold [&.active]:text-card-foreground bg-primary/15 font-semibold text-card-foreground\" aria-current=\"page\" href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var44 string
 				templ_7745c5c3_Var44, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/games/" + d.Game.Slug + "/log?new=1&tab=" + queryEscape(d.Tab))).ResolveURL(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 124, Col: 698}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 124, Col: 691}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var44)
 				if templ_7745c5c3_Err != nil {
@@ -822,7 +822,7 @@ func LogFormPage(d logFormData) templ.Component {
 				var templ_7745c5c3_Var45 string
 				templ_7745c5c3_Var45, templ_7745c5c3_Err = templ.JoinStringErrs(map[bool]string{true: "New log", false: "Log 1"}[len(d.Logs) > 0])
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 124, Col: 768}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 124, Col: 761}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var45))
 				if templ_7745c5c3_Err != nil {
@@ -834,14 +834,14 @@ func LogFormPage(d logFormData) templ.Component {
 				}
 			}
 			if d.IsNew || d.LogCount >= d.MaxLogs {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<span class=\"log-chip log-chip-add is-disabled inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground! [&.active]:bg-primary/15! [&.active]:font-semibold! [&.active]:text-card-foreground! cursor-pointer border-dashed border-border cursor-not-allowed opacity-55\" aria-disabled=\"true\" title=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<span class=\"log-chip log-chip-add is-disabled inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground [&.active]:bg-primary/15 [&.active]:font-semibold [&.active]:text-card-foreground cursor-pointer border-dashed border-border cursor-not-allowed opacity-55\" aria-disabled=\"true\" title=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var46 string
 				templ_7745c5c3_Var46, templ_7745c5c3_Err = templruntime.NewAttributeExpression(map[bool]string{true: "Save this log before adding another", false: "This game already has the maximum number of logs"}[d.IsNew]).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 127, Col: 748}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 127, Col: 744}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var46)
 				if templ_7745c5c3_Err != nil {
@@ -892,14 +892,14 @@ func LogFormPage(d logFormData) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<a class=\"log-chip log-chip-add inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground! [&.active]:bg-primary/15! [&.active]:font-semibold! [&.active]:text-card-foreground! cursor-pointer border-dashed border-border\" href=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<a class=\"log-chip log-chip-add inline-flex items-center gap-[0.35rem] whitespace-nowrap rounded-[6px] border border-transparent bg-secondary px-[0.8rem] py-[0.35rem] text-[0.82rem] text-muted-foreground no-underline hover:border-primary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-card-foreground [&.active]:bg-primary/15 [&.active]:font-semibold [&.active]:text-card-foreground cursor-pointer border-dashed border-border\" href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var49 string
 				templ_7745c5c3_Var49, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL("/games/" + d.Game.Slug + "/log?new=1&tab=" + queryEscape(d.Tab))).ResolveURL(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 129, Col: 675}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_log_form.templ`, Line: 129, Col: 671}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var49)
 				if templ_7745c5c3_Err != nil {
@@ -1517,7 +1517,7 @@ func LogFormPage(d logFormData) templ.Component {
 								}
 								return nil
 							})
-							templ_7745c5c3_Err = checkField("log-inline-check items-center text-[0.8rem]! leading-snug! font-normal! text-muted-foreground", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var78), templ_7745c5c3_Buffer)
+							templ_7745c5c3_Err = checkField("log-inline-check items-center text-[0.8rem] leading-snug font-normal text-muted-foreground [&_input]:mt-0", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var78), templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
@@ -2736,13 +2736,13 @@ func LogFormPage(d logFormData) templ.Component {
 								}
 								return nil
 							})
-							templ_7745c5c3_Err = checkField("log-inline-check items-center text-[0.8rem]! leading-snug! font-normal! text-muted-foreground", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var133), templ_7745c5c3_Buffer)
+							templ_7745c5c3_Err = checkField("log-inline-check items-center text-[0.8rem] leading-snug font-normal text-muted-foreground [&_input]:mt-0", nil).Render(templ.WithChildren(ctx, templ_7745c5c3_Var133), templ_7745c5c3_Buffer)
 							if templ_7745c5c3_Err != nil {
 								return templ_7745c5c3_Err
 							}
 							return nil
 						})
-						templ_7745c5c3_Err = logField("log-sync-field [&_.log-inline-check]:items-center [&_.log-inline-check]:text-[0.8rem] [&_.log-inline-check]:font-normal [&_.log-inline-check]:text-muted-foreground [&_.log-inline-check_input]:mt-0").Render(templ.WithChildren(ctx, templ_7745c5c3_Var132), templ_7745c5c3_Buffer)
+						templ_7745c5c3_Err = logField("log-sync-field").Render(templ.WithChildren(ctx, templ_7745c5c3_Var132), templ_7745c5c3_Buffer)
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}

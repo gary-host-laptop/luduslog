@@ -167,11 +167,11 @@ templ ReviewPage(d reviewData) {
 							}
 							<span class="review-like ml-auto flex-none [&_form]:m-0">
 								if d.Liked {
-									<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike review-like-btn on gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary gap-[0.4rem]", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed": "true", "aria-label": "Unlike this review"}}) {<span>{ itoa(int64(d.Likes)) }</span><i class="ph-fill ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
+									<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike review-like-btn on gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary gap-[0.4rem]", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed": "true", "aria-label": "Unlike this review"}}) {<span>{ itoa(int64(d.Likes)) }</span><i class="ph-fill ph-heart review-heart icon inline-block flex-none align-[-0.1em] text-[1.4rem] leading-none" aria-hidden="true"></i>}</form>
 								} else if d.CanReply {
-									<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike review-like-btn gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary gap-[0.4rem]", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed": "false", "aria-label": "Like this review"}}) {<span>{ itoa(int64(d.Likes)) }</span><i class="ph-light ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i>}</form>
+									<form method="post" action={ templ.SafeURL("/logs/" + itoa(l.ID) + "/like") }><input type="hidden" name="_csrf" value={ d.CSRF }/>@button.Button(button.Props{Class: "linklike review-like-btn gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary gap-[0.4rem]", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeSubmit, Attributes: templ.Attributes{"aria-pressed": "false", "aria-label": "Like this review"}}) {<span>{ itoa(int64(d.Likes)) }</span><i class="ph-light ph-heart review-heart icon inline-block flex-none align-[-0.1em] text-[1.4rem] leading-none" aria-hidden="true"></i>}</form>
 								} else {
-									<span class="like-count-only inline-flex items-center gap-[0.35rem]">{ itoa(int64(d.Likes)) }<i class="ph-light ph-heart review-heart icon text-[1.4rem]! inline-block flex-none align-[-0.1em] text-[1.05em] leading-none" aria-hidden="true"></i></span>
+									<span class="like-count-only inline-flex items-center gap-[0.35rem]">{ itoa(int64(d.Likes)) }<i class="ph-light ph-heart review-heart icon inline-block flex-none align-[-0.1em] text-[1.4rem] leading-none" aria-hidden="true"></i></span>
 								}
 							</span>
 						</div>
@@ -252,7 +252,7 @@ templ SessionsPage(d sessionsData) {
 			</div></div>
 			@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: sessionsBackHref(d)}) {Back to log}
 		}
-		<div class="grid grid-2 grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>.list-card:last-child]:border-b-0 [&>.list-card:last-child]:pb-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:border-b-0 min-[861px]:[&>.list-card:nth-last-child(-n+2)]:pb-0 [&>.review-card-flat+ .review-card-flat]:mt-0 .review-card-flat]:border-t-0 .review-card-flat]:pt-0 [&>.review-card-flat:nth-child(n+3)]:border-t [&>.review-card-flat:nth-child(n+3)]:border-border [&>.review-card-flat:nth-child(n+3)]:pt-5 min-[861px]:[&>.review-card-flat_.review-cover]:w-[172px]">
+		<div class={ reviewGridClass("") }>
 			<section>
 				if len(d.Sessions) > 0 {
 					for _, s := range d.Sessions {

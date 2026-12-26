@@ -753,7 +753,7 @@ func timelineKindHref(base, scopeq, kind string) string {
 }
 
 templ timelineKindItem(base, scopeq, kind, label, current string) {
-	@dropdownmenu.Item(dropdownmenu.ItemProps{Href: timelineKindHref(base, scopeq, kind), Class: menuItemClass("sort-picker-option whitespace-nowrap data-active:bg-card!")}) {
+	@dropdownmenu.Item(dropdownmenu.ItemProps{Href: timelineKindHref(base, scopeq, kind), Class: menuItemClass("sort-picker-option whitespace-nowrap")}) {
 		if isCurrentKind(current, kind) {
 			<span aria-current="true">{ label }</span>
 		} else {
@@ -763,7 +763,7 @@ templ timelineKindItem(base, scopeq, kind, label, current string) {
 }
 
 templ timelineKindLink(base, scopeq, kind, label, current string) {
-	<a href={ templ.SafeURL(timelineKindHref(base, scopeq, kind)) } class={ "sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline [&.on]:bg-card!" + map[bool]string{true: " bg-card!", false: ""}[isCurrentKind(current, kind)] } if isCurrentKind(current, kind) { aria-current="true" }>{ label }</a>
+	<a href={ templ.SafeURL(timelineKindHref(base, scopeq, kind)) } class={ "sort-picker-option whitespace-nowrap rounded-[6px] px-2 py-[0.32rem] text-[0.82rem] font-medium text-card-foreground hover:bg-primary/15 hover:no-underline" + map[bool]string{true: " bg-card", false: ""}[isCurrentKind(current, kind)] } if isCurrentKind(current, kind) { aria-current="true" }>{ label }</a>
 }
 
 func composerLogID(t composerTarget) string {
@@ -1161,7 +1161,7 @@ templ sortMenu(options []sortLink, swapTarget string) {
 					{{ attrs["hx-push-url"] = "true" }}
 					{{ attrs["hx-indicator"] = swapTarget }}
 				}
-				@dropdownmenu.Item(dropdownmenu.ItemProps{Href: o.Href, Class: menuItemClass("sort-picker-option whitespace-nowrap data-active:bg-card!"), Attributes: attrs}) {
+				@dropdownmenu.Item(dropdownmenu.ItemProps{Href: o.Href, Class: menuItemClass("sort-picker-option whitespace-nowrap"), Attributes: attrs}) {
 					if o.On {
 						<span aria-current="true">{ o.Label }</span>
 					} else {
