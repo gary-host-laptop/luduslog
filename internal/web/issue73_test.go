@@ -35,7 +35,7 @@ func TestIssue73EditorPage(t *testing.T) {
 		`data-log-tab="review"`, `data-log-panel="review"`, `data-log-tab="library"`, `data-log-panel="library"`,
 		`name="rating"`, `name="primary_rating"`, `name="status"`,
 		`name="review_title"`, `name="review"`, `name="spoiler"`, `name="draft"`,
-		`name="platform_id"`, `name="played_on_id"`, `name="edition_game_id"`, `name="language"`,
+		`name="platform_id"`, `name="played_on_id"`, `name="language"`,
 		`name="playtime_hours"`, `name="playtime_minutes"`,
 		`name="time_to_finish_hours"`, `name="time_to_finish_minutes"`,
 		`name="time_to_extras_hours"`, `name="time_to_extras_minutes"`,
@@ -59,7 +59,7 @@ func TestIssue73EditorPage(t *testing.T) {
 			t.Errorf("editor missing %q", want)
 		}
 	}
-	for _, unwanted := range []string{"No logs yet", `data-log-tab="play"`, `data-log-panel="play"`, `name="game_shelf"`, `log-chip-more`, `<option value="playing"`, `<option value="backlog"`, `<option value="wishlist"`, "Game tab"} {
+	for _, unwanted := range []string{"No logs yet", `data-log-tab="play"`, `data-log-panel="play"`, `name="game_shelf"`, `name="edition_game_id"`, `log-chip-more`, `<option value="playing"`, `<option value="backlog"`, `<option value="wishlist"`, "Game tab"} {
 		if strings.Contains(body, unwanted) {
 			t.Errorf("editor still renders old layout: %q", unwanted)
 		}
@@ -229,7 +229,7 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	syncAt := strings.Index(logs, `name="sync_sessions"`)
 	replayAt := strings.Index(logs, `name="replay"`)
 	masteredAt := strings.Index(logs, `name="mastered"`)
-	if primaryAt < 0 || syncAt < 0 || replayAt < 0 || masteredAt < 0 || !(primaryAt < syncAt && syncAt < replayAt && replayAt < masteredAt) {
+	if primaryAt < 0 || syncAt < 0 || replayAt < 0 || masteredAt < 0 || !(primaryAt < replayAt && replayAt < masteredAt) {
 		t.Errorf("edit toggles out of order: primary=%d sync=%d replay=%d mastered=%d", primaryAt, syncAt, replayAt, masteredAt)
 	}
 	for _, want := range []string{`class="log-rating-row `, `class="log-rating flex h-8`, `class="quick-rate log-rate m-0 flex h-8`, `log-rating-clear relative m-0`} {
@@ -266,10 +266,10 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 		t.Error("the Logs panel still pairs game-level bands with playthrough bands")
 	}
 	order := []string{
-		`for="log-name"`, `name="rating"`, `name="replay"`, `name="mastered"`,
-		`for="status"`, `for="edition_game_id"`, `for="started_at"`, `for="finished_at"`,
-		`for="platform_id"`, `for="played_on_id"`, `name="time_to_finish_hours"`, `name="time_to_extras_hours"`,
-		`for="language"`, `for="difficulty"`, `name="time_to_master_hours"`, `name="playtime_hours"`,
+		`for="log-name"`, `name="rating"`, `name="primary_rating"`, `name="replay"`, `name="mastered"`,
+		`for="started_at"`, `for="finished_at"`, `for="played_on_id"`, `for="status"`,
+		`name="time_to_finish_hours"`, `name="time_to_extras_hours"`, `for="platform_id"`, `for="language"`,
+		`name="time_to_master_hours"`, `name="playtime_hours"`, `name="sync_sessions"`, `for="difficulty"`,
 	}
 	prev := -1
 	for _, want := range order {

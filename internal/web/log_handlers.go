@@ -631,6 +631,9 @@ func (s *Server) logEdit(w http.ResponseWriter, r *http.Request) {
 	if _, ok := r.Form["primary_rating"]; !ok {
 		in.PrimaryRating = l.PrimaryRating
 	}
+	if _, ok := r.Form["edition_game_id"]; !ok {
+		in.EditionGameID = l.EditionGameID
+	}
 	// Review fields live in their own tab. A Logs submit that omits them must
 	// leave the review exactly as it was.
 	if _, ok := r.Form["review_title"]; !ok {

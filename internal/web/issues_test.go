@@ -355,7 +355,7 @@ func TestLogFormNewFieldsAndTimePreservation(t *testing.T) {
 	if code != 200 {
 		t.Fatalf("log form = %d", code)
 	}
-	for _, want := range []string{`name="language"`, `name="played_on_id"`, `name="edition_game_id"`, `value="completed"`, `name="time_to_finish_hours"`, `name="time_to_finish_minutes"`, `name="time_to_extras_hours"`, `name="time_to_extras_minutes"`, `name="time_to_master_hours"`, `name="time_to_master_minutes"`, "Deluxe"} {
+	for _, want := range []string{`name="language"`, `name="played_on_id"`, `value="completed"`, `name="time_to_finish_hours"`, `name="time_to_finish_minutes"`, `name="time_to_extras_hours"`, `name="time_to_extras_minutes"`, `name="time_to_master_hours"`, `name="time_to_master_minutes"`} {
 		if !strings.Contains(form, want) {
 			t.Errorf("log form missing %q", want)
 		}
@@ -380,6 +380,9 @@ func TestLogFormNewFieldsAndTimePreservation(t *testing.T) {
 	if log.Status != "completed" || log.Language != "Japanese" || log.TimeToFinish != 12.5 || log.TimeToMaster != 30 {
 		t.Fatalf("log fields = %+v", log)
 	}
+	if strings.Contains(form, `name="edition_game_id"`) {
+		t.Error("log form should not render the edition selector")
+	}
 	if log.PlayedOnID == nil || *log.PlayedOnID != platform || log.EditionGameID == nil || *log.EditionGameID != edition.ID {
 		t.Fatalf("played-on/edition not saved: %+v", log)
 	}
@@ -398,6 +401,9 @@ func TestLogFormNewFieldsAndTimePreservation(t *testing.T) {
 	edited, _ := st.LogByID(ctx, log.ID)
 	if edited.TimeToFinish != 12.5 || edited.TimeToMaster != 30 {
 		t.Fatalf("editing cleared timing values: %+v", edited)
+	}
+	if edited.EditionGameID == nil || *edited.EditionGameID != edition.ID {
+		t.Fatalf("editing cleared the stored edition: %+v", edited)
 	}
 }
 
