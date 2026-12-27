@@ -184,10 +184,7 @@ func segTone(i int) string {
 templ StatsPage(d statsData) {
 	@Layout(d.Page) {
 		@pageHeader("") {
-			<div>
-				<h1 class="mb-0">{ displayNameOf(d.Profile) }'s stats</h1>
-				<div class="text-muted-foreground">All time · { itoa(int64(d.Stats.ThisYear)) } games played this year</div>
-			</div>
+			<h1 class="mb-0">{ displayNameOf(d.Profile) }'s stats</h1>
 			@button.Button(button.Props{Class: "", Variant: button.VariantOutline, Size: button.SizeSm, Href: "/users/" + d.Profile.Username + "/year/" + itoa(int64(d.Year))}) { { itoa(int64(d.Year)) } in review}
 		}
 

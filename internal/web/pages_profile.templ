@@ -555,7 +555,7 @@ templ ProfilePage(d profileData) {
 					}
 				</div>
 				<section class="my-6">
-					@pageHeader("") {<div><h2>Activity</h2><span class="text-muted-foreground">What { displayNameOf(d.Profile) } has been doing</span></div>}
+					@pageHeader("") {<h2>Activity</h2>}
 					@timelineStreamView(d.Stream)
 				</section>
 			} else if d.Tab == "games" {

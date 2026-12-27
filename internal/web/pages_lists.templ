@@ -26,18 +26,16 @@ templ GameRelatedPage(d gameRelatedData) {
 templ FeedPage(d feedData) {
 	@Layout(d.Page) {
 		<section class="mb-12 mt-0">
-			<div class="mb-[1.35rem] flex items-baseline justify-between gap-4">
-				<div>
-					<h2 class="m-0">Feed</h2>
-					<span class="text-muted-foreground">
-						if d.Scope == "local" || d.Scope == "all" {
-							Public activity from this instance
-						} else {
-							Activity from you and the people you follow
-						}
-					</span>
-				</div>
-			</div>
+			<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Feed</h2></div>
+			{{ kindq := "" }}
+			if d.Stream.Kind != "" && d.Stream.Kind != "all" {
+				{{ kindq = "kind=" + d.Stream.Kind }}
+			}
+			@linktabs.Root(linktabs.Props{Class: "feed-tabs overflow-visible"}) {
+				@linktabs.Link(linktabs.LinkProps{Href: d.Stream.BasePath + querySuffix(kindq), Active: d.Stream.Scope == "subscribed"}) {Home}
+				@linktabs.Link(linktabs.LinkProps{Href: d.Stream.BasePath + "?scope=local" + ampSuffix(kindq), Active: d.Stream.Scope == "local"}) {Local}
+				<div class="ml-auto flex items-center gap-2 py-[0.2rem]">@timelineKindPicker(d.Stream)</div>
+			}
 			<div class="grid grid-cols-[minmax(300px,340px)_minmax(0,1fr)] items-start gap-5 max-[900px]:grid-cols-1">
 				@feedComposerCard(d.Composer)
 				<div class="min-w-0" aria-label="Activity stream">@timelineStreamView(d.Stream)</div>
@@ -75,16 +73,13 @@ templ sortDirLink(href, dir string) {
 templ ReviewsPage(d reviewsData) {
 	@Layout(d.Page) {
 		@pageHeader("") {
-			<div>
-				<h1 class="mb-0">
-					if d.Game != nil {
-						Reviews of { d.Game.Title }
-					} else {
-						Reviews
-					}
-				</h1>
-				<div class="text-muted-foreground">{ itoa(int64(d.Total)) } published</div>
-			</div>
+			<h1 class="mb-0">
+				if d.Game != nil {
+					Reviews of { d.Game.Title }
+				} else {
+					Reviews
+				}
+			</h1>
 		}
 		@linktabs.Root(linktabs.Props{Class: "tabs-reviews overflow-visible"}) {
 			@linktabs.Link(linktabs.LinkProps{Href: d.Base + "?tab=all&sort=" + d.Sort + "&dir=" + d.Dir, Active: d.Tab == "all"}) {Everyone}
@@ -176,7 +171,7 @@ templ ReviewsPage(d reviewsData) {
 templ ListsDiscoverPage(d listsData) {
 	@Layout(d.Page) {
 		@pageHeader("") {
-			<div><h1 class="mb-0">Lists</h1><div class="text-muted-foreground">{ itoa(int64(d.Total)) } lists · Collections made by the community</div></div>
+			<h1 class="mb-0">Lists</h1>
 			if d.User != nil {
 				@button.Button(button.Props{Class: "", Variant: button.VariantDefault, Size: button.SizeDefault, Href: "/lists/new"}) {New list}
 			}

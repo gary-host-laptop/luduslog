@@ -48,7 +48,6 @@ func TestListsDiscoverAudienceSortAndPreservation(t *testing.T) {
 		"tabs-reviews", "data-slot=\"link-tabs\"", "Everyone", "Friends", "Following",
 		"Popularity", "Date", `sort-btn sort-dir-btn `,
 		`sort-picker `, `class="sort-picker-current`,
-		"3 lists",
 		`href="/lists?tab=all&amp;sort=popularity&amp;dir=desc"`,
 		"Bob Public", "Carol Public", "Dave Public",
 	} {
@@ -143,7 +142,6 @@ func TestListsDiscoverPaginationWeb(t *testing.T) {
 		t.Fatalf("first page rendered %d cards", strings.Count(body, "list-card h-full min-w-0"))
 	}
 	for _, want := range []string{
-		"31 lists",
 		`href="?dir=asc&amp;sort=date&amp;tab=following&amp;page=2"`,
 	} {
 		if !strings.Contains(body, want) {

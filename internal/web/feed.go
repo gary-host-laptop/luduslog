@@ -18,6 +18,7 @@ type timelineStream struct {
 	ShowCalendar bool
 	CalendarView bool
 	Calendar     *journalCalendar
+	HideHeader   bool
 }
 
 func (s *Server) timelineStream(r *http.Request, viewerID int64, owners []int64, basePath string, withCalendar bool, limit int) timelineStream {
@@ -106,6 +107,7 @@ func (s *Server) feedPage(w http.ResponseWriter, r *http.Request) {
 	targets := s.composerTargets(r.Context(), u)
 	stream := s.timelineStream(r, u.ID, owners, "/feed", false, 30)
 	stream.Scope = scope
+	stream.HideHeader = true
 	s.render(w, r, "feed", feedData{
 		Page:     s.page(r, "Feed"),
 		Composer: s.composerData(r, u, targets),

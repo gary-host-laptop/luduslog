@@ -17,7 +17,7 @@ import (
 templ GamesPage(d gamesData) {
 	@Layout(d.Page) {
 		@pageHeader("") {
-			<div><h1 class="mb-0">Games</h1><div class="text-muted-foreground">{ itoa(int64(d.Total)) } titles in the catalog</div></div>
+			<h1 class="mb-0">Games</h1>
 		}
 		@gamesLayoutBody(d)
 	}

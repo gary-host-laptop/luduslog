@@ -201,7 +201,7 @@ func TestFeedTabShowsFollowedTimeline(t *testing.T) {
 		t.Fatalf("feed = %d", code)
 	}
 	for _, want := range []string{
-		`>Home</a>`, "Activity from you and the people you follow",
+		`>Home</a>`, `data-slot="link-tabs"`,
 		"Feed Tab Game", "completed <a href=\"/games/feed-tab-game\">Feed Tab Game</a>", `kind=sessions`,
 	} {
 		if !strings.Contains(body, want) {

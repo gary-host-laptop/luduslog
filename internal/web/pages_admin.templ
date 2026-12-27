@@ -15,7 +15,7 @@ import (
 
 templ AdminPage(d adminData) {
 	@Layout(d.Page) {
-		@pageHeader("") {<div><h1 class="mb-0">Administration</h1><div class="text-muted-foreground">{ d.Instance.Name } · { d.Instance.BaseURL }</div></div>}
+		@pageHeader("") {<h1 class="mb-0">Administration</h1>}
 		@adminTabs(d.Tab, d.IsAdmin)
 		<div class="kpi-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[0.8rem]">
 			@card.Card(card.Props{Class: "kpi border-border px-4 py-[0.9rem] [&_strong]:block [&_strong]:text-[1.6rem]"}) { @card.Content(card.ContentProps{Class: "contents px-0"}) { <strong>{ statNum(d.Stats, "users") }</strong><span class="text-muted-foreground">accounts</span> } }

@@ -679,8 +679,8 @@ func TestProfileStatsWeb(t *testing.T) {
 			t.Errorf("stats page missing %q", want)
 		}
 	}
-	if !strings.Contains(stats, "1 games played this year") {
-		t.Error("stats page did not use the distinct year count")
+	if strings.Contains(stats, "All time ·") || strings.Contains(stats, "games played this year") {
+		t.Error("stats page still shows the removed year subtitle")
 	}
 
 	st.UpdateProfile(ctx, alice.ID, store.ProfileUpdate{PrivateProfile: true})

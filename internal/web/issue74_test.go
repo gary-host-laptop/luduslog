@@ -458,8 +458,8 @@ func TestActivityFeedShowsGameCovers(t *testing.T) {
 	if strings.Contains(feed, "after:mix-blend-darken") || strings.Contains(feed, "after:mix-blend-lighten") {
 		t.Error("timeline avatars still emit blend-mode overlays")
 	}
-	if !strings.Contains(feed, `class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border"`) {
-		t.Error("timeline header border does not span the full toolbar row")
+	if !strings.Contains(feed, `feed-tabs`) || !strings.Contains(feed, `border-b border-border`) {
+		t.Error("feed tabs border does not span the full toolbar row")
 	}
 	if strings.Contains(feed, `class="flex gap-1 overflow-x-auto border-b border-border" aria-label="Feed scope"`) {
 		t.Error("feed scope border is clipped to the tab group instead of spanning the toolbar")

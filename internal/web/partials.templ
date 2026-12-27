@@ -638,6 +638,7 @@ templ postComment(comment *models.Comment, c postCommentsProps) {
 }
 
 templ timelineStreamView(s timelineStream) {
+	if !s.HideHeader {
 	<div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border">
 		<div class="flex min-w-0 items-center gap-3">
 			if s.Scope != "" {
@@ -662,6 +663,7 @@ templ timelineStreamView(s timelineStream) {
 			@timelineKindPicker(s)
 		</div>
 	</div>
+	}
 	if s.CalendarView && s.Calendar != nil {
 		@journalCalendarView(s)
 	} else {
