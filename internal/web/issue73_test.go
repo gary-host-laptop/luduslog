@@ -237,6 +237,14 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 			t.Errorf("rating control missing %q", want)
 		}
 	}
+	for _, want := range []string{`class="log-toggle-row log-toggle-field col-span-4 grid grid-cols-4`, `class="col-start-3 max-[640px]:col-span-2`, `class="col-start-4 grid grid-cols-2`, `log-sync-field`} {
+		if !strings.Contains(logs, want) {
+			t.Errorf("toggle row missing %q", want)
+		}
+	}
+	if !strings.Contains(logs, `<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground" aria-hidden="true">&nbsp;</span>`) {
+		t.Error("sync sessions toggle is missing its alignment spacer")
+	}
 	if !strings.Contains(library, `class="log-panel-actions `) || !strings.Contains(library, `form="library-form"`) {
 		t.Error("library panel missing its header save action")
 	}

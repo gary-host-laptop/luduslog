@@ -206,11 +206,15 @@ templ LogFormPage(d logFormData) {
 								</div>
 							}
 
-							<div class="log-toggle-row log-toggle-field col-span-4 flex flex-wrap items-center gap-[0.4rem] [&>label]:m-0">
-								@toggleField(toggleProps{Name: "primary_rating", Value: "1", Checked: log != nil && log.PrimaryRating}) {Use as game rating}
-								<input type="hidden" name="primary_rating" value="0"/>
-								@toggleField(toggleProps{Name: "replay", Value: "1", Checked: log != nil && log.Replay, Class: "log-toggle"}) {Replay}
-								@toggleField(toggleProps{Name: "mastered", Value: "1", Checked: log != nil && log.Mastered, Class: "log-toggle"}) {Mastered}
+							<div class="log-toggle-row log-toggle-field col-span-4 grid grid-cols-4 items-center gap-x-[0.6rem] [&_label]:m-0 max-[640px]:grid-cols-2">
+								<div class="col-start-3 max-[640px]:col-span-2 max-[640px]:col-start-auto">
+									@toggleField(toggleProps{Name: "primary_rating", Value: "1", Checked: log != nil && log.PrimaryRating, Class: "w-full min-w-0"}) {Use as game rating}
+									<input type="hidden" name="primary_rating" value="0"/>
+								</div>
+								<div class="col-start-4 grid grid-cols-2 gap-x-[0.3rem] max-[640px]:col-span-2 max-[640px]:col-start-auto">
+									@toggleField(toggleProps{Name: "replay", Value: "1", Checked: log != nil && log.Replay, Class: "log-toggle w-full min-w-0 justify-center gap-1 px-1 text-[0.72rem]"}) {Replay}
+									@toggleField(toggleProps{Name: "mastered", Value: "1", Checked: log != nil && log.Mastered, Class: "log-toggle w-full min-w-0 justify-center gap-1 px-1 text-[0.72rem]"}) {Mastered}
+								</div>
 							</div>
 
 							@logField("") {
@@ -360,7 +364,10 @@ templ LogFormPage(d logFormData) {
 							}
 
 							@logField("log-sync-field") {
-								@toggleField(toggleProps{Name: "sync_sessions", Value: "1", Checked: log != nil && log.SyncSessions}) {Add playtime from sessions}
+								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground" aria-hidden="true">&nbsp;</span>
+								<div class="grid">
+									@toggleField(toggleProps{Name: "sync_sessions", Value: "1", Checked: log != nil && log.SyncSessions, Class: "m-0 w-full min-w-0 justify-center gap-[0.35rem] px-1 text-[0.68rem]"}) {Add playtime from sessions}
+								</div>
 							}
 
 							@logField("") {
