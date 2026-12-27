@@ -29,7 +29,7 @@ templ Picker(props ...Props) {
 		<button
 			type="button"
 			id={ p.ID + "-trigger" }
-			class="date-picker-trigger h-8 w-full cursor-pointer items-center justify-between gap-1.5 rounded-[6px] border border-border bg-popover py-2 pr-2 pl-2.5 text-left text-sm text-foreground transition-colors select-none hover:border-primary focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15 focus-visible:outline-none data-placeholder:text-muted-foreground"
+			class="date-picker-trigger flex h-8 w-full cursor-pointer items-center justify-between gap-1.5 rounded-[6px] border border-border bg-popover py-2 pr-2 pl-2.5 text-left text-sm text-foreground transition-colors select-none hover:border-primary focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15 focus-visible:outline-none data-placeholder:text-muted-foreground"
 			data-date-picker-trigger
 			aria-haspopup="dialog"
 			aria-expanded="false"
@@ -39,7 +39,7 @@ templ Picker(props ...Props) {
 			@icon.Calendar(icon.Props{Class: "pointer-events-none size-4 shrink-0 text-muted-foreground", Attributes: templ.Attributes{"aria-hidden": "true"}})
 		</button>
 		<div
-			class="date-picker-popup absolute top-full right-0 left-0 z-50 mt-1 rounded-lg bg-popover p-2 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+			class="date-picker-popup fixed z-50 rounded-lg bg-popover p-2 text-popover-foreground shadow-md ring-1 ring-foreground/10"
 			data-date-picker-popup
 			role="dialog"
 			aria-label="Choose date"

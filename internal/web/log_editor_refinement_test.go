@@ -36,6 +36,8 @@ func TestLogEditorDatePickersAndClearableDropdowns(t *testing.T) {
 		`data-date-picker-today`, `data-date-picker-clear`,
 		`name="started_at"`, `name="finished_at"`, `type="date"`,
 		`bg-popover p-2 text-popover-foreground shadow-md ring-1 ring-foreground/10`,
+		`date-picker-trigger flex h-8 w-full`,
+		`date-picker-popup fixed z-50`,
 	} {
 		if !strings.Contains(logs, want) {
 			t.Errorf("logs panel missing date picker markup %q", want)

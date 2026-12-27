@@ -106,7 +106,7 @@ func Picker(props ...Props) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" class=\"date-picker-trigger h-8 w-full cursor-pointer items-center justify-between gap-1.5 rounded-[6px] border border-border bg-popover py-2 pr-2 pl-2.5 text-left text-sm text-foreground transition-colors select-none hover:border-primary focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15 focus-visible:outline-none data-placeholder:text-muted-foreground\" data-date-picker-trigger aria-haspopup=\"dialog\" aria-expanded=\"false\" hidden><span data-date-picker-label class=\"flex-1 truncate\"></span>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" class=\"date-picker-trigger flex h-8 w-full cursor-pointer items-center justify-between gap-1.5 rounded-[6px] border border-border bg-popover py-2 pr-2 pl-2.5 text-left text-sm text-foreground transition-colors select-none hover:border-primary focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15 focus-visible:outline-none data-placeholder:text-muted-foreground\" data-date-picker-trigger aria-haspopup=\"dialog\" aria-expanded=\"false\" hidden><span data-date-picker-label class=\"flex-1 truncate\"></span>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -114,7 +114,7 @@ func Picker(props ...Props) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</button><div class=\"date-picker-popup absolute top-full right-0 left-0 z-50 mt-1 rounded-lg bg-popover p-2 text-popover-foreground shadow-md ring-1 ring-foreground/10\" data-date-picker-popup role=\"dialog\" aria-label=\"Choose date\" hidden><div class=\"mb-1 flex items-center justify-between gap-1\"><button type=\"button\" class=\"inline-flex size-7 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary\" data-date-picker-prev aria-label=\"Previous month\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</button><div class=\"date-picker-popup fixed z-50 rounded-lg bg-popover p-2 text-popover-foreground shadow-md ring-1 ring-foreground/10\" data-date-picker-popup role=\"dialog\" aria-label=\"Choose date\" hidden><div class=\"mb-1 flex items-center justify-between gap-1\"><button type=\"button\" class=\"inline-flex size-7 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary\" data-date-picker-prev aria-label=\"Previous month\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

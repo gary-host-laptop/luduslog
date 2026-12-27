@@ -505,7 +505,27 @@
 
     var focusDay = function (iso) {
       var button = grid.querySelector('[data-date-picker-day="' + iso + '"]');
-      if (button) button.focus();
+      if (button) button.focus({ preventScroll: true });
+    };
+
+    var positionPopup = function () {
+      if (popup.hidden) return;
+      var rect = trigger.getBoundingClientRect();
+      var gap = 4;
+      var popupHeight = popup.offsetHeight;
+      var viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      var viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+      var width = Math.min(rect.width, viewportWidth - 8);
+      var left = Math.min(Math.max(4, rect.left), Math.max(4, viewportWidth - width - 4));
+      var top = rect.bottom + gap;
+      if (top + popupHeight > viewportHeight - 4 && rect.top - gap - popupHeight >= 4) {
+        top = rect.top - gap - popupHeight;
+      } else if (top + popupHeight > viewportHeight - 4) {
+        top = Math.max(4, viewportHeight - popupHeight - 4);
+      }
+      popup.style.left = left + "px";
+      popup.style.top = top + "px";
+      popup.style.width = width + "px";
     };
 
     var renderGrid = function () {
@@ -565,6 +585,7 @@
       closeOpenDatePicker = close;
       renderGrid();
       popup.hidden = false;
+      positionPopup();
       trigger.setAttribute("aria-expanded", "true");
       focusDay(focusISO);
     };
@@ -618,6 +639,8 @@
     document.addEventListener("pointerdown", function (evt) {
       if (!popup.hidden && !picker.contains(evt.target)) close(false);
     });
+    window.addEventListener("resize", positionPopup);
+    document.addEventListener("scroll", positionPopup, true);
 
     renderTrigger();
   });
