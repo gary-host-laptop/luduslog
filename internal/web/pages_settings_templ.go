@@ -3643,7 +3643,7 @@ func SettingsPage(d settingsData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 193, "Followers")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 193, "Friends")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -3665,7 +3665,7 @@ func SettingsPage(d settingsData) templ.Component {
 											}()
 										}
 										ctx = templ.InitializeContext(ctx)
-										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 194, "Private")
+										templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 194, "No one")
 										if templ_7745c5c3_Err != nil {
 											return templ_7745c5c3_Err
 										}
@@ -3830,7 +3830,7 @@ func SettingsPage(d settingsData) templ.Component {
 										}()
 									}
 									ctx = templ.InitializeContext(ctx)
-									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 198, "Nobody")
+									templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 198, "No one")
 									if templ_7745c5c3_Err != nil {
 										return templ_7745c5c3_Err
 									}

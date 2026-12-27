@@ -761,7 +761,7 @@ func (s *Server) deliverLogActivity(r *http.Request, u *models.User, l *models.L
 
 // deliverListActivity publishes public list creates and updates to followers.
 func (s *Server) deliverListActivity(r *http.Request, u *models.User, l *models.List) {
-	if u == nil || l == nil || l.Privacy == "private" || l.Privacy == "unlisted" {
+	if u == nil || l == nil || l.Privacy != "public" {
 		return
 	}
 	audience, ok := s.activityAudience(r.Context(), u.ID, "list")

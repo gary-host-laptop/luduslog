@@ -1057,7 +1057,7 @@ func refreshGameStats(ctx context.Context, q execQueryer, id int64) error {
 		wishlists=(SELECT COUNT(*) FROM statuses st WHERE st.game_id=games.id AND st.shelf='wishlist'),
 		completions=(SELECT COUNT(DISTINCT l.user_id) FROM logs l WHERE l.game_id=games.id AND l.status='completed' AND l.deleted_at IS NULL),
 		likes=(SELECT COUNT(*) FROM game_likes gl WHERE gl.game_id=games.id),
-		lists_count=(SELECT COUNT(DISTINCT le.list_id) FROM list_entries le JOIN lists li ON li.id=le.list_id WHERE le.game_id=games.id AND li.privacy IN ('public','unlisted','personal') AND li.deleted_at IS NULL),
+		lists_count=(SELECT COUNT(DISTINCT le.list_id) FROM list_entries le JOIN lists li ON li.id=le.list_id WHERE le.game_id=games.id AND li.privacy='public' AND li.deleted_at IS NULL),
 		popularity=(SELECT COUNT(*) FROM statuses st WHERE st.game_id=games.id AND (COALESCE(st.shelf,'')<>'' OR st.played>0))
 			+ 2*(SELECT COUNT(*) FROM game_likes gl WHERE gl.game_id=games.id)
 			+ 3*(SELECT COUNT(*) FROM logs l WHERE l.game_id=games.id AND l.review<>'' AND l.draft=0 AND l.deleted_at IS NULL)

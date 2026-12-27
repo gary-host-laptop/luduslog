@@ -84,13 +84,15 @@ func TestListsDiscoverAudienceSortAndPreservation(t *testing.T) {
 	}
 
 	_, following := getBody(t, client, ts.URL+"/lists?tab=following")
-	for _, want := range []string{"Bob Public", "Bob Personal", "Carol Public", "Carol Personal"} {
+	for _, want := range []string{"Bob Public", "Bob Personal", "Carol Public"} {
 		if !strings.Contains(following, want) {
 			t.Fatalf("Following missing %q", want)
 		}
 	}
-	if strings.Contains(following, "Dave Public") || strings.Contains(following, "Bob Secret") {
-		t.Fatal("Following rendered a non-followee or private list")
+	for _, hidden := range []string{"Carol Personal", "Dave Public", "Bob Secret", "Bob Link Only"} {
+		if strings.Contains(following, hidden) {
+			t.Fatalf("Following rendered non-visible list %q", hidden)
+		}
 	}
 
 	eveClient, _ := authedClient(t, ts, st, eve)

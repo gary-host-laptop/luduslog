@@ -86,17 +86,20 @@ func TestListsFeedAudienceVisibility(t *testing.T) {
 	}
 
 	following, total, err := st.ListsFeedSorted(ctx, alice.ID, "following", "date", "desc", 30, 0)
-	if err != nil || total != 4 || len(following) != 4 {
+	if err != nil || total != 3 || len(following) != 3 {
 		t.Fatalf("following = %v total=%d err=%v", issue70Titles(following), total, err)
 	}
 	followIDs := map[int64]bool{}
 	for _, l := range following {
 		followIDs[l.ID] = true
 	}
-	for _, want := range []int64{bobPublic.ID, bobPersonal.ID, carolPublic.ID, carolPersonal.ID} {
+	for _, want := range []int64{bobPublic.ID, bobPersonal.ID, carolPublic.ID} {
 		if !followIDs[want] {
 			t.Fatalf("following missing list %d: %v", want, issue70Titles(following))
 		}
+	}
+	if followIDs[carolPersonal.ID] {
+		t.Fatalf("one-way follow exposed a Friends-only list: %v", issue70Titles(following))
 	}
 
 	if got, total, err := st.ListsFeedSorted(ctx, 0, "friends", "popularity", "desc", 30, 0); err != nil || total != 0 || len(got) != 0 {

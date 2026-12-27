@@ -1041,11 +1041,7 @@ func (s *Server) listVisibleTo(r *http.Request, list *models.List, owner *models
 	case "private":
 		return false
 	case "personal":
-		if viewer == nil {
-			return false
-		}
-		following, approved := s.st.IsFollowing(r.Context(), viewer.ID, owner.ID)
-		return following && approved
+		return viewer != nil && s.st.Mutual(r.Context(), viewer.ID, owner.ID)
 	default:
 		return true
 	}

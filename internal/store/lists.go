@@ -159,11 +159,11 @@ func (s *Store) ListBySlugGlobal(ctx context.Context, slug string) (*models.List
 }
 
 // ListTagsForViewer returns every distinct tag available to the viewer: tags
-// already used on their own or public/unlisted lists plus catalog game tags.
+// already used on their own or public lists plus catalog game tags.
 // Keys are lowercase and existing list tag spellings take precedence.
 func (s *Store) ListTagsForViewer(ctx context.Context, viewerID int64) (map[string]string, error) {
 	rows, err := s.DB.QueryContext(ctx, `SELECT tags FROM lists
-		WHERE deleted_at IS NULL AND (user_id=? OR privacy IN ('public','unlisted'))`, viewerID)
+		WHERE deleted_at IS NULL AND (user_id=? OR privacy='public')`, viewerID)
 	if err != nil {
 		return nil, err
 	}
@@ -256,7 +256,7 @@ func (s *Store) ListTagSuggestions(ctx context.Context, viewerID int64, query st
 func (s *Store) ListsForUser(ctx context.Context, userID int64, includePrivate bool, limit, offset int) ([]*models.List, int) {
 	extra := ""
 	if !includePrivate {
-		extra = " AND l.privacy IN ('public','unlisted')"
+		extra = " AND l.privacy='public'"
 	}
 	var total int
 	s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM lists l WHERE l.user_id=? AND l.deleted_at IS NULL`+extra, userID).Scan(&total)
@@ -284,16 +284,16 @@ func (s *Store) ListsForUser(ctx context.Context, userID int64, includePrivate b
 	return out, total
 }
 
-// VisibleListsFor shows the owner's private lists to themselves, personal
-// lists to approved followers, and public/unlisted lists to everyone.
+// VisibleListsFor shows the owner's private lists to themselves, friends-only
+// lists to mutual follows, and public lists to everyone.
 func (s *Store) VisibleListsFor(ctx context.Context, ownerID, viewerID int64) ([]*models.List, error) {
-	visibility := "l.privacy IN ('public','unlisted')"
+	visibility := "l.privacy='public'"
 	switch {
 	case viewerID == ownerID:
 		visibility = "1=1"
 	case viewerID != 0:
-		if ok, approved := s.IsFollowing(ctx, viewerID, ownerID); ok && approved {
-			visibility = "l.privacy IN ('public','unlisted','personal')"
+		if s.Mutual(ctx, viewerID, ownerID) {
+			visibility = "l.privacy IN ('public','personal')"
 		}
 	}
 	rows, err := s.DB.QueryContext(ctx, `SELECT `+listCols+` FROM lists l WHERE l.user_id=? AND l.deleted_at IS NULL AND `+visibility+`
@@ -343,11 +343,19 @@ type ListInput struct {
 	Immersive   bool
 }
 
-func (in ListInput) privacy() string {
-	if in.Privacy == "" {
+func normalizeListPrivacy(v string) string {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "personal", "friends":
+		return "personal"
+	case "private", "none", "unlisted":
+		return "private"
+	default:
 		return "public"
 	}
-	return in.Privacy
+}
+
+func (in ListInput) privacy() string {
+	return normalizeListPrivacy(in.Privacy)
 }
 
 func normalizeListSort(sortKey string) string {
@@ -813,27 +821,43 @@ func listOrder(sortKey, direction string) string {
 }
 
 // ListsFeedSorted lists discoverable lists for the Everyone, Friends, or
-// Following tabs. Private and unlisted lists never enter discovery feeds.
+// Following tabs. Private lists never enter discovery feeds, and Friends-only
+// lists only appear for mutual follows.
 func (s *Store) ListsFeedSorted(ctx context.Context, viewerID int64, tab, sortKey, direction string, limit, offset int) ([]*models.List, int, error) {
 	conds := []string{"l.deleted_at IS NULL", "u.deactivated_at IS NULL"}
 	args := []any{}
 	switch tab {
-	case "friends", "following":
+	case "friends":
 		if viewerID == 0 {
 			return nil, 0, nil
 		}
-		var ids []int64
-		if tab == "friends" {
-			ids = s.FriendIDs(ctx, viewerID)
-		} else {
-			ids = s.FollowingIDs(ctx, viewerID)
-		}
+		ids := s.FriendIDs(ctx, viewerID)
 		if len(ids) == 0 {
 			return nil, 0, nil
 		}
 		conds = append(conds, "l.user_id IN ("+placeholders(len(ids))+")", "l.privacy IN ('public','personal')")
 		for _, id := range ids {
 			args = append(args, id)
+		}
+	case "following":
+		if viewerID == 0 {
+			return nil, 0, nil
+		}
+		ids := s.FollowingIDs(ctx, viewerID)
+		if len(ids) == 0 {
+			return nil, 0, nil
+		}
+		conds = append(conds, "l.user_id IN ("+placeholders(len(ids))+")")
+		for _, id := range ids {
+			args = append(args, id)
+		}
+		if friends := s.FriendIDs(ctx, viewerID); len(friends) > 0 {
+			conds = append(conds, "(l.privacy='public' OR (l.privacy='personal' AND l.user_id IN ("+placeholders(len(friends))+")) )")
+			for _, id := range friends {
+				args = append(args, id)
+			}
+		} else {
+			conds = append(conds, "l.privacy='public'")
 		}
 	default:
 		conds = append(conds, "l.privacy='public'")

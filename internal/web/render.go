@@ -492,14 +492,12 @@ func notePrivacyLabel(p string) string {
 
 func privacyLabel(p string) string {
 	switch p {
-	case "private":
-		return "Private"
-	case "unlisted":
-		return "Unlisted"
+	case "private", "unlisted":
+		return "No one"
 	case "personal":
-		return "Personal"
+		return "Friends"
 	default:
-		return "Public"
+		return "Everyone"
 	}
 }
 

@@ -504,9 +504,6 @@
   .mt-12 {
     margin-top: calc(var(--spacing) * 12);
   }
-  .mt-\[-0\.15rem\] {
-    margin-top: -0.15rem;
-  }
   .mt-\[0\.1rem\] {
     margin-top: 0.1rem;
   }
@@ -632,9 +629,6 @@
   }
   .mb-\[0\.55rem\] {
     margin-bottom: 0.55rem;
-  }
-  .mb-\[0\.75rem\] {
-    margin-bottom: 0.75rem;
   }
   .mb-\[0\.85rem\] {
     margin-bottom: 0.85rem;

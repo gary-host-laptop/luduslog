@@ -119,7 +119,7 @@ func TestListTagSearchAndEditor(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("edit list = %d", code)
 	}
-	for _, want := range []string{`data-tag-pill`, `data-tag-value="RPG"`, `data-tag-value="Co-op"`, `value="RPG, Co-op, Puzzle"`, ">Edit list<", ">Save list<"} {
+	for _, want := range []string{`data-tag-pill`, `data-tag-value="RPG"`, `data-tag-value="Co-op"`, `value="RPG, Co-op, Puzzle"`, ">Edit list<", ">Save<"} {
 		if !strings.Contains(editBody, want) {
 			t.Errorf("edit list missing %q", want)
 		}
@@ -131,7 +131,7 @@ func TestListTagSearchAndEditor(t *testing.T) {
 		t.Error("edit list still renders Cancel")
 	}
 	deleteAt := strings.Index(editBody, ">Delete<")
-	saveAt := strings.Index(editBody, ">Save list<")
+	saveAt := strings.Index(editBody, ">Save<")
 	if deleteAt < 0 || saveAt < 0 || deleteAt > saveAt {
 		t.Fatalf("header button order wrong: delete=%d save=%d", deleteAt, saveAt)
 	}

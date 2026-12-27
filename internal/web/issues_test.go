@@ -782,12 +782,19 @@ func TestFoldersAndListPicker(t *testing.T) {
 		t.Fatalf("list entries = %+v", entries)
 	}
 
-	// Personal lists are visible to approved followers, not strangers.
+	// Friends-only lists are visible to mutual follows, not strangers or one-way followers.
 	if lists, _ := st.VisibleListsFor(ctx, alice.ID, bob.ID); len(lists) != 1 {
 		t.Fatalf("stranger saw %d lists, want only the public one", len(lists))
 	}
 	st.Follow(ctx, bob.ID, alice.ID)
 	lists, _ := st.VisibleListsFor(ctx, alice.ID, bob.ID)
+	for _, l := range lists {
+		if l.ID == personal.ID {
+			t.Fatal("one-way follower can see the friends-only list")
+		}
+	}
+	st.Follow(ctx, alice.ID, bob.ID)
+	lists, _ = st.VisibleListsFor(ctx, alice.ID, bob.ID)
 	seen := false
 	for _, l := range lists {
 		if l.ID == personal.ID {
@@ -795,7 +802,7 @@ func TestFoldersAndListPicker(t *testing.T) {
 		}
 	}
 	if !seen {
-		t.Fatal("follower cannot see the personal list")
+		t.Fatal("friend cannot see the friends-only list")
 	}
 }
 
@@ -941,7 +948,7 @@ func TestGamePageActionDialogs(t *testing.T) {
 		`game-action-dialog`,
 		`name="list_id" value="` + itoa(list.ID) + `"`,
 		"Shelf",
-		"Public · 0 games",
+		"Everyone · 0 games",
 		`href="/lists/new?game=dialog-game"`,
 		`action="/library"`,
 	} {

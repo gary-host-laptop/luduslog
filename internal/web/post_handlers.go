@@ -67,8 +67,7 @@ func (s *Server) canViewPost(r *http.Request, p *models.Post, viewer *models.Use
 		if viewer.ID == p.UserID {
 			return true
 		}
-		ok, approved := s.st.IsFollowing(r.Context(), viewer.ID, p.UserID)
-		return ok && approved
+		return s.st.Mutual(r.Context(), viewer.ID, p.UserID)
 	default:
 		return viewer != nil && viewer.ID == p.UserID
 	}

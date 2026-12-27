@@ -510,15 +510,13 @@ func (s *Server) settingsPrivacy(w http.ResponseWriter, r *http.Request) {
 	}
 	visibility := make(map[string]string, len(store.ActivityKinds))
 	for _, kind := range store.ActivityKinds {
-		value := strings.ToLower(strings.TrimSpace(r.FormValue("activity_" + kind)))
-		switch value {
-		case "everyone", "followers", "private":
-			visibility[kind] = value
-		default:
+		value := store.NormalizeActivityVisibility(r.FormValue("activity_" + kind))
+		if value == "" {
 			s.flash(w, r, "error", "Choose a valid visibility for every activity type.")
 			s.redirect(w, r, "/settings?tab=privacy")
 			return
 		}
+		visibility[kind] = value
 	}
 	if err := s.st.SetActivityVisibility(r.Context(), u.ID, visibility); err != nil {
 		s.serverError(w, r, err)

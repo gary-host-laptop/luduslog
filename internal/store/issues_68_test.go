@@ -167,8 +167,18 @@ func TestTimelineVisibilityAndMasterSwitch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(items) != 0 {
+		t.Fatalf("one-way follower saw Friends-only activity: %+v", items)
+	}
+	if err := st.Follow(ctx, alice.ID, bob.ID); err != nil {
+		t.Fatal(err)
+	}
+	items, _, err = st.Timeline(ctx, bob.ID, []int64{alice.ID}, "all", "", 20)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(items) != 1 || items[0].Kind != "review" {
-		t.Fatalf("follower timeline = %+v", items)
+		t.Fatalf("friend timeline = %+v", items)
 	}
 	ownerItems, _, _ := st.Timeline(ctx, alice.ID, []int64{alice.ID}, "all", "", 20)
 	if len(ownerItems) != 3 {

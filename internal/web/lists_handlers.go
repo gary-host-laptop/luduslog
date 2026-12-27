@@ -237,11 +237,7 @@ func (s *Server) listPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if l.Privacy == "personal" && !isOwner {
-		ok, approved := false, false
-		if viewer != nil {
-			ok, approved = s.st.IsFollowing(r.Context(), viewer.ID, owner.ID)
-		}
-		if !ok || !approved {
+		if viewer == nil || !s.st.Mutual(r.Context(), viewer.ID, owner.ID) {
 			s.notFound(w, r)
 			return
 		}

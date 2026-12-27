@@ -47,8 +47,22 @@ func (s *Store) ActivityVisibility(ctx context.Context, userID int64) (map[strin
 	return out, rows.Err()
 }
 
+// NormalizeActivityVisibility maps user-facing choices onto stored values.
+func NormalizeActivityVisibility(v string) string {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "everyone", "public":
+		return "everyone"
+	case "followers", "friends":
+		return "followers"
+	case "private", "none":
+		return "private"
+	default:
+		return ""
+	}
+}
+
 func validActivityVisibility(v string) bool {
-	return v == "everyone" || v == "followers" || v == "private"
+	return NormalizeActivityVisibility(v) != ""
 }
 
 // SetActivityVisibility stores non-default choices and removes rows that revert
@@ -63,8 +77,8 @@ func (s *Store) SetActivityVisibility(ctx context.Context, userID int64, values 
 		return err
 	}
 	for _, kind := range ActivityKinds {
-		visibility := strings.ToLower(strings.TrimSpace(values[kind]))
-		if !validActivityVisibility(visibility) {
+		visibility := NormalizeActivityVisibility(values[kind])
+		if visibility == "" {
 			visibility = DefaultActivityVisibility[kind]
 		}
 		if visibility == DefaultActivityVisibility[kind] {
@@ -561,11 +575,7 @@ func timelineVisible(ctx context.Context, s *Store, item models.TimelineItem, vi
 			}
 		case "personal":
 			if !isOwner {
-				if viewer == nil {
-					return false
-				}
-				ok, approved := s.IsFollowing(ctx, viewer.ID, owner.ID)
-				if !ok || !approved {
+				if viewer == nil || !s.Mutual(ctx, viewer.ID, owner.ID) {
 					return false
 				}
 			}
@@ -591,8 +601,7 @@ func timelineVisible(ctx context.Context, s *Store, item models.TimelineItem, vi
 		if viewer == nil {
 			return false
 		}
-		ok, approved := s.IsFollowing(ctx, viewer.ID, owner.ID)
-		return ok && approved
+		return s.Mutual(ctx, viewer.ID, owner.ID)
 	default:
 		return true
 	}
@@ -611,8 +620,7 @@ func postVisibleTo(ctx context.Context, s *Store, p *models.Post, viewer *models
 		if viewer == nil {
 			return false
 		}
-		ok, approved := s.IsFollowing(ctx, viewer.ID, p.UserID)
-		return ok && approved
+		return viewer.ID == p.UserID || s.Mutual(ctx, viewer.ID, p.UserID)
 	default:
 		return viewer != nil && viewer.ID == p.UserID
 	}

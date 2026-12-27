@@ -273,7 +273,7 @@ templ AboutPage(p Page) {
 			<h2>Your data</h2>
 			<p>Everything is stored in a single SQLite database on the instance. You can export a full JSON copy of your logs, lists and library at any time from <a href="/settings">Settings → Import &amp; export</a>. There are no analytics, ads or third-party trackers.</p>
 			<h2>Privacy</h2>
-			<p>Profiles, logs, reviews and lists can be public, unlisted, followers-only or private. Federation is opt-in per account, and separately for statuses, reviews and lists. Blocking works in both directions.</p>
+			<p>Profiles can be public or private. Logs, reviews and lists can be visible to everyone, friends or no one. Federation is opt-in per account, and separately for statuses, reviews and lists. Blocking works in both directions.</p>
 			<h2>Federation</h2>
 			<p>The server publishes an actor at <code>/users/&lt;name&gt;</code>, an outbox, followers collection and a game-aware ActivityPub extension. See <a href="/.well-known/nodeinfo">NodeInfo</a> { "for software details." }</p>
 			if p.Instance.HasIGDB() {
