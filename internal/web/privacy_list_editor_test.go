@@ -39,21 +39,24 @@ func TestPrivacyLabelsAndListEditorCopy(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("edit list = %d", code)
 	}
-	for _, want := range []string{">Save<", ">Everyone<", ">Friends<", ">No one<", "Ranked list (numbered)", `for="default_sort"`, `for="sort_dir"`} {
+	for _, want := range []string{">Save<", ">Everyone<", ">Friends<", ">No one<", "Ranked list", `for="default_sort"`, `for="sort_dir"`, "grid-cols-3"} {
 		if !strings.Contains(edit, want) {
 			t.Errorf("list editor missing %q", want)
 		}
 	}
-	for _, gone := range []string{">Save list<", "Unlisted", "Public —", "Personal —", "Private —", "Search for a game, then drag covers", "(Markdown)"} {
+	for _, gone := range []string{">Save list<", "Unlisted", "Public —", "Personal —", "Private —", "Search for a game, then drag covers", "(Markdown)", ">Games</h2>", "Ranked list (numbered)"} {
 		if strings.Contains(edit, gone) {
 			t.Errorf("list editor still contains removed copy %q", gone)
 		}
 	}
-	rankedAt := strings.Index(edit, "Ranked list (numbered)")
 	sortAt := strings.Index(edit, `for="default_sort"`)
 	dirAt := strings.Index(edit, `for="sort_dir"`)
-	if rankedAt < 0 || sortAt < 0 || dirAt < 0 || !(rankedAt < sortAt && sortAt < dirAt) {
-		t.Errorf("list editor order wrong: ranked=%d sorting=%d direction=%d", rankedAt, sortAt, dirAt)
+	rankedAt := strings.Index(edit, "Ranked list")
+	if rankedAt < 0 || sortAt < 0 || dirAt < 0 || !(sortAt < dirAt && dirAt < rankedAt) {
+		t.Errorf("list editor order wrong: sorting=%d direction=%d ranked=%d", sortAt, dirAt, rankedAt)
+	}
+	if strings.Contains(edit, `border-t border-border pt-[0.8rem] [&_.field-error]`) {
+		t.Error("list game manager still has the Games divider")
 	}
 
 	retired, err := st.CreateList(ctx, store.ListInput{UserID: alice.ID, Title: "Retired Unlisted", Privacy: "unlisted"})

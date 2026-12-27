@@ -81,9 +81,7 @@ No one
 				@field.Label(field.LabelProps{For: "tags", Class: "mb-[0.2rem] text-[0.8rem]"}) {Tags}
 				@tageditor.TagEditor(tageditor.Props{ID: "list-tag-editor", Name: "tags", InputID: "tags", Values: splitListTags(d.Tags)})
 			}
-			@toggleField(toggleProps{Name: "ranked", Value: "1", Checked: d.Ranked}) {Ranked list (numbered)}
-
-			<div class="grid grid-cols-2 gap-[0.7rem] max-[640px]:grid-cols-1">
+			<div class="grid grid-cols-3 gap-[0.7rem] max-[640px]:grid-cols-1">
 				@field.Field(field.Props{}) {
 					@field.Label(field.LabelProps{For: "default_sort", Class: "mb-[0.2rem] text-[0.8rem]"}) {Default sorting}
 										@selectcomp.Select(selectcomp.Props{ID: ("default_sort") + "-select", Name: "default_sort", DefaultValue: d.DefaultSort}) {
@@ -135,9 +133,9 @@ Descending
 						}
 					}
 				}
+				@toggleField(toggleProps{Name: "ranked", Value: "1", Checked: d.Ranked, Class: "w-full self-end"}) {Ranked list}
 			</div>
-			<div class="game-manager grid gap-[0.55rem] border-t border-border pt-[0.8rem] [&_.field-error]:m-0 [&_.field-error]:text-[0.8rem] [&_.field-error]:text-destructive" data-game-manager>
-				<div class="mb-[0.5rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0"><h2 class="mb-0">Games</h2></div>
+			<div class="game-manager grid gap-[0.55rem] [&_.field-error]:m-0 [&_.field-error]:text-[0.8rem] [&_.field-error]:text-destructive" data-game-manager>
 				<div class="game-manager-search relative">
 					@field.Label(field.LabelProps{For: "list-game-search"}) {Add a game}
 					@input.Input(input.Props{ID: "list-game-search", Type: "search", Placeholder: "Search games…", Class: "game-picker-search w-full", Attributes: templ.Attributes{"data-game-manager-input": true, "autocomplete": "off"}})
