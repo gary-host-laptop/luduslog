@@ -39,6 +39,7 @@ type ctxState struct {
 	readOnly        bool
 	required        bool
 	form            string
+	clearOnReselect bool
 	items           []ItemData
 }
 
@@ -73,6 +74,9 @@ type Props struct {
 	ReadOnly     bool
 	Required     bool
 	Form         string
+	// ClearOnReselect makes activating the already selected item clear the
+	// value instead of leaving it unchanged.
+	ClearOnReselect bool
 }
 
 // label is the items entry of the value, if any.
@@ -162,7 +166,7 @@ templ Select(props ...Props) {
 	if p.ID == "" {
 		{{ p.ID = utils.RandomID() }}
 	}
-	{{ s := ctxState{id: p.ID, name: p.Name, value: initialValue(p), valueControlled: p.Value != nil, open: p.Open, defaultOpen: p.DefaultOpen, disabled: p.Disabled, readOnly: p.ReadOnly, required: p.Required, form: p.Form, items: p.Items} }}
+	{{ s := ctxState{id: p.ID, name: p.Name, value: initialValue(p), valueControlled: p.Value != nil, open: p.Open, defaultOpen: p.DefaultOpen, disabled: p.Disabled, readOnly: p.ReadOnly, required: p.Required, form: p.Form, clearOnReselect: p.ClearOnReselect, items: p.Items} }}
 	{{ ctx = context.WithValue(ctx, stateKey, s) }}
 	{ children... }
 	// The input that carries the value for forms and autofill, visually
@@ -331,6 +335,9 @@ templ Content(props ...ContentProps) {
 					data-align-trigger="false"
 				} else {
 					data-align-trigger="true"
+				}
+				if s.clearOnReselect {
+					data-clear-on-reselect
 				}
 				data-closed
 				role="presentation"

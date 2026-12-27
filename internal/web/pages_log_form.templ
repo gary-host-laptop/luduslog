@@ -2,6 +2,7 @@ package web
 
 import (
 	"luduslog/components/field"
+	"luduslog/components/datepicker"
 	"luduslog/components/card"
 	"luduslog/components/badge"
 	"strings"
@@ -173,8 +174,8 @@ templ LogFormPage(d logFormData) {
 								@input.Input(input.Props{ID: "log-name", Name: "name", Type: "text", Value:  logName(log) , Placeholder: "Optional playthrough name", Attributes: templ.Attributes{"maxlength": "200"}})
 							}
 
-							@logField("log-rating-main col-span-2 gap-[0.55rem] [&_.log-band-head_h2]:text-sm [&_.log-band-head_h2]:font-bold [&_.log-band-head_h2]:text-muted-foreground") {
-								<div class="log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0"><h2>Rating</h2></div>
+							@logField("log-rating-main col-span-2") {
+								<span class="log-band-head m-0 block text-sm font-bold leading-snug text-muted-foreground">Rating</span>
 								<div class="log-rating-row flex flex-wrap items-center gap-x-5 gap-y-[0.6rem] max-[640px]:items-start">
 									<div class="log-rating flex h-8 items-center gap-[0.6rem] [&_.quick-rate]:w-[140px] [&_.quick-rate]:flex-[0_0_140px] max-[640px]:[&_.quick-rate]:w-full max-[640px]:[&_.quick-rate]:max-w-[210px] max-[640px]:[&_.quick-rate]:flex-basis-full [&_.quick-rate-value]:ml-[0.1rem] [&_.quick-rate-value]:text-[0.78rem]">
 										<fieldset class="quick-rate log-rate m-0 flex h-8 w-[140px] max-w-full min-w-0 flex-[0_0_140px] flex-row-reverse items-center justify-end border-0 p-0 [container-type:inline-size] [&_legend]:mb-[0.15rem] [&_input]:absolute [&_input]:size-0 [&_input]:opacity-0 [&_.quick-half]:m-0 [&_.quick-half]:block [&_.quick-half]:h-[20cqw] [&_.quick-half]:w-auto [&_.quick-half]:flex-1 [&_.quick-half]:cursor-pointer [&_.quick-half]:overflow-hidden [&_.quick-half]:text-border [&_.quick-half_.ph-star]:block [&_.quick-half_.ph-star]:size-[20cqw] [&_.quick-half_.ph-star]:text-[20cqw] [&_.quick-half_.ph-star]:leading-none [&_.quick-half.right_.ph-star]:-ml-[10cqw] [&_label:hover_.ph-star]:text-[var(--warn)] [&_label:hover~label_.ph-star]:text-[var(--warn)] [&_input:checked~label_.ph-star]:text-[var(--warn)] [&_input:focus-visible+.quick-half]:rounded-[2px] [&_input:focus-visible+.quick-half]:outline [&_input:focus-visible+.quick-half]:outline-2 [&_input:focus-visible+.quick-half]:outline-offset-1 [&_input:focus-visible+.quick-half]:outline-primary [&_.quick-half.dropping_.ph-star]:opacity-35">
@@ -206,25 +207,25 @@ templ LogFormPage(d logFormData) {
 								</div>
 							}
 
-							<div class="log-toggle-row log-toggle-field col-span-4 grid grid-cols-4 items-center gap-x-[0.6rem] [&_label]:m-0 max-[640px]:grid-cols-2">
+							<div class="log-toggle-row log-toggle-field col-span-4 grid grid-cols-4 max-[640px]:col-span-2 items-center gap-x-[0.6rem] [&_label]:m-0 max-[640px]:grid-cols-2">
 								<div class="col-start-3 max-[640px]:col-span-2 max-[640px]:col-start-auto">
 									@toggleField(toggleProps{Name: "primary_rating", Value: "1", Checked: log != nil && log.PrimaryRating, Class: "w-full min-w-0"}) {Use as game rating}
 									<input type="hidden" name="primary_rating" value="0"/>
 								</div>
 								<div class="col-start-4 grid grid-cols-2 gap-x-[0.3rem] max-[640px]:col-span-2 max-[640px]:col-start-auto">
-									@toggleField(toggleProps{Name: "replay", Value: "1", Checked: log != nil && log.Replay, Class: "log-toggle w-full min-w-0 justify-center gap-1 px-1 text-[0.72rem]"}) {Replay}
-									@toggleField(toggleProps{Name: "mastered", Value: "1", Checked: log != nil && log.Mastered, Class: "log-toggle w-full min-w-0 justify-center gap-1 px-1 text-[0.72rem]"}) {Mastered}
+									@toggleField(toggleProps{Name: "replay", Value: "1", Checked: log != nil && log.Replay, Class: "log-toggle w-full min-w-0 gap-1 px-1"}) {Replay}
+									@toggleField(toggleProps{Name: "mastered", Value: "1", Checked: log != nil && log.Mastered, Class: "log-toggle w-full min-w-0 gap-1 px-1"}) {Mastered}
 								</div>
 							</div>
 
 							@logField("") {
 								@field.Label(field.LabelProps{For: "started_at"}) {Started on}
-								@input.Input(input.Props{ID: "started_at", Name: "started_at", Type: "date", Value:  logStarted(log) })
+								@datepicker.Picker(datepicker.Props{ID: "started_at", Name: "started_at", Value: logStarted(log)})
 							}
 
 							@logField("") {
 								@field.Label(field.LabelProps{For: "finished_at"}) {Finished on}
-								@input.Input(input.Props{ID: "finished_at", Name: "finished_at", Type: "date", Value:  logFinished(log) })
+								@datepicker.Picker(datepicker.Props{ID: "finished_at", Name: "finished_at", Value: logFinished(log)})
 							}
 
 							@logField("") {
@@ -233,14 +234,11 @@ templ LogFormPage(d logFormData) {
 								if log != nil {
 									{{ selDefault9 = ptrItoa(log.PlayedOnID) }}
 								}
-								@selectcomp.Select(selectcomp.Props{ID: ("played_on_id") + "-select", Name: "played_on_id", DefaultValue: selDefault9}) {
+								@selectcomp.Select(selectcomp.Props{ID: ("played_on_id") + "-select", Name: "played_on_id", DefaultValue: selDefault9, ClearOnReselect: true}) {
 									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "played_on_id", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+										@selectcomp.Value(selectcomp.ValueProps{})
 									}
 									@selectcomp.Content() {
-@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-—
-}
 									for _, p := range d.PlayedOnPlatforms {
 										@selectcomp.Item(selectcomp.ItemProps{Value: itoa(p.ID)}) {
 { p.Name }
@@ -307,14 +305,11 @@ templ LogFormPage(d logFormData) {
 								if log != nil {
 									{{ selDefault10 = ptrItoa(log.PlatformID) }}
 								}
-								@selectcomp.Select(selectcomp.Props{ID: ("platform_id") + "-select", Name: "platform_id", DefaultValue: selDefault10}) {
+								@selectcomp.Select(selectcomp.Props{ID: ("platform_id") + "-select", Name: "platform_id", DefaultValue: selDefault10, ClearOnReselect: true}) {
 									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "platform_id", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+										@selectcomp.Value(selectcomp.ValueProps{})
 									}
 									@selectcomp.Content() {
-@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-—
-}
 									for _, p := range d.Platforms {
 										@selectcomp.Item(selectcomp.ItemProps{Value: itoa(p.ID)}) {
 { p.Name }
@@ -366,7 +361,7 @@ templ LogFormPage(d logFormData) {
 							@logField("log-sync-field") {
 								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground" aria-hidden="true">&nbsp;</span>
 								<div class="grid">
-									@toggleField(toggleProps{Name: "sync_sessions", Value: "1", Checked: log != nil && log.SyncSessions, Class: "m-0 w-full min-w-0 justify-center gap-[0.35rem] px-1 text-[0.68rem]"}) {Add playtime from sessions}
+									@toggleField(toggleProps{Name: "sync_sessions", Value: "1", Checked: log != nil && log.SyncSessions, Class: "m-0 w-full min-w-0 gap-[0.35rem] px-1"}) {Add playtime from sessions}
 								</div>
 							}
 
@@ -376,14 +371,12 @@ templ LogFormPage(d logFormData) {
 								if log != nil {
 								{{ diff = log.Difficulty }}
 								}
-								@selectcomp.Select(selectcomp.Props{ID: ("difficulty") + "-select", Name: "difficulty", DefaultValue: diff}) {
+								@selectcomp.Select(selectcomp.Props{ID: ("difficulty") + "-select", Name: "difficulty", DefaultValue: diff, ClearOnReselect: true}) {
 									@selectcomp.Trigger(selectcomp.TriggerProps{ID: "difficulty", Class: "w-full"}) {
-										@selectcomp.Value(selectcomp.ValueProps{Placeholder: "—"})
+										@selectcomp.Value(selectcomp.ValueProps{})
 									}
 									@selectcomp.Content() {
-@selectcomp.Item(selectcomp.ItemProps{Value: ""}) {
-—
-}@selectcomp.Item(selectcomp.ItemProps{Value: "easy"}) {
+@selectcomp.Item(selectcomp.ItemProps{Value: "easy"}) {
 Easy
 }@selectcomp.Item(selectcomp.ItemProps{Value: "normal"}) {
 Normal

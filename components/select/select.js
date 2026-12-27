@@ -736,9 +736,10 @@
   function selectItem(content, item) {
     const trigger = triggerFor(content);
     if (!trigger) return;
-  if (trigger.getAttribute("aria-readonly") === "true") return;
-    const value = item.getAttribute("data-templ-value") || "";
-    const label = labelOf(item);
+    if (trigger.getAttribute("aria-readonly") === "true") return;
+    const clear = item.hasAttribute("data-selected") && popupFor(content).hasAttribute("data-clear-on-reselect");
+    const value = clear ? "" : item.getAttribute("data-templ-value") || "";
+    const label = clear ? "" : labelOf(item);
 
     const accepted = trigger.dispatchEvent(
       new CustomEvent("select-change", {

@@ -448,9 +448,178 @@
       if (!form) return;
       var today = new Date().toISOString().slice(0, 10);
       form.querySelectorAll('input[type="date"]').forEach(function (input) {
-        if (!input.value) input.value = today;
+        if (!input.value) {
+          input.value = today;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
       });
     });
+  });
+
+  // Date pickers: the native date input remains the form field, while the
+  // visible trigger opens an in-app calendar sized to the field.
+  var datePickerMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var datePickerPad = function (n) { return n < 10 ? "0" + n : String(n); };
+  var datePickerISO = function (date) {
+    return date.getFullYear() + "-" + datePickerPad(date.getMonth() + 1) + "-" + datePickerPad(date.getDate());
+  };
+  var datePickerParse = function (value) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!match) return null;
+    var date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (date.getFullYear() !== Number(match[1]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[3])) return null;
+    return date;
+  };
+  var datePickerLabel = function (date) {
+    return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  };
+  var closeOpenDatePicker = null;
+  var datePickerDayBase = "flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-[0.8rem] text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary";
+  document.querySelectorAll("[data-date-picker]").forEach(function (picker) {
+    var input = picker.querySelector("[data-date-picker-input]");
+    var trigger = picker.querySelector("[data-date-picker-trigger]");
+    var popup = picker.querySelector("[data-date-picker-popup]");
+    var valueLabel = picker.querySelector("[data-date-picker-label]");
+    var monthLabel = picker.querySelector("[data-date-picker-month]");
+    var grid = picker.querySelector("[data-date-picker-grid]");
+    var prev = picker.querySelector("[data-date-picker-prev]");
+    var next = picker.querySelector("[data-date-picker-next]");
+    var todayButton = picker.querySelector("[data-date-picker-today]");
+    var clearButton = picker.querySelector("[data-date-picker-clear]");
+    if (!input || !trigger || !popup || !valueLabel || !monthLabel || !grid || !prev || !next || !todayButton || !clearButton) return;
+
+    var viewYear = 0;
+    var viewMonth = 0;
+    var focusISO = "";
+
+    input.hidden = true;
+    trigger.hidden = false;
+    var fieldLabel = document.querySelector('label[for="' + input.id + '"]');
+    if (fieldLabel) fieldLabel.htmlFor = trigger.id;
+
+    var renderTrigger = function () {
+      var date = datePickerParse(input.value);
+      valueLabel.textContent = date ? datePickerLabel(date) : "";
+      trigger.toggleAttribute("data-placeholder", !date);
+    };
+
+    var focusDay = function (iso) {
+      var button = grid.querySelector('[data-date-picker-day="' + iso + '"]');
+      if (button) button.focus();
+    };
+
+    var renderGrid = function () {
+      monthLabel.textContent = datePickerMonths[viewMonth] + " " + viewYear;
+      grid.innerHTML = "";
+      var first = new Date(viewYear, viewMonth, 1);
+      var offset = (first.getDay() + 6) % 7;
+      var days = new Date(viewYear, viewMonth + 1, 0).getDate();
+      var total = Math.ceil((offset + days) / 7) * 7;
+      var todayISO = datePickerISO(new Date());
+      var selectedISO = input.value;
+      for (var cell = 0; cell < total; cell++) {
+        var day = cell - offset + 1;
+        if (day < 1 || day > days) {
+          var spacer = document.createElement("span");
+          spacer.setAttribute("aria-hidden", "true");
+          grid.appendChild(spacer);
+          continue;
+        }
+        var date = new Date(viewYear, viewMonth, day);
+        var iso = datePickerISO(date);
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = datePickerDayBase;
+        button.setAttribute("data-date-picker-day", iso);
+        button.setAttribute("aria-label", datePickerLabel(date));
+        button.textContent = String(day);
+        if (iso === selectedISO) {
+          button.className += " bg-primary font-semibold text-primary-foreground hover:bg-primary";
+          button.setAttribute("aria-current", "date");
+        } else if (iso === todayISO) {
+          button.className += " font-semibold ring-1 ring-primary/50 ring-inset";
+        }
+        button.tabIndex = iso === focusISO ? 0 : -1;
+        button.addEventListener("click", function (isoValue) {
+          return function () { setDate(isoValue); };
+        }(iso));
+        grid.appendChild(button);
+      }
+    };
+
+    var close = function (restoreFocus) {
+      if (popup.hidden) return;
+      popup.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      if (closeOpenDatePicker === close) closeOpenDatePicker = null;
+      if (restoreFocus) trigger.focus();
+    };
+
+    var open = function () {
+      if (closeOpenDatePicker && closeOpenDatePicker !== close) closeOpenDatePicker(false);
+      var selected = datePickerParse(input.value);
+      var base = selected || new Date();
+      viewYear = base.getFullYear();
+      viewMonth = base.getMonth();
+      focusISO = selected ? input.value : datePickerISO(base);
+      closeOpenDatePicker = close;
+      renderGrid();
+      popup.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      focusDay(focusISO);
+    };
+
+    var setDate = function (iso) {
+      input.value = iso;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      renderTrigger();
+      close(true);
+    };
+
+    var shiftViewMonth = function (delta) {
+      var shifted = new Date(viewYear, viewMonth + delta, 1);
+      viewYear = shifted.getFullYear();
+      viewMonth = shifted.getMonth();
+      focusISO = datePickerISO(shifted);
+      renderGrid();
+    };
+
+    trigger.addEventListener("click", function () {
+      if (popup.hidden) open();
+      else close(true);
+    });
+    prev.addEventListener("click", function () { shiftViewMonth(-1); });
+    next.addEventListener("click", function () { shiftViewMonth(1); });
+    todayButton.addEventListener("click", function () { setDate(datePickerISO(new Date())); });
+    clearButton.addEventListener("click", function () { setDate(""); });
+    input.addEventListener("change", renderTrigger);
+
+    popup.addEventListener("keydown", function (evt) {
+      if (evt.key === "Escape") {
+        evt.preventDefault();
+        close(true);
+        return;
+      }
+      var deltas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      if (!(evt.key in deltas) || !grid.contains(document.activeElement)) return;
+      var activeDay = document.activeElement.getAttribute("data-date-picker-day");
+      var current = datePickerParse(activeDay);
+      if (!current) return;
+      evt.preventDefault();
+      current.setDate(current.getDate() + deltas[evt.key]);
+      viewYear = current.getFullYear();
+      viewMonth = current.getMonth();
+      focusISO = datePickerISO(current);
+      renderGrid();
+      focusDay(focusISO);
+    });
+
+    document.addEventListener("pointerdown", function (evt) {
+      if (!popup.hidden && !picker.contains(evt.target)) close(false);
+    });
+
+    renderTrigger();
   });
 
   // Games page filters. Each control only mirrors what the plain form would

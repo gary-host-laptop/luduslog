@@ -178,7 +178,6 @@
     --font-weight-extrabold: 800;
     --font-weight-black: 900;
     --tracking-tight: -0.025em;
-    --tracking-normal: 0em;
     --tracking-widest: 0.1em;
     --leading-snug: 1.375;
     --leading-normal: 1.5;
@@ -582,6 +581,9 @@
   .mb-0 {
     margin-bottom: 0px;
   }
+  .mb-1 {
+    margin-bottom: var(--spacing);
+  }
   .mb-1\.5 {
     margin-bottom: calc(var(--spacing) * 1.5);
   }
@@ -680,6 +682,9 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 6;
+  }
+  .\!grid {
+    display: grid !important;
   }
   .block {
     display: block;
@@ -2685,6 +2690,10 @@
     --tw-tracking: -0.02em;
     letter-spacing: -0.02em;
   }
+  .tracking-\[0\.02em\] {
+    --tw-tracking: 0.02em;
+    letter-spacing: 0.02em;
+  }
   .tracking-\[0\.04em\] {
     --tw-tracking: 0.04em;
     letter-spacing: 0.04em;
@@ -2872,6 +2881,12 @@
     --tw-ring-color: var(--foreground);
     @supports (color: color-mix(in lab, red, red)) {
       --tw-ring-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+  }
+  .ring-primary\/50 {
+    --tw-ring-color: var(--primary);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--primary) 50%, transparent);
     }
   }
   .outline-hidden {
@@ -3506,6 +3521,9 @@
         background-color: color-mix(in oklch,var(--secondary),var(--foreground) 5%);
       }
     }
+    .hover\:bg-accent:hover {
+      background-color: var(--accent);
+    }
     .hover\:bg-background\/40:hover {
       background-color: var(--background);
     }
@@ -3543,6 +3561,9 @@
       .hover\:bg-muted\/50:hover {
         background-color: color-mix(in oklab, var(--muted) 50%, transparent);
       }
+    }
+    .hover\:bg-primary:hover {
+      background-color: var(--primary);
     }
     .hover\:bg-primary\/15:hover {
       background-color: var(--primary);
@@ -5342,17 +5363,6 @@
   .\[\&_\.log-band\]\:p-0 .log-band {
     padding: 0px;
   }
-  .\[\&_\.log-band-head_h2\]\:text-sm .log-band-head h2 {
-    font-size: var(--text-sm);
-    line-height: var(--tw-leading, var(--text-sm--line-height));
-  }
-  .\[\&_\.log-band-head_h2\]\:font-bold .log-band-head h2 {
-    --tw-font-weight: var(--font-weight-bold);
-    font-weight: var(--font-weight-bold);
-  }
-  .\[\&_\.log-band-head_h2\]\:text-muted-foreground .log-band-head h2 {
-    color: var(--muted-foreground);
-  }
   .\[\&_\.log-entry-detail\]\:mb-3 .log-entry-detail {
     margin-bottom: calc(var(--spacing) * 3);
   }
@@ -5753,20 +5763,6 @@
   }
   .\[\&_h2\]\:text-\[1\.05rem\] h2 {
     font-size: 1.05rem;
-  }
-  .\[\&_h2\]\:font-\[650\] h2 {
-    --tw-font-weight: 650;
-    font-weight: 650;
-  }
-  .\[\&_h2\]\:tracking-normal h2 {
-    --tw-tracking: var(--tracking-normal);
-    letter-spacing: var(--tracking-normal);
-  }
-  .\[\&_h2\]\:text-foreground h2 {
-    color: var(--foreground);
-  }
-  .\[\&_h2\]\:normal-case h2 {
-    text-transform: none;
   }
   .\[\&_h3\]\:m-0 h3 {
     margin: 0px;

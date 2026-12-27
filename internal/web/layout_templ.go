@@ -1886,7 +1886,7 @@ func Layout(p Page) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 125, "</div></div></footer><script src=\"/static/htmx.min.js\" defer></script><script src=\"/static/hyperscript.min.js\" defer></script><script src=\"/static/app.js?v=45\" defer></script></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 125, "</div></div></footer><script src=\"/static/htmx.min.js\" defer></script><script src=\"/static/hyperscript.min.js\" defer></script><script src=\"/static/app.js?v=46\" defer></script></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

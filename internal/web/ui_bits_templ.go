@@ -140,7 +140,7 @@ func pageHeader(extra string) templ.Component {
 }
 
 const (
-	togglePillClass = "inline-flex h-8 w-auto cursor-pointer items-center gap-[0.55rem] rounded-[6px] border border-border bg-[#13141c] px-2.5 text-[0.82rem] font-medium leading-none text-card-foreground select-none transition-colors hover:bg-secondary/60 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+	togglePillClass = "inline-flex h-8 w-auto cursor-pointer items-center justify-start gap-[0.55rem] rounded-[6px] border border-border bg-[#13141c] px-2.5 text-sm font-normal leading-none text-card-foreground select-none transition-colors hover:bg-secondary/60 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
 )
 
 type toggleProps struct {
