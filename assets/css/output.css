@@ -390,6 +390,9 @@
   .col-span-3 {
     grid-column: span 3 / span 3;
   }
+  .col-span-4 {
+    grid-column: span 4 / span 4;
+  }
   .col-start-1 {
     grid-column-start: 1;
   }
@@ -1255,6 +1258,10 @@
   }
   .-translate-y-1\/2 {
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .translate-y-\[1px\] {
+    --tw-translate-y: 1px;
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .translate-y-\[calc\(-50\%-2px\)\] {
@@ -5372,14 +5379,6 @@
   }
   .\[\&_\.log-entry-detail\:last-child\]\:mb-0 .log-entry-detail:last-child {
     margin-bottom: 0px;
-  }
-  .\[\&_\.log-sync-field\]\:col-start-3 .log-sync-field {
-    grid-column-start: 3;
-  }
-  @media (width < 640px) {
-    .max-\[640px\]\:\[\&_\.log-sync-field\]\:col-auto .log-sync-field {
-      grid-column: auto;
-    }
   }
   .\[\&_\.log-title\]\:my-\[0\.45rem\] .log-title {
     margin-block: 0.45rem;

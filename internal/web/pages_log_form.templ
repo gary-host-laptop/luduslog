@@ -167,17 +167,17 @@ templ LogFormPage(d logFormData) {
 					@card.Content(card.ContentProps{Class: "contents px-0"}) {
 					<section class="log-band grid content-start gap-[0.8rem] py-5 max-[640px]:py-4 [&>p]:m-0">
 						{{ rating := d.Rating }}
-						<div class="log-fields log-rating-playthrough grid grid-cols-4 items-start gap-x-[0.6rem] gap-y-[0.55rem] max-[640px]:grid-cols-2 [&_select]:min-w-0 [&_.log-sync-field]:col-start-3 max-[640px]:[&_.log-sync-field]:col-auto">
+						<div class="log-fields log-rating-playthrough grid grid-cols-4 items-start gap-x-[0.6rem] gap-y-[0.55rem] max-[640px]:grid-cols-2 [&_select]:min-w-0">
 							@logField("log-title-field col-span-2 [&_input]:w-[min(100%,calc(50%+0.3rem+12rem))] [&_input]:max-w-none") {
 								@field.Label(field.LabelProps{For: "log-name"}) {Log title}
 								@input.Input(input.Props{ID: "log-name", Name: "name", Type: "text", Value:  logName(log) , Placeholder: "Optional playthrough name", Attributes: templ.Attributes{"maxlength": "200"}})
 							}
 
-							@logField("log-rating-main gap-[0.55rem] [&_.log-band-head_h2]:text-sm [&_.log-band-head_h2]:font-bold [&_.log-band-head_h2]:text-muted-foreground") {
+							@logField("log-rating-main col-span-2 gap-[0.55rem] [&_.log-band-head_h2]:text-sm [&_.log-band-head_h2]:font-bold [&_.log-band-head_h2]:text-muted-foreground") {
 								<div class="log-band-head grid gap-[0.2rem] [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-[650] [&_h2]:normal-case [&_h2]:tracking-normal [&_h2]:text-foreground [&_p]:m-0"><h2>Rating</h2></div>
 								<div class="log-rating-row flex flex-wrap items-center gap-x-5 gap-y-[0.6rem] max-[640px]:items-start">
-									<div class="log-rating flex items-center gap-[0.6rem] [&_.quick-rate]:w-[140px] [&_.quick-rate]:flex-[0_0_140px] max-[640px]:[&_.quick-rate]:w-full max-[640px]:[&_.quick-rate]:max-w-[210px] max-[640px]:[&_.quick-rate]:flex-basis-full [&_.quick-rate-value]:ml-[0.1rem] [&_.quick-rate-value]:text-[0.78rem]">
-										<fieldset class="quick-rate log-rate m-0 flex w-[140px] max-w-full min-w-0 flex-[0_0_140px] flex-row-reverse justify-end border-0 p-0 [container-type:inline-size] [&_legend]:mb-[0.15rem] [&_input]:absolute [&_input]:size-0 [&_input]:opacity-0 [&_.quick-half]:m-0 [&_.quick-half]:block [&_.quick-half]:h-[20cqw] [&_.quick-half]:w-auto [&_.quick-half]:flex-1 [&_.quick-half]:cursor-pointer [&_.quick-half]:overflow-hidden [&_.quick-half]:text-border [&_.quick-half_.ph-star]:block [&_.quick-half_.ph-star]:size-[20cqw] [&_.quick-half_.ph-star]:text-[20cqw] [&_.quick-half_.ph-star]:leading-none [&_.quick-half.right_.ph-star]:-ml-[10cqw] [&_label:hover_.ph-star]:text-[var(--warn)] [&_label:hover~label_.ph-star]:text-[var(--warn)] [&_input:checked~label_.ph-star]:text-[var(--warn)] [&_input:focus-visible+.quick-half]:rounded-[2px] [&_input:focus-visible+.quick-half]:outline [&_input:focus-visible+.quick-half]:outline-2 [&_input:focus-visible+.quick-half]:outline-offset-1 [&_input:focus-visible+.quick-half]:outline-primary [&_.quick-half.dropping_.ph-star]:opacity-35">
+									<div class="log-rating flex h-8 items-center gap-[0.6rem] [&_.quick-rate]:w-[140px] [&_.quick-rate]:flex-[0_0_140px] max-[640px]:[&_.quick-rate]:w-full max-[640px]:[&_.quick-rate]:max-w-[210px] max-[640px]:[&_.quick-rate]:flex-basis-full [&_.quick-rate-value]:ml-[0.1rem] [&_.quick-rate-value]:text-[0.78rem]">
+										<fieldset class="quick-rate log-rate m-0 flex h-8 w-[140px] max-w-full min-w-0 flex-[0_0_140px] flex-row-reverse items-center justify-end border-0 p-0 [container-type:inline-size] [&_legend]:mb-[0.15rem] [&_input]:absolute [&_input]:size-0 [&_input]:opacity-0 [&_.quick-half]:m-0 [&_.quick-half]:block [&_.quick-half]:h-[20cqw] [&_.quick-half]:w-auto [&_.quick-half]:flex-1 [&_.quick-half]:cursor-pointer [&_.quick-half]:overflow-hidden [&_.quick-half]:text-border [&_.quick-half_.ph-star]:block [&_.quick-half_.ph-star]:size-[20cqw] [&_.quick-half_.ph-star]:text-[20cqw] [&_.quick-half_.ph-star]:leading-none [&_.quick-half.right_.ph-star]:-ml-[10cqw] [&_label:hover_.ph-star]:text-[var(--warn)] [&_label:hover~label_.ph-star]:text-[var(--warn)] [&_input:checked~label_.ph-star]:text-[var(--warn)] [&_input:focus-visible+.quick-half]:rounded-[2px] [&_input:focus-visible+.quick-half]:outline [&_input:focus-visible+.quick-half]:outline-2 [&_input:focus-visible+.quick-half]:outline-offset-1 [&_input:focus-visible+.quick-half]:outline-primary [&_.quick-half.dropping_.ph-star]:opacity-35">
 											<legend class="sr-only">
 												if d.StarScale == 10 {
 													<span>Rating out of 10 points</span>
@@ -194,7 +194,7 @@ templ LogFormPage(d logFormData) {
 												@field.Label(field.LabelProps{Class: "quick-half m-0 block h-[20cqw] w-auto flex-1 cursor-pointer overflow-hidden text-border [&_.ph-star]:block [&_.ph-star]:size-[20cqw] [&_.ph-star]:text-[20cqw] [&_.ph-star]:leading-none [&:hover_.ph-star]:text-[var(--warn)] [&:hover~&_.ph-star]:text-[var(--warn)] [input:checked~&_.ph-star]:text-[var(--warn)] [input:focus-visible+&]:rounded-[2px] [input:focus-visible+&]:outline [input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-1 [input:focus-visible+&]:outline-primary", For:  "log-r" + itoa(int64(half)) , Attributes: templ.Attributes{"title":  quickRateTitle(float64(half), d.StarScale) }}) {<i class="ph-light ph-star" aria-hidden="true"></i><span class="sr-only">{ quickRateOutOf(float64(half), d.StarScale) }</span>}
 											}
 										</fieldset>
-										@field.Label(field.LabelProps{Class: "log-rating-clear relative inline-grid size-[26px] cursor-pointer place-items-center rounded-full border border-border bg-secondary p-0 text-muted-foreground hover:border-primary hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-primary [&_.icon]:text-[0.8rem] [&_.ph-x]:text-[0.8rem] [&_.ph-x]:leading-none [&_input]:absolute [&_input]:size-0 [&_input]:opacity-0", Attributes: templ.Attributes{"title": "Clear rating"}}) {@input.Input(input.Props{Name: "rating", Type: "radio", Value: "0", Attributes: templ.Attributes{"checked":  rating == 0 }})<i class="ph-light ph-x" aria-hidden="true"></i><span class="sr-only">No rating</span>}
+										@field.Label(field.LabelProps{Class: "log-rating-clear relative m-0 inline-grid size-[26px] cursor-pointer place-items-center rounded-full border border-border bg-secondary p-0 text-muted-foreground hover:border-primary hover:text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-primary [&_.icon]:text-[0.8rem] [&_.ph-x]:text-[0.8rem] [&_.ph-x]:leading-none [&_input]:absolute [&_input]:size-0 [&_input]:opacity-0", Attributes: templ.Attributes{"title": "Clear rating"}}) {@input.Input(input.Props{Name: "rating", Type: "radio", Value: "0", Attributes: templ.Attributes{"checked":  rating == 0 }})<i class="ph-light ph-x translate-y-[1px]" aria-hidden="true"></i><span class="sr-only">No rating</span>}
 										<span class="quick-rate-value whitespace-nowrap text-[0.72rem] tabular-nums text-muted-foreground" data-quick-rate-value data-scale={ itoa(int64(d.StarScale)) }>
 											if rating > 0 {
 												{ quickRateTitle(rating, d.StarScale) }
@@ -204,17 +204,15 @@ templ LogFormPage(d logFormData) {
 										</span>
 									</div>
 								</div>
-								@toggleField(toggleProps{Name: "primary_rating", Value: "1", Checked: log != nil && log.PrimaryRating}) {Use as game rating}
-								<input type="hidden" name="primary_rating" value="0"/>
 							}
 
-							@logField("log-toggle-field") {
-								<span class="log-field-label m-0 text-sm font-bold tracking-[0.04em] text-muted-foreground" aria-hidden="true">&nbsp;</span>
-								<div class="log-toggle-row flex flex-wrap gap-[0.4rem]">
-									@toggleField(toggleProps{Name: "replay", Value: "1", Checked: log != nil && log.Replay, Class: "log-toggle"}) {Replay}
-									@toggleField(toggleProps{Name: "mastered", Value: "1", Checked: log != nil && log.Mastered, Class: "log-toggle"}) {Mastered}
-								</div>
-							}
+							<div class="log-toggle-row log-toggle-field col-span-4 flex flex-wrap items-center gap-[0.4rem] [&>label]:m-0">
+								@toggleField(toggleProps{Name: "primary_rating", Value: "1", Checked: log != nil && log.PrimaryRating}) {Use as game rating}
+								<input type="hidden" name="primary_rating" value="0"/>
+								@toggleField(toggleProps{Name: "sync_sessions", Value: "1", Checked: log != nil && log.SyncSessions}) {Add playtime from sessions}
+								@toggleField(toggleProps{Name: "replay", Value: "1", Checked: log != nil && log.Replay, Class: "log-toggle"}) {Replay}
+								@toggleField(toggleProps{Name: "mastered", Value: "1", Checked: log != nil && log.Mastered, Class: "log-toggle"}) {Mastered}
+							</div>
 
 							@logField("") {
 								@field.Label(field.LabelProps{For: "status"}) {Played status}
@@ -402,9 +400,6 @@ Brutal
 									HoursUnit: "hours",
 									MinutesUnit: "minutes",
 								})
-							}
-							@logField("log-sync-field") {
-								@toggleField(toggleProps{Name: "sync_sessions", Value: "1", Checked: log != nil && log.SyncSessions}) {Add playtime from sessions}
 							}
 						</div>
 					</section>

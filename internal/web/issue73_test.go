@@ -225,6 +225,18 @@ func TestIssue73EditorSheetLayout(t *testing.T) {
 	if !strings.Contains(logs, `name="sync_sessions"`) {
 		t.Error("logs panel missing the session playtime option")
 	}
+	primaryAt := strings.Index(logs, `name="primary_rating"`)
+	syncAt := strings.Index(logs, `name="sync_sessions"`)
+	replayAt := strings.Index(logs, `name="replay"`)
+	masteredAt := strings.Index(logs, `name="mastered"`)
+	if primaryAt < 0 || syncAt < 0 || replayAt < 0 || masteredAt < 0 || !(primaryAt < syncAt && syncAt < replayAt && replayAt < masteredAt) {
+		t.Errorf("edit toggles out of order: primary=%d sync=%d replay=%d mastered=%d", primaryAt, syncAt, replayAt, masteredAt)
+	}
+	for _, want := range []string{`class="log-rating-row `, `class="log-rating flex h-8`, `class="quick-rate log-rate m-0 flex h-8`, `log-rating-clear relative m-0`} {
+		if !strings.Contains(logs, want) {
+			t.Errorf("rating control missing %q", want)
+		}
+	}
 	if !strings.Contains(library, `class="log-panel-actions `) || !strings.Contains(library, `form="library-form"`) {
 		t.Error("library panel missing its header save action")
 	}
