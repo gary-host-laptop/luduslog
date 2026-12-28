@@ -2386,9 +2386,6 @@
   .pt-\[2\.75rem\] {
     padding-top: 2.75rem;
   }
-  .pr-1 {
-    padding-right: var(--spacing);
-  }
   .pr-1\.5 {
     padding-right: calc(var(--spacing) * 1.5);
   }
@@ -7072,8 +7069,8 @@ html[data-theme="contrast"] {
     }
   }
   *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
   }
   *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner {
     background: transparent;
