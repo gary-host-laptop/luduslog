@@ -146,7 +146,7 @@ func TestGameAveragePlaytimeDisplayPreference(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("game page = %d", code)
 	}
-	if !strings.Contains(body, `class="time-blocks`) || strings.Contains(body, `class="time-reveal`) || !strings.Contains(body, "Completionist") {
+	if !strings.Contains(body, `class="time-blocks`) || strings.Contains(body, `class="time-reveal`) || strings.Contains(body, "ph-eye-closed") || !strings.Contains(body, "Completionist") {
 		t.Error("Always should show all three average playtime blocks directly")
 	}
 
@@ -155,18 +155,27 @@ func TestGameAveragePlaytimeDisplayPreference(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("game page = %d", code)
 	}
-	if !strings.Contains(body, `<details class="time-reveal`) || !strings.Contains(body, `Show playtimes`) || strings.Contains(body, "<details open") {
-		t.Error("On click should hide average playtimes behind a closed Show playtimes disclosure")
+	if strings.Contains(body, "Show playtimes") || strings.Contains(body, "<details open") {
+		t.Error("On click should not render a separate Show playtimes card")
 	}
-	if strings.Index(body, "Show playtimes") > strings.Index(body, `class="time-blocks`) {
-		t.Error("On click should place the playtime blocks after the disclosure control")
+	if got := strings.Count(body, `class="time-reveal group absolute inset-0"`); got != 3 {
+		t.Errorf("On click disclosures = %d, want one per playtime card", got)
+	}
+	if got := strings.Count(body, "ph-light ph-eye-closed"); got != 3 {
+		t.Errorf("closed-eye icons = %d, want 3", got)
+	}
+	if got := strings.Count(body, "ph-light ph-eye "); got != 3 {
+		t.Errorf("open-eye icons = %d, want 3", got)
+	}
+	if !strings.Contains(body, `class="time-blocks`) {
+		t.Error("On click should keep the playtime cards rendered")
 	}
 	// Anonymous visitors are not subject to the viewer's preference.
 	code, anon := getBody(t, http.DefaultClient, ts.URL+"/games/"+game.Slug)
 	if code != http.StatusOK {
 		t.Fatalf("anonymous game page = %d", code)
 	}
-	if strings.Contains(anon, `class="time-reveal`) || !strings.Contains(anon, `class="time-blocks`) {
+	if strings.Contains(anon, `class="time-reveal`) || strings.Contains(anon, "ph-eye-closed") || !strings.Contains(anon, `class="time-blocks`) {
 		t.Error("anonymous visitors should always see average playtimes")
 	}
 
@@ -175,7 +184,7 @@ func TestGameAveragePlaytimeDisplayPreference(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("game page = %d", code)
 	}
-	if strings.Contains(body, `class="time-blocks`) || strings.Contains(body, "Show playtimes") || strings.Contains(body, "Completionist") {
+	if strings.Contains(body, `class="time-blocks`) || strings.Contains(body, "Show playtimes") || strings.Contains(body, "Completionist") || strings.Contains(body, "ph-eye-closed") {
 		t.Error("Only played should hide average playtimes for an unplayed game")
 	}
 	if err := st.SetShelf(ctx, alice.ID, game.ID, "played"); err != nil {
@@ -186,7 +195,7 @@ func TestGameAveragePlaytimeDisplayPreference(t *testing.T) {
 		t.Fatalf("game page = %d", code)
 	}
 	if !strings.Contains(body, `class="time-blocks`) || strings.Contains(body, `class="time-reveal`) {
-		t.Error("Only played should show average playtimes once the game is marked played")
+		t.Error("Only played should show average playtimes directly once the game is marked played")
 	}
 }
 

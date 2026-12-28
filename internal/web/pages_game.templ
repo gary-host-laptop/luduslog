@@ -121,60 +121,49 @@ func (d gameData) averagePlaytimesOnClick() bool {
 	return d.playtimeDisplay() == "click"
 }
 
-templ gameTimeBlocks(tb *models.TimeToBeat) {
+templ timeValue(seconds int) {
+	{{ parts := beatParts(seconds) }}
+	<div class="time-value absolute inset-0 flex flex-col items-center justify-center gap-[0.15rem]">
+		<span class="sr-only">{ beatTime(seconds) }</span>
+		if parts.Hours > 0 {
+			<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(parts.Hours)) }H</strong></span>
+		}
+		if parts.Minutes > 0 {
+			<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(parts.Minutes)) }M</strong></span>
+		}
+		if parts.Hours == 0 && parts.Minutes == 0 {
+			<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
+		}
+	</div>
+}
+
+templ timeBlock(seconds int, iconName string, label string, revealOnClick bool) {
+	<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center">
+		<i class={ phosphorClass("light", iconName, "absolute right-[0.8rem] top-[0.7rem] text-[1.5rem] leading-none text-primary") } aria-hidden="true"></i>
+		if revealOnClick {
+			<details class="time-reveal group absolute inset-0">
+				<summary class="time-reveal-toggle absolute inset-0 flex cursor-pointer list-none items-center justify-center rounded-[10px] text-muted-foreground select-none [&::-webkit-details-marker]:hidden group-open:hidden hover:text-card-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+					<span class="sr-only">Show { label } playtime</span>
+					<span class="relative inline-grid size-7 place-items-center">
+						<i class={ phosphorClass("light", "eye-closed", "col-start-1 row-start-1 text-[1.5rem] leading-none group-hover:invisible") } aria-hidden="true"></i>
+						<i class={ phosphorClass("light", "eye", "invisible col-start-1 row-start-1 text-[1.5rem] leading-none group-hover:visible") } aria-hidden="true"></i>
+					</span>
+				</summary>
+				@timeValue(seconds)
+			</details>
+		} else {
+			@timeValue(seconds)
+		}
+		<span class="time-label pointer-events-none absolute inset-x-0 bottom-3 text-[0.78rem] leading-[1.1] text-muted-foreground">{ label }</span>
+	</div>
+}
+
+templ gameTimeBlocks(tb *models.TimeToBeat, revealOnClick bool) {
 	{{ if tb == nil { tb = &models.TimeToBeat{} } }}
 	<div class="time-blocks grid min-w-0 flex-1 grid-cols-3 gap-3 max-[760px]:grid-cols-1">
-		{{ main := beatParts(tb.Hastily) }}
-		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
-			<span class="sr-only">{ beatTime(tb.Hastily) }</span>
-			<i class={ phosphorClass("light", "flag-checkered", "") } aria-hidden="true"></i>
-			<div class="time-value flex flex-col items-center justify-center gap-[0.15rem]">
-				if main.Hours > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Hours)) }H</strong></span>
-				}
-				if main.Minutes > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Minutes)) }M</strong></span>
-				}
-				if main.Hours == 0 && main.Minutes == 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
-				}
-			</div>
-			<span class="time-label absolute inset-x-0 bottom-3 text-[0.78rem] leading-[1.1] text-muted-foreground">Main story</span>
-		</div>
-		{{ extras := beatParts(tb.Normally) }}
-		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
-			<span class="sr-only">{ beatTime(tb.Normally) }</span>
-			<i class={ phosphorClass("light", "compass", "") } aria-hidden="true"></i>
-			<div class="time-value flex flex-col items-center justify-center gap-[0.15rem]">
-				if extras.Hours > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Hours)) }H</strong></span>
-				}
-				if extras.Minutes > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Minutes)) }M</strong></span>
-				}
-				if extras.Hours == 0 && extras.Minutes == 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
-				}
-			</div>
-			<span class="time-label absolute inset-x-0 bottom-3 text-[0.78rem] leading-[1.1] text-muted-foreground">Main + extras</span>
-		</div>
-		{{ complete := beatParts(tb.Completely) }}
-		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
-			<span class="sr-only">{ beatTime(tb.Completely) }</span>
-			<i class={ phosphorClass("light", "trophy", "") } aria-hidden="true"></i>
-			<div class="time-value flex flex-col items-center justify-center gap-[0.15rem]">
-				if complete.Hours > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Hours)) }H</strong></span>
-				}
-				if complete.Minutes > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Minutes)) }M</strong></span>
-				}
-				if complete.Hours == 0 && complete.Minutes == 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
-				}
-			</div>
-			<span class="time-label absolute inset-x-0 bottom-3 text-[0.78rem] leading-[1.1] text-muted-foreground">Completionist</span>
-		</div>
+		@timeBlock(tb.Hastily, "flag-checkered", "Main story", revealOnClick)
+		@timeBlock(tb.Normally, "compass", "Main + extras", revealOnClick)
+		@timeBlock(tb.Completely, "trophy", "Completionist", revealOnClick)
 	</div>
 }
 
@@ -371,14 +360,7 @@ Platform —
 							}
 						}
 						if d.averagePlaytimesVisible() {
-							if d.averagePlaytimesOnClick() {
-								<details class="time-reveal group min-w-0">
-									<summary class="time-reveal-toggle inline-flex cursor-pointer list-none items-center gap-[0.45rem] rounded-[10px] border border-border bg-card px-[0.9rem] py-3 text-[0.9rem] font-bold text-card-foreground select-none [&::-webkit-details-marker]:hidden [&_.icon]:text-[1.2rem] [&_.icon]:leading-none [&_.icon]:text-primary"><i class={ phosphorClass("light", "clock", "") } aria-hidden="true"></i>Show playtimes</summary>
-									<div class="mt-3">@gameTimeBlocks(d.Game.TimeToBeat)</div>
-								</details>
-							} else {
-								@gameTimeBlocks(d.Game.TimeToBeat)
-							}
+							@gameTimeBlocks(d.Game.TimeToBeat, d.averagePlaytimesOnClick())
 						}
 					</div>
 				</div>

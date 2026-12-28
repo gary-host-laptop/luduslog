@@ -269,6 +269,9 @@
   .top-\[0\.4rem\] {
     top: 0.4rem;
   }
+  .top-\[0\.7rem\] {
+    top: 0.7rem;
+  }
   .top-\[0\.35rem\] {
     top: 0.35rem;
   }
@@ -310,6 +313,9 @@
   }
   .right-\[-1px\] {
     right: -1px;
+  }
+  .right-\[0\.8rem\] {
+    right: 0.8rem;
   }
   .right-\[0\.35rem\] {
     right: 0.35rem;
@@ -3034,7 +3040,16 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
   }
+  :is(:where(.group):is([open], :popover-open, :open) .group-open\:hidden) {
+    display: none;
+  }
   @media (hover: hover) {
+    :is(:where(.group):hover .group-hover\:invisible) {
+      visibility: hidden;
+    }
+    :is(:where(.group):hover .group-hover\:visible) {
+      visibility: visible;
+    }
     :is(:where(.group):hover .group-hover\:border-primary) {
       border-color: var(--primary);
     }
@@ -3787,6 +3802,9 @@
   .focus-visible\:outline-2:focus-visible {
     outline-style: var(--tw-outline-style);
     outline-width: 2px;
+  }
+  .focus-visible\:-outline-offset-2:focus-visible {
+    outline-offset: calc(2px * -1);
   }
   .focus-visible\:outline-offset-1:focus-visible {
     outline-offset: 1px;
@@ -5250,15 +5268,6 @@
     --tw-grayscale: grayscale(100%);
     filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
   }
-  .\[\&_\.icon\]\:absolute .icon {
-    position: absolute;
-  }
-  .\[\&_\.icon\]\:top-\[0\.7rem\] .icon {
-    top: 0.7rem;
-  }
-  .\[\&_\.icon\]\:right-\[0\.8rem\] .icon {
-    right: 0.8rem;
-  }
   .\[\&_\.icon\]\:text-\[0\.8rem\] .icon {
     font-size: 0.8rem;
   }
@@ -5274,21 +5283,8 @@
   .\[\&_\.icon\]\:text-\[1\.1rem\] .icon {
     font-size: 1.1rem;
   }
-  .\[\&_\.icon\]\:text-\[1\.2rem\] .icon {
-    font-size: 1.2rem;
-  }
-  .\[\&_\.icon\]\:text-\[1\.5rem\] .icon {
-    font-size: 1.5rem;
-  }
   .\[\&_\.icon\]\:text-\[1em\] .icon {
     font-size: 1em;
-  }
-  .\[\&_\.icon\]\:leading-none .icon {
-    --tw-leading: 1;
-    line-height: 1;
-  }
-  .\[\&_\.icon\]\:text-primary .icon {
-    color: var(--primary);
   }
   .\[\&_\.linklike\]\:min-h-6 .linklike {
     min-height: calc(var(--spacing) * 6);
