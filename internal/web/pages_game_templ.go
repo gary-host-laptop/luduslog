@@ -448,7 +448,7 @@ func timeBlock(seconds int, iconName string, label string, revealOnClick bool) t
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " playtime</span> <span class=\"relative inline-grid size-7 place-items-center\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " playtime</span> <span class=\"relative inline-grid size-8 place-items-center\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -460,7 +460,7 @@ func timeBlock(seconds int, iconName string, label string, revealOnClick bool) t
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var18 = []any{phosphorClass("light", "eye-closed", "col-start-1 row-start-1 text-[1.5rem] leading-none group-hover:invisible")}
+				var templ_7745c5c3_Var18 = []any{phosphorClass("light", "eye-closed", "col-start-1 row-start-1 text-[1.8rem] leading-none group-hover:invisible")}
 				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var18...)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
@@ -500,7 +500,7 @@ func timeBlock(seconds int, iconName string, label string, revealOnClick bool) t
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var20 = []any{phosphorClass("light", "eye", "invisible col-start-1 row-start-1 text-[1.5rem] leading-none group-hover:visible")}
+				var templ_7745c5c3_Var20 = []any{phosphorClass("light", "eye", "invisible col-start-1 row-start-1 text-[1.8rem] leading-none group-hover:visible")}
 				templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var20...)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err

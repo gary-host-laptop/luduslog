@@ -144,9 +144,9 @@ templ timeBlock(seconds int, iconName string, label string, revealOnClick bool) 
 			<details class="time-reveal group absolute inset-0">
 				<summary class="time-reveal-toggle absolute inset-0 flex cursor-pointer list-none items-center justify-center rounded-[10px] text-muted-foreground select-none [&::-webkit-details-marker]:hidden group-open:hidden hover:text-card-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
 					<span class="sr-only">Show { label } playtime</span>
-					<span class="relative inline-grid size-7 place-items-center">
-						<i class={ phosphorClass("light", "eye-closed", "col-start-1 row-start-1 text-[1.5rem] leading-none group-hover:invisible") } aria-hidden="true"></i>
-						<i class={ phosphorClass("light", "eye", "invisible col-start-1 row-start-1 text-[1.5rem] leading-none group-hover:visible") } aria-hidden="true"></i>
+					<span class="relative inline-grid size-8 place-items-center">
+						<i class={ phosphorClass("light", "eye-closed", "col-start-1 row-start-1 text-[1.8rem] leading-none group-hover:invisible") } aria-hidden="true"></i>
+						<i class={ phosphorClass("light", "eye", "invisible col-start-1 row-start-1 text-[1.8rem] leading-none group-hover:visible") } aria-hidden="true"></i>
 					</span>
 				</summary>
 				@timeValue(seconds)
