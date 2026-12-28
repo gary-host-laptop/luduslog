@@ -107,7 +107,7 @@ No list
 
 templ SettingsPage(d settingsData) {
 	@Layout(d.Page) {
-		<h1>Settings</h1>
+		@pageHeader("") {<h1 class="mb-0">Settings</h1>}
 		<div class="settings-layout grid grid-cols-[200px_1fr] items-start gap-6 max-[700px]:grid-cols-1">
 			@linktabs.Root(linktabs.Props{Class: "settings-nav mb-0 flex flex-col items-stretch gap-1 overflow-visible border-b-0", Attributes: templ.Attributes{"aria-label": "Settings sections"}}) {
 				@linktabs.Link(linktabs.LinkProps{Href: "/settings", Active: d.Tab == "" || d.Tab == "profile", Class: settingsNavLinkClass}) {Profile}

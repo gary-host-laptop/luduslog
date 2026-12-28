@@ -12,7 +12,7 @@ import "luduslog/components/card"
 
 templ SearchPage(d searchData) {
 	@Layout(d.Page) {
-		<h1>Search</h1>
+		@pageHeader("") {<h1 class="mb-0">Search</h1>}
 		if d.Q != "" {
 				@linktabs.Root(linktabs.Props{}) {
 					@linktabs.Link(linktabs.LinkProps{Href: "/search?q=" + queryEscape(d.Q) + "&tab=games", Active: d.Tab == "games"}) {Games}

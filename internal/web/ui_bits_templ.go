@@ -95,7 +95,7 @@ func pageHeader(extra string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var4 = []any{utils.CN("mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0", extra)}
+			var templ_7745c5c3_Var4 = []any{utils.CN("mb-4 flex min-h-8 items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h1]:leading-[1.22] [&_h2]:m-0 [&_h2]:text-[1.35rem] [&_h2]:leading-[1.22]", extra)}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var4...)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err

@@ -290,6 +290,9 @@
   .top-\[84px\] {
     top: 84px;
   }
+  .top-\[calc\(50\%-1rem\)\] {
+    top: calc(50% - 1rem);
+  }
   .top-\[calc\(100\%\+0\.35rem\)\] {
     top: calc(100% + 0.35rem);
   }
@@ -1001,6 +1004,9 @@
   }
   .min-h-\[2px\] {
     min-height: 2px;
+  }
+  .min-h-\[43px\] {
+    min-height: 43px;
   }
   .min-h-\[60vh\] {
     min-height: 60vh;
@@ -2442,9 +2448,6 @@
   }
   .pb-\[0\.9rem\] {
     padding-bottom: 0.9rem;
-  }
-  .pb-\[0\.35rem\] {
-    padding-bottom: 0.35rem;
   }
   .pb-\[0\.55rem\] {
     padding-bottom: 0.55rem;
@@ -5722,6 +5725,10 @@
   .\[\&_h1\]\:text-\[1\.35rem\] h1 {
     font-size: 1.35rem;
   }
+  .\[\&_h1\]\:leading-\[1\.22\] h1 {
+    --tw-leading: 1.22;
+    line-height: 1.22;
+  }
   @media (width < 640px) {
     .max-\[640px\]\:\[\&_h1\]\:text-\[1\.25rem\] h1 {
       font-size: 1.25rem;
@@ -5754,6 +5761,13 @@
   }
   .\[\&_h2\]\:text-\[1\.05rem\] h2 {
     font-size: 1.05rem;
+  }
+  .\[\&_h2\]\:text-\[1\.35rem\] h2 {
+    font-size: 1.35rem;
+  }
+  .\[\&_h2\]\:leading-\[1\.22\] h2 {
+    --tw-leading: 1.22;
+    line-height: 1.22;
   }
   .\[\&_h3\]\:m-0 h3 {
     margin: 0px;

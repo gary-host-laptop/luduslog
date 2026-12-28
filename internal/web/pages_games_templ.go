@@ -857,7 +857,7 @@ func gamesLayoutBody(d gamesData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<div><div class=\"games-toolbar relative grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] items-center gap-x-5 gap-y-2 border-b border-border pb-[0.35rem] mb-[1.35rem] max-[1000px]:flex max-[1000px]:flex-wrap max-[1000px]:justify-between max-[1000px]:gap-x-4 max-[1000px]:gap-y-2 max-[640px]:items-stretch\"><form method=\"get\" action=\"/games\" class=\"games-search col-span-2 flex min-w-0 items-center gap-[0.4rem] max-[1000px]:max-w-[390px] max-[1000px]:flex-[1_1_220px] max-[640px]:max-w-none max-[640px]:flex-basis-full [&_input[type=search]]:h-8 [&_input[type=search]]:min-w-0 [&_input[type=search]]:flex-1 [&_input[type=search]]:w-auto [&_input[type=search]]:py-0\" role=\"search\" hx-get=\"/games\" hx-target=\"#games-layout\" hx-select=\"#games-layout\" hx-swap=\"outerHTML\" hx-push-url=\"true\" hx-indicator=\"#games-layout\"><input type=\"hidden\" name=\"sort\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<div><div class=\"games-toolbar relative grid min-h-[43px] grid-cols-[repeat(auto-fill,minmax(145px,1fr))] items-center gap-x-5 gap-y-2 border-b border-border mb-7 max-[1000px]:flex max-[1000px]:flex-wrap max-[1000px]:justify-between max-[1000px]:gap-x-4 max-[1000px]:gap-y-2 max-[640px]:items-stretch\"><form method=\"get\" action=\"/games\" class=\"games-search col-span-2 flex min-w-0 items-center gap-[0.4rem] max-[1000px]:max-w-[390px] max-[1000px]:flex-[1_1_220px] max-[640px]:max-w-none max-[640px]:flex-basis-full [&_input[type=search]]:h-8 [&_input[type=search]]:min-w-0 [&_input[type=search]]:flex-1 [&_input[type=search]]:w-auto [&_input[type=search]]:py-0\" role=\"search\" hx-get=\"/games\" hx-target=\"#games-layout\" hx-select=\"#games-layout\" hx-swap=\"outerHTML\" hx-push-url=\"true\" hx-indicator=\"#games-layout\"><input type=\"hidden\" name=\"sort\" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -937,7 +937,7 @@ func gamesLayoutBody(d gamesData) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</form><div class=\"review-sort absolute right-0 top-0 m-0 h-8 ml-auto flex items-center gap-[0.2rem] py-0 max-[1000px]:static max-[1000px]:ml-auto max-[640px]:ml-0 max-[640px]:flex-basis-auto max-[640px]:justify-start\" role=\"group\" aria-label=\"Sort games\"><span class=\"tabs-label pr-[0.35rem] text-[0.75rem] font-bold tracking-[0.04em] text-muted-foreground\">Sort</span>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</form><div class=\"review-sort absolute right-0 top-[calc(50%-1rem)] m-0 h-8 ml-auto flex items-center gap-[0.2rem] py-0 max-[1000px]:static max-[1000px]:ml-auto max-[640px]:ml-0 max-[640px]:flex-basis-auto max-[640px]:justify-start\" role=\"group\" aria-label=\"Sort games\"><span class=\"tabs-label pr-[0.35rem] text-[0.75rem] font-bold tracking-[0.04em] text-muted-foreground\">Sort</span>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

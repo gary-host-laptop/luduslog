@@ -31,7 +31,7 @@ func TestSettingsHierarchyCopyAndPrivacyLayout(t *testing.T) {
 			t.Errorf("profile settings still contains removed copy %q", gone)
 		}
 	}
-	if !strings.Contains(profile, "<h1>Settings</h1>") {
+	if !strings.Contains(profile, `<h1 class="mb-0">Settings</h1>`) {
 		t.Error("settings page missing h1")
 	}
 	for _, h2 := range []string{

@@ -23,7 +23,7 @@ templ appCard(extra string) {
 // pageHeader is the shared page/section header row: a title on the left and
 // optional actions or a count on the right.
 templ pageHeader(extra string) {
-	<div class={ utils.CN("mb-[1.35rem] flex items-baseline justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h2]:m-0", extra) }>
+	<div class={ utils.CN("mb-4 flex min-h-8 items-center justify-between gap-4 [&_h1]:m-0 [&_h1]:text-[1.35rem] [&_h1]:leading-[1.22] [&_h2]:m-0 [&_h2]:text-[1.35rem] [&_h2]:leading-[1.22]", extra) }>
 		{ children... }
 	</div>
 }

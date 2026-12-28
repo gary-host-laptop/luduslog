@@ -26,7 +26,7 @@ templ GameRelatedPage(d gameRelatedData) {
 templ FeedPage(d feedData) {
 	@Layout(d.Page) {
 		<section class="mb-12 mt-0">
-			<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Feed</h2></div>
+			@pageHeader("") {<h1 class="mb-0">Feed</h1>}
 			{{ kindq := "" }}
 			if d.Stream.Kind != "" && d.Stream.Kind != "all" {
 				{{ kindq = "kind=" + d.Stream.Kind }}
