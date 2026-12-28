@@ -1019,7 +1019,7 @@ templ feedComposerForm(d feedComposerData) {
 					@button.Button(button.Props{Class: "linklike gap-[0.3rem] border-0 p-0 font-[inherit] text-[0.82rem] text-muted-foreground [&.on]:font-bold [&.on]:text-primary", Variant: button.VariantLink, Size: button.SizeDefault, Type: button.TypeButton, Attributes: templ.Attributes{"data-composer-search-open": true}}) {Find another game}
 				</div>
 			</div>
-			<div class="composer-targets grid max-h-[calc(3*(38px+0.7rem+2px)+2*0.35rem)] gap-[0.35rem] overflow-y-auto overflow-x-hidden pr-3 [scrollbar-gutter:stable] max-[900px]:max-h-none max-[900px]:overflow-visible max-[900px]:pr-0 max-[900px]:[scrollbar-gutter:auto] max-[900px]:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] max-[560px]:grid-cols-1" data-composer-target-list>@feedComposerTargets(d.Targets)</div>
+			<div class="composer-targets grid max-h-[calc(3*(38px+0.7rem+2px)+2*0.35rem)] gap-[0.35rem] overflow-y-auto overflow-x-hidden pr-1 [scrollbar-gutter:stable] max-[900px]:max-h-none max-[900px]:overflow-visible max-[900px]:pr-0 max-[900px]:[scrollbar-gutter:auto] max-[900px]:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] max-[560px]:grid-cols-1" data-composer-target-list>@feedComposerTargets(d.Targets)</div>
 		</div>
 
 		<div class="composer-reply-banner mb-[0.7rem] flex flex-wrap items-center gap-[0.45rem] rounded-[6px] border border-primary bg-primary/15 px-[0.65rem] py-[0.55rem] text-[0.82rem]" data-composer-reply-banner role="status" hidden>
