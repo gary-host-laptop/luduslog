@@ -6650,7 +6650,7 @@ func feedComposerForm(d feedComposerData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 458, "</div></div><div class=\"composer-targets grid max-h-[calc(3*(38px+0.7rem+2px)+2*0.35rem)] gap-[0.35rem] overflow-auto pr-[0.15rem] max-[900px]:max-h-none max-[900px]:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] max-[560px]:grid-cols-1\" data-composer-target-list>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 458, "</div></div><div class=\"composer-targets grid max-h-[calc(3*(38px+0.7rem+2px)+2*0.35rem)] gap-[0.35rem] overflow-y-auto overflow-x-hidden pr-3 [scrollbar-gutter:stable] max-[900px]:max-h-none max-[900px]:overflow-visible max-[900px]:pr-0 max-[900px]:[scrollbar-gutter:auto] max-[900px]:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] max-[560px]:grid-cols-1\" data-composer-target-list>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
