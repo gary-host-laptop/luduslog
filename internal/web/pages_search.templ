@@ -22,6 +22,7 @@ templ SearchPage(d searchData) {
 				}
 
 				if d.Tab == "games" {
+					@gamesToolbar(d.Toolbar)
 					if len(d.Games) > 0 {
 						<section class="mb-12">
 							@pageHeader("") {<h2>Games</h2><span class="text-muted-foreground">{ itoa(int64(d.Total)) } matches</span>}
@@ -56,9 +57,16 @@ templ SearchPage(d searchData) {
 					if len(d.Games) == 0 && len(d.Remote) == 0 {
 						@empty.Empty(empty.Props{Class: "empty border border-border"}) {
 							@empty.Header() {
-								@empty.Title() {No games for “{ d.Q }”}
-								@empty.Description() {
-									<p>Try another spelling, or search <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=reviews") }>reviews</a>, <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=people") }>people</a>, or <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=lists") }>lists</a>.</p>
+								if d.Toolbar.HasFilters {
+									@empty.Title() {No games match these filters}
+									@empty.Description() {
+										<p>Try changing or <a href={ templ.SafeURL(d.Toolbar.GameResetHref) }>resetting</a> the filters.</p>
+									}
+								} else {
+									@empty.Title() {No games for “{ d.Q }”}
+									@empty.Description() {
+										<p>Try another spelling, or search <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=reviews") }>reviews</a>, <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=people") }>people</a>, or <a href={ templ.SafeURL("/search?q=" + queryEscape(d.Q) + "&tab=lists") }>lists</a>.</p>
+									}
 								}
 							}
 						}

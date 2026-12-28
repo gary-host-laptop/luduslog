@@ -634,96 +634,10 @@ func applyProfileGameFilters(rows []store.UserGameRow, f profileGameFilters, sor
 	})
 	sort.Strings(opts.Tags)
 
-	rating, _ := strconv.Atoi(f.Rating)
-	maxRating, _ := strconv.Atoi(f.MaxRating)
-	playedYear, _ := strconv.Atoi(f.PlayedYear)
-	releaseYear, _ := strconv.Atoi(f.ReleaseYear)
 	for _, row := range rows {
-		switch f.Shelf {
-		case "played":
-			if row.Played < 1 {
-				continue
-			}
-		case "playing":
-			if !row.Playing {
-				continue
-			}
-		case "backlog":
-			if !row.Backlog {
-				continue
-			}
-		case "wishlist":
-			if !row.Wishlist {
-				continue
-			}
+		if profileGameMatches(row, f) {
+			out = append(out, row)
 		}
-		if f.PlayedStatus != "" && row.PlayedStatus != f.PlayedStatus {
-			continue
-		}
-		if rating > 0 && row.Rating < float64(rating) {
-			continue
-		}
-		if maxRating > 0 && (row.Rating <= 0 || row.Rating > float64(maxRating)) {
-			continue
-		}
-		if f.Ownership != "" && row.Ownership != f.Ownership {
-			continue
-		}
-		if f.Medium != "" && row.Medium != f.Medium {
-			continue
-		}
-		if f.ReleasedPlatform != "" && !containsStr(row.ReleasedPlatforms, f.ReleasedPlatform) {
-			continue
-		}
-		if f.PlayedPlatform != "" && !containsStr(row.PlayedPlatforms, f.PlayedPlatform) {
-			continue
-		}
-		if f.LoggedPlatform != "" && !containsStr(row.LoggedPlatforms, f.LoggedPlatform) {
-			continue
-		}
-		if playedYear > 0 && row.PlayedYear != playedYear {
-			continue
-		}
-		if releaseYear > 0 && (row.Game == nil || row.Game.ReleaseYear != releaseYear) {
-			continue
-		}
-		if f.ReleaseStatus != "" && profileReleaseBucket(row.Game) != f.ReleaseStatus {
-			continue
-		}
-		if len(f.Categories) > 0 && (row.Game == nil || !containsStr(f.Categories, row.Game.Category)) {
-			continue
-		}
-		tagMatch := true
-		for _, t := range f.Tags {
-			if !containsStr(row.Tags, t) {
-				tagMatch = false
-				break
-			}
-		}
-		if !tagMatch {
-			continue
-		}
-		switch f.Mastered {
-		case "only":
-			if !row.Mastered {
-				continue
-			}
-		case "none":
-			if row.Mastered {
-				continue
-			}
-		}
-		switch f.CustomCover {
-		case "only":
-			if !row.CustomCover {
-				continue
-			}
-		case "none":
-			if row.CustomCover {
-				continue
-			}
-		}
-		out = append(out, row)
 	}
 
 	sort.SliceStable(out, func(i, j int) bool {

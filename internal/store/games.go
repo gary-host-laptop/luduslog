@@ -664,6 +664,36 @@ func (s *Store) SearchGames(ctx context.Context, q string, limit, offset int, in
 	return out, total, rows.Err()
 }
 
+// SearchGamesAll returns every catalog match for a query in relevance order.
+// The search Games tab uses it when a library/status filter must be applied
+// before paginating the results.
+func (s *Store) SearchGamesAll(ctx context.Context, q string, includeAdult bool) ([]models.Game, error) {
+	match := ftsQuery(q)
+	if match == "" {
+		return nil, nil
+	}
+	adult := ""
+	if !includeAdult {
+		adult = " AND g.adult=0"
+	}
+	rows, err := s.DB.QueryContext(ctx, `SELECT `+gameCols+` FROM games g JOIN games_fts ON games_fts.rowid=g.id
+		WHERE games_fts MATCH ? AND g.parent_id IS NULL`+adult+`
+		ORDER BY bm25(games_fts), g.popularity DESC, g.id DESC`, match)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []models.Game
+	for rows.Next() {
+		g, err := scanGame(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, *g)
+	}
+	return out, rows.Err()
+}
+
 // QuickSearch returns compact results for the header search box.
 func (s *Store) QuickSearch(ctx context.Context, q string, limit int, includeAdult bool) ([]models.Game, []*models.User, []models.List, error) {
 	games, _, err := s.SearchGames(ctx, q, limit, 0, includeAdult)

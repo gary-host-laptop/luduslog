@@ -623,6 +623,7 @@ type searchData struct {
 	Users     []*models.User
 	Lists     []models.List
 	Reviews   []*models.Log
+	Toolbar   gamesToolbarData
 }
 
 func (s *Server) searchPage(w http.ResponseWriter, r *http.Request) {
@@ -649,30 +650,89 @@ func (s *Server) searchPage(w http.ResponseWriter, r *http.Request) {
 		offset := (page - 1) * limit
 		var total int
 		var err error
-		switch tab {
-		case "reviews":
-			data.Reviews, total, err = s.st.SearchReviews(r.Context(), q, limit, offset, includeAdult)
-		case "people":
-			data.Users, total, err = s.st.SearchUsers(r.Context(), q, limit, offset)
-		case "lists":
-			data.Lists, total, err = s.st.SearchLists(r.Context(), q, limit, offset)
-		default:
-			data.Games, total, err = s.st.SearchGames(r.Context(), q, limit, offset, includeAdult)
-		}
-		if err != nil {
-			s.serverError(w, r, err)
-			return
-		}
-		data.Total = total
-		data.Pages = (total + limit - 1) / limit
-		if tab == "games" && page == 1 && total == 0 && s.igdb != nil {
-			remote, _ := s.igdb.Search(r.Context(), q, 6)
-			for _, g := range remote {
-				// Editions belong under their parent, not as separate suggestions.
-				if g.ParentIGDBID == 0 {
-					data.Remote = append(data.Remote, g)
+		if tab == "games" {
+			filters := parseProfileGameFilters(query)
+			view := "games"
+			if u != nil && query.Get("view") == "library" {
+				view = "library"
+			}
+			var rows []store.UserGameRow
+			if u != nil {
+				rows, _ = s.st.UserGameRows(r.Context(), u.ID)
+			}
+			active := view == "library" || hasProfileGameFilters(filters)
+			rawTotal := 0
+			if active {
+				all, _ := s.st.SearchGamesAll(r.Context(), q, includeAdult)
+				rawTotal = len(all)
+				rowByID := make(map[int64]store.UserGameRow, len(rows))
+				for _, row := range rows {
+					if row.Game != nil {
+						rowByID[row.Game.ID] = row
+					}
+				}
+				filtered := make([]models.Game, 0, len(all))
+				for _, g := range all {
+					row, ok := rowByID[g.ID]
+					if !ok {
+						row = store.UserGameRow{Game: &g}
+					} else {
+						row.Game = &g
+					}
+					if view == "library" && !row.InLibrary {
+						continue
+					}
+					if !profileGameMatches(row, filters) {
+						continue
+					}
+					filtered = append(filtered, g)
+				}
+				total = len(filtered)
+				if offset < len(filtered) {
+					end := offset + limit
+					if end > len(filtered) {
+						end = len(filtered)
+					}
+					data.Games = filtered[offset:end]
+				}
+			} else {
+				data.Games, rawTotal, err = s.st.SearchGames(r.Context(), q, limit, offset, includeAdult)
+				total = rawTotal
+			}
+			if err != nil {
+				s.serverError(w, r, err)
+				return
+			}
+			data.Total = total
+			data.Pages = (total + limit - 1) / limit
+			data.BaseQuery = searchGamesFilterValues(q, view, filters).Encode()
+			hasFilters := view == "library" || hasProfileGameFilters(filters)
+			data.Toolbar = searchGamesToolbar(q, view, filters, rows, data.StarScale, u != nil, total)
+			data.Toolbar.HasFilters = hasFilters
+			if page == 1 && rawTotal == 0 && s.igdb != nil {
+				remote, _ := s.igdb.Search(r.Context(), q, 6)
+				for _, g := range remote {
+					// Editions belong under their parent, not as separate suggestions.
+					if g.ParentIGDBID == 0 {
+						data.Remote = append(data.Remote, g)
+					}
 				}
 			}
+		} else {
+			switch tab {
+			case "reviews":
+				data.Reviews, total, err = s.st.SearchReviews(r.Context(), q, limit, offset, includeAdult)
+			case "people":
+				data.Users, total, err = s.st.SearchUsers(r.Context(), q, limit, offset)
+			case "lists":
+				data.Lists, total, err = s.st.SearchLists(r.Context(), q, limit, offset)
+			}
+			if err != nil {
+				s.serverError(w, r, err)
+				return
+			}
+			data.Total = total
+			data.Pages = (total + limit - 1) / limit
 		}
 	}
 	s.render(w, r, "search", data)
