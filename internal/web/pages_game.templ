@@ -122,43 +122,53 @@ func (d gameData) averagePlaytimesOnClick() bool {
 }
 
 templ gameTimeBlocks(tb *models.TimeToBeat) {
-	<div class="time-blocks grid min-w-0 flex-1 grid-cols-3 gap-3 max-[600px]:basis-full">
-								{{ main := beatParts(tb.Hastily) }}
-								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
-									<span class="sr-only">{ beatTime(tb.Hastily) }</span>
-									<i class={ phosphorClass("light", "flag-checkered", "") } aria-hidden="true"></i>
-									if main.Hours > 0 {
-										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Hours)) }H</strong></span>
-									}
-									if main.Minutes > 0 {
-										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Minutes)) }M</strong></span>
-									}
-									<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main story</span>
-								</div>
-								{{ extras := beatParts(tb.Normally) }}
-								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
-									<span class="sr-only">{ beatTime(tb.Normally) }</span>
-									<i class={ phosphorClass("light", "compass", "") } aria-hidden="true"></i>
-									if extras.Hours > 0 {
-										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Hours)) }H</strong></span>
-									}
-									if extras.Minutes > 0 {
-										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Minutes)) }M</strong></span>
-									}
-									<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main + extras</span>
-								</div>
-								{{ complete := beatParts(tb.Completely) }}
-								<div class="time-block relative flex min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
-									<span class="sr-only">{ beatTime(tb.Completely) }</span>
-									<i class={ phosphorClass("light", "trophy", "") } aria-hidden="true"></i>
-									if complete.Hours > 0 {
-										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Hours)) }H</strong></span>
-									}
-									if complete.Minutes > 0 {
-										<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Minutes)) }M</strong></span>
-									}
-									<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Completionist</span>
-								</div>
+	{{ if tb == nil { tb = &models.TimeToBeat{} } }}
+	<div class="time-blocks grid min-w-0 flex-1 grid-cols-3 gap-3 max-[760px]:grid-cols-1">
+		{{ main := beatParts(tb.Hastily) }}
+		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+			<span class="sr-only">{ beatTime(tb.Hastily) }</span>
+			<i class={ phosphorClass("light", "flag-checkered", "") } aria-hidden="true"></i>
+			if main.Hours > 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Hours)) }H</strong></span>
+			}
+			if main.Minutes > 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Minutes)) }M</strong></span>
+			}
+			if main.Hours == 0 && main.Minutes == 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
+			}
+			<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main story</span>
+		</div>
+		{{ extras := beatParts(tb.Normally) }}
+		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+			<span class="sr-only">{ beatTime(tb.Normally) }</span>
+			<i class={ phosphorClass("light", "compass", "") } aria-hidden="true"></i>
+			if extras.Hours > 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Hours)) }H</strong></span>
+			}
+			if extras.Minutes > 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Minutes)) }M</strong></span>
+			}
+			if extras.Hours == 0 && extras.Minutes == 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
+			}
+			<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main + extras</span>
+		</div>
+		{{ complete := beatParts(tb.Completely) }}
+		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+			<span class="sr-only">{ beatTime(tb.Completely) }</span>
+			<i class={ phosphorClass("light", "trophy", "") } aria-hidden="true"></i>
+			if complete.Hours > 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Hours)) }H</strong></span>
+			}
+			if complete.Minutes > 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Minutes)) }M</strong></span>
+			}
+			if complete.Hours == 0 && complete.Minutes == 0 {
+				<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
+			}
+			<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Completionist</span>
+		</div>
 	</div>
 }
 
@@ -331,14 +341,14 @@ Platform —
 						</div>
 					}
 
-					<div class="game-meta-cards mt-auto flex items-stretch gap-3 max-[600px]:flex-wrap">
-						@card.Card(card.Props{Class: "game-ratings max-w-[240px] flex-[0_0_240px] gap-3 px-4 py-3.5 shadow-sm [&+&]:mt-4"}) {
-							@card.Header(card.HeaderProps{Class: "card-head mb-2 px-0"}) {
+					<div class="game-meta-cards mt-auto grid grid-cols-[240px_minmax(0,1fr)] items-stretch gap-3 max-[760px]:grid-cols-1">
+						@card.Card(card.Props{Class: "game-ratings flex h-[150px] min-w-0 flex-col gap-3 px-4 py-3.5 shadow-sm"}) {
+							@card.Header(card.HeaderProps{Class: "card-head mb-2 shrink-0 px-0"}) {
 							@card.Title() {<h2>Ratings</h2>}
 							@card.Action() {<span class="text-muted-foreground">{ itoa(int64(d.Game.RatingCount)) } total</span>}
 						}
 							if d.HistogramMax > 0 {
-								<div class="rating-chart my-0 flex h-14 items-stretch gap-[0.1rem]">
+								<div class="rating-chart my-0 flex min-h-0 flex-1 items-stretch gap-[0.1rem]">
 									for k := 1; k <= 10; k++ {
 										{{ n := d.Histogram[k] }}
 										<div class="rating-col relative flex h-full min-w-0 flex-1 flex-col items-center justify-end after:invisible after:pointer-events-none after:absolute after:bottom-[calc(100%+0.4rem)] after:left-1/2 after:z-10 after:whitespace-nowrap after:rounded-[4px] after:bg-card-foreground after:px-[0.45rem] after:py-[0.28rem] after:text-[0.68rem] after:leading-[1.2] after:text-background after:opacity-0 after:transition-all after:content-[attr(data-tip)] after:[transform:translate(-50%,0.2rem)] focus-visible:after:visible focus-visible:after:opacity-100 focus-visible:after:[transform:translate(-50%,0)] hover:after:visible hover:after:opacity-100 hover:after:[transform:translate(-50%,0)]" tabindex="0" aria-label={ halfStarLabel(k) + " stars, " + itoa(int64(n)) + " " + plural(n, "rating", "ratings") } data-tip={ halfStarLabel(k) + "★ · " + itoa(int64(n)) + " " + plural(n, "rating", "ratings") }>
@@ -351,12 +361,12 @@ Platform —
 									}
 								</div>
 							} else {
-								<div class="text-muted-foreground">No ratings yet. Be the first.</div>
+								<div class="grid min-h-0 flex-1 place-items-center text-center text-muted-foreground">No ratings yet. Be the first.</div>
 							}
 						}
-if d.Game.TimeToBeat.HasData() && d.averagePlaytimesVisible() {
+						if d.averagePlaytimesVisible() {
 							if d.averagePlaytimesOnClick() {
-								<details class="time-reveal group min-w-0 flex-1">
+								<details class="time-reveal group min-w-0">
 									<summary class="time-reveal-toggle inline-flex cursor-pointer list-none items-center gap-[0.45rem] rounded-[10px] border border-border bg-card px-[0.9rem] py-3 text-[0.9rem] font-bold text-card-foreground select-none [&::-webkit-details-marker]:hidden [&_.icon]:text-[1.2rem] [&_.icon]:leading-none [&_.icon]:text-primary"><i class={ phosphorClass("light", "clock", "") } aria-hidden="true"></i>Show playtimes</summary>
 									<div class="mt-3">@gameTimeBlocks(d.Game.TimeToBeat)</div>
 								</details>

@@ -173,11 +173,11 @@ func TestGameCoverPanelWeb(t *testing.T) {
 			t.Fatalf("game page missing %q", want)
 		}
 	}
-	if !strings.Contains(body, `game-meta-cards mt-auto flex items-stretch gap-3`) {
-		t.Error("game meta cards still force a minimum height")
+	if !strings.Contains(body, `game-meta-cards mt-auto grid grid-cols-[240px_minmax(0,1fr)] items-stretch gap-3 max-[760px]:grid-cols-1`) {
+		t.Error("game meta cards should use the responsive two-column layout")
 	}
-	if strings.Contains(body, `min-h-[150px]`) {
-		t.Error("game meta cards should not use the old fixed minimum height")
+	if !strings.Contains(body, `game-ratings flex h-[150px]`) {
+		t.Error("ratings card should have a fixed 150px height")
 	}
 	if !strings.Contains(body, `class="game-cover-pane relative aspect-[3/4] min-h-0 overflow-hidden rounded-[10px]`) {
 		t.Error("game cover pane should be rounded on all corners")
@@ -241,8 +241,14 @@ func TestGameCoverPanelWeb(t *testing.T) {
 	if strings.Contains(body, `<div class="grid grid-2 mt3">`) {
 		t.Fatal("ratings and details still share the old lower grid")
 	}
-	if strings.Contains(body, `class="time-blocks`) {
-		t.Fatal("game without time-to-beat data rendered time cards")
+	if !strings.Contains(body, `class="time-blocks grid min-w-0 flex-1 grid-cols-3 gap-3 max-[760px]:grid-cols-1`) {
+		t.Fatal("game without time-to-beat data should still render time cards")
+	}
+	if got := strings.Count(body, `time-block relative flex h-[150px]`); got != 3 {
+		t.Fatalf("game without time-to-beat data rendered %d fixed-height time cards, want 3", got)
+	}
+	if got := strings.Count(body, `aria-hidden="true"><strong>—</strong></span>`); got < 3 {
+		t.Fatalf("game without time-to-beat data rendered %d missing-time dashes, want at least 3", got)
 	}
 	statusStart := strings.Index(body, `class="status-bar`)
 	if statusStart < 0 {
