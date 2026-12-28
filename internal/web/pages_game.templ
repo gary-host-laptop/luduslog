@@ -125,7 +125,7 @@ templ gameTimeBlocks(tb *models.TimeToBeat) {
 	{{ if tb == nil { tb = &models.TimeToBeat{} } }}
 	<div class="time-blocks grid min-w-0 flex-1 grid-cols-3 gap-3 max-[760px]:grid-cols-1">
 		{{ main := beatParts(tb.Hastily) }}
-		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-end gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 			<span class="sr-only">{ beatTime(tb.Hastily) }</span>
 			<i class={ phosphorClass("light", "flag-checkered", "") } aria-hidden="true"></i>
 			if main.Hours > 0 {
@@ -140,7 +140,7 @@ templ gameTimeBlocks(tb *models.TimeToBeat) {
 			<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main story</span>
 		</div>
 		{{ extras := beatParts(tb.Normally) }}
-		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-end gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 			<span class="sr-only">{ beatTime(tb.Normally) }</span>
 			<i class={ phosphorClass("light", "compass", "") } aria-hidden="true"></i>
 			if extras.Hours > 0 {
@@ -155,7 +155,7 @@ templ gameTimeBlocks(tb *models.TimeToBeat) {
 			<span class="time-label mt-[0.1rem] text-[0.78rem] leading-[1.1] text-muted-foreground">Main + extras</span>
 		</div>
 		{{ complete := beatParts(tb.Completely) }}
-		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-center gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
+		<div class="time-block relative flex h-[150px] min-w-0 flex-col items-center justify-end gap-[0.4rem] rounded-[10px] border border-border bg-card px-[0.7rem] py-3 text-center [&_.icon]:absolute [&_.icon]:right-[0.8rem] [&_.icon]:top-[0.7rem] [&_.icon]:text-[1.5rem] [&_.icon]:leading-none [&_.icon]:text-primary">
 			<span class="sr-only">{ beatTime(tb.Completely) }</span>
 			<i class={ phosphorClass("light", "trophy", "") } aria-hidden="true"></i>
 			if complete.Hours > 0 {
