@@ -320,6 +320,9 @@
   .bottom-0 {
     bottom: 0px;
   }
+  .bottom-3 {
+    bottom: calc(var(--spacing) * 3);
+  }
   .bottom-\[0\.6rem\] {
     bottom: 0.6rem;
   }
