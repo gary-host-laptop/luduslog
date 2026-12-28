@@ -130,13 +130,13 @@ templ gameTimeBlocks(tb *models.TimeToBeat) {
 			<i class={ phosphorClass("light", "flag-checkered", "") } aria-hidden="true"></i>
 			<div class="time-value flex flex-col items-center justify-center gap-[0.15rem]">
 				if main.Hours > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Hours)) }H</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Hours)) }H</strong></span>
 				}
 				if main.Minutes > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Minutes)) }M</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(main.Minutes)) }M</strong></span>
 				}
 				if main.Hours == 0 && main.Minutes == 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
 				}
 			</div>
 			<span class="time-label absolute inset-x-0 bottom-3 text-[0.78rem] leading-[1.1] text-muted-foreground">Main story</span>
@@ -147,13 +147,13 @@ templ gameTimeBlocks(tb *models.TimeToBeat) {
 			<i class={ phosphorClass("light", "compass", "") } aria-hidden="true"></i>
 			<div class="time-value flex flex-col items-center justify-center gap-[0.15rem]">
 				if extras.Hours > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Hours)) }H</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Hours)) }H</strong></span>
 				}
 				if extras.Minutes > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Minutes)) }M</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(extras.Minutes)) }M</strong></span>
 				}
 				if extras.Hours == 0 && extras.Minutes == 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
 				}
 			</div>
 			<span class="time-label absolute inset-x-0 bottom-3 text-[0.78rem] leading-[1.1] text-muted-foreground">Main + extras</span>
@@ -164,13 +164,13 @@ templ gameTimeBlocks(tb *models.TimeToBeat) {
 			<i class={ phosphorClass("light", "trophy", "") } aria-hidden="true"></i>
 			<div class="time-value flex flex-col items-center justify-center gap-[0.15rem]">
 				if complete.Hours > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Hours)) }H</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Hours)) }H</strong></span>
 				}
 				if complete.Minutes > 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Minutes)) }M</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>{ itoa(int64(complete.Minutes)) }M</strong></span>
 				}
 				if complete.Hours == 0 && complete.Minutes == 0 {
-					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.6rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
+					<span class="time-part flex items-baseline justify-center leading-none [&_strong]:whitespace-nowrap [&_strong]:text-[1.9rem] [&_strong]:leading-none [&_strong]:text-card-foreground" aria-hidden="true"><strong>—</strong></span>
 				}
 			</div>
 			<span class="time-label absolute inset-x-0 bottom-3 text-[0.78rem] leading-[1.1] text-muted-foreground">Completionist</span>

@@ -6007,6 +6007,9 @@
   .\[\&_strong\]\:text-\[1\.6rem\] strong {
     font-size: 1.6rem;
   }
+  .\[\&_strong\]\:text-\[1\.9rem\] strong {
+    font-size: 1.9rem;
+  }
   .\[\&_strong\]\:text-\[1\.25rem\] strong {
     font-size: 1.25rem;
   }
