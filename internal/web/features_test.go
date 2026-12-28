@@ -1169,8 +1169,13 @@ func TestListCoverCardsWeb(t *testing.T) {
 		if !strings.Contains(card, "6 games") {
 			t.Errorf("%s missing correct list count", path)
 		}
-		if path == "/games/stack-game-0" && !strings.Contains(card, `class="list-card list-card-compact `) {
-			t.Error("game-page list card did not use the compact cover size")
+		if path == "/games/stack-game-0" {
+			if !strings.Contains(card, `class="list-card list-card-compact `) {
+				t.Error("game-page list card did not use the compact cover size")
+			}
+			if !strings.Contains(card, "[--cover-w:48px]") || !strings.Contains(card, "[--cover-h:64px]") || strings.Contains(card, "[--cover-w:120px]") || strings.Contains(card, "[--cover-h:160px]") {
+				t.Error("game-page list card should not mix compact and full-size cover variables")
+			}
 		}
 	}
 }
