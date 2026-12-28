@@ -88,11 +88,11 @@ templ HomePage(d homeData) {
 				<div class="mb-[1.35rem] flex items-baseline justify-between gap-4"><h2 class="m-0">Latest reviews</h2><a class="text-[0.88rem] text-muted-foreground" href="/reviews">All reviews →</a></div>
 				<div class="grid grid-cols-2 gap-5 max-[860px]:grid-cols-1 [&>article:nth-child(n+3)]:border-t [&>article:nth-child(n+3)]:border-border [&>article:nth-child(n+3)]:pt-5">
 					for _, l := range d.Reviews {
-						<article class="flex items-stretch gap-4">
+						<article class="flex items-start gap-4 [--home-review-cover-w:155px]">
 							if l.Game != nil {
-								<a class="block w-[155px] flex-none self-start" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img class="block h-auto w-full rounded-[6px] border border-border bg-secondary object-contain hover:border-primary" src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
+								<a class="block h-[calc(var(--home-review-cover-w)*4/3)] w-[var(--home-review-cover-w)] flex-none" href={ templ.SafeURL("/games/" + l.Game.Slug) } aria-hidden="true" tabindex="-1"><img class="block size-full rounded-[6px] border border-border bg-secondary object-cover hover:border-primary" src={ coverURL(l.Game) } alt="" loading="lazy"/></a>
 							}
-							<div class="min-w-0 flex-1">
+							<div class="flex h-[calc(var(--home-review-cover-w)*4/3)] min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 								<div class="flex flex-wrap items-center gap-[0.6rem] text-[0.85rem] text-muted-foreground">
 									if l.User != nil {
 										<a class="inline-flex items-center gap-[0.45rem] font-[650]" href={ templ.SafeURL("/users/" + l.User.Username) }>@avatarView(l.User, "sm") { displayNameOf(l.User) }</a>
@@ -115,7 +115,7 @@ templ HomePage(d homeData) {
 								if l.Game != nil && l.Name != "" {
 									<div class="text-muted-foreground"><a href={ templ.SafeURL("/games/" + l.Game.Slug) }>{ l.Game.Title }</a></div>
 								}
-								<div class="[&_.prose]:h-[6.6em] [&_.prose]:overflow-hidden [&_.prose>:first-child]:mt-0">@reviewPreview(l)</div>
+								<div class="min-h-0 flex-1 overflow-hidden [&_.prose>:first-child]:mt-0">@reviewPreview(l)</div>
 								@reviewActions(l)
 							</div>
 						</article>

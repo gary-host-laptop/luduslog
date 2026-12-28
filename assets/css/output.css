@@ -939,6 +939,9 @@
   .h-\[calc\(100\%-1px\)\] {
     height: calc(100% - 1px);
   }
+  .h-\[calc\(var\(--home-review-cover-w\)\*4\/3\)\] {
+    height: calc(var(--home-review-cover-w) * 4 / 3);
+  }
   .h-auto {
     height: auto;
   }
@@ -1142,6 +1145,9 @@
   }
   .w-\[var\(--cover-stack\)\] {
     width: var(--cover-stack);
+  }
+  .w-\[var\(--home-review-cover-w\)\] {
+    width: var(--home-review-cover-w);
   }
   .w-auto {
     width: auto;
@@ -3014,6 +3020,9 @@
   }
   .\[--cover-w\:calc\(\(100cqi-4\*0\.7rem\)\/5\)\] {
     --cover-w: calc((100cqi - 4 * 0.7rem) / 5);
+  }
+  .\[--home-review-cover-w\:155px\] {
+    --home-review-cover-w: 155px;
   }
   .\[--timeline-pad\:0\.9rem\] {
     --timeline-pad: 0.9rem;
@@ -5439,14 +5448,8 @@
   .\[\&_\.profile-bio\]\:p-0 .profile-bio {
     padding: 0px;
   }
-  .\[\&_\.prose\]\:h-\[6\.6em\] .prose {
-    height: 6.6em;
-  }
   .\[\&_\.prose\]\:max-w-full .prose {
     max-width: 100%;
-  }
-  .\[\&_\.prose\]\:overflow-hidden .prose {
-    overflow: hidden;
   }
   .\[\&_\.prose\]\:\[overflow-wrap\:anywhere\] .prose {
     overflow-wrap: anywhere;

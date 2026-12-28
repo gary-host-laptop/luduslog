@@ -642,6 +642,11 @@ func TestReviewPreviewsAndSearchTabs(t *testing.T) {
 	if !strings.Contains(home, "Read more →") || !strings.Contains(home, "/users/alice/reviews/") {
 		t.Fatal("home review lacks Read more link")
 	}
+	for _, want := range []string{"[--home-review-cover-w:155px]", "h-[calc(var(--home-review-cover-w)*4/3)]", "min-h-0 flex-1 overflow-hidden [&_.prose>:first-child]:mt-0"} {
+		if !strings.Contains(home, want) {
+			t.Errorf("home review is not constrained to cover height: missing %q", want)
+		}
+	}
 	if !strings.Contains(home, "This review contains spoilers") || strings.Contains(home, tail) {
 		t.Fatal("home review spoiler or truncation handling is wrong")
 	}
