@@ -1857,7 +1857,7 @@ func GamePage(d gameData) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 116, "</div><div class=\"stat-strip my-4 mt-[0.65rem] flex flex-wrap gap-6 text-[0.8rem] text-muted-foreground [&>div]:text-[0.8rem] [&>div]:text-muted-foreground [&_strong]:block [&_strong]:text-[1.25rem] [&_strong]:text-card-foreground\"><div><strong>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 116, "</div><div class=\"stat-strip mb-2 mt-[0.65rem] flex flex-wrap gap-6 text-[0.8rem] text-muted-foreground [&>div]:text-[0.8rem] [&>div]:text-muted-foreground [&_strong]:block [&_strong]:text-[1.25rem] [&_strong]:text-card-foreground\"><div><strong>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -2187,7 +2187,7 @@ func GamePage(d gameData) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if len(d.Game.Tags) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 142, "<div class=\"my-2 flex flex-wrap gap-[0.35rem]\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 142, "<div class=\"mb-2 flex flex-wrap gap-[0.35rem]\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
