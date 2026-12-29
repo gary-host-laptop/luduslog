@@ -202,12 +202,12 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "h-8 w-8 gap-0 p-0", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options", "aria-label": "Toggle filters", "title": "Toggle filters"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var8), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "h-8 w-8 gap-0 bg-popover p-0 dark:bg-popover", Type: button.TypeButton, Attributes: templ.Attributes{"data-profile-options-toggle": true, "aria-expanded": "true", "aria-controls": "profile-games-options", "aria-label": "Toggle filters", "title": "Toggle filters"}}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var8), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				if d.IsMe {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<div class=\"profile-games-view inline-flex h-8 items-center gap-0.5 rounded-[6px] border border-border bg-card p-0.5\" role=\"group\" aria-label=\"Profile games view\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<div class=\"profile-games-view inline-flex h-8 items-center gap-0.5 rounded-[6px] border border-border bg-popover p-0.5\" role=\"group\" aria-label=\"Profile games view\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -229,7 +229,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-[26px] px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary text-card-foreground hover:bg-secondary hover:text-card-foreground dark:hover:bg-secondary font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(gamesToolbarHxAttrs(d.GameToggleGamesHref, d.UseHX), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var11), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-[26px] px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-popover text-card-foreground hover:bg-popover hover:text-card-foreground dark:hover:bg-popover font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(gamesToolbarHxAttrs(d.GameToggleGamesHref, d.UseHX), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var11), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -251,7 +251,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-[26px] px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-secondary text-card-foreground hover:bg-secondary hover:text-card-foreground dark:hover:bg-secondary font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(gamesToolbarHxAttrs(d.GameToggleLibraryHref, d.UseHX), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var12), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-[26px] px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-popover text-card-foreground hover:bg-popover hover:text-card-foreground dark:hover:bg-popover font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(gamesToolbarHxAttrs(d.GameToggleLibraryHref, d.UseHX), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var12), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -330,7 +330,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 					}
 					return nil
 				})
-				templ_7745c5c3_Err = button.Button(button.Props{Class: "h-8", Variant: button.VariantOutline, Size: button.SizeDefault, Type: button.TypeSubmit}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var16), templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = button.Button(button.Props{Class: "h-8", Variant: button.VariantDefault, Size: button.SizeDefault, Type: button.TypeSubmit}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var16), templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -1214,7 +1214,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "any", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var59), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "any", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-popover px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var59), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1236,7 +1236,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "only", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var60), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "only", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-popover px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var60), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1258,7 +1258,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "none", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var61), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "none", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-popover px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var61), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1611,7 +1611,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "upcoming", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-2 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var79), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "upcoming", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-popover px-2 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var79), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1633,7 +1633,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "released", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-2 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var80), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "released", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-popover px-2 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var80), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1697,7 +1697,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "any", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var83), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "any", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-popover px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var83), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1719,7 +1719,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "only", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var84), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "only", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-popover px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var84), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -1741,7 +1741,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "none", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-secondary px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var85), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = togglegroup.Item(togglegroup.ItemProps{Value: "none", Class: "filter-seg-btn h-8 cursor-pointer rounded-[6px] border border-border bg-popover px-1.5 py-0 text-[0.78rem] font-medium text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:font-semibold aria-pressed:text-primary"}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var85), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
