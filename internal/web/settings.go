@@ -145,8 +145,6 @@ func (s *Server) settingsProfile(w http.ResponseWriter, r *http.Request) {
 			s.serverError(w, r, err)
 			return
 		}
-	} else if r.FormValue("remove_avatar") == "1" {
-		newAvatar = ""
 	}
 	if header.set {
 		newHeader, err = s.saveUpload(header, "header", u.ID)
@@ -157,8 +155,6 @@ func (s *Server) settingsProfile(w http.ResponseWriter, r *http.Request) {
 			s.serverError(w, r, err)
 			return
 		}
-	} else if r.FormValue("remove_header") == "1" {
-		newHeader = ""
 	}
 	links := parseLinks(r.FormValue("links"))
 	displayName := strings.TrimSpace(r.FormValue("display_name"))
@@ -224,6 +220,38 @@ func (s *Server) settingsProfile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.flash(w, r, "success", "Profile updated.")
+	s.redirect(w, r, "/settings")
+}
+
+func (s *Server) settingsRemoveMedia(w http.ResponseWriter, r *http.Request) {
+	u := currentUser(r)
+	media := strings.TrimSpace(r.FormValue("media"))
+	switch media {
+	case "avatar":
+		if u.Avatar != "" {
+			if err := s.st.SetProfileMedia(r.Context(), u.ID, "", u.Header); err != nil {
+				s.serverError(w, r, err)
+				return
+			}
+			s.deleteUpload(u.Avatar, "avatar", u.ID)
+			s.flash(w, r, "success", "Profile picture removed.")
+		} else {
+			s.flash(w, r, "success", "There is no profile picture to remove.")
+		}
+	case "header":
+		if u.Header != "" {
+			if err := s.st.SetProfileMedia(r.Context(), u.ID, u.Avatar, ""); err != nil {
+				s.serverError(w, r, err)
+				return
+			}
+			s.deleteUpload(u.Header, "header", u.ID)
+			s.flash(w, r, "success", "Banner removed.")
+		} else {
+			s.flash(w, r, "success", "There is no banner to remove.")
+		}
+	default:
+		s.flash(w, r, "error", "Choose a profile image to remove.")
+	}
 	s.redirect(w, r, "/settings")
 }
 

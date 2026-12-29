@@ -164,6 +164,11 @@ func (s *Store) UpdateProfile(ctx context.Context, id int64, p ProfileUpdate) er
 	return err
 }
 
+func (s *Store) SetProfileMedia(ctx context.Context, id int64, avatar, header string) error {
+	_, err := s.DB.ExecContext(ctx, `UPDATE users SET avatar=?, header=? WHERE id=?`, avatar, header, id)
+	return err
+}
+
 func (s *Store) SetYearlyGoal(ctx context.Context, id int64, goal int) error {
 	_, err := s.DB.ExecContext(ctx, `UPDATE users SET yearly_goal=? WHERE id=?`, goal, id)
 	return err

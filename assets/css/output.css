@@ -3531,6 +3531,9 @@
     .hover\:border-border:hover {
       border-color: var(--border);
     }
+    .hover\:border-destructive:hover {
+      border-color: var(--destructive);
+    }
     .hover\:border-primary:hover {
       border-color: var(--primary);
     }
@@ -3563,6 +3566,9 @@
     }
     .hover\:bg-blue-500:hover {
       background-color: var(--color-blue-500);
+    }
+    .hover\:bg-destructive:hover {
+      background-color: var(--destructive);
     }
     .hover\:bg-destructive\/20:hover {
       background-color: var(--destructive);
@@ -3630,6 +3636,9 @@
     }
     .hover\:text-primary:hover {
       color: var(--primary);
+    }
+    .hover\:text-primary-foreground:hover {
+      color: var(--primary-foreground);
     }
     .hover\:text-white:hover {
       color: var(--color-white);
@@ -3736,6 +3745,9 @@
   .focus-visible\:border-border:focus-visible {
     border-color: var(--border);
   }
+  .focus-visible\:border-destructive:focus-visible {
+    border-color: var(--destructive);
+  }
   .focus-visible\:border-destructive\/40:focus-visible {
     border-color: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
@@ -3788,6 +3800,12 @@
     --tw-ring-color: var(--destructive);
     @supports (color: color-mix(in lab, red, red)) {
       --tw-ring-color: color-mix(in oklab, var(--destructive) 20%, transparent);
+    }
+  }
+  .focus-visible\:ring-destructive\/30:focus-visible {
+    --tw-ring-color: var(--destructive);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--destructive) 30%, transparent);
     }
   }
   .focus-visible\:ring-primary\/15:focus-visible {

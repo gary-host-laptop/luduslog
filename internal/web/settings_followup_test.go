@@ -3,9 +3,11 @@ package web
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -58,10 +60,19 @@ func TestSettingsHeadingLabelsMatchSectionHeadings(t *testing.T) {
 			t.Errorf("widget field %s does not use the light small heading style: %q", field, m[1])
 		}
 	}
-	for _, name := range []string{"remove_avatar", "remove_header"} {
-		if !strings.Contains(profile, `name="`+name+`"`) || !strings.Contains(profile, `role="switch"`) {
-			t.Errorf("profile media removal %q is not a toggle switch", name)
+	for _, want := range []string{
+		`id="remove-avatar-form"`, `id="remove-header-form"`,
+		`action="/settings/profile/remove-media"`,
+		`form="remove-avatar-form"`, `form="remove-header-form"`,
+		`aria-label="Remove profile picture"`, `aria-label="Remove banner"`,
+		`ph-light ph-x`,
+	} {
+		if !strings.Contains(profile, want) {
+			t.Errorf("profile media removal missing %q", want)
 		}
+	}
+	if strings.Contains(profile, `name="remove_avatar"`) || strings.Contains(profile, `name="remove_header"`) || strings.Contains(profile, `role="switch"`) {
+		t.Error("settings profile still renders a switch toggle for media removal")
 	}
 	if strings.Contains(profile, `data-slot="checkbox"`) {
 		t.Error("settings profile still renders a checkbox control")
@@ -122,6 +133,72 @@ func TestSettingsHeadingLabelsMatchSectionHeadings(t *testing.T) {
 	}
 	if strings.Contains(prefs, `data-slot="checkbox"`) {
 		t.Error("preferences still render a checkbox control")
+	}
+}
+
+func TestSettingsRemoveMediaButtonsRemoveImmediately(t *testing.T) {
+	ts, st, dir := testServerWithDataDir(t)
+	ctx := context.Background()
+	alice, _ := st.CreateUser(ctx, "alice", "alice@example.test", "hash", false)
+	userDir := strconv.FormatInt(alice.ID, 10)
+	avatarRel := "/uploads/avatars/" + userDir + "/avatar.png"
+	headerRel := "/uploads/headers/" + userDir + "/banner.jpg"
+	avatarPath := filepath.Join(dir, "uploads", "avatars", userDir, "avatar.png")
+	headerPath := filepath.Join(dir, "uploads", "headers", userDir, "banner.jpg")
+	for _, path := range []string{avatarPath, headerPath} {
+		if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("image"), 0o640); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := st.DB.ExecContext(ctx, `UPDATE users SET display_name='Alice', bio='Keep my bio', avatar=?, header=? WHERE id=?`, avatarRel, headerRel, alice.ID); err != nil {
+		t.Fatal(err)
+	}
+	client, sess := authedClient(t, ts, st, alice)
+	plain := noRedirectClient(client)
+
+	code, profile := getBody(t, client, ts.URL+"/settings")
+	if code != http.StatusOK || !strings.Contains(profile, `aria-label="Remove profile picture"`) || !strings.Contains(profile, `aria-label="Remove banner"`) {
+		t.Fatalf("profile media remove buttons missing (%d)", code)
+	}
+
+	if got := postStatus(t, plain, ts.URL+"/settings/profile/remove-media", url.Values{"_csrf": {sess.CSRF}, "media": {"avatar"}}); got != http.StatusSeeOther {
+		t.Fatalf("remove avatar status = %d", got)
+	}
+	u, err := st.UserByID(ctx, alice.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.Avatar != "" {
+		t.Errorf("avatar still set after removal: %q", u.Avatar)
+	}
+	if u.Header != headerRel {
+		t.Errorf("banner changed when removing avatar: %q", u.Header)
+	}
+	if u.DisplayName != "Alice" || u.Bio != "Keep my bio" {
+		t.Errorf("removing avatar changed profile fields: %+v", u)
+	}
+	if _, err := os.Stat(avatarPath); !os.IsNotExist(err) {
+		t.Errorf("avatar upload file still exists: %v", err)
+	}
+	if _, err := os.Stat(headerPath); err != nil {
+		t.Errorf("banner upload file was removed with avatar: %v", err)
+	}
+
+	if got := postStatus(t, plain, ts.URL+"/settings/profile/remove-media", url.Values{"_csrf": {sess.CSRF}, "media": {"header"}}); got != http.StatusSeeOther {
+		t.Fatalf("remove banner status = %d", got)
+	}
+	u, err = st.UserByID(ctx, alice.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.Header != "" {
+		t.Errorf("banner still set after removal: %q", u.Header)
+	}
+	if _, err := os.Stat(headerPath); !os.IsNotExist(err) {
+		t.Errorf("banner upload file still exists: %v", err)
 	}
 }
 
