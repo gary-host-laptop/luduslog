@@ -110,7 +110,7 @@ func TestProfileGamesLibraryViewSortAndFilters(t *testing.T) {
 	for _, want := range []string{
 		`data-profile-options-toggle`,
 		`ph-caret-down`,
-		`h-[38px] w-[38px]`,
+		`h-8 w-8`,
 		`aria-expanded=false`,
 		`rotate-180`,
 		`data-profile-rating-slider`,
