@@ -3589,9 +3589,6 @@
         background-color: color-mix(in oklab, var(--muted) 50%, transparent);
       }
     }
-    .hover\:bg-popover:hover {
-      background-color: var(--popover);
-    }
     .hover\:bg-primary:hover {
       background-color: var(--primary);
     }
@@ -5023,8 +5020,13 @@
         background-color: color-mix(in oklab, var(--muted) 50%, transparent);
       }
     }
-    .dark\:hover\:bg-popover:is(html:not([data-theme="light"]) *):hover {
-      background-color: var(--popover);
+    .dark\:hover\:bg-primary\/15:is(html:not([data-theme="light"]) *):hover {
+      background-color: var(--primary);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:hover\:bg-primary\/15:is(html:not([data-theme="light"]) *):hover {
+        background-color: color-mix(in oklab, var(--primary) 15%, transparent);
+      }
     }
     .dark\:hover\:bg-secondary:is(html:not([data-theme="light"]) *):hover {
       background-color: var(--secondary);

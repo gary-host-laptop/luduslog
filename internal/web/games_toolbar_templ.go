@@ -229,7 +229,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-[26px] px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-popover text-card-foreground hover:bg-popover hover:text-card-foreground dark:hover:bg-popover font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(gamesToolbarHxAttrs(d.GameToggleGamesHref, d.UseHX), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var11), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-[26px] px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-primary/15 text-primary hover:bg-primary/15 hover:text-primary dark:hover:bg-primary/15 font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "games"], Href: d.GameToggleGamesHref, Attributes: mergeAttrs(gamesToolbarHxAttrs(d.GameToggleGamesHref, d.UseHX), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "games"]})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var11), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -251,7 +251,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-[26px] px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-popover text-card-foreground hover:bg-popover hover:text-card-foreground dark:hover:bg-popover font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(gamesToolbarHxAttrs(d.GameToggleLibraryHref, d.UseHX), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var12), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantGhost, Size: button.SizeDefault, Class: "profile-games-view-btn h-[26px] px-2.5 text-[0.8rem] " + map[bool]string{true: "bg-primary/15 text-primary hover:bg-primary/15 hover:text-primary dark:hover:bg-primary/15 font-semibold", false: "text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"}[d.GameView == "library"], Href: d.GameToggleLibraryHref, Attributes: mergeAttrs(gamesToolbarHxAttrs(d.GameToggleLibraryHref, d.UseHX), templ.Attributes{"aria-current": map[bool]string{true: "page", false: "false"}[d.GameView == "library"]})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var12), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
@@ -710,7 +710,7 @@ func gamesToolbar(d gamesToolbarData) templ.Component {
 						}
 						return nil
 					})
-					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "profile-games-category-trigger h-8 w-full justify-between gap-1.5 rounded-[6px] border-border bg-popover px-2.5 text-[0.82rem] font-medium text-card-foreground", Attributes: mergeAttrs(categoryTrigger, templ.Attributes{"data-category-picker": true, "aria-label": "Category"})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var33), templ_7745c5c3_Buffer)
+					templ_7745c5c3_Err = button.Button(button.Props{Variant: button.VariantOutline, Size: button.SizeDefault, Class: "profile-games-category-trigger h-8 w-full justify-between gap-1.5 rounded-[6px] border-border bg-popover px-2.5 text-[0.82rem] font-medium text-card-foreground dark:bg-popover", Attributes: mergeAttrs(categoryTrigger, templ.Attributes{"data-category-picker": true, "aria-label": "Category"})}).Render(templ.WithChildren(ctx, templ_7745c5c3_Var33), templ_7745c5c3_Buffer)
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
