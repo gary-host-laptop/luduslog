@@ -1182,6 +1182,9 @@
   .max-w-\[288px\] {
     max-width: 288px;
   }
+  .max-w-\[320px\] {
+    max-width: 320px;
+  }
   .max-w-\[420px\] {
     max-width: 420px;
   }
@@ -4986,10 +4989,16 @@
       background-color: color-mix(in oklab, var(--input) 30%, transparent);
     }
   }
+  .dark\:bg-popover:is(html:not([data-theme="light"]) *) {
+    background-color: var(--popover);
+  }
   .dark\:text-muted-foreground:is(html:not([data-theme="light"]) *) {
     color: var(--muted-foreground);
   }
   @media (hover: hover) {
+    .dark\:hover\:bg-destructive:is(html:not([data-theme="light"]) *):hover {
+      background-color: var(--destructive);
+    }
     .dark\:hover\:bg-destructive\/30:is(html:not([data-theme="light"]) *):hover {
       background-color: var(--destructive);
     }

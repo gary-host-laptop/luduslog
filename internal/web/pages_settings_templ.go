@@ -24,7 +24,7 @@ import (
 
 const settingsNavLinkClass = "block rounded-[6px] border-b-0 px-[0.6rem] py-[0.4rem] text-[0.9rem] font-normal text-muted-foreground hover:bg-secondary hover:text-foreground hover:no-underline aria-[current=page]:bg-secondary aria-[current=page]:text-foreground aria-[current=page]:no-underline"
 
-const settingsMediaRemoveButtonClass = "absolute -right-1 -top-1 z-10 size-6 rounded-full border border-destructive/50 bg-popover p-0 text-destructive shadow-sm hover:border-destructive hover:bg-destructive hover:text-primary-foreground focus-visible:border-destructive focus-visible:ring-destructive/30 [&_.icon]:text-[0.8rem]"
+const settingsMediaRemoveButtonClass = "size-6 flex-none rounded-full border border-destructive/50 bg-popover p-0 text-destructive shadow-sm hover:border-destructive hover:bg-destructive hover:text-primary-foreground focus-visible:border-destructive focus-visible:ring-destructive/30 dark:bg-popover dark:hover:bg-destructive [&_.icon]:text-[0.8rem]"
 
 func settingsMediaRemoveButton(formID, label string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -1379,7 +1379,7 @@ func SettingsPage(d settingsData) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					if d.User.Avatar != "" {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<div class=\"relative inline-flex flex-none\">")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<div class=\"flex items-start gap-2\">")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -1480,14 +1480,14 @@ func SettingsPage(d settingsData) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					if d.User.Header != "" {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<div class=\"relative w-full max-w-[288px] flex-none\"><img class=\"settings-header-preview block h-24 w-full rounded-[6px] object-cover\" src=\"")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<div class=\"flex w-full max-w-[320px] items-start gap-2\"><img class=\"settings-header-preview block h-24 w-full min-w-0 max-w-[288px] flex-1 rounded-[6px] object-cover\" src=\"")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var69 string
 						templ_7745c5c3_Var69, templ_7745c5c3_Err = templruntime.NewAttributeExpression(headerURL(d.User)).ResolveURL(ctx)
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_settings.templ`, Line: 174, Col: 117}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/pages_settings.templ`, Line: 174, Col: 146}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var69)
 						if templ_7745c5c3_Err != nil {
